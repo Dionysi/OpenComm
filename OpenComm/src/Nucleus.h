@@ -1,0 +1,58 @@
+#pragma once
+#include "core/window/Window.h"
+#include <ImGui/imgui.h>
+#include "app/App.h"
+
+/*
+* Serves as an entry point for the Engine and Editor.
+* Initializes all modules and runs the main-loop for both the application and for the Engine.
+*/
+class Nucleus
+{
+
+public:
+
+	/*
+	* Initializes the application and all its modules accordingly.
+	*/
+	Nucleus();
+	/*
+	* Properly releases any resources that were allocated by the application
+	* and optionally stores any unsaed resources to disk.
+	*/
+	~Nucleus();
+
+	/*
+	* Starts the application's main loop.
+	*/
+	void Run();
+
+private:
+
+	std::unique_ptr<core::Window> m_Window;
+
+	/*
+	* Stores the context for the ImGUI gui graphics library.
+	*/
+	ImGuiContext* m_ImGuiContext = nullptr;
+
+	/*
+	* Initialize the glfw with glew for OpenGL.
+	*/
+	void InitGL();
+	/*
+	* Initializes the ImGui context.
+	*/
+	void InitImGui();
+
+	/*
+	* Enable OpenGL's debug information and output it to the debug log.
+	*/
+	void EnableGlDebugInfo();
+	/*
+	* Disable the OpenGL debug information callbacks.
+	*/
+	void DisablelGLDebugInfo();
+
+
+}; // End of class Nucleus.

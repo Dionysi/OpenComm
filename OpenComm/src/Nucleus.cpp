@@ -1,0 +1,205 @@
+#include "Nucleus.h"
+
+#include "types.h"
+#include "core/debug/Log.h"
+#include "core/error/FatalError.h"
+#include "core/profiling/HighResolutionTimer.h"
+
+#ifdef _WIN32
+// #define NOMINMAX globally defined as preprocessor.
+#include <Windows.h>
+#endif
+
+#include <ImGui/imgui_impl_glfw.h>
+#include <ImGui/imgui_impl_opengl3.h>
+#include <IconFontCppHeaders/IconsFontAwesome5.h>
+#include "app/style/GuiStyle.h"
+
+#include <glm/glm.hpp>
+
+// Compute.
+#include "core/threading/JobManager.h"
+#include "core/compute/Context.h"
+#include "core/window/InputHandler.h"
+
+using namespace core;
+
+
+/*
+* Callback function called by OpenGL when there is new debug information available.
+* Source: https://www.khronos.org/opengl/wiki/OpenGL_Error.
+*/
+void GLAPIENTRY GLDebugMessageCallback(GLenum source, GLenum type, GLuint id, GLenum severity,
+	GLsizei length, const GLchar* message, const void* userParam)
+{
+
+	if (type != GL_DEBUG_TYPE_ERROR)
+	{
+		return;
+	}
+
+	// Parse the callback severity. 
+	string severityStr;
+	switch (severity)
+	{
+	case GL_DEBUG_SEVERITY_HIGH:
+		severityStr = "HIGH";
+		break;
+	case GL_DEBUG_SEVERITY_MEDIUM:
+		severityStr = "MEDIUM";
+		break;
+	case GL_DEBUG_SEVERITY_LOW:
+		severityStr = "LOW";
+		break;
+	case GL_DEBUG_SEVERITY_NOTIFICATION:
+		severityStr = "NOTIFICATION";
+		break;
+	default:
+		severityStr = "UNKNOWN";
+		break;
+	}
+
+	// Output the message to the logger.
+	core::Debug::Log("(OpenGL) [%s] %s ", severityStr.c_str(), message);
+
+}
+
+int main()
+{
+	Nucleus nucleus;
+	nucleus.Run();
+
+	return 0;
+}
+
+Nucleus::Nucleus()
+{
+	// Initialize graphics libraries.
+	InitGL();
+	InitImGui();
+	m_Window->InitializeInputHandler();
+
+	// Initialize compute.
+	JobManager::StartUp();
+	auto devices = cl::Context::EnumerateDevices();
+}
+
+Nucleus::~Nucleus()
+{
+	// Destroy the ImGui context. 
+	ImGui_ImplGlfw_Shutdown();
+	ImGui::DestroyContext(m_ImGuiContext);
+
+	// Terminate GLFW back-end.
+	glfwTerminate();
+
+	// Terminate compute.
+	JobManager::ShutDown();
+}
+
+void Nucleus::Run()
+{
+	core::HighResolutionTimer timer;
+
+#ifdef _WIN32
+	// Sleep before the first frame for 16.
+	Sleep(16);
+#endif
+
+	std::unique_ptr<app::App> application = std::make_unique<app::App>(*m_Window);
+
+	while (!m_Window->ShouldClose())
+	{
+		// Time since last frame.
+		float64 dt = (float)timer.ElapsedSeconds();
+		timer.Restart();
+
+		m_Window->Update();
+
+		// Update app.
+		application->HandleInput(dt, *m_Window);
+		application->Tick(dt,*m_Window);
+		application->Draw(dt, *m_Window);
+		application->Gui(dt, *m_Window);
+
+		// Close the window when the user presses escape.
+		if (m_Window->GetInputHandler().KeyPressed(core::Key::Escape))
+		{
+			m_Window->SignalClose();
+		}
+	}
+}
+
+void Nucleus::InitGL()
+{
+	// Initialize OpenGL.
+	glewExperimental = true;
+	if (!glfwInit())
+	{
+		ERROR("Failed call \"glfwInit()\".");
+	}
+
+	// Initialize the Window, creating the OpenGL context.
+	m_Window = std::make_unique<Window>(1024, 1024, "Nucleus");
+}
+
+void Nucleus::InitImGui()
+{
+	// Setup Dear ImGui context
+	IMGUI_CHECKVERSION();
+	m_ImGuiContext = ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+
+	GLFWwindow* windowHandle = m_Window->GetHandle();
+
+	// Setup Platform/Renderer bindings
+	ImGui_ImplGlfw_InitForOpenGL(windowHandle, true);
+	ImGui_ImplOpenGL3_Init("#version 330");
+	// Setup Dear ImGui style
+	ImGui::StyleColorsDark();
+
+	// Enable the docking space for the tool.
+	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+
+	// Set the global font-scale based on GLFW's dpi.
+	float xscale, yscale;
+	glfwGetWindowContentScale(windowHandle, &xscale, &yscale);
+	io.FontGlobalScale = glm::max(xscale, yscale);
+	// Set the global content scale values.
+	m_Window->m_ContentScaleX = xscale, m_Window->m_ContentScaleY = yscale;
+	// Update the imgui rounding values.
+	ImGui::GetStyle().WindowRounding = 9.0f * glm::max(xscale, yscale);
+	ImGui::GetStyle().FrameRounding = 3.0f * glm::max(xscale, yscale);
+
+	// 13.0f is the size of the default font. Change to the font size you use.
+	float baseFontSize = 13.0f; 
+	// FontAwesome fonts need to have their sizes reduced by 2.0f/3.0f in order to align correctly
+	float iconFontSize = baseFontSize * 2.0f / 3.0f; 
+
+	ImFontConfig fontConfig;
+	io.Fonts->AddFontDefault(&fontConfig);
+
+	// merge in icons from Font Awesome
+	static const ImWchar icons_ranges[] = { ICON_MIN_FA, ICON_MAX_16_FA, 0 };
+	fontConfig.MergeMode = true;
+	fontConfig.PixelSnapH = true;
+	fontConfig.GlyphMinAdvanceX = iconFontSize;
+	io.Fonts->AddFontFromFileTTF(FONT_ICON_FILE_NAME_FAS, iconFontSize, &fontConfig, icons_ranges);
+
+	fontConfig.MergeMode = true;
+
+	app::ImGuiEx::AdjustStyleFromHue();
+}
+
+void Nucleus::EnableGlDebugInfo()
+{
+	glEnable(GL_DEBUG_OUTPUT);
+	glDebugMessageCallback(GLDebugMessageCallback, NULL);
+}
+
+void Nucleus::DisablelGLDebugInfo()
+{
+	glDisable(GL_DEBUG_OUTPUT);
+	glDebugMessageCallback(nullptr, NULL);
+}
+
