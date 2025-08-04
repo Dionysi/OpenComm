@@ -12,7 +12,7 @@ using namespace core;
 namespace app
 {
 
-	App::App(Window& window)
+	App::App(Window& window, FMOD::System& fmodSystem)
 	{
 		MenuItemGroup group
 		{
@@ -33,7 +33,7 @@ namespace app
 
 		group.items.push_back(exit);
 
-		m_AppFSM = std::make_unique<AppFSM>(std::make_unique<DefaultAppState>(std::vector<MenuItemGroup>{ group }));
+		m_AppFSM = std::make_unique<AppFSM>(std::make_unique<DefaultAppState>(std::vector<MenuItemGroup>{ group }, fmodSystem));
 	}
 
 	App::~App()

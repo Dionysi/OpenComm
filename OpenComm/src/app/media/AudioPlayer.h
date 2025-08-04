@@ -1,0 +1,89 @@
+#pragma once
+#include "MediaPlayer.h"
+#include "AudioData.h"
+#include <fmod/fmod.hpp>
+
+namespace app
+{
+
+	class AudioPlayer : public MediaPlayer
+	{
+	public:
+
+		/*
+		* Opens the media player for the media at the given path.
+		* @param[in] path				Path to the media file.
+		*/
+		AudioPlayer(string path, FMOD::System& fmodSystem);
+
+		/*
+		* Update the mediaplayer.
+		* @param[in] pst				Current presentation time in milliseconds.
+		*/
+		virtual void Update(uint64 pst) override;
+
+		/*
+		* Seek in the media file.
+		* @param[in] pst				Presentation time of the desired frame in milliseconds.
+		*/
+		virtual void Seek(uint64 pst) override;
+
+		/*
+		* Set the media to playing.
+		*/
+		virtual void Play() override;
+		/*
+		* Set the media player paused.
+		*/
+		virtual void Pause() override;
+
+		/*
+		* Mute the media player.
+		*/
+		virtual void Mute() override;
+		/*
+		* Unmute the media player.
+		*/
+		virtual void UnMute() override;
+		/*
+		* Set the audio level for the media.
+		*/
+		virtual void SetVolume(float32 volume) override;
+
+	protected:
+
+		/*
+		* Stores the data for playing back audio. 
+		*/
+		AudioData m_AudioData;
+
+		/*
+		* FMOD sound object for storing the sound data.
+		*/
+		std::unique_ptr<FMOD::Sound> m_Sound;
+		/*
+		* Channel that the sound is played on.
+		*/
+		std::unique_ptr<FMOD::Channel> m_AudioChannel;
+
+		/*
+		* Implements the logic for loading a media file from disk.
+		*/
+		virtual void Open(string path) override;
+		/*
+		* Frees any of the previously allocated media resources.
+		*/
+		virtual void Close() override;
+
+		/*
+		* Creates the fmod sound and channel objects 
+		* for playback of the audio.
+		*/
+		void CreateSoundAndAudioChannel(FMOD::System& fmodSystem);
+
+
+	}; // End of class AudioPlayer.
+
+}; // End of namespace app.
+
+

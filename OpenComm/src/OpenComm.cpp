@@ -1,4 +1,4 @@
-#include "Nucleus.h"
+#include "OpenComm.h"
 
 #include "types.h"
 #include "core/debug/Log.h"
@@ -64,15 +64,15 @@ void GLAPIENTRY GLDebugMessageCallback(GLenum source, GLenum type, GLuint id, GL
 
 }
 
-int main()
+int32 main()
 {
-	Nucleus nucleus;
-	nucleus.Run();
+	OpenComm openComm;
+	openComm.Run();
 
 	return 0;
 }
 
-Nucleus::Nucleus()
+OpenComm::OpenComm()
 {
 	// Initialize graphics libraries.
 	InitGL();
@@ -82,9 +82,13 @@ Nucleus::Nucleus()
 	// Initialize compute.
 	JobManager::StartUp();
 	auto devices = cl::Context::EnumerateDevices();
+
+	// Initialize the sound system.
+	FMOD::System_Create(&m_FmodSystem);
+	m_FmodSystem->init(32, FMOD_INIT_NORMAL, nullptr);
 }
 
-Nucleus::~Nucleus()
+OpenComm::~OpenComm()
 {
 	// Destroy the ImGui context. 
 	ImGui_ImplGlfw_Shutdown();
@@ -97,7 +101,7 @@ Nucleus::~Nucleus()
 	JobManager::ShutDown();
 }
 
-void Nucleus::Run()
+void OpenComm::Run()
 {
 	core::HighResolutionTimer timer;
 
@@ -105,8 +109,7 @@ void Nucleus::Run()
 	// Sleep before the first frame for 16.
 	Sleep(16);
 #endif
-
-	std::unique_ptr<app::App> application = std::make_unique<app::App>(*m_Window);
+	std::unique_ptr<app::App> application = std::make_unique<app::App>(*m_Window, *m_FmodSystem);
 
 	while (!m_Window->ShouldClose())
 	{
@@ -118,7 +121,7 @@ void Nucleus::Run()
 
 		// Update app.
 		application->HandleInput(dt, *m_Window);
-		application->Tick(dt,*m_Window);
+		application->Tick(dt, *m_Window);
 		application->Draw(dt, *m_Window);
 		application->Gui(dt, *m_Window);
 
@@ -130,7 +133,7 @@ void Nucleus::Run()
 	}
 }
 
-void Nucleus::InitGL()
+void OpenComm::InitGL()
 {
 	// Initialize OpenGL.
 	glewExperimental = true;
@@ -143,7 +146,7 @@ void Nucleus::InitGL()
 	m_Window = std::make_unique<Window>(1024, 1024, "Nucleus");
 }
 
-void Nucleus::InitImGui()
+void OpenComm::InitImGui()
 {
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
@@ -172,9 +175,9 @@ void Nucleus::InitImGui()
 	ImGui::GetStyle().FrameRounding = 3.0f * glm::max(xscale, yscale);
 
 	// 13.0f is the size of the default font. Change to the font size you use.
-	float baseFontSize = 13.0f; 
+	float baseFontSize = 13.0f;
 	// FontAwesome fonts need to have their sizes reduced by 2.0f/3.0f in order to align correctly
-	float iconFontSize = baseFontSize * 2.0f / 3.0f; 
+	float iconFontSize = baseFontSize * 2.0f / 3.0f;
 
 	ImFontConfig fontConfig;
 	io.Fonts->AddFontDefault(&fontConfig);
@@ -191,13 +194,13 @@ void Nucleus::InitImGui()
 	app::ImGuiEx::AdjustStyleFromHue();
 }
 
-void Nucleus::EnableGlDebugInfo()
+void OpenComm::EnableGlDebugInfo()
 {
 	glEnable(GL_DEBUG_OUTPUT);
 	glDebugMessageCallback(GLDebugMessageCallback, NULL);
 }
 
-void Nucleus::DisablelGLDebugInfo()
+void OpenComm::DisablelGLDebugInfo()
 {
 	glDisable(GL_DEBUG_OUTPUT);
 	glDebugMessageCallback(nullptr, NULL);

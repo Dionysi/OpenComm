@@ -1,18 +1,21 @@
 #pragma once
 #include "AppState.h"
+#include "app/media/AudioPlayer.h"
 
 namespace app
 {
 	class DefaultAppState : public AppState
 	{
+	private:
 
+		std::unique_ptr<MediaPlayer> m_AudioPlayer;
 
 	public:
 
 		/*
 		* Initializes the app state with the corresponding menu-items.
 		*/
-		DefaultAppState(std::vector<MenuItemGroup> menuItems);
+		DefaultAppState(std::vector<MenuItemGroup> menuItems, FMOD::System& fmodSystem);
 
 		/*
 		* Is called when the app switches to the app state.

@@ -1,8 +1,10 @@
 #pragma once
 #include "types.h"
+#include <fmod/fmod.hpp>
+#include <vector>
+
 #include "core/window/Window.h"
 #include "app/app_states/AppFSM.h"
-#include <vector>
 
 namespace app
 {
@@ -10,7 +12,7 @@ namespace app
 	{
 
 	public:
-		App(core::Window& window);
+		App(core::Window& window, FMOD::System& fmodSystem);
 		~App();
 
 		/*

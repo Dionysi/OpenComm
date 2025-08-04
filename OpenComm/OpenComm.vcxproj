@@ -118,7 +118,7 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)lib;$(OutDir)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glew32.lib;glfw3.lib;OpenCL.lib;opengl32.lib;ImGui.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glew32.lib;glfw3.lib;OpenCL.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
@@ -144,7 +144,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)lib;$(OutDir)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glew32.lib;glfw3.lib;OpenCL.lib;opengl32.lib;ImGui.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glew32.lib;glfw3.lib;OpenCL.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
@@ -155,6 +155,9 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\media\AudioPlayer.cpp" />
+    <ClCompile Include="src\app\media\MediaPlayer.cpp" />
+    <ClCompile Include="src\app\project\Project.cpp" />
     <ClCompile Include="src\app\app_states\DefaultAppState.cpp" />
     <ClCompile Include="src\app\app_states\AppFSM.cpp" />
     <ClCompile Include="src\app\style\GuiStyle.cpp" />
@@ -168,11 +171,16 @@
     <ClCompile Include="src\core\threading\WorkerThread.cpp" />
     <ClCompile Include="src\core\profiling\HighResolutionTimer.cpp" />
     <ClCompile Include="src\core\window\Window.cpp" />
-    <ClCompile Include="src\Nucleus.cpp" />
+    <ClCompile Include="src\OpenComm.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\media\AudioData.h" />
+    <ClInclude Include="src\app\media\AudioPlayer.h" />
+    <ClInclude Include="src\app\media\MediaPlayer.h" />
+    <ClInclude Include="src\app\project\Project.h" />
     <ClInclude Include="src\app\app_states\DefaultAppState.h" />
     <ClInclude Include="src\app\app_states\AppFSM.h" />
+    <ClInclude Include="src\app\project\ProjectData.h" />
     <ClInclude Include="src\app\style\GuiStyle.h" />
     <ClInclude Include="src\core\compute\clError.h" />
     <ClInclude Include="src\core\compute\Context.h" />
@@ -180,7 +188,7 @@
     <ClInclude Include="src\core\window\InputHandler.h" />
     <ClInclude Include="src\app\App.h" />
     <ClInclude Include="src\app\gui\menu_bar\MenuItem.h" />
-    <ClInclude Include="src\Nucleus.h" />
+    <ClInclude Include="src\OpenComm.h" />
     <ClInclude Include="src\core\debug\Log.h" />
     <ClInclude Include="src\core\error\Assert.h" />
     <ClInclude Include="src\core\error\FatalError.h" />
