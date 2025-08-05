@@ -15,7 +15,7 @@ namespace app
 		/*
 		* Initializes the app state with the corresponding menu-items.
 		*/
-		DefaultAppState(std::vector<MenuItemGroup> menuItems, FMOD::System& fmodSystem);
+		DefaultAppState(std::vector<MenuItemGroup> menuItems, FMOD::System& fmodSystem, core::Window& window);
 
 		/*
 		* Is called when the app switches to the app state.

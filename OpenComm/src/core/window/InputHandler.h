@@ -138,7 +138,7 @@ namespace core
 	enum class KeyState : uint8
 	{
 		Release = 0,
-		KeyDown = 1 << 0,
+		Down = 1 << 0,
 		Pressed = 1 << 1
 	};
 
@@ -154,6 +154,12 @@ namespace core
 		Eight = GLFW_MOUSE_BUTTON_8
 	};
 
+	struct KeyStroke
+	{
+		Key key;
+		KeyState keyState;
+	};
+
 	/*
 	* Represents a combination of keys being pressed.
 	*/
@@ -162,13 +168,13 @@ namespace core
 		/*
 		* Keys for which we check if they are being pressed.
 		*/
-		std::vector<Key> keys;
+		std::vector<KeyStroke> keyStrokes;
 
 		/*
 		* Initializes the keys list.
 		* @param[in] k			List containing the keys corresponding to the key-combo.
 		*/
-		KeyCombo(std::initializer_list<Key> k) : keys(k) {}
+		KeyCombo(std::initializer_list<KeyStroke> k) : keyStrokes(k) {}
 	};
 
 
@@ -234,7 +240,7 @@ namespace core
 		* @Param[in] key			Key to check.
 		* @returns					True if key is held down.
 		*/
-		bool KeyDown(Key key);
+		bool Down(Key key);
 		/*
 		* Check if a key is pressed.
 		* @param[in] key			Key to check.
@@ -268,7 +274,7 @@ namespace core
 		bool MouseButtonUp(MouseButton button);
 
 		/*
-		* Check if the key combination is being pressed. 
+		* Check if the key combination is being pressed.
 		* @param[in] keyCombo			Combination of keys to check for.
 		*/
 		bool MatchesCombo(const KeyCombo& keyCombo);
@@ -282,6 +288,6 @@ namespace core
 		*/
 		glm::vec2 CursorMovement();
 	};
-		
+
 
 }; // End of namespace core.

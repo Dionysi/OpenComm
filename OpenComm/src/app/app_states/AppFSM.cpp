@@ -64,7 +64,7 @@ namespace app
 		{
 			// Retrieve the menu items for the state. 
 			std::unique_ptr<AppState>& appState = *it;
-			std::vector<MenuItemGroup> stateMenuItems = appState->GetMenuItems();
+			std::vector<MenuItemGroup> stateMenuItems = appState->GetMenuBarItems();
 
 			// Merge into the menu item groups of all states.
 			for (const MenuItemGroup& group : stateMenuItems)

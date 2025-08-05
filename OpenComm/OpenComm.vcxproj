@@ -155,6 +155,7 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\app_states\AppState.cpp" />
     <ClCompile Include="src\app\media\AudioPlayer.cpp" />
     <ClCompile Include="src\app\media\MediaPlayer.cpp" />
     <ClCompile Include="src\app\project\Project.cpp" />

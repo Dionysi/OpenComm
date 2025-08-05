@@ -140,16 +140,16 @@ namespace core
 	void InputHandler::HandleInputKeyCallback(Key key, int32 action)
 	{
 		if (action == GLFW_RELEASE) m_CurrentKeyStates[static_cast<int32>(key)] = KeyState::Pressed;
-		else if (action == GLFW_REPEAT) m_CurrentKeyStates[static_cast<int32>(key)] = KeyState::KeyDown;
-		else if (action == GLFW_PRESS) m_CurrentKeyStates[static_cast<int32>(key)] = KeyState::KeyDown;
+		else if (action == GLFW_REPEAT) m_CurrentKeyStates[static_cast<int32>(key)] = KeyState::Down;
+		else if (action == GLFW_PRESS) m_CurrentKeyStates[static_cast<int32>(key)] = KeyState::Down;
 	}
 
 	void InputHandler::HandleInputMouseButtonCallback(int32 button, int32 action)
 	{
 		// Key is released. 
 		if (action == GLFW_RELEASE) m_CurrentMouseButtonStates[button] = KeyState::Pressed;
-		else if (action == GLFW_REPEAT) m_CurrentMouseButtonStates[button] = KeyState::KeyDown;
-		else if (action == GLFW_PRESS) m_CurrentMouseButtonStates[button] = KeyState::KeyDown;
+		else if (action == GLFW_REPEAT) m_CurrentMouseButtonStates[button] = KeyState::Down;
+		else if (action == GLFW_PRESS) m_CurrentMouseButtonStates[button] = KeyState::Down;
 	}
 
 	void InputHandler::HandleCursorPosCallback(float64 x, float64 y)
@@ -158,10 +158,10 @@ namespace core
 		m_CursorYCurrent = y;
 	}
 
-	bool InputHandler::KeyDown(Key key)
+	bool InputHandler::Down(Key key)
 	{
 		int32 keycode = static_cast<int32>(key);
-		return (int32)(m_PreviousKeyStates[keycode] & (KeyState::KeyDown | KeyState::Pressed));
+		return (int32)(m_PreviousKeyStates[keycode] & (KeyState::Down | KeyState::Pressed));
 	}
 
 	bool InputHandler::KeyPressed(Key key)
@@ -179,7 +179,7 @@ namespace core
 	bool InputHandler::MouseButtonDown(MouseButton button)
 	{
 		int32 buttoncode = static_cast<int32>(button);
-		return (int32)(m_PreviousMouseButtonStates[buttoncode] & (KeyState::KeyDown | KeyState::Pressed));
+		return (int32)(m_PreviousMouseButtonStates[buttoncode] & (KeyState::Down | KeyState::Pressed));
 	}
 
 	bool InputHandler::MouseButtonPressed(MouseButton button)
@@ -196,16 +196,27 @@ namespace core
 
 	bool InputHandler::MatchesCombo(const KeyCombo& keyCombo)
 	{
-		for (Key key : keyCombo.keys)
+		for (KeyStroke keyStroke : keyCombo.keyStrokes)
 		{
-			if (!KeyDown(key))
+			// Early out if any of the keys does not match the desired state.
+			switch (keyStroke.keyState)
 			{
-				// Early out if one of the keys is not being pressed by the user.
-				return false;
+			case KeyState::Down:
+				if (!Down(keyStroke.key))
+					return false;
+				break;
+			case KeyState::Pressed:
+				if (!KeyPressed(keyStroke.key))
+					return false;
+				break;
+			case KeyState::Release:
+				if (!KeyUp(keyStroke.key))
+					return false;
+				break;
 			}
 		}
 
-		// All keys were being held down.
+		// All keys matched their desired states.
 		return true;
 	}
 

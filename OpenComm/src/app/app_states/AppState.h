@@ -14,17 +14,17 @@ namespace app
 		/*
 		* Menu items associated with the app state.
 		*/
-		std::vector<MenuItemGroup> m_MenuItems;
+		std::vector<MenuItemGroup> m_MenuBarItems;
 
 	public:
 
 		/*
-		* Initializes the app state with the corresponding menu-items. 
+		* Initializes the app state with the corresponding menu-items.
 		*/
-		AppState(std::vector<MenuItemGroup> menuItems) : m_MenuItems(menuItems) {}
+		AppState(std::vector<MenuItemGroup> menuItems);
 
 		/*
-		* Is called when the app switches to the app state. 
+		* Is called when the app switches to the app state.
 		* @param[in, optional] usrPtr			State-specific data.
 		*/
 		virtual void OnEnable(void* usrPtr = nullptr) = 0;
@@ -40,7 +40,7 @@ namespace app
 		* @param[in] window			Window that renders the application.
 		* @returns					True if the state should intercept any user input logic for the lower-level states.
 		*/
-		virtual bool HandleInput(float64 dt, core::Window& window) = 0;
+		virtual bool HandleInput(float64 dt, core::Window& window);
 		/*
 		* State application logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
@@ -63,10 +63,7 @@ namespace app
 		/*
 		* Retrieve the menu items for the app state.
 		*/
-		std::vector<MenuItemGroup>& GetMenuItems()
-		{
-			return m_MenuItems;
-		}
+		std::vector<MenuItemGroup> GetMenuBarItems();
 
 	}; // End of class AppState.
 

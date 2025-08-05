@@ -14,26 +14,8 @@ namespace app
 
 	App::App(Window& window, FMOD::System& fmodSystem)
 	{
-		MenuItemGroup group
-		{
-			"\xef\x85\x9b File",
-			{}
-		};
 
-		MenuItem exit
-		{
-			"\xef\x80\x91 Exit",
-			true,
-			[&]() { window.SignalClose(); },
-			core::KeyCombo
-			{
-				{}
-			}
-		};
-
-		group.items.push_back(exit);
-
-		m_AppFSM = std::make_unique<AppFSM>(std::make_unique<DefaultAppState>(std::vector<MenuItemGroup>{ group }, fmodSystem));
+		m_AppFSM = std::make_unique<AppFSM>(std::make_unique<DefaultAppState>(std::vector<MenuItemGroup>{ }, fmodSystem, window));
 	}
 
 	App::~App()
@@ -103,24 +85,20 @@ namespace app
 				// Display the menu bar items for the current AppStates.
 				std::vector<MenuItemGroup> menuItemGroups = m_AppFSM->GetCurrentMenuBarItems();
 
-				for (const MenuItemGroup& group : menuItemGroups)
+				for (MenuItemGroup& group : menuItemGroups)
 				{
 					// Start the menu group.
 					if (ImGui::BeginMenu(group.label.c_str()))
 					{
 						// Add each of the items.
-						for (const MenuItem& item : group.items)
+						for (MenuItem& item : group.items)
 						{
-							// TODO: display shortcut. 
-							if (ImGui::MenuItem(item.label.c_str()))
+							if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str()))
 							{
 								// Invoke the callback function for the menu item.
 								item.onClick();
 							}
-
 						}
-
-
 						ImGui::EndMenu();
 					}
 				}
