@@ -15,6 +15,9 @@ namespace app
 		{
 			for (auto& item : group.items)
 			{
+				// Skip keystrokes without shortcut.
+				if (item.shortcut.keyStrokes.size() == 0) continue;
+
 				if (window.GetInputHandler().MatchesCombo(item.shortcut))
 				{
 					item.onClick();

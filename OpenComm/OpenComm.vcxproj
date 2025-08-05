@@ -113,6 +113,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;_VALIDATION_LAYERS;%(PreprocessorDefinitions);NOMINMAX</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SolutionDir)vendor;$(ProjectDir)src;$(SolutionDir)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -137,6 +138,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);NOMINMAX</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SolutionDir)vendor;$(ProjectDir)src;$(SolutionDir)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -173,11 +175,13 @@
     <ClCompile Include="src\core\profiling\HighResolutionTimer.cpp" />
     <ClCompile Include="src\core\window\Window.cpp" />
     <ClCompile Include="src\OpenComm.cpp" />
+    <ClCompile Include="src\app\media\VideoPlayer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\media\AudioData.h" />
     <ClInclude Include="src\app\media\AudioPlayer.h" />
     <ClInclude Include="src\app\media\MediaPlayer.h" />
+    <ClInclude Include="src\app\media\VideoData.h" />
     <ClInclude Include="src\app\project\Project.h" />
     <ClInclude Include="src\app\app_states\DefaultAppState.h" />
     <ClInclude Include="src\app\app_states\AppFSM.h" />
@@ -201,6 +205,7 @@
     <ClInclude Include="src\core\window\Window.h" />
     <ClInclude Include="src\types.h" />
     <ClInclude Include="src\version.h" />
+    <ClInclude Include="src\app\media\VideoPlayer.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="assets\fonts\fa-solid-900.ttf">

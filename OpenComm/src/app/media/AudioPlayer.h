@@ -13,6 +13,7 @@ namespace app
 		/*
 		* Opens the media player for the media at the given path.
 		* @param[in] path				Path to the media file.
+		* @param[in] fmodSystem			System used for playback of sound.
 		*/
 		AudioPlayer(string path, FMOD::System& fmodSystem);
 
@@ -67,14 +68,14 @@ namespace app
 		std::unique_ptr<FMOD::Channel> m_AudioChannel;
 
 		/*
-		* Implements the logic for loading a media file from disk.
-		*/
-		virtual void Open(string path) override;
-		/*
 		* Frees any of the previously allocated media resources.
 		*/
-		virtual void Close() override;
+		void Close();
 
+		/*
+		* Extracts audio as WAV from media file.
+		*/
+		void DecodeAudio(string path);
 		/*
 		* Creates the fmod sound and channel objects 
 		* for playback of the audio.

@@ -16,11 +16,11 @@ namespace app
 {
 	AudioPlayer::AudioPlayer(string path, FMOD::System& fmodSystem)
 	{
-		Open(path);
+		DecodeAudio(path);
 		CreateSoundAndAudioChannel(fmodSystem);
 
 		// Set paused initially to true.
-		m_Paused = true;
+		Pause();
 	}
 
 	void AudioPlayer::Update(uint64 pst)
@@ -64,7 +64,13 @@ namespace app
 		m_AudioChannel->setVolume(volume);
 	}
 
-	void AudioPlayer::Open(string path)
+
+	void AudioPlayer::Close()
+	{
+		m_Sound->release();
+	}
+
+	void AudioPlayer::DecodeAudio(string path)
 	{
 		AVFormatContext* fmtCtx = nullptr;
 		avformat_open_input(&fmtCtx, path.c_str(), nullptr, nullptr);
@@ -168,10 +174,10 @@ namespace app
 				continue;
 			}
 
-			int response = avcodec_send_packet(avCodecContext, avPacket);
+			int32 response = avcodec_send_packet(avCodecContext, avPacket);
 			if (response < 0)
 			{
-				char msg[64]; av_make_error_string(msg, sizeof(msg), response);
+				int8 msg[64]; av_make_error_string((char*)msg, sizeof(msg), response);
 				av_packet_unref(avPacket);
 				av_packet_free(&avPacket);
 				avcodec_free_context(&avCodecContext);
@@ -187,9 +193,9 @@ namespace app
 				// Check if we should break (end of file).
 				if (response == AVERROR(EAGAIN) || response == AVERROR_EOF)
 				{
-					av_frame_unref(avFrame);
 					break;
 				}
+
 				// Error which is not end of file.
 				if (response < 0)
 				{
@@ -202,40 +208,51 @@ namespace app
 					return;
 				}
 
-				// Resample the audio frame to the desired format
-				int maxDstSamples = av_rescale_rnd(avFrame->nb_samples, avCodecContext->sample_rate, avCodecContext->sample_rate, AV_ROUND_UP);
-				int dstBufSize = av_samples_get_buffer_size(NULL, avCodecContext->ch_layout.nb_channels, maxDstSamples, AV_SAMPLE_FMT_S16, 0);
+				int32 maxDstSamples = av_rescale_rnd(avFrame->nb_samples,
+					avCodecContext->sample_rate,
+					avCodecContext->sample_rate,
+					AV_ROUND_UP);
 
-				uint8_t* dstBuffer = new uint8_t[dstBufSize];
-				int numDstSamples = swr_convert(avResampler, &dstBuffer, maxDstSamples, (const uint8_t**)avFrame->data, avFrame->nb_samples);
+				uint8* dstData[AV_NUM_DATA_POINTERS] = { nullptr };
 
-				if (numDstSamples < 0) {
-
-					av_freep(&dstBuffer);
-
-					av_packet_unref(avPacket);
-					av_packet_free(&avPacket);
-
-					av_frame_unref(avFrame);
-					av_frame_free(&avFrame);
-
-					avcodec_free_context(&avCodecContext);
-					swr_free(&avResampler);
-
-					ERROR("Error while resampling audio frame.\n");
+				int32 ret = av_samples_alloc(dstData, NULL, 2, maxDstSamples, AV_SAMPLE_FMT_S16, 0);
+				if (ret < 0) 
+				{
+					ERROR("av_samples_alloc failed");
 					return;
 				}
 
-				// Store the resampled audio data in memory (WAV format)
-				samples.insert(samples.end(), (short*)dstBuffer, (short*)dstBuffer + dstBufSize / 2);
+				// Now do the resampling
+				int32 numDstSamples = swr_convert(avResampler, dstData, maxDstSamples, (const uint8**)avFrame->data, avFrame->nb_samples);
 
-				delete[] dstBuffer;
-				av_frame_unref(avFrame);
+				if (numDstSamples < 0) 
+				{
+					av_freep(&dstData[0]);
+					ERROR("swr_convert failed");
+					return;
+				}
+
+				// Calculate the actual size in bytes of the resampled audio
+				int32 bufferSize = av_samples_get_buffer_size(NULL, 2, numDstSamples, AV_SAMPLE_FMT_S16, 0);
+
+				// Use the buffer safely (e.g., store in your output vector)
+				samples.insert(samples.end(), (int16*)dstData[0], (int16*)(dstData[0]) + bufferSize / 2);
+
+				// Free correctly — ONLY the first pointer!
+				av_freep(&dstData[0]);
+
 			}
 
 			av_frame_unref(avFrame);
 			av_packet_unref(avPacket);
 		}
+
+		// Store audio data.
+		m_AudioData.nbChannels = 2;
+		m_AudioData.sampleRate = avCodecContext->sample_rate;
+
+		m_AudioData.samples.resize(samples.size());
+		memcpy(m_AudioData.samples.data(), samples.data(), samples.size() * sizeof(int16));
 
 		// Free any allocated memory.
 		av_frame_unref(avFrame);
@@ -244,17 +261,6 @@ namespace app
 		av_packet_free(&avPacket);
 		avcodec_free_context(&avCodecContext);
 
-		// Store audio data.
-		m_AudioData.nbChannels = codecParams->ch_layout.nb_channels;
-		m_AudioData.sampleRate = codecParams->sample_rate;
-
-		m_AudioData.samples.resize(samples.size());
-		memcpy(m_AudioData.samples.data(), samples.data(), samples.size() * sizeof(int16));
-	}
-
-	void AudioPlayer::Close()
-	{
-		m_Sound->release();
 	}
 
 	void AudioPlayer::CreateSoundAndAudioChannel(FMOD::System& fmodSystem)

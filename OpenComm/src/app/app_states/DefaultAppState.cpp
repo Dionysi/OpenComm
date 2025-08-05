@@ -21,14 +21,12 @@ namespace app
 			core::KeyCombo
 			{
 				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::W,
-						core::KeyState::Pressed
-					}
+					core::Key::LeftControl,
+					core::KeyState::Down
+				},
+				{
+					core::Key::W,
+					core::KeyState::Pressed
 				}
 			}
 		};
@@ -41,14 +39,12 @@ namespace app
 			core::KeyCombo
 			{
 				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::N,
-						core::KeyState::Pressed
-					}
+					core::Key::LeftControl,
+					core::KeyState::Down
+				},
+				{
+					core::Key::N,
+					core::KeyState::Pressed
 				}
 			}
 		};
@@ -59,18 +55,18 @@ namespace app
 		// Add the items to the menu bar.
 		m_MenuBarItems.push_back(fileGroup);
 
-		// Load audio track for testing.
-		m_AudioPlayer = std::make_unique<AudioPlayer>("C:\\Users\\Dionysis\\Desktop\\Sisters.mp3", fmodSystem);
+		m_MediaPlayer = std::make_unique<VideoPlayer>(string("C:\\Users\\Dionysis\\Desktop\\SampleVideo_1280x720_1mb.mp4"), fmodSystem);
+		//m_MediaPlayer = std::make_unique<AudioPlayer>(string("C:\\Users\\Dionysis\\Desktop\\Marah 20-03-2020 15.03.mp4"), fmodSystem);
 	}
 
 	void DefaultAppState::OnEnable(void* usrPtr)
 	{
-		m_AudioPlayer->Play();
+		m_MediaPlayer->Play();
 	}
 
 	void DefaultAppState::OnDisable(void* usrPtr)
 	{
-		m_AudioPlayer->Pause();
+		m_MediaPlayer->Pause();
 	}
 
 	bool DefaultAppState::HandleInput(float64 dt, core::Window& window)
@@ -79,17 +75,6 @@ namespace app
 		// Call base input for handling menu item shortcuts.
 		AppState::HandleInput(dt, window);
 
-		core::InputHandler& input = window.GetInputHandler();
-
-		if (input.KeyPressed(core::Key::M))
-		{
-			m_AudioPlayer->GetMuted() ? m_AudioPlayer->UnMute() : m_AudioPlayer->Mute();
-		}
-
-		if (input.KeyPressed(core::Key::Space))
-		{
-			m_AudioPlayer->GetPaused() ? m_AudioPlayer->Play() : m_AudioPlayer->Pause();
-		}
 
 		return false;
 	}

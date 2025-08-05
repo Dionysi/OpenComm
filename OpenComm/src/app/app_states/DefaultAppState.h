@@ -1,14 +1,15 @@
 #pragma once
 #include "AppState.h"
-#include "app/media/AudioPlayer.h"
+#include <fmod/fmod.hpp>
+#include "app/media/VideoPlayer.h"
 
 namespace app
 {
 	class DefaultAppState : public AppState
 	{
-	private:
 
-		std::unique_ptr<MediaPlayer> m_AudioPlayer;
+	private:
+		std::unique_ptr<MediaPlayer> m_MediaPlayer;
 
 	public:
 

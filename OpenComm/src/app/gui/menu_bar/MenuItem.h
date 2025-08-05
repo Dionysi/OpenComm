@@ -29,11 +29,12 @@ namespace app
 		std::function<void()> onClick;
 		/*
 		* Optional a key-combination used to trigger the callback function.
+		* TODO, Optional: Change to std::optional<core::KeyCombo> to check for
+		* shortcut set, rather than checking for more than 0 keystrokes.
 		*/
 		core::KeyCombo shortcut;
 
 	private:
-
 		/*
 		* Converts a key to string.
 		* TODO: add to utility function later.
@@ -160,14 +161,14 @@ namespace app
 			case core::Key::KPEqual:       return "Num =";
 
 				// Modifiers
-			case core::Key::LeftShift:     return "Left Shift";
-			case core::Key::LeftControl:   return "Left Ctrl";
-			case core::Key::LeftAlt:       return "Left Alt";
-			case core::Key::LeftSuper:     return "Left Super";
-			case core::Key::RightShift:    return "Right Shift";
-			case core::Key::RightControl:  return "Right Ctrl";
-			case core::Key::RightAlt:      return "Right Alt";
-			case core::Key::Rightsuper:    return "Right Super";
+			case core::Key::LeftShift:     return "LShft";
+			case core::Key::LeftControl:   return "LCtrl";
+			case core::Key::LeftAlt:       return "LAlt";
+			case core::Key::LeftSuper:     return "LSuper";
+			case core::Key::RightShift:    return "RShift";
+			case core::Key::RightControl:  return "RCtrl";
+			case core::Key::RightAlt:      return "RAlt";
+			case core::Key::Rightsuper:    return "RSuper";
 			case core::Key::KeyMenu:       return "Menu";
 
 				// Extended
@@ -179,20 +180,19 @@ namespace app
 		}
 
 	public:
-
 		/*
 		* Convert the shortcut to their respective string.
 		*/
 		const string ShortcutToString()
 		{
 			// No shortcut, empty string.
-			if (shortcut.keyStrokes.size() == 0) return string();
+			if (shortcut.keyStrokes.size() == 0) return string("");
 
 			string shortcutString = KeyToString(shortcut.keyStrokes[0].key);
 
 			for (uint64 i = 1; i < shortcut.keyStrokes.size(); i++)
 			{
-				shortcutString += " + " + KeyToString(shortcut.keyStrokes[i].key);
+				shortcutString += "+" + KeyToString(shortcut.keyStrokes[i].key);
 			}
 
 			return shortcutString;

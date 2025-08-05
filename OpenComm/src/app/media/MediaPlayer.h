@@ -79,15 +79,6 @@ namespace app
 		*/
 		float32 m_Volume = 1.0f;
 
-		/*
-		* Implements the logic for loading a media file from disk.
-		*/
-		virtual void Open(string path) = 0;
-		/*
-		* Frees any of the previously allocated media resources.
-		*/
-		virtual void Close() = 0;
-
 	};
 
 }; // End of namespace app.
