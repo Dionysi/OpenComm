@@ -11,6 +11,11 @@ namespace app
 	private:
 		std::unique_ptr<MediaPlayer> m_MediaPlayer;
 
+		/*
+		* Floating point presentation time.
+		*/
+		float64 m_fPresentationTime = 0;
+
 	public:
 
 		/*

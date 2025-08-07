@@ -29,8 +29,8 @@ typedef std::string string;
 */
 struct Rational
 {
-	int num;
-	int den;
+	int32 num;
+	int32 den;
 };
 
 static Rational operator+(const Rational& a, const Rational& b)
@@ -145,7 +145,6 @@ static Rational operator/(const Rational& a, const int& i)
 		a.den * i
 	};
 };
-
 
 static Rational operator+(const int& i, const Rational& b)
 {

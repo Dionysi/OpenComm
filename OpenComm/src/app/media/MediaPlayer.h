@@ -14,15 +14,15 @@ namespace app
 
 		/*
 		* Update the mediaplayer.
-		* @param[in] pst				Current presentation time in milliseconds.
+		* @param[in] pts				Current presentation time in milliseconds.
 		*/
-		virtual void Update(uint64 pst) = 0;
+		virtual void Update(uint64 pts) = 0;
 
 		/*
 		* Seek in the media file.
-		* @param[in] pst				Presentation time of the desired frame in milliseconds.
+		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
-		virtual void Seek(uint64 pst) = 0;
+		virtual bool Seek(uint64 pts) = 0;
 
 		/*
 		* Set the media to playing.

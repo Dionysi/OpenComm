@@ -23,16 +23,18 @@ namespace app
 		Pause();
 	}
 
-	void AudioPlayer::Update(uint64 pst)
+	void AudioPlayer::Update(uint64 pts)
 	{
 		// Do nothing for audio players. 
 		// They are updated automatically via the FMOD audio player.
 	}
 
-	void AudioPlayer::Seek(uint64 pst)
+	bool AudioPlayer::Seek(uint64 pts)
 	{
 		// Set position for audio.
-		m_AudioChannel->setPosition(pst, FMOD_TIMEUNIT_MS);
+		m_AudioChannel->setPosition(pts, FMOD_TIMEUNIT_MS);
+
+		return true;
 	}
 
 	void AudioPlayer::Play()
@@ -148,6 +150,8 @@ namespace app
 		av_opt_set_int(avResampler, "out_sample_rate", avCodecContext->sample_rate, 0);
 		av_opt_set_sample_fmt(avResampler, "out_sample_fmt", AV_SAMPLE_FMT_S16, 0); // Resample to signed 16-bit values.
 
+		const int32 nbChannels = 2; // We always resample to stereo.
+
 		// Initialize the resampler.
 		int32 errorCode = swr_init(avResampler);
 		if (errorCode < 0)
@@ -215,7 +219,7 @@ namespace app
 
 				uint8* dstData[AV_NUM_DATA_POINTERS] = { nullptr };
 
-				int32 ret = av_samples_alloc(dstData, NULL, 2, maxDstSamples, AV_SAMPLE_FMT_S16, 0);
+				int32 ret = av_samples_alloc(dstData, NULL, nbChannels, maxDstSamples, AV_SAMPLE_FMT_S16, 0);
 				if (ret < 0) 
 				{
 					ERROR("av_samples_alloc failed");
@@ -233,7 +237,7 @@ namespace app
 				}
 
 				// Calculate the actual size in bytes of the resampled audio
-				int32 bufferSize = av_samples_get_buffer_size(NULL, 2, numDstSamples, AV_SAMPLE_FMT_S16, 0);
+				int32 bufferSize = av_samples_get_buffer_size(NULL, nbChannels, numDstSamples, AV_SAMPLE_FMT_S16, 0);
 
 				// Use the buffer safely (e.g., store in your output vector)
 				samples.insert(samples.end(), (int16*)dstData[0], (int16*)(dstData[0]) + bufferSize / 2);
@@ -248,7 +252,7 @@ namespace app
 		}
 
 		// Store audio data.
-		m_AudioData.nbChannels = 2;
+		m_AudioData.nbChannels = nbChannels;
 		m_AudioData.sampleRate = avCodecContext->sample_rate;
 
 		m_AudioData.samples.resize(samples.size());

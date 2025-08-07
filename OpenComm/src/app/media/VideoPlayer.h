@@ -1,6 +1,7 @@
 #pragma once
 #include "AudioPlayer.h"
-#include "VideoData.h"
+#include "VideoFrameData.h"
+#include "FrameDecodingData.h"
 #include <fmod/fmod.hpp>
 
 namespace app
@@ -20,15 +21,15 @@ namespace app
 
 		/*
 		* Update the mediaplayer.
-		* @param[in] pst				Current presentation time in milliseconds.
+		* @param[in] pts				Current presentation time in milliseconds.
 		*/
-		virtual void Update(uint64 pst) override;
+		virtual void Update(uint64 pts) override;
 
 		/*
 		* Seek in the media file.
-		* @param[in] pst				Presentation time of the desired frame in milliseconds.
+		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
-		virtual void Seek(uint64 pst) override;
+		virtual bool Seek(uint64 pts) override;
 
 		/*
 		* Set the media to playing.
@@ -44,7 +45,17 @@ namespace app
 		/*
 		* Maintains the data for video playback.
 		*/
-		VideoData m_VideoData;
+		FrameDecodingData m_FrameDecodingData;
+		/*
+		* Maintains the data for displaying a video frame.
+		*/
+		VideoFrameData m_VideoFrameData;
+
+		/*
+		* Current frame presentation time in ms.
+		*/
+		uint64 m_CurrentFramePresentationTime = 0;
+		
 
 		/*
 		* Implements the logic for loading a media file from disk.
@@ -54,6 +65,19 @@ namespace app
 		* Frees any of the previously allocated media resources.
 		*/
 		void Close();
+
+		/*
+		* Extract the next frame from the video file. 
+		* @param[out] pts				Presentation time that belongs to the next frame. 
+		* @returns						True if the next frame should have been decoded according 
+		*								to the presentation time AND if decoding was successful. 
+		*/
+		bool ExtractFrame(uint64& pts);
+		/*
+		* Decodes the pixels in RGBA format for the previously extracted frame.
+		* @returns				True if pixels were successfully extracted.
+		*/
+		bool DecodePixels();
 
 	}; // End of class VideoPlayer.
 

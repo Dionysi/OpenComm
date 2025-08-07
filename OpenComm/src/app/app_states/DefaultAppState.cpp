@@ -56,7 +56,6 @@ namespace app
 		m_MenuBarItems.push_back(fileGroup);
 
 		m_MediaPlayer = std::make_unique<VideoPlayer>(string("C:\\Users\\Dionysis\\Desktop\\SampleVideo_1280x720_1mb.mp4"), fmodSystem);
-		//m_MediaPlayer = std::make_unique<AudioPlayer>(string("C:\\Users\\Dionysis\\Desktop\\Marah 20-03-2020 15.03.mp4"), fmodSystem);
 	}
 
 	void DefaultAppState::OnEnable(void* usrPtr)
@@ -76,17 +75,41 @@ namespace app
 		AppState::HandleInput(dt, window);
 
 
+		core::InputHandler& input = window.GetInputHandler();
+
+		if (input.KeyPressed(core::Key::Space))
+		{
+			m_MediaPlayer->GetPaused() ? m_MediaPlayer->Play() : m_MediaPlayer->Pause();
+		}
+
+		if (input.KeyPressed(core::Key::M))
+		{
+			m_MediaPlayer->GetMuted() ? m_MediaPlayer->UnMute() : m_MediaPlayer->Mute();
+		}
+
+		if (input.KeyPressed(core::Key::R))
+		{
+			// Seek back to the beginning of the video.
+			if (m_MediaPlayer->Seek(0))
+			{
+				m_fPresentationTime = 0.0;
+			}
+		}
+
+
 		return false;
 	}
 
 	void DefaultAppState::Tick(float64 dt, core::Window& window)
 	{
-
+		// Increment the presentation time (convert to ms).
+		m_fPresentationTime += dt * 1000.0;
 	}
 
 	void DefaultAppState::Draw(float64 dt, core::Window& window)
 	{
-
+		// Update the media players.
+		m_MediaPlayer->Update((int64)m_fPresentationTime);
 	}
 
 	void DefaultAppState::Gui(float64 dt, core::Window& window)

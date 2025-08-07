@@ -7,6 +7,7 @@ extern "C" {
 #include <libavcodec/avcodec.h>			// avcodec_send_packet, avcodec_receive_frame
 #include <libswresample/swresample.h>	// swr_alloc_set_opts, swr_convert
 #include <libavutil/opt.h>				// av_opt_set
+#include <core/debug/Log.h>
 }
 
 namespace app
@@ -17,14 +18,90 @@ namespace app
 		DecodeVideo(path);
 	}
 
-	void VideoPlayer::Update(uint64 pst)
+	void VideoPlayer::Update(uint64 pts)
 	{
-		AudioPlayer::Update(pst);
+
+		core::Debug::Log("Pts: %llu\nCurrent pts: %llu", pts, m_CurrentFramePresentationTime);
+
+		AudioPlayer::Update(pts);
+
+		// Do not update the next frame if the current frame is currently still ahead of the next frame.
+		if (m_CurrentFramePresentationTime > pts) return;
+
+		uint64 nextFramePst;
+		// Try decode the next frame from the	 video. 
+		if (!ExtractFrame(nextFramePst))
+		{
+			core::Debug::Log("Failed to extract the next video frame: %llu", m_CurrentFramePresentationTime);
+
+			// Dereference the last AVFRame to prevent memory leaks.
+			av_frame_unref(m_FrameDecodingData.avFrame);
+
+			return;
+		}
+
+		// Decode the pixels for the new frame.
+		if (!DecodePixels())
+		{
+			core::Debug::Log("Failed to decode pixels for the previously extracted frame: %llu", m_CurrentFramePresentationTime);
+
+			// Dereference the last AVFRame to prevent memory leaks.
+			av_frame_unref(m_FrameDecodingData.avFrame);
+
+			return;
+		}
+
+		// Update the current frame presentation time.
+		m_CurrentFramePresentationTime =
+			(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
+			(m_FrameDecodingData.avTimeBase.den);
+
+		// Dereference the last AVFRame to prevent memory leaks.
+		av_frame_unref(m_FrameDecodingData.avFrame);
 	}
 
-	void VideoPlayer::Seek(uint64 pst)
+	bool VideoPlayer::Seek(uint64 pts)
 	{
-		AudioPlayer::Seek(pst);
+		// Convert the timestamp to time_base pst. 
+		int64_t tb = (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
+
+		// Find the closest keyframe to the desired frame.
+		if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
+		{
+			core::Debug::Log("Failed to seek frame at time %llu", pts);
+		}
+		avcodec_flush_buffers(m_FrameDecodingData.avCodecContext);
+
+		// Skip from the keyframe to the actual frame.
+		int64 fts;
+
+		while (1)
+		{
+			uint64 nextPts = 0;
+
+			// Try extract the next frame.
+			if (!ExtractFrame(nextPts)) break;
+
+			// Compute next frame presentation time and convert to ms.
+			fts = (1000 * m_FrameDecodingData.avFrame->best_effort_timestamp * m_FrameDecodingData.avTimeBase.num) / m_FrameDecodingData.avTimeBase.den;
+
+			// Break if we found the correct frame.
+			if (fts >= pts) break;
+
+			// Dereference the frame to prevent memory leaks.
+			av_frame_unref(m_FrameDecodingData.avFrame);
+		}
+
+		if (!DecodePixels())
+		{
+			av_frame_unref(m_FrameDecodingData.avFrame);
+			return false;
+		}
+
+		av_frame_unref(m_FrameDecodingData.avFrame);
+
+		// Seek audio.
+		AudioPlayer::Seek(pts);
 	}
 
 	void VideoPlayer::Play()
@@ -40,17 +117,17 @@ namespace app
 	void VideoPlayer::DecodeVideo(string path)
 	{
 		// Try to open the video file.
-		AVFormatContext* avFmtCtx = avformat_alloc_context();
+		AVFormatContext* avFormatContext = avformat_alloc_context();
 
-		if (!avFmtCtx)
+		if (!avFormatContext)
 		{
 			ERROR("Failed to allocate resources for AVFormatContext");
 			return;
 		}
-		
-		if (avformat_open_input(&avFmtCtx, path.c_str(), NULL, NULL))
+
+		if (avformat_open_input(&avFormatContext, path.c_str(), NULL, NULL))
 		{
-			avformat_free_context(avFmtCtx);
+			avformat_free_context(avFormatContext);
 			ERROR("Could not open file: %s", path.c_str());
 			return;
 		}
@@ -60,9 +137,9 @@ namespace app
 		AVCodecParameters* avCodecParams = nullptr;
 		const AVCodec* avCodec = nullptr;
 
-		for (int32 i = 0; i < avFmtCtx->nb_streams; i++)
+		for (int32 i = 0; i < avFormatContext->nb_streams; i++)
 		{
-			AVStream* stream = avFmtCtx->streams[i];
+			AVStream* stream = avFormatContext->streams[i];
 
 			avCodecParams = stream->codecpar;
 			avCodec = avcodec_find_decoder(avCodecParams->codec_id);
@@ -74,16 +151,26 @@ namespace app
 			// Video stream found.
 			if (avCodecParams->codec_type == AVMediaType::AVMEDIA_TYPE_VIDEO)
 			{
+				// Save meta data for video playback.
+				m_VideoFrameData.duration = (float)(stream->duration * stream->time_base.num) / (float)stream->time_base.den;
+				m_VideoFrameData.nbFrames = stream->nb_frames;
+				m_VideoFrameData.frameRate = { stream->avg_frame_rate.num, stream->avg_frame_rate.den };
+
+				// Save time base used for seeking in the video
+				// (used for conversion of time in ms to video
+				// time base). 
+				m_FrameDecodingData.avTimeBase = stream->time_base;
+
 				streamIndex = i;
 				break;
 			}
 		}
-		
+
 		// No video stream found. 
 		if (streamIndex < 0)
 		{
-			avformat_close_input(&avFmtCtx);
-			avformat_free_context(avFmtCtx);
+			avformat_close_input(&avFormatContext);
+			avformat_free_context(avFormatContext);
 			ERROR("File does not contain a valid video stream: %s", path.c_str());
 			return;
 		}
@@ -93,8 +180,8 @@ namespace app
 
 		if (!avCodecContext)
 		{
-			avformat_close_input(&avFmtCtx);
-			avformat_free_context(avFmtCtx);
+			avformat_close_input(&avFormatContext);
+			avformat_free_context(avFormatContext);
 			ERROR("Failed to allocate AVCodecContext.");
 			return;
 		}
@@ -102,8 +189,8 @@ namespace app
 		if (avcodec_parameters_to_context(avCodecContext, avCodecParams))
 		{
 			avcodec_free_context(&avCodecContext);
-			avformat_close_input(&avFmtCtx);
-			avformat_free_context(avFmtCtx);
+			avformat_close_input(&avFormatContext);
+			avformat_free_context(avFormatContext);
 			ERROR("Failed to extract parameters from AVCodecContext.");
 			return;
 		}
@@ -111,45 +198,139 @@ namespace app
 		if (avcodec_open2(avCodecContext, avCodec, NULL) < 0)
 		{
 			avcodec_free_context(&avCodecContext);
-			avformat_close_input(&avFmtCtx);
-			avformat_free_context(avFmtCtx);
+			avformat_close_input(&avFormatContext);
+			avformat_free_context(avFormatContext);
 			ERROR("Could not open AVCodec.");
 			return;
 		}
 
 
 		// Allocate memory for the packet and for the frame.
-		AVPacket* packet = av_packet_alloc();
-		if (!packet)
+		AVPacket* avPacket = av_packet_alloc();
+		if (!avPacket)
 		{
 			avcodec_free_context(&avCodecContext);
-			avformat_close_input(&avFmtCtx);
-			avformat_free_context(avFmtCtx);
+			avformat_close_input(&avFormatContext);
+			avformat_free_context(avFormatContext);
 			ERROR("Failed to allocate memory for AVPacket.");
 			return;
 		}
 
-		AVFrame* frame = av_frame_alloc();
-		if (!frame)
+		AVFrame* avFrame = av_frame_alloc();
+		if (!avFrame)
 		{
-			av_packet_unref(packet);
+			av_packet_unref(avPacket);
 			avcodec_free_context(&avCodecContext);
-			avformat_close_input(&avFmtCtx);
-			avformat_free_context(avFmtCtx);
+			avformat_close_input(&avFormatContext);
+			avformat_free_context(avFormatContext);
 			ERROR("Failed to allocate memory for AVFrame.");
 			return;
 		}
 
 		// Retrieve stream information.
-		avformat_find_stream_info(avFmtCtx, NULL);
+		avformat_find_stream_info(avFormatContext, NULL);
 
-		// TODO: Set parameters for video data.
+		// Set parameters for decoding state.
+		m_FrameDecodingData.streamIndex = streamIndex;
+		m_FrameDecodingData.avCodecContext = avCodecContext;
+		m_FrameDecodingData.avFormatContext = avFormatContext;
+		m_FrameDecodingData.avFrame = avFrame;
+		m_FrameDecodingData.avPacket = avPacket;
 
+		// Set parameters for video display data.
+		m_VideoFrameData.frameWidth = avCodecParams->width;
+		m_VideoFrameData.frameHeight = avCodecParams->height;
+		m_VideoFrameData.pixels.resize(avCodecParams->width * avCodecParams->height);
 	}
 
 	void VideoPlayer::Close()
 	{
 		AudioPlayer::Close();
+	}
+
+	bool VideoPlayer::ExtractFrame(uint64& pts)
+	{
+		// Indicates if we were able to extract the next frame.
+		bool success = false;
+
+		while (!av_read_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.avPacket))
+		{
+			// Ignore packets from other streams.
+			if (m_FrameDecodingData.avPacket->stream_index != m_FrameDecodingData.streamIndex)
+			{
+				// Dereference the packet to prevent memory leaks.
+				av_packet_unref(m_FrameDecodingData.avPacket);
+				continue;
+			}
+
+			int32 response = avcodec_send_packet(m_FrameDecodingData.avCodecContext, m_FrameDecodingData.avPacket);
+			if (response < 0)
+			{
+				int8 msg[64]; av_make_error_string((char*)msg, sizeof(msg), response);
+				av_packet_unref(m_FrameDecodingData.avPacket);
+				core::Debug::Log("Could not decode packet: %s", msg);
+				return false;
+			}
+
+			// Fetch decoded frame.
+			response = avcodec_receive_frame(m_FrameDecodingData.avCodecContext, m_FrameDecodingData.avFrame);
+			if (response == AVERROR(EAGAIN) || response == AVERROR_EOF)
+			{
+				av_packet_unref(m_FrameDecodingData.avPacket);
+				continue;
+			}
+			if (response < 0)
+			{
+				int8 msg[64]; av_make_error_string((char*)msg, sizeof(msg), response);
+				av_packet_unref(m_FrameDecodingData.avPacket);
+				core::Debug::Log("Could not receive frame: %s", msg);
+				return false;
+			}
+
+			// Dereference packet such that its resources are "free" to use.
+			av_packet_unref(m_FrameDecodingData.avPacket);
+			success = true;
+			break;
+		}
+
+		// Unable to extract the next frame.
+		if (!success) return false;
+
+		// Set the presentation timestamp.
+		pts = m_FrameDecodingData.avFrame->best_effort_timestamp;
+
+		return true;
+	}
+
+	bool VideoPlayer::DecodePixels()
+	{
+		// Construct the sws context if it does not yet exist.
+		if (!m_FrameDecodingData.swsContext)
+		{
+			// Setup the video scaler to decode into raw video RGBA data.
+			m_FrameDecodingData.swsContext = sws_getContext(
+				// m_VideoData frame parameters.
+				m_FrameDecodingData.avFrame->width, m_FrameDecodingData.avFrame->height, (AVPixelFormat)m_FrameDecodingData.avFrame->format,
+				// Destination frame parameters.
+				m_FrameDecodingData.avFrame->width, m_FrameDecodingData.avFrame->height, AV_PIX_FMT_RGBA,
+				// Filter values.
+				SWS_FAST_BILINEAR, NULL, NULL, NULL
+			);
+
+			if (!m_FrameDecodingData.swsContext)
+			{
+				core::Debug::Log("Failed to create SWS context for color space conversion");
+				return false;
+			}
+		}
+
+
+		// Extract pixels from frame.
+		uint8* dstBufers[4] = { (uint8*)m_VideoFrameData.pixels.data() , nullptr, nullptr, nullptr };
+		int32 dstLineSize[4] = { m_VideoFrameData.frameWidth * 4, 0, 0, 0 };
+		int32 outHSlice = sws_scale(m_FrameDecodingData.swsContext, m_FrameDecodingData.avFrame->data, m_FrameDecodingData.avFrame->linesize, 0, m_FrameDecodingData.avFrame->height, dstBufers, dstLineSize);
+
+		return true;
 	}
 
 }; // End of namespace app.

@@ -155,7 +155,10 @@
     <ClInclude Include="src\app\media\VideoPlayer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\media\VideoData.h">
+    <ClInclude Include="src\app\media\FrameDecodingData.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\media\VideoFrameData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
