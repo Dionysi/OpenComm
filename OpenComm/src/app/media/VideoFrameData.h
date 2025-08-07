@@ -4,6 +4,7 @@
 
 namespace app
 {
+
 	/*
 	* Maintains the data for displaying a video frame.
 	*/
@@ -23,7 +24,11 @@ namespace app
 		* Stores the pixel data in 32-bit RGBA format
 		* (8 bits per channel).
 		*/
-		std::vector<uint32> pixels;
+		std::vector<uint32> pixelsRGBA;
+		/*
+		* Handle to the OpenGL texture used for rendering the pixels to screen.
+		*/
+		uint32 textureHandle; 
 
 		/*
 		* Total frames in the video.
@@ -37,7 +42,6 @@ namespace app
 		* Video frame rate.
 		*/
 		Rational frameRate;
-
 
 	}; // End of struct VideoFrameData.
 

@@ -10,19 +10,24 @@ extern "C" {
 #include <core/debug/Log.h>
 }
 
+#include <glew/glew.h>
+
 namespace app
 {
 	VideoPlayer::VideoPlayer(string path, FMOD::System& fmodSystem)
 		: AudioPlayer(path, fmodSystem)
 	{
 		DecodeVideo(path);
+
+		// Create the Render Texture.
+		CreateRenderTexture();
+
+		// Retrieve the first frame.
+		Update(0);
 	}
 
 	void VideoPlayer::Update(uint64 pts)
 	{
-
-		core::Debug::Log("Pts: %llu\nCurrent pts: %llu", pts, m_CurrentFramePresentationTime);
-
 		AudioPlayer::Update(pts);
 
 		// Do not update the next frame if the current frame is currently still ahead of the next frame.
@@ -51,6 +56,9 @@ namespace app
 			return;
 		}
 
+		// Upload the pixel data to the texture for rendering.
+		UploadFrameToTexture();
+
 		// Update the current frame presentation time.
 		m_CurrentFramePresentationTime =
 			(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
@@ -74,13 +82,13 @@ namespace app
 
 		// Skip from the keyframe to the actual frame.
 		int64 fts;
+		uint64 nextFramePst = 0;
 
 		while (1)
 		{
-			uint64 nextPts = 0;
 
 			// Try extract the next frame.
-			if (!ExtractFrame(nextPts)) break;
+			if (!ExtractFrame(nextFramePst)) break;
 
 			// Compute next frame presentation time and convert to ms.
 			fts = (1000 * m_FrameDecodingData.avFrame->best_effort_timestamp * m_FrameDecodingData.avTimeBase.num) / m_FrameDecodingData.avTimeBase.den;
@@ -98,6 +106,14 @@ namespace app
 			return false;
 		}
 
+		// Upload the pixel data to the texture for rendering.
+		UploadFrameToTexture();
+
+		// Update the current frame presentation time.
+		m_CurrentFramePresentationTime =
+			(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
+			(m_FrameDecodingData.avTimeBase.den);
+
 		av_frame_unref(m_FrameDecodingData.avFrame);
 
 		// Seek audio.
@@ -112,6 +128,11 @@ namespace app
 	void VideoPlayer::Pause()
 	{
 		AudioPlayer::Pause();
+	}
+
+	const VideoFrameData& VideoPlayer::GetVideoFrameData()
+	{
+		return m_VideoFrameData;
 	}
 
 	void VideoPlayer::DecodeVideo(string path)
@@ -240,7 +261,7 @@ namespace app
 		// Set parameters for video display data.
 		m_VideoFrameData.frameWidth = avCodecParams->width;
 		m_VideoFrameData.frameHeight = avCodecParams->height;
-		m_VideoFrameData.pixels.resize(avCodecParams->width * avCodecParams->height);
+		m_VideoFrameData.pixelsRGBA.resize(avCodecParams->width * avCodecParams->height);
 	}
 
 	void VideoPlayer::Close()
@@ -326,11 +347,34 @@ namespace app
 
 
 		// Extract pixels from frame.
-		uint8* dstBufers[4] = { (uint8*)m_VideoFrameData.pixels.data() , nullptr, nullptr, nullptr };
+		uint8* dstBufers[4] = { (uint8*)m_VideoFrameData.pixelsRGBA.data() , nullptr, nullptr, nullptr };
 		int32 dstLineSize[4] = { m_VideoFrameData.frameWidth * 4, 0, 0, 0 };
 		int32 outHSlice = sws_scale(m_FrameDecodingData.swsContext, m_FrameDecodingData.avFrame->data, m_FrameDecodingData.avFrame->linesize, 0, m_FrameDecodingData.avFrame->height, dstBufers, dstLineSize);
 
 		return true;
+	}
+
+	void VideoPlayer::CreateRenderTexture()
+	{
+		glGenTextures(1, &m_VideoFrameData.textureHandle);
+		glBindTexture(GL_TEXTURE_2D, m_VideoFrameData.textureHandle);
+
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_VideoFrameData.frameWidth, m_VideoFrameData.frameHeight, 0,
+			GL_RGBA, GL_UNSIGNED_BYTE, nullptr); // no data yet
+
+		glBindTexture(GL_TEXTURE_2D, 0);
+	}
+
+	void VideoPlayer::UploadFrameToTexture()
+	{
+		glBindTexture(GL_TEXTURE_2D, m_VideoFrameData.textureHandle);
+		glTexSubImage2D(GL_TEXTURE_2D, 0,
+			0, 0, m_VideoFrameData.frameWidth, m_VideoFrameData.frameHeight,
+			GL_RGBA, GL_UNSIGNED_BYTE, m_VideoFrameData.pixelsRGBA.data());
+		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
 }; // End of namespace app.

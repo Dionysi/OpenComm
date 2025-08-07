@@ -2,6 +2,8 @@
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
 #include <core/debug/Log.h>
 
+#include "app/gui/videoplayer/VideoPlayerFrameGui.h"
+
 namespace app
 {
 	DefaultAppState::DefaultAppState(std::vector<MenuItemGroup> menuItems, FMOD::System& fmodSystem, core::Window& window)
@@ -114,6 +116,42 @@ namespace app
 
 	void DefaultAppState::Gui(float64 dt, core::Window& window)
 	{
+		static bool once = true;
+		// Create the video player main docking window.
+		if (ImGuiEx::CreateVideoDockWindow(3, once))
+		{
+			const VideoFrameData& frame = ((VideoPlayer*)m_MediaPlayer.get())->GetVideoFrameData();
+
+			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
+			{
+				// Optional, render additional video information to the docked window.
+			}
+
+			ImGuiEx::EndVideoPlayerFrameGui();
+
+			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
+			{
+				// Optional, render additional video information to the docked window.
+			}
+
+			ImGuiEx::EndVideoPlayerFrameGui();
+
+			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
+			{
+				// Optional, render additional video information to the docked window.
+			}
+
+			ImGuiEx::EndVideoPlayerFrameGui();
+
+			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
+			{
+				// Optional, render additional video information to the docked window.
+			}
+
+			ImGuiEx::EndVideoPlayerFrameGui();
+
+			once = false;
+		}
 
 	}
 

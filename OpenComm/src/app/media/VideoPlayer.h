@@ -40,6 +40,11 @@ namespace app
 		*/
 		virtual void Pause() override;
 
+		/*
+		* Retrieve the frame data for the current frame.
+		*/
+		const VideoFrameData& GetVideoFrameData();
+
 	protected:
 
 		/*
@@ -78,6 +83,17 @@ namespace app
 		* @returns				True if pixels were successfully extracted.
 		*/
 		bool DecodePixels();
+
+	private:
+
+		/*
+		* Creates a new OpenGL texture for rendering a frame to the screen.
+		*/
+		void CreateRenderTexture();
+		/*
+		* Uploads the pixels for the current frame to the screen.
+		*/
+		void UploadFrameToTexture();
 
 	}; // End of class VideoPlayer.
 
