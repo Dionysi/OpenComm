@@ -72,12 +72,17 @@ namespace app
 				}
 			}
 
+			ImVec2 cellSize{ dockspaceSize.x / (float32)cols, dockspaceSize.y / (float32)rows };
+
 			// Dock the windows into the grid.
 			uint64 i = 0;
 			for (uint64 y = 0; y < rows; ++y)
 			{
 				for (uint64 x = 0; x < cols; ++x, ++i)
 				{
+					// Enforce equal size dock nodes.					
+					ImGui::DockBuilderSetNodeSize(gridNodeIDs[y][x], cellSize);
+
 					// Generate the video docking name based on the number.
 					string dockName = string(VIDEO_PLAYER_DOCK_ID) + std::to_string(i);
 					ImGui::DockBuilderDockWindow(dockName.c_str(), gridNodeIDs[y][x]);
@@ -99,14 +104,18 @@ namespace app
 			ImGuiID dockspaceId = ImGui::GetID(MAIN_VIDEO_DOCK_SPACE_ID);
 			ImVec2 dockspaceSize = ImGui::GetContentRegionAvail();
 
-			ImGuiDockNodeFlags dockNodeFlags = ImGuiDockNodeFlags_AutoHideTabBar;
+			ImGuiDockNodeFlags dockNodeFlags =
+				ImGuiDockNodeFlags_NoResize |
+				ImGuiDockNodeFlags_AutoHideTabBar;
+
 			ImGui::DockSpace(dockspaceId, dockspaceSize, dockNodeFlags);
-			
+
 			// Recreate the dock space layout.
 			if (recreateDockspaceLayout)
 			{
 				RecreateVideoDockLayout(nbVideos, dockspaceId, dockspaceSize);
 			}
+
 
 
 			ImGui::End();
@@ -120,10 +129,10 @@ namespace app
 		bool BeginVideoPlayerFrameGui(VideoFrameData frameData)
 		{
 			// Window flags for docked windows.
-			ImGuiWindowFlags windowFlags = 
-				ImGuiWindowFlags_NoTitleBar | 
-				ImGuiWindowFlags_NoCollapse | 
-				ImGuiWindowFlags_NoResize | 
+			ImGuiWindowFlags windowFlags =
+				ImGuiWindowFlags_NoTitleBar |
+				ImGuiWindowFlags_NoCollapse |
+				ImGuiWindowFlags_NoResize |
 				ImGuiWindowFlags_NoMove;
 
 			// Generate the video docking name based on the number.

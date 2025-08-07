@@ -15,6 +15,8 @@ namespace core
 		Window* window = static_cast<Window*>(glfwGetWindowUserPointer(windowHandle));
 		window->m_Width = width;
 		window->m_Height = height;
+
+		window->CallWindowResizeCallbacks(width, height);
 	}
 
 	void WindowContentScaleCallback(GLFWwindow* windowHandle, float32 xscale, float32 yscale)
@@ -114,6 +116,29 @@ namespace core
 	InputHandler& Window::GetInputHandler()
 	{
 		return *m_InputHandler;
+	}
+
+	void Window::RegisterWindowResizeCallback(void* ptr, std::function<void(void*, int32, int32)> callback)
+	{
+		m_WindowResizeCallbacks[ptr] = callback;
+	}
+
+	void Window::DeregisterWindowResizeCallback(void* ptr)
+	{
+		m_WindowResizeCallbacks.erase(ptr);
+	}
+
+	void Window::ClearWindowResizeCallbacks()
+	{
+		m_WindowResizeCallbacks.clear();
+	}
+
+	void Window::CallWindowResizeCallbacks(int32 windowWidth, int32 windowHeight)
+	{
+		for (auto& keyvalue : m_WindowResizeCallbacks)
+		{
+			keyvalue.second(keyvalue.first, windowWidth, windowHeight);
+		}
 	}
 
 }; // End of namespace core.

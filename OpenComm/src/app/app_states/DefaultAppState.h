@@ -5,6 +5,12 @@
 
 namespace app
 {
+	// Data required when the OnDisable function is called for the DefaultAppState.
+	struct DefaultAppStateOnDisableData
+	{
+		core::Window& window;
+	};
+
 	class DefaultAppState : public AppState
 	{
 
@@ -15,6 +21,12 @@ namespace app
 		* Floating point presentation time.
 		*/
 		float64 m_fPresentationTime = 0;
+
+		/*
+		* Indicates whether we should rebuild the video player grid.
+		* Typically on the first frame or when the window resizes.
+		*/
+		bool m_RebuildVideoPlayerGrid = false;
 
 	public:
 

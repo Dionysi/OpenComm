@@ -57,6 +57,16 @@ namespace app
 		// Add the items to the menu bar.
 		m_MenuBarItems.push_back(fileGroup);
 
+		window.RegisterWindowResizeCallback
+		(
+			this, 
+			[&](void* ptr, int32 width, int32 height) 
+			{ 
+				m_RebuildVideoPlayerGrid = true; 
+				core::Debug::Log("Rebuild"); 
+			}
+		);
+
 		m_MediaPlayer = std::make_unique<VideoPlayer>(string("C:\\Users\\Dionysis\\Desktop\\SampleVideo_1280x720_1mb.mp4"), fmodSystem);
 	}
 
@@ -68,6 +78,13 @@ namespace app
 	void DefaultAppState::OnDisable(void* usrPtr)
 	{
 		m_MediaPlayer->Pause();
+
+		if (usrPtr)
+		{
+			// Deregister the window resize callback function.
+			DefaultAppStateOnDisableData* disableData = (DefaultAppStateOnDisableData*)usrPtr;
+			disableData->window.DeregisterWindowResizeCallback(this);
+		}
 	}
 
 	bool DefaultAppState::HandleInput(float64 dt, core::Window& window)
@@ -116,9 +133,8 @@ namespace app
 
 	void DefaultAppState::Gui(float64 dt, core::Window& window)
 	{
-		static bool once = true;
 		// Create the video player main docking window.
-		if (ImGuiEx::CreateVideoDockWindow(3, once))
+		if (ImGuiEx::CreateVideoDockWindow(3, m_RebuildVideoPlayerGrid))
 		{
 			const VideoFrameData& frame = ((VideoPlayer*)m_MediaPlayer.get())->GetVideoFrameData();
 
@@ -150,7 +166,9 @@ namespace app
 
 			ImGuiEx::EndVideoPlayerFrameGui();
 
-			once = false;
+
+			// Always set to false after rendering the video players.
+			m_RebuildVideoPlayerGrid = false;
 		}
 
 	}

@@ -1,5 +1,7 @@
 #pragma once
 #include "types.h"
+#include <map>
+#include <functional>
 
 
 // Forward declaration to avoid including heavy headers
@@ -23,11 +25,17 @@ namespace core
 		* Handle to the GLFW window.
 		*/
 		GLFWwindow* m_WindowHandle = nullptr;
-
 		/*
 		* Inputhandler associated with the window.
 		*/
 		std::unique_ptr<InputHandler> m_InputHandler;
+
+		/*
+		* Maintains the callback functions for when the window resizes.
+		* @Key: arbitrary pointer, usually to the object registering the callback.
+		* @Val: callback function, passes the key-value pointer, new window width and height.
+		*/
+		std::map<void*, std::function<void(void*, int32, int32)>> m_WindowResizeCallbacks;
 
 	public:
 
@@ -79,6 +87,30 @@ namespace core
 		* Retrieve the input handler for the window.
 		*/
 		InputHandler& GetInputHandler();
+
+		/*
+		* Register a callback function for when the window resizes.
+		* param[in] ptr				Pointer, typicaly to the object registering the callback.
+		* @param[in] callback		Callback function that is called whenever the window resizes.
+		*							The arguments passed are, respectively, the ptr parameter passed
+		*							to identify the callback function, new window width, new window height.
+		*/
+		void RegisterWindowResizeCallback(void* ptr, std::function<void(void*, int32, int32)> callback);
+		/*
+		* Removes a specific callback from the window resize callbacks.
+		* @param[in] ptr			Pointer that was passed when registering the callback.
+		*/
+		void DeregisterWindowResizeCallback(void* ptr);
+		/*
+		* Clear all window resize callback functions.
+		*/
+		void ClearWindowResizeCallbacks();
+		/*
+		* Call the window resize callback functions.
+		* @param[in] windowWidth			New window width passed to the callback functions.
+		* @param[in] windowHeight			New window height passed to the callback functions.
+		*/
+		void CallWindowResizeCallbacks(int32 windowWidth, int32 windowHeight);
 	};
 
 
