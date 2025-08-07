@@ -59,11 +59,10 @@ namespace app
 
 		window.RegisterWindowResizeCallback
 		(
-			this, 
-			[&](void* ptr, int32 width, int32 height) 
-			{ 
-				m_RebuildVideoPlayerGrid = true; 
-				core::Debug::Log("Rebuild"); 
+			this,
+			[&](void* ptr, int32 width, int32 height)
+			{
+				m_RebuildVideoPlayerGrid = true;
 			}
 		);
 
@@ -121,8 +120,12 @@ namespace app
 
 	void DefaultAppState::Tick(float64 dt, core::Window& window)
 	{
-		// Increment the presentation time (convert to ms).
-		m_fPresentationTime += dt * 1000.0;
+
+		if (!m_MediaPlayer->GetPaused())
+		{
+			// Increment the presentation time (convert to ms).
+			m_fPresentationTime += dt * 1000.0;
+		}
 	}
 
 	void DefaultAppState::Draw(float64 dt, core::Window& window)
@@ -134,23 +137,9 @@ namespace app
 	void DefaultAppState::Gui(float64 dt, core::Window& window)
 	{
 		// Create the video player main docking window.
-		if (ImGuiEx::CreateVideoDockWindow(3, m_RebuildVideoPlayerGrid))
+		if (ImGuiEx::CreateVideoDockWindow(2, m_RebuildVideoPlayerGrid))
 		{
 			const VideoFrameData& frame = ((VideoPlayer*)m_MediaPlayer.get())->GetVideoFrameData();
-
-			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
-			{
-				// Optional, render additional video information to the docked window.
-			}
-
-			ImGuiEx::EndVideoPlayerFrameGui();
-
-			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
-			{
-				// Optional, render additional video information to the docked window.
-			}
-
-			ImGuiEx::EndVideoPlayerFrameGui();
 
 			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
 			{

@@ -21,7 +21,6 @@ namespace app
 		* Floating point presentation time.
 		*/
 		float64 m_fPresentationTime = 0;
-
 		/*
 		* Indicates whether we should rebuild the video player grid.
 		* Typically on the first frame or when the window resizes.

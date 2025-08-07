@@ -26,19 +26,15 @@ namespace app
 		virtual void Update(uint64 pts) override;
 
 		/*
+		* Syncs the audio and video whenever playing resumes.
+		*/
+		virtual void Play() override;
+
+		/*
 		* Seek in the media file.
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
 		virtual bool Seek(uint64 pts) override;
-
-		/*
-		* Set the media to playing.
-		*/
-		virtual void Play() override;
-		/*
-		* Set the media player paused.
-		*/
-		virtual void Pause() override;
 
 		/*
 		* Retrieve the frame data for the current frame.

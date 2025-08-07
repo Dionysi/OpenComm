@@ -157,7 +157,6 @@ namespace app
 				imSize.y = imSize.x / videoAspect;
 			}
 
-
 			// Size of the window in pixels.
 			ImVec2 canvasSize = ImGui::GetContentRegionAvail();
 			// Position of the window in pixel space.
@@ -168,8 +167,8 @@ namespace app
 			// Get coordinates for centering the image.
 			ImVec2 imPos =
 			{
-				canvasPos.x + (imSize.x - canvasSize.x) / 2.0f,
-				canvasPos.y - (imSize.y - canvasSize.y) / 2.0f
+				canvasPos.x - ((imSize.x - canvasSize.x) / 2.0f),
+				canvasPos.y - ((imSize.y - canvasSize.y) / 2.0f)
 			};
 
 			ImVec2 imMax =

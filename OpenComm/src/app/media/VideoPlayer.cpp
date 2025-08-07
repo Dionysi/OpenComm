@@ -28,6 +28,9 @@ namespace app
 
 	void VideoPlayer::Update(uint64 pts)
 	{
+		// Do not update if paused.
+		if (m_Paused) return;
+
 		AudioPlayer::Update(pts);
 
 		// Do not update the next frame if the current frame is currently still ahead of the next frame.
@@ -37,8 +40,6 @@ namespace app
 		// Try decode the next frame from the	 video. 
 		if (!ExtractFrame(nextFramePst))
 		{
-			core::Debug::Log("Failed to extract the next video frame: %llu", m_CurrentFramePresentationTime);
-
 			// Dereference the last AVFRame to prevent memory leaks.
 			av_frame_unref(m_FrameDecodingData.avFrame);
 
@@ -66,6 +67,12 @@ namespace app
 
 		// Dereference the last AVFRame to prevent memory leaks.
 		av_frame_unref(m_FrameDecodingData.avFrame);
+	}
+
+	void VideoPlayer::Play()
+	{
+		AudioPlayer::Seek(m_CurrentFramePresentationTime);
+		AudioPlayer::Play();
 	}
 
 	bool VideoPlayer::Seek(uint64 pts)
@@ -118,16 +125,6 @@ namespace app
 
 		// Seek audio.
 		AudioPlayer::Seek(pts);
-	}
-
-	void VideoPlayer::Play()
-	{
-		AudioPlayer::Play();
-	}
-
-	void VideoPlayer::Pause()
-	{
-		AudioPlayer::Pause();
 	}
 
 	const VideoFrameData& VideoPlayer::GetVideoFrameData()

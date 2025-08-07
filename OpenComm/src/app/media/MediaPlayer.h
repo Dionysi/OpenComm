@@ -25,11 +25,11 @@ namespace app
 		virtual bool Seek(uint64 pts) = 0;
 
 		/*
-		* Set the media to playing.
+		* Resume playing.
 		*/
 		virtual void Play() = 0;
 		/*
-		* Set the media player paused. 
+		* Pause playing. 
 		*/
 		virtual void Pause() = 0;
 
