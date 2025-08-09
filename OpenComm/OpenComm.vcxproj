@@ -157,13 +157,16 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\utilities\FileDialogUtils.cpp" />
+    <ClCompile Include="src\app\app_states\AnnotationState.cpp" />
     <ClCompile Include="src\app\app_states\AppState.cpp" />
-    <ClCompile Include="src\app\gui\videoplayer\VideoPlayerFrameGui.cpp" />
+    <ClCompile Include="src\app\app_states\MediaPlayerState.cpp" />
+    <ClCompile Include="src\app\gui\videoplayer\VideoPlayerGui.cpp" />
     <ClCompile Include="src\app\media\AudioPlayer.cpp" />
     <ClCompile Include="src\app\media\MediaPlayer.cpp" />
     <ClCompile Include="src\app\project\Project.cpp" />
     <ClCompile Include="src\app\app_states\DefaultAppState.cpp" />
-    <ClCompile Include="src\app\app_states\AppFSM.cpp" />
+    <ClCompile Include="src\app\app_states\AppStateMachine.cpp" />
     <ClCompile Include="src\app\style\GuiStyle.cpp" />
     <ClCompile Include="src\core\compute\Context.cpp" />
     <ClCompile Include="src\core\window\InputHandler.cpp" />
@@ -177,9 +180,13 @@
     <ClCompile Include="src\core\window\Window.cpp" />
     <ClCompile Include="src\OpenComm.cpp" />
     <ClCompile Include="src\app\media\VideoPlayer.cpp" />
+    <ClCompile Include="src\app\utilities\StringUtils.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\app\gui\videoplayer\VideoPlayerFrameGui.h" />
+    <ClInclude Include="src\app\utilities\FileDialogUtils.h" />
+    <ClInclude Include="src\app\app_states\AnnotationState.h" />
+    <ClInclude Include="src\app\app_states\MediaPlayerState.h" />
+    <ClInclude Include="src\app\gui\videoplayer\VideoPlayerGui.h" />
     <ClInclude Include="src\app\media\AudioData.h" />
     <ClInclude Include="src\app\media\AudioPlayer.h" />
     <ClInclude Include="src\app\media\MediaPlayer.h" />
@@ -187,7 +194,7 @@
     <ClInclude Include="src\app\media\VideoFrameData.h" />
     <ClInclude Include="src\app\project\Project.h" />
     <ClInclude Include="src\app\app_states\DefaultAppState.h" />
-    <ClInclude Include="src\app\app_states\AppFSM.h" />
+    <ClInclude Include="src\app\app_states\AppStateMachine.h" />
     <ClInclude Include="src\app\project\ProjectData.h" />
     <ClInclude Include="src\app\style\GuiStyle.h" />
     <ClInclude Include="src\core\compute\clError.h" />
@@ -209,6 +216,7 @@
     <ClInclude Include="src\types.h" />
     <ClInclude Include="src\version.h" />
     <ClInclude Include="src\app\media\VideoPlayer.h" />
+    <ClInclude Include="src\app\utilities\StringUtils.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="assets\fonts\fa-solid-900.ttf">

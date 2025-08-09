@@ -1,14 +1,14 @@
-#include "AppFSM.h"
+#include "AppStateMachine.h"
 #include <map>
 
 namespace app
 {
-	AppFSM::AppFSM(std::unique_ptr<AppState> state, void* usrPtr)
+	AppStateMachine::AppStateMachine(std::unique_ptr<AppState> state, void* usrPtr)
 	{
 		PushState(std::move(state), usrPtr);
 	}
 
-	AppFSM::~AppFSM()
+	AppStateMachine::~AppStateMachine()
 	{
 		while (m_StateStack.size() > 0)
 		{
@@ -17,19 +17,19 @@ namespace app
 	}
 
 
-	void AppFSM::PushState(std::unique_ptr<AppState> state, void* usrPtr)
+	void AppStateMachine::PushState(std::unique_ptr<AppState> state, void* usrPtr)
 	{
 		m_StateStack.push_back(std::move(state));
 		m_StateStack.back()->OnEnable(usrPtr);
 	}
 
-	void app::AppFSM::PopState(void* usrPtr)
+	void app::AppStateMachine::PopState(void* usrPtr)
 	{
 		m_StateStack.back()->OnDisable(usrPtr);
 		m_StateStack.pop_back();
 	}
 
-	void app::AppFSM::ReplaceTop(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
+	void app::AppStateMachine::ReplaceTop(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
 	{
 		// Pop the previous state from the stack.
 		PopState(usrPtrOld);
@@ -37,7 +37,7 @@ namespace app
 		PushState(std::move(state), usrPtrNew);
 	}
 
-	void AppFSM::ReplaceStack(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
+	void AppStateMachine::ReplaceStack(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
 	{
 		// Pop all previous states on the stack.
 		while (m_StateStack.size() > 0)
@@ -49,12 +49,12 @@ namespace app
 		PushState(std::move(state), usrPtrNew);
 	}
 
-	AppState* AppFSM::GetCurrentState()
+	AppState* AppStateMachine::GetCurrentState()
 	{
 		return m_StateStack.back().get();
 	}
 
-	std::vector<MenuItemGroup> AppFSM::GetCurrentMenuBarItems()
+	std::vector<MenuItemGroup> AppStateMachine::GetCurrentMenuBarItems()
 	{
 		// Use a map for merging the MenuItemGroups from the varying app states.
 		std::map<string, MenuItemGroup> menuItems{};
@@ -97,7 +97,7 @@ namespace app
 
 	}
 	
-	void app::AppFSM::HandleInput(float64 dt, core::Window& window)
+	void app::AppStateMachine::HandleInput(float64 dt, core::Window& window)
 	{
 		// Propagate user input from top of the stack to the end.
 		for (auto it = m_StateStack.rbegin(); it != m_StateStack.rend(); ++it)
@@ -111,7 +111,7 @@ namespace app
 		}
 	}
 
-	void app::AppFSM::Tick(float64 dt, core::Window& window)
+	void app::AppStateMachine::Tick(float64 dt, core::Window& window)
 	{
 		// Handle state logic from top of the stack. 
 		for (auto it = m_StateStack.rbegin(); it != m_StateStack.rend(); ++it)
@@ -121,7 +121,7 @@ namespace app
 		}
 	}
 
-	void app::AppFSM::Draw(float64 dt, core::Window& window)
+	void app::AppStateMachine::Draw(float64 dt, core::Window& window)
 	{
 		// Handle drawing logic from bottom of the stack. 
 		for (auto it = m_StateStack.begin(); it != m_StateStack.end(); ++it)
@@ -131,7 +131,7 @@ namespace app
 		}
 	}
 
-	void app::AppFSM::Gui(float64 dt, core::Window& window)
+	void app::AppStateMachine::Gui(float64 dt, core::Window& window)
 	{
 		// Handle drawing logic from bottom of the stack. 
 		for (auto it = m_StateStack.begin(); it != m_StateStack.end(); ++it)

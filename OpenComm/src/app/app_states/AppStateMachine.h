@@ -5,7 +5,7 @@
 namespace app
 {
 
-	class AppFSM
+	class AppStateMachine
 	{
 
 	public:
@@ -15,11 +15,11 @@ namespace app
 		* @param[in] state						Initial app state.
 		* @param[in, optional] usrPtr			Optional state-specific data.
 		*/
-		AppFSM(std::unique_ptr<AppState> state, void* usrPtr = nullptr);
+		AppStateMachine(std::unique_ptr<AppState> state, void* usrPtr = nullptr);
 		/*
 		* Pops all states from the stack calling their OnDisable functions without any user data.
 		*/
-		~AppFSM();
+		~AppStateMachine();
 
 		/*
 		* Pushes a state to the top of the state stack.

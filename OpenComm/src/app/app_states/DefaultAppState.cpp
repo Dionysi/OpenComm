@@ -2,7 +2,7 @@
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
 #include <core/debug/Log.h>
 
-#include "app/gui/videoplayer/VideoPlayerFrameGui.h"
+#include "app/gui/videoplayer/VideoPlayerGui.h"
 
 namespace app
 {

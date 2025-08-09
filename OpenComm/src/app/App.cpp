@@ -5,6 +5,7 @@
 #include <ImGui/imgui_impl_opengl3.h>
 
 #include "app_states/DefaultAppState.h"
+#include "app_states/MediaPlayerState.h"
 #include "core/debug/Log.h"
 
 using namespace core;
@@ -15,7 +16,8 @@ namespace app
 	App::App(Window& window, FMOD::System& fmodSystem)
 	{
 
-		m_AppFSM = std::make_unique<AppFSM>(std::make_unique<DefaultAppState>(std::vector<MenuItemGroup>{ }, fmodSystem, window));
+		m_AppFSM = std::make_unique<AppStateMachine>(std::make_unique<MediaPlayerState>(std::vector<MenuItemGroup>{ }, &fmodSystem, window));
+		//m_AppFSM = std::make_unique<AppStateMachine>(std::make_unique<DefaultAppState>(std::vector<MenuItemGroup>{ }, fmodSystem, window));
 	}
 
 	App::~App()

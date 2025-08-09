@@ -51,7 +51,7 @@
     <ClCompile Include="src\app\style\GuiStyle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\app_states\AppFSM.cpp">
+    <ClCompile Include="src\app\app_states\AppStateMachine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\app_states\DefaultAppState.cpp">
@@ -72,7 +72,19 @@
     <ClCompile Include="src\app\media\VideoPlayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\gui\videoplayer\VideoPlayerFrameGui.cpp">
+    <ClCompile Include="src\app\gui\videoplayer\VideoPlayerGui.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\app_states\MediaPlayerState.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\app_states\AnnotationState.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\utilities\FileDialogUtils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\utilities\StringUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -134,7 +146,7 @@
     <ClInclude Include="src\app\style\GuiStyle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\app_states\AppFSM.h">
+    <ClInclude Include="src\app\app_states\AppStateMachine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\app_states\DefaultAppState.h">
@@ -164,7 +176,19 @@
     <ClInclude Include="src\app\media\VideoFrameData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\gui\videoplayer\VideoPlayerFrameGui.h">
+    <ClInclude Include="src\app\gui\videoplayer\VideoPlayerGui.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\app_states\MediaPlayerState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\app_states\AnnotationState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\utilities\FileDialogUtils.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\utilities\StringUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

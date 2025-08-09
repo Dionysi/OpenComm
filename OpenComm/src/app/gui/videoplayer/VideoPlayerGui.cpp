@@ -1,4 +1,4 @@
-#include "VideoPlayerFrameGui.h"
+#include "VideoPlayerGui.h"
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
 
@@ -26,6 +26,14 @@ namespace app
 		*/
 		void RecreateVideoDockLayout(uint64 nbVideos, ImGuiID dockspaceId, ImVec2 dockspaceSize)
 		{
+			// If no videos we do not need to create a layout.
+			if (nbVideos == 0)
+			{
+				// Remove any previous layouts.
+				ImGui::DockBuilderRemoveNode(dockspaceId);
+				return;
+			}
+
 			// Remove any previous layouts.
 			ImGui::DockBuilderRemoveNode(dockspaceId);
 			ImGui::DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags_DockSpace);
@@ -43,11 +51,11 @@ namespace app
 			{
 				ImGui::DockBuilderSplitNode
 				(
-					columnNodeIDs[col - 1],				// node_id, node being split.
-					ImGuiDir_Right,						// split direction.
-					1.0f / float32(cols - col + 1),		// size ratio for node at dir.
-					&columnNodeIDs[col],				// New column ID being generated.
-					&columnNodeIDs[col - 1]				// New column ID for id being split.
+					columnNodeIDs[col - 1],							// node_id, node being split.
+					ImGuiDir_Right,									// split direction.
+					1.0f - (1.0f / float32(cols - col + 1)),		// size ratio for node at dir.
+					&columnNodeIDs[col],							// New column ID being generated.
+					&columnNodeIDs[col - 1]							// New column ID for id being split.
 				);
 			}
 
@@ -63,16 +71,14 @@ namespace app
 				{
 					ImGui::DockBuilderSplitNode
 					(
-						gridNodeIDs[row - 1][col],				// node_id, node being split.
-						ImGuiDir_Down,							// split direction.
-						1.0f / float32(rows - row + 1),			// size ratio for node at dir.
-						&gridNodeIDs[row][col],					// New row ID being generated.
-						&gridNodeIDs[row - 1][col]				// New row ID for id being split.
+						gridNodeIDs[row - 1][col],					// node_id, node being split.
+						ImGuiDir_Down,								// split direction.
+						1.0f - (1.0f / float32(rows - row + 1)),	// size ratio for node at dir.
+						&gridNodeIDs[row][col],						// New row ID being generated.
+						&gridNodeIDs[row - 1][col]					// New row ID for id being split.
 					);
 				}
 			}
-
-			ImVec2 cellSize{ dockspaceSize.x / (float32)cols, dockspaceSize.y / (float32)rows };
 
 			// Dock the windows into the grid.
 			uint64 i = 0;
@@ -80,14 +86,13 @@ namespace app
 			{
 				for (uint64 x = 0; x < cols; ++x, ++i)
 				{
-					// Enforce equal size dock nodes.					
-					ImGui::DockBuilderSetNodeSize(gridNodeIDs[y][x], cellSize);
-
 					// Generate the video docking name based on the number.
 					string dockName = string(VIDEO_PLAYER_DOCK_ID) + std::to_string(i);
 					ImGui::DockBuilderDockWindow(dockName.c_str(), gridNodeIDs[y][x]);
 				}
 			}
+
+			ImGui::DockBuilderFinish(dockspaceId);
 		}
 
 		bool CreateVideoDockWindow(uint64 nbVideos, bool recreateDockspaceLayout)
@@ -138,8 +143,10 @@ namespace app
 			// Generate the video docking name based on the number.
 			string dockName = string(VIDEO_PLAYER_DOCK_ID) + std::to_string(s_VideoPlayerCounter);
 
+
 			if (!ImGui::Begin(dockName.c_str(), NULL, windowFlags))
 			{
+				ImGui::End();
 				return false;
 			}
 

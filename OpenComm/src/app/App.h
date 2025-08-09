@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "core/window/Window.h"
-#include "app/app_states/AppFSM.h"
+#include "app/app_states/AppStateMachine.h"
 
 namespace app
 {
@@ -45,7 +45,7 @@ namespace app
 		/*
 		* FSM for maintaining the application state.
 		*/
-		std::unique_ptr<AppFSM> m_AppFSM;
+		std::unique_ptr<AppStateMachine> m_AppFSM;
 
 		/*
 		* Create the main docking window for rendering the gui. 

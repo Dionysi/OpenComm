@@ -3,6 +3,7 @@
 
 namespace app
 {
+
 	bool MediaPlayer::GetPaused()
 	{
 		return m_Paused;

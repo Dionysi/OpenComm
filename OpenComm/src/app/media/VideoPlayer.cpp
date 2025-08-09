@@ -17,6 +17,7 @@ namespace app
 	VideoPlayer::VideoPlayer(string path, FMOD::System& fmodSystem)
 		: AudioPlayer(path, fmodSystem)
 	{
+
 		DecodeVideo(path);
 
 		// Create the Render Texture.

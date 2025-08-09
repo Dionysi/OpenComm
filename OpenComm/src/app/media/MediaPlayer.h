@@ -79,6 +79,7 @@ namespace app
 		*/
 		float32 m_Volume = 1.0f;
 
+
 	};
 
 }; // End of namespace app.
