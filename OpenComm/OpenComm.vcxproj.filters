@@ -87,6 +87,9 @@
     <ClCompile Include="src\app\utilities\StringUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\app\utilities\PTSFormatUtils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\profiling\HighResolutionTimer.h">
@@ -173,7 +176,7 @@
     <ClInclude Include="src\app\media\FrameDecodingData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\media\VideoFrameData.h">
+    <ClInclude Include="src\app\media\VideoPlayerData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\videoplayer\VideoPlayerGui.h">
@@ -189,6 +192,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\utilities\StringUtils.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\utilities\PTSFormatUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

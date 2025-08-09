@@ -51,6 +51,11 @@ namespace app
 		*/
 		virtual void SetVolume(float32 volume) override;
 
+		/*
+		* Retrieve the audio data corresponding to the player.
+		*/
+		AudioData GetAudioData();
+
 	protected:
 
 		/*

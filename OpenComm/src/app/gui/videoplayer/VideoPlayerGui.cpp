@@ -10,6 +10,8 @@
 // Append with the video player number.
 #define VIDEO_PLAYER_DOCK_ID "Video_"
 
+
+
 namespace app
 {
 	namespace ImGuiEx
@@ -18,7 +20,11 @@ namespace app
 		* Represents the total number of calls that were made to BeginVideoPlayerFrameGui() since the last
 		* CreateVideoDockWindow() call.
 		*/
-		static uint32 s_VideoPlayerCounter = 0;
+		static uint32 g_VideoPlayerCounter = 0;
+
+		// Video docking class such that external windows cannot dock to the video window.
+		static ImGuiWindowClass g_VideoDockClass;
+		static bool g_DockClassInitialized = false;
 
 		/*
 		* Recreates the docking layout for the videos.
@@ -113,11 +119,18 @@ namespace app
 
 			ImGuiDockNodeFlags dockNodeFlags =
 				ImGuiDockNodeFlags_NoResize |
-				ImGuiDockNodeFlags_AutoHideTabBar;
+				ImGuiDockNodeFlags_AutoHideTabBar |
+				ImGuiDockNodeFlags_NoSplit;
 
-			ImGui::DockSpace(dockspaceId, dockspaceSize, dockNodeFlags);
+			// Initialize the docking class if not already done.
+			if (!g_DockClassInitialized)
+			{
+				g_VideoDockClass.ClassId = ImHashStr("VideoDockOnly");
+				g_VideoDockClass.DockingAllowUnclassed = false; // reject windows with no class
+				g_DockClassInitialized = true;
+			}
 
-
+			ImGui::DockSpace(dockspaceId, dockspaceSize, dockNodeFlags, &g_VideoDockClass);
 
 			// Dirty method of maintaining any changes in the ImGui window.
 			static bool dockedPrev = false;
@@ -127,10 +140,10 @@ namespace app
 			const bool dockedNow = ImGui::IsWindowDocked();
 			const ImGuiID dockIdNow = ImGui::GetWindowDockID();
 			const ImVec2 windowSizeNow = ImGui::GetWindowSize();
-			
+
 
 			auto changed = [](ImVec2 a, ImVec2 b) {
-				const float eps = 0.0f; 
+				const float eps = 0.0f;
 				return (fabsf(a.x - b.x) > eps) || (fabsf(a.y - b.y) > eps);
 				};
 
@@ -150,7 +163,7 @@ namespace app
 				wasResizing = false;
 			}
 
-			
+
 			// Check for any changes in the ImGuiWindow.
 			if (dockedNow != dockedPrev || dockIdNow != dockIdPrev || resizeFinish)
 			{
@@ -173,12 +186,12 @@ namespace app
 			ImGui::End();
 
 			// Reset the video player counter.
-			s_VideoPlayerCounter = 0;
+			g_VideoPlayerCounter = 0;
 
 			return true;
 		}
 
-		bool BeginVideoPlayerFrameGui(VideoFrameData frameData)
+		bool BeginVideoPlayerFrameGui(VideoPlayerData frameData)
 		{
 			// Window flags for docked windows.
 			ImGuiWindowFlags windowFlags =
@@ -188,8 +201,10 @@ namespace app
 				ImGuiWindowFlags_NoMove;
 
 			// Generate the video docking name based on the number.
-			string dockName = string(VIDEO_PLAYER_DOCK_ID) + std::to_string(s_VideoPlayerCounter);
+			string dockName = string(VIDEO_PLAYER_DOCK_ID) + std::to_string(g_VideoPlayerCounter);
 
+			// Set the window class for the video player window such that it may dock to the host window.
+			ImGui::SetNextWindowClass(&g_VideoDockClass);
 
 			if (!ImGui::Begin(dockName.c_str(), NULL, windowFlags))
 			{
@@ -235,7 +250,7 @@ namespace app
 			drawList->AddImage((void*)frameData.textureHandle, imPos, imMax);
 
 			// Increment the video player counter.
-			s_VideoPlayerCounter++;
+			g_VideoPlayerCounter++;
 			return true;
 		}
 

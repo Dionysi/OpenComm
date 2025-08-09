@@ -8,7 +8,7 @@ namespace app
 	/*
 	* Maintains the data for displaying a video frame.
 	*/
-	struct VideoFrameData
+	struct VideoPlayerData
 	{
 
 		/*

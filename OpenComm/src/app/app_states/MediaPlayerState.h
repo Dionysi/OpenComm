@@ -61,17 +61,22 @@ namespace app
 		* Add a video player to the video player state.
 		*/
 		void AddMediaPlayer(std::unique_ptr<MediaPlayer> mediaPlayer);
+		/*
+		* Remove a media player from the playing state.
+		* @returns				The unique ptr to the player.
+		*/
+		std::unique_ptr<MediaPlayer> RemoveMediaPlayer(uint32 playerID);
 
 		/*
 		* Enable the gui for the video player.
 		* @param[in] player				Pointer to the media player.
 		*/
-		void EnableVideoPlayerGui(MediaPlayer* player);
+		void EnableVideoPlayerGui(uint32 playerID);
 		/*
 		* Disable the gui for the video player.
 		* @param[in] player				Pointer to the media player.
 		*/
-		void DisableVideoPlayerGui(MediaPlayer* player);
+		void DisableVideoPlayerGui(uint32 playerID);
 
 
 
@@ -93,7 +98,7 @@ namespace app
 		/*
 		* Stores a list of active media players.
 		*/
-		std::vector<std::unique_ptr<MediaPlayer>> m_MediaPlayers;
+		std::map<uint32, std::unique_ptr<MediaPlayer>> m_MediaPlayers;
 
 		struct MediaPlayerDisplayData
 		{
@@ -106,7 +111,7 @@ namespace app
 		/*
 		* Stores the media player display data for each of the media players.
 		*/
-		std::map<MediaPlayer*, MediaPlayerDisplayData> m_MediaPlayerDisplayData;
+		std::map<uint32, MediaPlayerDisplayData> m_MediaPlayerDisplayData;
 		/*
 		* Indicates if the next time that the Video gui is being rendered,
 		* the grid-layout should be reconstructed. For example when a 
@@ -138,6 +143,16 @@ namespace app
 		* Select an audio file from disk and load into the application.
 		*/
 		void LoadAudioFromDisk();
+
+		/*
+		* Construct the GUI for displaying the video feeds of the media players.
+		*/
+		void VideoPlayerGui();
+		/*
+		* Render a simple timeline scrubber with basic media controls.
+		* Includes a timeline scrubber, play/pause, previous/next frame.
+		*/
+		void MediaControlsGui(core::Window& window);
 	};
 
 }; // End of namespace app.

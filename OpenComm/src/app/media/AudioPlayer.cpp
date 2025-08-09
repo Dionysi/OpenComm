@@ -15,9 +15,22 @@ extern "C" {
 namespace app
 {
 	AudioPlayer::AudioPlayer(string path, FMOD::System& fmodSystem)
+		: MediaPlayer::MediaPlayer()
 	{
 		DecodeAudio(path);
 		CreateSoundAndAudioChannel(fmodSystem);
+
+		// Compute the audio duration.
+		uint64 audioDuration =										// SampleRate is in samples per second so
+			(m_AudioData.samples.size() * 1000) /					// we scale to samples per millisecond by
+			(m_AudioData.nbChannels * m_AudioData.sampleRate);		// multiplying with 1000.
+
+		// Set the meta data for the media player.
+		m_MetaData =
+		{
+			audioDuration,		// duration
+			0					// playbackOffset
+		};
 
 		// Set paused initially to true.
 		Pause();
@@ -64,6 +77,11 @@ namespace app
 	void AudioPlayer::SetVolume(float32 volume)
 	{
 		m_AudioChannel->setVolume(volume);
+	}
+
+	AudioData AudioPlayer::GetAudioData()
+	{
+		return m_AudioData;
 	}
 
 

@@ -1,6 +1,6 @@
 #pragma once
 #include "AudioPlayer.h"
-#include "VideoFrameData.h"
+#include "VideoPlayerData.h"
 #include "FrameDecodingData.h"
 #include <fmod/fmod.hpp>
 
@@ -39,7 +39,7 @@ namespace app
 		/*
 		* Retrieve the frame data for the current frame.
 		*/
-		const VideoFrameData& GetVideoFrameData();
+		const VideoPlayerData& GetVideoFrameData();
 
 	protected:
 
@@ -50,7 +50,7 @@ namespace app
 		/*
 		* Maintains the data for displaying a video frame.
 		*/
-		VideoFrameData m_VideoFrameData;
+		VideoPlayerData m_VideoFrameData;
 
 		/*
 		* Current frame presentation time in ms.

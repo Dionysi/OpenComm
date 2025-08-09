@@ -128,7 +128,7 @@ namespace app
 		AudioPlayer::Seek(pts);
 	}
 
-	const VideoFrameData& VideoPlayer::GetVideoFrameData()
+	const VideoPlayerData& VideoPlayer::GetVideoFrameData()
 	{
 		return m_VideoFrameData;
 	}

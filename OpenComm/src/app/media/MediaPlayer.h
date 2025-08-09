@@ -3,13 +3,30 @@
 
 namespace app
 {
+	struct MediaMetaData
+	{
+		/*
+		* Media duration in ms. 
+		*/
+		uint64 duration = 0;
+		/*
+		* Optional intended playback offset. 
+		* Used for synchronizing playback between
+		* different media players.
+		* The offset determines the start in ms
+		* for the media. For example: playback-
+		* Offset = 1500 indicates that the media
+		* should start playing at 1500 seconds.
+		*/
+		uint64 playbackOffset = 0;
+	};
 
 	class MediaPlayer
 	{
 		
 	public:
 
-		MediaPlayer() = default;
+		MediaPlayer();
 		~MediaPlayer() = default;		
 
 		/*
@@ -59,6 +76,16 @@ namespace app
 		*/
 		float32 GetVolume();
 
+		/*
+		* Retrieve the media meta data.
+		*/
+		MediaMetaData GetMetaData();
+
+		/*
+		* Retrieve the unique id used for identifying the media player.
+		*/
+		uint32 GetID();
+
 	protected:
 
 		/*
@@ -78,6 +105,20 @@ namespace app
 		* Indicates the media's volume level.
 		*/
 		float32 m_Volume = 1.0f;
+
+		MediaMetaData m_MetaData;
+
+
+	private:
+
+		/*
+		* Unique media player id.
+		*/
+		const uint32 m_UniquePlayerID;
+		/*
+		* Used to assign unique id's to the media player when created.
+		*/
+		static uint32 s_NextMediaPlayerID;
 
 
 	};

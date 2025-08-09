@@ -139,7 +139,7 @@ namespace app
 		// Create the video player main docking window.
 		if (ImGuiEx::CreateVideoDockWindow(2, m_RebuildVideoPlayerGrid))
 		{
-			const VideoFrameData& frame = ((VideoPlayer*)m_MediaPlayer.get())->GetVideoFrameData();
+			const VideoPlayerData& frame = ((VideoPlayer*)m_MediaPlayer.get())->GetVideoFrameData();
 
 			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
 			{
