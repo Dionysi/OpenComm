@@ -97,6 +97,7 @@ namespace app
 
 		bool CreateVideoDockWindow(uint64 nbVideos, bool recreateDockspaceLayout)
 		{
+
 			ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoCollapse;
 
 			// Construct the video player docking window.
@@ -106,6 +107,7 @@ namespace app
 				return false;
 			}
 
+
 			ImGuiID dockspaceId = ImGui::GetID(MAIN_VIDEO_DOCK_SPACE_ID);
 			ImVec2 dockspaceSize = ImGui::GetContentRegionAvail();
 
@@ -114,6 +116,51 @@ namespace app
 				ImGuiDockNodeFlags_AutoHideTabBar;
 
 			ImGui::DockSpace(dockspaceId, dockspaceSize, dockNodeFlags);
+
+
+
+			// Dirty method of maintaining any changes in the ImGui window.
+			static bool dockedPrev = false;
+			static ImGuiID dockIdPrev = 0;
+			static ImVec2 windowSizePrev = ImVec2(0, 0);
+
+			const bool dockedNow = ImGui::IsWindowDocked();
+			const ImGuiID dockIdNow = ImGui::GetWindowDockID();
+			const ImVec2 windowSizeNow = ImGui::GetWindowSize();
+			
+
+			auto changed = [](ImVec2 a, ImVec2 b) {
+				const float eps = 0.0f; 
+				return (fabsf(a.x - b.x) > eps) || (fabsf(a.y - b.y) > eps);
+				};
+
+			static bool resizeFinish = true;
+			static bool wasResizing = false;
+			const bool sizeChanged = changed(windowSizeNow, windowSizePrev);
+
+			// Size changed, user is resizing.
+			if (sizeChanged)
+			{
+				wasResizing = true;
+			}
+			// Size is stable, check if user was resizing.
+			else if (wasResizing && !ImGui::GetIO().MouseDown[0])
+			{
+				resizeFinish = true;
+				wasResizing = false;
+			}
+
+			
+			// Check for any changes in the ImGuiWindow.
+			if (dockedNow != dockedPrev || dockIdNow != dockIdPrev || resizeFinish)
+			{
+				recreateDockspaceLayout = true;
+			}
+
+			dockedPrev = dockedNow;
+			dockIdPrev = dockIdNow;
+			windowSizePrev = windowSizeNow;
+			resizeFinish = false;
 
 			// Recreate the dock space layout.
 			if (recreateDockspaceLayout)
