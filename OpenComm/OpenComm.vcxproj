@@ -157,12 +157,13 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp" />
     <ClCompile Include="src\app\utilities\PTSFormatUtils.cpp" />
     <ClCompile Include="src\app\utilities\FileDialogUtils.cpp" />
     <ClCompile Include="src\app\app_states\AnnotationState.cpp" />
     <ClCompile Include="src\app\app_states\AppState.cpp" />
     <ClCompile Include="src\app\app_states\MediaPlayerState.cpp" />
-    <ClCompile Include="src\app\gui\videoplayer\VideoPlayerGui.cpp" />
+    <ClCompile Include="src\app\gui\media\VideoPlayerGui.cpp" />
     <ClCompile Include="src\app\media\AudioPlayer.cpp" />
     <ClCompile Include="src\app\media\MediaPlayer.cpp" />
     <ClCompile Include="src\app\project\Project.cpp" />
@@ -184,11 +185,12 @@
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\gui\media\MediaControlsGui.h" />
     <ClInclude Include="src\app\utilities\PTSFormatUtils.h" />
     <ClInclude Include="src\app\utilities\FileDialogUtils.h" />
     <ClInclude Include="src\app\app_states\AnnotationState.h" />
     <ClInclude Include="src\app\app_states\MediaPlayerState.h" />
-    <ClInclude Include="src\app\gui\videoplayer\VideoPlayerGui.h" />
+    <ClInclude Include="src\app\gui\media\VideoPlayerGui.h" />
     <ClInclude Include="src\app\media\AudioData.h" />
     <ClInclude Include="src\app\media\AudioPlayer.h" />
     <ClInclude Include="src\app\media\MediaPlayer.h" />

@@ -72,11 +72,11 @@ namespace core
 		ImGuiIO& io = ImGui::GetIO();
 		ImGui_ImplGlfw_CursorPosCallback(windowHandle, x, y);
 
-		// Let ImGui handle the keyboard input.
-		if (io.WantCaptureMouse)
-		{
-			return;
-		}
+		//// Let ImGui handle the keyboard input.
+		//if (io.WantCaptureMouse)
+		//{
+		//	return;
+		//}
 
 		// Update the corresponding Input object.
 		Window* window = static_cast<Window*>(glfwGetWindowUserPointer(windowHandle));

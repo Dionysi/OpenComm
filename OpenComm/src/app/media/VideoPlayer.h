@@ -39,7 +39,7 @@ namespace app
 		/*
 		* Retrieve the frame data for the current frame.
 		*/
-		const VideoPlayerData& GetVideoFrameData();
+		const VideoPlayerData& GetVideoPlayerData();
 
 	protected:
 
@@ -81,6 +81,11 @@ namespace app
 		bool DecodePixels();
 
 	private:
+
+		/*
+		* Force an update step. 
+		*/
+		void ForceUpdate(uint64 pts);
 
 		/*
 		* Creates a new OpenGL texture for rendering a frame to the screen.

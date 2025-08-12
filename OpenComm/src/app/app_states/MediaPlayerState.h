@@ -5,6 +5,7 @@
 #include <fmod/fmod.hpp>
 
 #include "app/media/VideoPlayer.h"
+#include "app/gui/media/MediaControlsGui.h"
 
 namespace app 
 {
@@ -136,6 +137,11 @@ namespace app
 		bool m_Paused = true;
 
 		/*
+		* Parameters to be passed to the media controls gui constructor.
+		*/
+		ImGuiEx::MediaControlsParams m_MediaControlsParams; 
+
+		/*
 		* Select a video file from disk and load into the application.
 		*/
 		void LoadVideoFromDisk();
@@ -152,7 +158,25 @@ namespace app
 		* Render a simple timeline scrubber with basic media controls.
 		* Includes a timeline scrubber, play/pause, previous/next frame.
 		*/
-		void MediaControlsGui(core::Window& window);
+		void MediaControlsGui(core::InputHandler& input, float32 contentScaleY);
+
+		/*
+		* Seek in all media players.
+		*/
+		void Seek(uint64 pts);
+
+		/*
+		* Calculate the frame offset for skipping a frame from the lowest FPS video player.
+		*/
+		uint64 LowestFrameOffset();
+		/*
+		* Seek the next frame.
+		*/
+		void SeekNextFrame();
+		/*
+		* Seek to the previous frame.
+		*/
+		void SeekPreviousFrame();
 	};
 
 }; // End of namespace app.

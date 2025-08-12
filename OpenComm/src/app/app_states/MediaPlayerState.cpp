@@ -1,6 +1,6 @@
 #include "MediaPlayerState.h"
 #include "app/utilities/FileDialogUtils.h"
-#include "app/gui/videoplayer/VideoPlayerGui.h"
+#include "app/gui/media/VideoPlayerGui.h"
 #include "app/utilities/PTSFormatUtils.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
@@ -101,17 +101,30 @@ namespace app
 		m_MenuBarItems.push_back(viewGroup);
 		m_MenuBarItems.push_back(fileGroup);
 
-
-
-		// Register to the window resize callback to notify the GUI to recreate the video player layout.
-		window.RegisterWindowResizeCallback
-		(
-			this,
-			[&](void* ptr, int32 width, int32 height)
+		m_MediaControlsParams =
+		{
+			m_Paused,
+			(uint64)m_fPresentationTime,
+			0,
+			0,
+			true,
+			[&]()
 			{
-				m_RecreateVideoGuiLayout = true;
+				m_Paused ? Play() : Pause();
+			},
+			[&]()
+			{
+				SeekNextFrame();
+			},
+			[&]()
+			{
+				SeekPreviousFrame();
+			},
+			[&]() 
+			{
+
 			}
-		);
+		};
 	}
 
 
@@ -157,11 +170,7 @@ namespace app
 		// Restart media.
 		if (input.KeyPressed(core::Key::R))
 		{
-			for (auto& keyval : m_MediaPlayers)
-			{
-				keyval.second->Seek(0);
-			}
-			m_fPresentationTime = 0.0;
+			Seek(0);
 		}
 
 		return false;
@@ -196,7 +205,7 @@ namespace app
 		VideoPlayerGui();
 
 		// Render the media controls.
-		MediaControlsGui(window);
+		MediaControlsGui(window.GetInputHandler(), window.m_ContentScaleY);
 	}
 
 
@@ -309,7 +318,7 @@ namespace app
 		{
 			for (VideoPlayer*& player : videoPlayers)
 			{
-				if (ImGuiEx::BeginVideoPlayerFrameGui(player->GetVideoFrameData()))
+				if (ImGuiEx::BeginVideoPlayerFrameGui(player->GetVideoPlayerData()))
 				{
 
 
@@ -321,132 +330,93 @@ namespace app
 		}
 	}
 
-	void MediaPlayerState::MediaControlsGui(core::Window& window)
+	void MediaPlayerState::MediaControlsGui(core::InputHandler& input, float32 contentScaleY)
 	{
-		ImGuiWindowFlags windowFlags =
-			ImGuiWindowFlags_NoCollapse;
+		m_MediaControlsParams.pts = uint64(m_fPresentationTime);
+		m_MediaControlsParams.minPts = 0;
 
-
-		if (ImGui::Begin("Media controls", nullptr, windowFlags))
+		for (auto& keyval : m_MediaPlayers)
 		{
+			MediaMetaData metadata = keyval.second->GetMetaData();
+			uint64 duration = metadata.duration - metadata.playbackOffset;
 
-			// Find the start and the end for each of the media players.
-			uint64 start = 0, end = 0;
+			// Adjust the end if the duration for the media is greater.
+			m_MediaControlsParams.maxPts = m_MediaControlsParams.maxPts > duration ? m_MediaControlsParams.maxPts : duration;
+		}
 
-			for (auto& keyval : m_MediaPlayers)
+		m_MediaControlsParams.paused = m_Paused;
+		m_MediaControlsParams.controlsDisabled = m_MediaPlayers.size() == 0;
+
+		ImGuiEx::MediaControlsGui(input, contentScaleY, m_MediaControlsParams);
+
+	}
+
+	void MediaPlayerState::Seek(uint64 pts)
+	{
+		bool paused = m_Paused;
+		if (!paused)
+		{
+			Pause();
+		}
+
+		for (auto& keyval : m_MediaPlayers)
+		{
+			keyval.second->Seek(pts);
+		}
+
+		if (!paused)
+		{
+			Play();
+		}
+
+		m_fPresentationTime = (float64)pts;
+	}
+
+	uint64 MediaPlayerState::LowestFrameOffset()
+	{
+		// Find lowest FPS video. 
+		Rational fps{ INT32_MAX,  1 };
+		bool videoPlayerFound = false;
+
+		for (auto& keyval : m_MediaPlayers)
+		{
+			VideoPlayer* videoPlayer = dynamic_cast<VideoPlayer*>(keyval.second.get());
+
+			// MediaPlayer is not video player.
+			if (!videoPlayer) continue;
+
+			const VideoPlayerData& playerData = videoPlayer->GetVideoPlayerData();
+
+			if ((float32(fps.num) / float32(fps.den)) >
+				float32(playerData.frameRate.num) / float32(playerData.frameRate.den))
 			{
-				MediaMetaData metadata = keyval.second->GetMetaData();
-				uint64 duration = metadata.duration - metadata.playbackOffset;
-
-				// Adjust the end if the duration for the media is greater.
-				end = end > duration ? end : duration;
+				fps = playerData.frameRate;
 			}
+			videoPlayerFound = true;
+		}
 
-			// Calculate the width of the scrubber.
-			float32 contentWidth = ImGui::GetContentRegionAvail().x;
-			float32 contentHeight = 50 * window.m_ContentScaleY;
+		if (!videoPlayerFound) return 0;
 
-			ImGuiStyle style = ImGui::GetStyle();
-			//ImGui::SetWindowSize({ contentWidth, contentHeight });
+		// Convert fps to pts.
+		return (float64)fps.num / (float64)fps.den + (float64)fps.num;
+	}
 
-			// Create a region for the media control buttons.
-			ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
-			if (ImGui::BeginChildFrame(ImGui::GetID("media-control-buttons"), { contentWidth, contentHeight * 0.67f }))
-			{
+	void MediaPlayerState::SeekNextFrame()
+	{
+		uint64 frameSkip = LowestFrameOffset();
 
-				// Calculate the button size. 
-				ImVec2 avail = ImGui::GetContentRegionAvail();
-				ImVec2 buttonSize{ avail.y, avail.y };
+		if (frameSkip == 0) return;
 
-				// Calculate horizontal spacing.
-				float32 horizontalSpacing = avail.x * 0.5f - (buttonSize.x * 3.0f + 2.0f * style.ItemSpacing.x) * 0.5f;
-				ImGui::SetCursorPosX(horizontalSpacing);
+		Seek((uint64)m_fPresentationTime + frameSkip);
+	}
 
-				ImGui::BeginDisabled(m_MediaPlayers.size() == 0);
-				// Skip to nearest frame back.
-				if (ImGui::Button(ICON_FA_BACKWARD, buttonSize))
-				{
+	void MediaPlayerState::SeekPreviousFrame()
+	{
+		uint64 frameSkip = LowestFrameOffset();
 
-				}
-				ImGui::SameLine();
-				// Toggle play/pause.
-				if (ImGui::Button(m_Paused ? ICON_FA_PLAY : ICON_FA_PAUSE, buttonSize))
-				{
-					if (m_Paused) Play();
-					else Pause();
-				}
-				ImGui::SameLine();
-				// Go to nearest frame forward.
-				if (ImGui::Button(ICON_FA_FORWARD, buttonSize))
-				{
+		if (frameSkip == 0) return;
 
-				}
-				ImGui::EndDisabled();
-
-			} // End of drawing media control buttons.
-
-			ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, ImGui::GetStyle().Colors[ImGuiCol_WindowBg]);
-			ImGui::EndChildFrame();
-
-
-			// Create the region for the timeline scrubber.
-			ImGui::PushStyleColor(ImGuiCol_FrameBg, ImGui::GetStyle().Colors[ImGuiCol_WindowBg]);
-			if (ImGui::BeginChildFrame(ImGui::GetID("media-control-scrubber"), { contentWidth, contentHeight * 0.33f }))
-			{
-				// Get timestamps as strings.
-				string pts = PTSFormatUtils::MillisecondsToString((uint64)m_fPresentationTime);
-				string max = PTSFormatUtils::MillisecondsToString(end - start);
-
-				// Calculate the leftover space.
-				ImVec2 pos = ImGui::GetCursorScreenPos();
-				ImVec2 avail = ImGui::GetContentRegionAvail();
-
-				ImGuiContext* g = ImGui::GetCurrentContext();
-				ImGuiWindow* window = g->CurrentWindow;
-
-				// Add text for pts.
-				ImVec2 textSizePts = ImGui::CalcTextSize(pts.c_str());
-				float32 fontSizePts = 0.8f * avail.y;
-				float32 fontScalePts = fontSizePts / g->FontSize;
-				textSizePts = ImVec2{ textSizePts.x * fontScalePts, textSizePts.y * fontScalePts };
-
-				ImVec2 textPosPts = { pos.x + style.ItemSpacing.x + style.FramePadding.x, pos.y + 0.1f * avail.y };
-				window->DrawList->AddText(g->Font, fontSizePts, textPosPts, ImGui::ColorConvertFloat4ToU32(style.Colors[ImGuiCol_Text]), pts.c_str());
-
-				// Add text for max.
-				ImVec2 textSizeMax = ImGui::CalcTextSize(max.c_str());
-				float32 fontSizeMax = 0.8f * avail.y;
-				float32 fontScaleMax = fontSizeMax / g->FontSize;
-				textSizeMax = ImVec2{ textSizeMax.x * fontScaleMax, textSizeMax.y * fontScaleMax };
-
-				ImVec2 textPosMax = { pos.x + avail.x - style.ItemSpacing.x - textSizePts.x - style.FramePadding.x, pos.y + 0.1f * avail.y };
-				window->DrawList->AddText(g->Font, fontSizeMax, textPosMax, ImGui::ColorConvertFloat4ToU32(style.Colors[ImGuiCol_Text]), max.c_str());
-
-				// Draw the scrubber.
-				float32 scrubberWidth = (textPosMax.x - style.ItemSpacing.x - style.FramePadding.x) - (textPosPts.x + textSizePts.x + style.ItemSpacing.x - style.FramePadding.x);
-				float32 scrubberHeight = avail.y * 0.5f;
-
-				ImVec2 scrubberMin{ textPosPts.x + textSizePts.x + style.ItemSpacing.x, pos.y + 0.25f * avail.y };
-				ImVec2 scrubberMax{ scrubberMin.x + scrubberWidth, scrubberMin.y + scrubberHeight };
-				window->DrawList->AddRectFilled(scrubberMin, scrubberMax, ImGui::ColorConvertFloat4ToU32(style.Colors[ImGuiCol_::ImGuiCol_TextDisabled]), style.FrameRounding);
-
-				// Add progress bar if we have any media in the tool.
-				if (end > 0)
-				{
-					ImVec2 scrubberProgressMax{ scrubberMin.x + scrubberWidth * (float32)glm::min(1.0, (m_fPresentationTime / (float64)end)), scrubberMin.y + scrubberHeight};
-					window->DrawList->AddRectFilled(scrubberMin, scrubberProgressMax, 0xFFFFFFFF, style.FrameRounding);
-				}
-
-				// TODO: add seeking controls via scroll bar. 
-
-			} // End of drawing media scrubber bar.
-
-			ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, ImGui::GetStyle().Colors[ImGuiCol_WindowBg]);
-			ImGui::EndChildFrame();
-
-		}; // End of ImGui::Begin().
-
-		ImGui::End();
+		Seek((uint64)m_fPresentationTime - frameSkip);
 	}
 
 }; // End of namespace app.

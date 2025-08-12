@@ -11,6 +11,7 @@ extern "C" {
 }
 
 #include <glew/glew.h>
+#include <glm/common.hpp>
 
 namespace app
 {
@@ -24,7 +25,7 @@ namespace app
 		CreateRenderTexture();
 
 		// Retrieve the first frame.
-		Update(0);
+		ForceUpdate(0);
 	}
 
 	void VideoPlayer::Update(uint64 pts)
@@ -78,8 +79,9 @@ namespace app
 
 	bool VideoPlayer::Seek(uint64 pts)
 	{
+		
 		// Convert the timestamp to time_base pst. 
-		int64_t tb = (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
+		int64 tb = (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
 
 		// Find the closest keyframe to the desired frame.
 		if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
@@ -128,7 +130,7 @@ namespace app
 		AudioPlayer::Seek(pts);
 	}
 
-	const VideoPlayerData& VideoPlayer::GetVideoFrameData()
+	const VideoPlayerData& VideoPlayer::GetVideoPlayerData()
 	{
 		return m_VideoFrameData;
 	}
@@ -350,6 +352,16 @@ namespace app
 		int32 outHSlice = sws_scale(m_FrameDecodingData.swsContext, m_FrameDecodingData.avFrame->data, m_FrameDecodingData.avFrame->linesize, 0, m_FrameDecodingData.avFrame->height, dstBufers, dstLineSize);
 
 		return true;
+	}
+
+	void VideoPlayer::ForceUpdate(uint64 pts)
+	{
+		bool pausedPrev = m_Paused;
+		m_Paused = false;
+
+		Update(pts);
+
+		m_Paused = pausedPrev;
 	}
 
 	void VideoPlayer::CreateRenderTexture()

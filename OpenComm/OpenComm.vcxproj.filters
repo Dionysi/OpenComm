@@ -72,7 +72,7 @@
     <ClCompile Include="src\app\media\VideoPlayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\gui\videoplayer\VideoPlayerGui.cpp">
+    <ClCompile Include="src\app\gui\media\VideoPlayerGui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\app_states\MediaPlayerState.cpp">
@@ -88,6 +88,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\utilities\PTSFormatUtils.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -179,7 +182,7 @@
     <ClInclude Include="src\app\media\VideoPlayerData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\gui\videoplayer\VideoPlayerGui.h">
+    <ClInclude Include="src\app\gui\media\VideoPlayerGui.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\app_states\MediaPlayerState.h">
@@ -195,6 +198,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\utilities\PTSFormatUtils.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\media\MediaControlsGui.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

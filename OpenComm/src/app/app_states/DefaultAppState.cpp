@@ -2,7 +2,7 @@
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
 #include <core/debug/Log.h>
 
-#include "app/gui/videoplayer/VideoPlayerGui.h"
+#include "app/gui/media/VideoPlayerGui.h"
 
 namespace app
 {
@@ -139,7 +139,7 @@ namespace app
 		// Create the video player main docking window.
 		if (ImGuiEx::CreateVideoDockWindow(2, m_RebuildVideoPlayerGrid))
 		{
-			const VideoPlayerData& frame = ((VideoPlayer*)m_MediaPlayer.get())->GetVideoFrameData();
+			const VideoPlayerData& frame = ((VideoPlayer*)m_MediaPlayer.get())->GetVideoPlayerData();
 
 			if (ImGuiEx::BeginVideoPlayerFrameGui(frame))
 			{
