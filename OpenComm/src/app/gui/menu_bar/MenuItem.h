@@ -21,7 +21,11 @@ namespace app
 		/*
 		* Indicates if user interaction is enabled.
 		*/
-		bool enabled;
+		bool* enabled;
+		/*
+		* Indicates if the menu item is currently selected.
+		*/
+		bool* selected;
 
 		/*
 		* Callback function for when the menu item is being clicked.

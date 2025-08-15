@@ -5,6 +5,7 @@
 
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
 #include <ImGui/imgui_internal.h>
+#include <core/debug/Log.h>
 
 namespace app
 {
@@ -19,6 +20,25 @@ namespace app
 			{ }
 		};
 
+		MenuItem toggleVideo
+		{
+			"\xef\x80\x91 Toggle Video",
+			&s_MenuItemEnabled,
+			nullptr,
+			[&]() { window.SignalClose(); },
+			core::KeyCombo
+			{
+				{
+					core::Key::LeftControl,
+					core::KeyState::Down
+				},
+				{
+					core::Key::W,
+					core::KeyState::Pressed
+				}
+			}
+		};
+
 		MenuItemGroup fileGroup
 		{
 			"\xef\x85\x9b File",
@@ -28,7 +48,8 @@ namespace app
 		MenuItem exit
 		{
 			"\xef\x80\x91 Exit",
-			true,
+			&s_MenuItemEnabled,
+			nullptr,
 			[&]() { window.SignalClose(); },
 			core::KeyCombo
 			{
@@ -46,7 +67,8 @@ namespace app
 		MenuItem loadVideo
 		{
 			"\xef\x81\xa7 Load video",
-			true,
+			&s_MenuItemEnabled,
+			nullptr,
 			[&]()
 			{
 				LoadVideoFromDisk();
@@ -71,7 +93,8 @@ namespace app
 		MenuItem loadAudio
 		{
 			"\xef\x81\xa7 Load audio",
-			true,
+			&s_MenuItemEnabled,
+			nullptr,
 			[&]()
 			{
 				LoadAudioFromDisk();
@@ -103,26 +126,54 @@ namespace app
 
 		m_MediaControlsParams =
 		{
-			m_Paused,
-			(uint64)m_fPresentationTime,
-			0,
-			0,
-			true,
-			[&]()
+			m_Paused,										// paused
+			(uint64)m_fPresentationTime,					// pts
+			0,												// minPts
+			0,												// maxPts
+			true,											// controlsDisabled
+			[&]()											// OnPlayPause
 			{
 				m_Paused ? Play() : Pause();
 			},
-			[&]()
+			[&]()											// OnNextFrame
 			{
 				SeekNextFrame();
 			},
-			[&]()
+			[&]()											// OnPreviousFrame
 			{
 				SeekPreviousFrame();
 			},
-			[&]() 
+			[&](uint64 pts)									// OnScrubbingStart
 			{
+				// Try to claim the right to interaction.
+				if (!s_InteractionBarrier.TryClaim(this))
+				{
+					return false;
+				}
 
+				// Do nothing if pts did not change.
+				if (pts != m_MediaControlsParams.pts)
+				{
+					// Seek to new pts.
+					Seek(pts);
+				}
+
+				return true;
+			},
+			[&](uint64 pts)									// OnScrubberDrag
+			{
+				// Do nothing if pts did not change.
+				if (pts == m_MediaControlsParams.pts)
+				{
+					return;
+				}
+
+				// Seek to new pts.
+				Seek(pts);
+			},
+			[&]()									// OnScrubberEnd.
+			{
+				s_InteractionBarrier.Release(this);
 			}
 		};
 	}
@@ -274,6 +325,47 @@ namespace app
 		return m_Paused;
 	}
 
+
+	void MediaPlayerState::Seek(uint64 pts)
+	{
+		bool paused = m_Paused;
+		if (!paused)
+		{
+			Pause();
+		}
+
+		for (auto& keyval : m_MediaPlayers)
+		{
+			keyval.second->Seek(pts);
+		}
+
+		if (!paused)
+		{
+			Play();
+		}
+
+		m_fPresentationTime = (float64)pts;
+	}
+
+	void MediaPlayerState::SeekNextFrame()
+	{
+		uint64 frameSkip = LowestFrameOffset();
+
+		if (frameSkip == 0) return;
+
+		Seek((uint64)m_fPresentationTime + frameSkip);
+	}
+
+	void MediaPlayerState::SeekPreviousFrame()
+	{
+		uint64 frameSkip = glm::min(LowestFrameOffset(), (uint64)m_fPresentationTime);
+
+		if (frameSkip == 0) return;
+
+		Seek((uint64)m_fPresentationTime - frameSkip);
+	}
+
+
 	void MediaPlayerState::LoadVideoFromDisk()
 	{
 		string path;
@@ -293,6 +385,7 @@ namespace app
 
 		AddMediaPlayer(std::move(mediaPlayer));
 	}
+
 
 	void MediaPlayerState::VideoPlayerGui()
 	{
@@ -345,32 +438,12 @@ namespace app
 		}
 
 		m_MediaControlsParams.paused = m_Paused;
-		m_MediaControlsParams.controlsDisabled = m_MediaPlayers.size() == 0;
+		m_MediaControlsParams.controlsDisabled = m_MediaPlayers.size() == 0 && !s_InteractionBarrier.IsClaimed();
 
 		ImGuiEx::MediaControlsGui(input, contentScaleY, m_MediaControlsParams);
 
 	}
 
-	void MediaPlayerState::Seek(uint64 pts)
-	{
-		bool paused = m_Paused;
-		if (!paused)
-		{
-			Pause();
-		}
-
-		for (auto& keyval : m_MediaPlayers)
-		{
-			keyval.second->Seek(pts);
-		}
-
-		if (!paused)
-		{
-			Play();
-		}
-
-		m_fPresentationTime = (float64)pts;
-	}
 
 	uint64 MediaPlayerState::LowestFrameOffset()
 	{
@@ -399,24 +472,6 @@ namespace app
 
 		// Convert fps to pts.
 		return (float64)fps.num / (float64)fps.den + (float64)fps.num;
-	}
-
-	void MediaPlayerState::SeekNextFrame()
-	{
-		uint64 frameSkip = LowestFrameOffset();
-
-		if (frameSkip == 0) return;
-
-		Seek((uint64)m_fPresentationTime + frameSkip);
-	}
-
-	void MediaPlayerState::SeekPreviousFrame()
-	{
-		uint64 frameSkip = LowestFrameOffset();
-
-		if (frameSkip == 0) return;
-
-		Seek((uint64)m_fPresentationTime - frameSkip);
 	}
 
 }; // End of namespace app.

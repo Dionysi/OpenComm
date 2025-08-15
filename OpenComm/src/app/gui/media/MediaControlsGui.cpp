@@ -2,6 +2,7 @@
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
 #include <ImGui/imgui_internal.h>
 #include "app/utilities/PTSFormatUtils.h"
+#include "app/utilities/GuiCircleUtils.h"
 
 #include "core/debug/Log.h"
 
@@ -10,8 +11,6 @@ namespace app
 
 	namespace ImGuiEx
 	{
-
-
 
 		void MediaControlsGui(core::InputHandler& input, float32 contentScaleY, MediaControlsParams& params)
 		{
@@ -118,11 +117,12 @@ namespace app
 
 					if (!params.controlsDisabled)
 					{
-
 						// Check if user hovers mouse inside of the progress bar. 
 						ImRect scrubberRect{ scrubberMin, scrubberMax };
 
-						if (scrubberRect.Contains(ImVec2{ float32(input.CursorPosition().x), float32(input.CursorPosition().y) }))
+						ImVec2 cursorPos{ float32(input.CursorPosition().x), float32(input.CursorPosition().y) };
+
+						if (scrubberRect.Contains(cursorPos))
 						{
 							// Highlight the timeline scrubber.
 							window->DrawList->AddRect(scrubberMin, scrubberMax, 0xFFFFFFFF, style.FrameRounding);
@@ -131,10 +131,41 @@ namespace app
 							ImVec2 circleCenter{ scrubberProgressMax.x, scrubberProgressMax.y - scrubberHeight * 0.5f };
 							window->DrawList->AddCircleFilled(circleCenter, circleRadius, ImGui::ColorConvertFloat4ToU32(style.Colors[ImGuiCol_::ImGuiCol_ButtonHovered]));
 
+
 							// If user clicks within the timeline, we start scrubbing.
-							if (input.MouseButtonPressed(core::MouseButton::Left))
+							if (!params._isScrubbing && input.MouseButtonDown(core::MouseButton::Left))
 							{
-								params.OnScrubberDrag();
+								uint64 pts = params.pts;
+
+								// Check if pressed outside of the circle.
+								ImCircle circle{ circleCenter, circleRadius };
+								if (!circle.Contains(cursorPos))
+								{
+									// Calculate where the user pressed inside of the scrubber bar.
+									float64 progress = (cursorPos.x - scrubberMin.x) / scrubberWidth;
+									pts = uint64(progress * float64(params.maxPts - params.minPts));
+								}
+
+								if (params.OnScrubbingStart(pts))
+								{
+									params._isScrubbing = true;
+								}
+							}
+						} // End of if scrubberRect.Contains(cursorPos).
+													
+						// Check if sser is currently scrubbing the timeline.
+						if (params._isScrubbing)
+						{
+							// Calculate where the user pressed inside of the scrubber bar.
+							float64 progress = (cursorPos.x - scrubberMin.x) / scrubberWidth;
+							uint64	pts = uint64(progress * float64(params.maxPts - params.minPts));
+
+							params.OnScrubberDrag(pts);
+
+							if (input.MouseButtonUp(core::MouseButton::Left))
+							{
+								params.OnScrubbingEnd();
+								params._isScrubbing = false;
 							}
 						}
 					}

@@ -13,7 +13,7 @@
 #include <ImGui/imgui_impl_glfw.h>
 #include <ImGui/imgui_impl_opengl3.h>
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
-#include "app/style/GuiStyle.h"
+#include "app/gui/GuiStyle.h"
 
 #include <glm/glm.hpp>
 

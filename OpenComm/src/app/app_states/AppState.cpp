@@ -3,6 +3,11 @@
 namespace app
 {
 
+	InteractionBarrier AppState::s_InteractionBarrier = InteractionBarrier();
+	bool AppState::s_MenuItemEnabled = true;
+	
+
+
 	AppState::AppState(std::vector<MenuItemGroup> menuItems)
 		: m_MenuBarItems(menuItems)
 	{

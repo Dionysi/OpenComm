@@ -48,13 +48,10 @@
     <ClCompile Include="src\core\compute\Context.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\style\GuiStyle.cpp">
+    <ClCompile Include="src\app\gui\GuiStyle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\app_states\AppStateMachine.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\app_states\DefaultAppState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\project\Project.cpp">
@@ -91,6 +88,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\app_states\InteractionBarrier.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -149,13 +152,10 @@
     <ClInclude Include="src\core\compute\clError.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\style\GuiStyle.h">
+    <ClInclude Include="src\app\gui\GuiStyle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\app_states\AppStateMachine.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\app_states\DefaultAppState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\project\ProjectData.h">
@@ -201,6 +201,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\app_states\InteractionBarrier.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\utilities\GuiCircleUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

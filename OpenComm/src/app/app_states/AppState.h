@@ -3,6 +3,7 @@
 #include "app/gui/menu_bar/MenuItem.h"
 #include "core/window/InputHandler.h";
 #include "core/window/Window.h";
+#include "InteractionBarrier.h"
 
 namespace app
 {
@@ -11,10 +12,22 @@ namespace app
 	{
 
 	protected:
+
 		/*
 		* Menu items associated with the app state.
 		*/
 		std::vector<MenuItemGroup> m_MenuBarItems;
+
+		/*
+		* Global barrier used to claim the right to gui interaction 
+		* between different app states.
+		*/
+		static InteractionBarrier s_InteractionBarrier;
+
+		/*
+		* Constant value to pass as pointer to menu bar items to indicate that they are enabled.
+		*/
+		static bool s_MenuItemEnabled;
 
 	public:
 

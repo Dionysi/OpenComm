@@ -4,7 +4,6 @@
 #include <ImGui/imgui_impl_glfw.h>
 #include <ImGui/imgui_impl_opengl3.h>
 
-#include "app_states/DefaultAppState.h"
 #include "app_states/MediaPlayerState.h"
 #include "core/debug/Log.h"
 
@@ -16,8 +15,15 @@ namespace app
 	App::App(Window& window, FMOD::System& fmodSystem)
 	{
 
-		m_AppFSM = std::make_unique<AppStateMachine>(std::make_unique<MediaPlayerState>(std::vector<MenuItemGroup>{ }, &fmodSystem, window));
-		//m_AppFSM = std::make_unique<AppStateMachine>(std::make_unique<DefaultAppState>(std::vector<MenuItemGroup>{ }, fmodSystem, window));
+		m_AppFSM = std::make_unique<AppStateMachine>
+			(
+				std::make_unique<MediaPlayerState>
+				(
+					std::vector<MenuItemGroup>{ }, 
+					&fmodSystem, 
+					window
+				)
+			);
 	}
 
 	App::~App()
@@ -95,7 +101,7 @@ namespace app
 						// Add each of the items.
 						for (MenuItem& item : group.items)
 						{
-							if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str()))
+							if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str(), item.selected, *item.enabled))
 							{
 								// Invoke the callback function for the menu item.
 								item.onClick();

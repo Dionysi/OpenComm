@@ -34,7 +34,6 @@ namespace app
 			*/
 			bool controlsDisabled;
 
-
 			/*
 			* Callback function for when the play/pause button is called.
 			*/
@@ -48,9 +47,33 @@ namespace app
 			*/
 			std::function<void()> OnPreviousFrame;
 			/*
-			* Callback function for when the user starts dragging the scrubber.
+			* Callback function for when the user starts dragging the timeline scrubber.
+			* @param[in]				Either the same pts that was passed in the params,
+			*							or new pts when the user pressed on the scrubber-line
+			*							outside of the little circle that appears when the user
+			*							hovers the scrubber.
+			*							This value can be used to immediately seek to the new
+			*							presentation time in the app, or can be ignored if we
+			*							simply want the user to scroll through the timeline only.
+			* @returns					True if a long scrubbing interaction should be started. False
+			*							if the scrubbing should be suppressed.
 			*/
-			std::function<void()> OnScrubberDrag;
+			std::function<bool(uint64)> OnScrubbingStart;
+			/*
+			* Callback function for when the user is dragging the timeline scrubber.
+			* @param[in]				
+			*/
+			std::function<void(uint64)> OnScrubberDrag;
+			/*
+			* Callback function for when the user stops scrubbing the timeline.  
+			*/
+			std::function<void()> OnScrubbingEnd;
+
+			/*
+			* Indicates if a "long" scrubbing interaction was previously started.
+			* Set internally.
+			*/
+			bool _isScrubbing = false;
 
 		}; // End of struct MediaControlsParams.
 

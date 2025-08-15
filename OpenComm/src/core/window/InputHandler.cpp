@@ -35,11 +35,11 @@ namespace core
 		ImGuiIO& io = ImGui::GetIO();
 		ImGui_ImplGlfw_KeyCallback(windowHandle, key, scancode, action, mods);
 
-		// Let ImGui handle the keyboard input.
-		if (io.WantCaptureKeyboard)
-		{
-			return;
-		}
+		//// Let ImGui handle the keyboard input.
+		//if (io.WantCaptureKeyboard)
+		//{
+		//	return;
+		//}
 
 		// Update the corresponding Input object.
 		Window* window = static_cast<Window*>(glfwGetWindowUserPointer(windowHandle));
@@ -55,11 +55,11 @@ namespace core
 		ImGuiIO& io = ImGui::GetIO();
 		ImGui_ImplGlfw_MouseButtonCallback(windowHandle, button, action, mods);
 
-		// Let ImGui handle the keyboard input.
-		if (io.WantCaptureMouse)
-		{
-			return;
-		}
+		//// Let ImGui handle the keyboard input.
+		//if (io.WantCaptureMouse)
+		//{
+		//	return;
+		//}
 
 		// Update the corresponding Input object.
 		Window* window = static_cast<Window*>(glfwGetWindowUserPointer(windowHandle));
@@ -108,14 +108,14 @@ namespace core
 		uint32* currentKeyStates = (uint32*)m_CurrentKeyStates.data();
 
 		static const int32 lKeySize = NUM_KEYS >> 2;
-		static const int32 mask = ((int32)KeyState::Pressed) << 24 | ((int32)KeyState::Pressed) << 16 | ((int32)KeyState::Pressed) << 8 | ((int32)KeyState::Pressed);
+		static const int32 keyMask = ((int32)KeyState::Pressed) << 24 | ((int32)KeyState::Pressed) << 16 | ((int32)KeyState::Pressed) << 8 | ((int32)KeyState::Pressed);
 
 		for (int32 i = 0; i < lKeySize; i++)
 		{
 			// Update previous key states.
 			((int32*)previousKeyStates)[i] = currentKeyStates[i];
 			// Update current key states.
-			currentKeyStates[i] &= (currentKeyStates[i] ^ mask);
+			currentKeyStates[i] &= (currentKeyStates[i] ^ keyMask);
 		}
 
 		// Update mouse button states.
@@ -123,13 +123,14 @@ namespace core
 		uint32* currentMouseButtonStates = (uint32*)m_CurrentMouseButtonStates.data();
 
 		static const int32 lMouseButtonSize = NUM_MOUSE_BUTTONS >> 2;
+		static const int32 mouseMask = ((int32)KeyState::Pressed) << 24 | ((int32)KeyState::Pressed) << 16 | ((int32)KeyState::Pressed) << 8 | ((int32)KeyState::Pressed);
 
 		for (int32 i = 0; i < lMouseButtonSize; i++)
 		{
 			// Update previous button states.
 			((int32*)previousMouseButtonStates)[i] = currentMouseButtonStates[i];
 			// Update current button states.
-			currentMouseButtonStates[i] &= (currentMouseButtonStates[i] ^ mask);
+			currentMouseButtonStates[i] &= (currentMouseButtonStates[i] ^ mouseMask);
 		}
 
 		// Update the mouse position.
@@ -158,7 +159,7 @@ namespace core
 		m_CursorYCurrent = y;
 	}
 
-	bool InputHandler::Down(Key key)
+	bool InputHandler::KeyDown(Key key)
 	{
 		int32 keycode = static_cast<int32>(key);
 		return (int32)(m_PreviousKeyStates[keycode] & (KeyState::Down | KeyState::Pressed));
@@ -173,7 +174,7 @@ namespace core
 	bool InputHandler::KeyUp(Key key)
 	{
 		int32 keycode = static_cast<int32>(key);
-		return (int32)(m_PreviousKeyStates[keycode] & KeyState::Release);
+		return m_PreviousKeyStates[keycode] == KeyState::Release;
 	}
 
 	bool InputHandler::MouseButtonDown(MouseButton button)
@@ -191,7 +192,7 @@ namespace core
 	bool InputHandler::MouseButtonUp(MouseButton button)
 	{
 		int32 buttoncode = static_cast<int32>(button);
-		return (int32)(m_PreviousMouseButtonStates[buttoncode] & KeyState::Release);
+		return m_PreviousMouseButtonStates[buttoncode] == KeyState::Release;
 	}
 
 	bool InputHandler::MatchesCombo(const KeyCombo& keyCombo)
@@ -202,7 +203,7 @@ namespace core
 			switch (keyStroke.keyState)
 			{
 			case KeyState::Down:
-				if (!Down(keyStroke.key))
+				if (!KeyDown(keyStroke.key))
 					return false;
 				break;
 			case KeyState::Pressed:

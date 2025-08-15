@@ -94,6 +94,19 @@ namespace app
 		*/
 		bool GetPaused();
 
+		/*
+		* Seek in all media players.
+		*/
+		void Seek(uint64 pts);
+		/*
+		* Seek the next frame.
+		*/
+		void SeekNextFrame();
+		/*
+		* Seek to the previous frame.
+		*/
+		void SeekPreviousFrame();
+
 	private:
 
 		/*
@@ -160,23 +173,11 @@ namespace app
 		*/
 		void MediaControlsGui(core::InputHandler& input, float32 contentScaleY);
 
-		/*
-		* Seek in all media players.
-		*/
-		void Seek(uint64 pts);
 
 		/*
 		* Calculate the frame offset for skipping a frame from the lowest FPS video player.
 		*/
 		uint64 LowestFrameOffset();
-		/*
-		* Seek the next frame.
-		*/
-		void SeekNextFrame();
-		/*
-		* Seek to the previous frame.
-		*/
-		void SeekPreviousFrame();
 	};
 
 }; // End of namespace app.

@@ -240,7 +240,7 @@ namespace core
 		* @Param[in] key			Key to check.
 		* @returns					True if key is held down.
 		*/
-		bool Down(Key key);
+		bool KeyDown(Key key);
 		/*
 		* Check if a key is pressed.
 		* @param[in] key			Key to check.

@@ -157,6 +157,8 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp" />
+    <ClCompile Include="src\app\app_states\InteractionBarrier.cpp" />
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp" />
     <ClCompile Include="src\app\utilities\PTSFormatUtils.cpp" />
     <ClCompile Include="src\app\utilities\FileDialogUtils.cpp" />
@@ -167,9 +169,8 @@
     <ClCompile Include="src\app\media\AudioPlayer.cpp" />
     <ClCompile Include="src\app\media\MediaPlayer.cpp" />
     <ClCompile Include="src\app\project\Project.cpp" />
-    <ClCompile Include="src\app\app_states\DefaultAppState.cpp" />
     <ClCompile Include="src\app\app_states\AppStateMachine.cpp" />
-    <ClCompile Include="src\app\style\GuiStyle.cpp" />
+    <ClCompile Include="src\app\gui\GuiStyle.cpp" />
     <ClCompile Include="src\core\compute\Context.cpp" />
     <ClCompile Include="src\core\window\InputHandler.cpp" />
     <ClCompile Include="src\app\App.cpp" />
@@ -185,6 +186,8 @@
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\utilities\GuiCircleUtils.h" />
+    <ClInclude Include="src\app\app_states\InteractionBarrier.h" />
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h" />
     <ClInclude Include="src\app\utilities\PTSFormatUtils.h" />
     <ClInclude Include="src\app\utilities\FileDialogUtils.h" />
@@ -197,10 +200,9 @@
     <ClInclude Include="src\app\media\FrameDecodingData.h" />
     <ClInclude Include="src\app\media\VideoPlayerData.h" />
     <ClInclude Include="src\app\project\Project.h" />
-    <ClInclude Include="src\app\app_states\DefaultAppState.h" />
     <ClInclude Include="src\app\app_states\AppStateMachine.h" />
     <ClInclude Include="src\app\project\ProjectData.h" />
-    <ClInclude Include="src\app\style\GuiStyle.h" />
+    <ClInclude Include="src\app\gui\GuiStyle.h" />
     <ClInclude Include="src\core\compute\clError.h" />
     <ClInclude Include="src\core\compute\Context.h" />
     <ClInclude Include="src\app\app_states\AppState.h" />
