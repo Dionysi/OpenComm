@@ -15,18 +15,34 @@ namespace app
 		*/
 		ProjectData m_ProjectData;
 
+		/*
+		* Construct a project from project data. 
+		* Internal function only.
+		*/
+		Project(ProjectData data);
 
 	public:
 
 		/*
-		* Creates an empty project.
+		* Constructs an empty Project.
+		* @param[in] projectName			Name for the project.
 		*/
-		Project();
+		static std::unique_ptr<Project> Create();
 		/*
-		* Load and create a project from disk.
+		* Constructs a project from a file. Whenever
+		* the function fails, e.g. due to invalid file,
+		* a nullptr is returned.
+		* @param[in] path			Path to a valid project file.
 		*/
-		Project(string path);
-		
+		static std::unique_ptr<Project> Create(string path);
+		/*
+		* Constructs a project from a project data struct.
+		* Whenever the function fails for any reason, a nullptr
+		* is returned.
+		* @param[in] data			Project data.
+		*/
+		static std::unique_ptr<Project> Create(ProjectData data);
+
 		/*
 		* Free's any allocated resources of the Project. Prompts the
 		* user to save any unsaved changes to disk.

@@ -19,6 +19,11 @@ namespace app
 		* should start playing at 1500 seconds.
 		*/
 		uint64 playbackOffset = 0;
+
+		/*
+		* Optional, path to the media that was loaded.
+		*/
+		string path = "";
 	};
 
 	class MediaPlayer
@@ -85,6 +90,12 @@ namespace app
 		* Retrieve the unique id used for identifying the media player.
 		*/
 		uint32 GetID();
+
+		/*
+		* Set the playback offset for the media.
+		* @param[in] offset			Playback offset.
+		*/
+		void SetPlaybackOffset(uint64 offset);
 
 	protected:
 

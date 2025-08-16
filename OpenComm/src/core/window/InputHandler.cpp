@@ -35,11 +35,11 @@ namespace core
 		ImGuiIO& io = ImGui::GetIO();
 		ImGui_ImplGlfw_KeyCallback(windowHandle, key, scancode, action, mods);
 
-		//// Let ImGui handle the keyboard input.
-		//if (io.WantCaptureKeyboard)
-		//{
-		//	return;
-		//}
+		// Let ImGui handle the keyboard input.
+		if (io.WantCaptureKeyboard)
+		{
+			return;
+		}
 
 		// Update the corresponding Input object.
 		Window* window = static_cast<Window*>(glfwGetWindowUserPointer(windowHandle));

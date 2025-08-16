@@ -107,7 +107,31 @@ namespace app
 		*/
 		void SeekPreviousFrame();
 
+		/*
+		* Register a callback function for when a media player is removed
+		* from the state.
+		* @param[in] ptr			Pointer used to identify the callback. Typically
+		*							a pointer to the object registering the callback.
+		*							Used for removing the callback.
+		* @param[in] callback		Callback function that is called whenever a 
+		*							media player is removed from the app state.
+		*							The unique media player id is passed as parameter.
+		*/
+		void AddOnMediaPlayerRemovedCallback(void* ptr, std::function<void(uint32)> callback);
+		/*
+		* Deregisters the callback function for when a media player
+		* is removed from the app state for the given pointer.
+		* @param[in] ptr			The pointer that was used to register
+		*							the callback function initially.
+		*/
+		void RemoveOnMediaPlayerRemovedCallback(void* ptr);
+
 	private:
+
+		/*
+		* Stores the callback functions for whenever a media player is removed from the app state.
+		*/
+		std::map<void*, std::function<void(uint32)>> m_OnMediaPlayerRemovedCallbacks;
 
 		/*
 		* Stores a list of active media players.

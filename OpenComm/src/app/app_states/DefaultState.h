@@ -3,6 +3,7 @@
 #include "AppState.h"
 #include "MediaPlayerState.h"
 #include "core/window/Window.h"
+#include "app/gui/overlays/CreateProjectOverlayGui.h"
 
 namespace app
 {
@@ -59,19 +60,64 @@ namespace app
 
 
 	private:
+
+		struct ActorCreationData
+		{
+			/*
+			* Path to the media that was used for this participant.
+			*/
+			string mediaPath;
+		};
+
+		/*
+		* Whenever a MediaPlayer is added to the application,
+		* an ActorCreationData structure is added to this list. 
+		* These data are then used whenever the user decides to 
+		* create a new project.
+		* The key value corresponds to the unique media player
+		* id. Whenever a media player is removed from the 
+		* application, the corresponding actor data is removed 
+		* as well.
+		*/
+		std::map<uint32, ActorCreationData> m_ActorCreationData;
+
 		/*
 		* Reference to the state machine.
 		*/
 		AppStateMachine* m_AppStateMachine = nullptr;
+		/*
+		* Used for constructing the MediaPlayerState whenever required.
+		*/
+		core::Window* m_Window = nullptr;
+
+		/*
+		* Parameters required for displaying the popup for setting the 
+		* required data for creating a new project.
+		*/
+		ImGuiEx::CreateProjectOverlayParams m_CreateProjectOverlayParams;
+
+
+		/*
+		* Retrieve the MediaPlayerState from the AppStateMachine.
+		* Creates the MediaPlayerState if it does not yet exist.
+		*/
+		MediaPlayerState* GetOrCreateMediaPlayerState();
 
 		/*
 		* Select a video file from disk and load into the application.
 		*/
-		void LoadVideoFromDisk(MediaPlayerState* mediaPlayerState);
+		void LoadVideo();
 		/*
 		* Select an audio file from disk and load into the application.
 		*/
-		void LoadAudioFromDisk(MediaPlayerState* mediaPlayerState);
+		void LoadAudio();
+
+		/*
+		* Creates a new project. For each previously loaded media,
+		* an actor is constructed accordingly.
+		* @param[in] projectName			The name for the project.
+		*/
+		void CreateNewProject(string projectName);
 
 	}; // End of class DefaultState.
 

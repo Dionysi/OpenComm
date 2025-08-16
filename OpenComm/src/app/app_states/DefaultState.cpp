@@ -3,6 +3,7 @@
 #include "app/utilities/FileDialogUtils.h"
 #include "app/media/VideoPlayer.h"
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
+#include <app/project/Project.h>
 
 namespace app
 {
@@ -13,6 +14,7 @@ namespace app
 
 		string fileLabel = string("\xef\x85\x9b File");
 
+		// Exit.
 		AddMenuItem
 		(
 			fileLabel,
@@ -35,6 +37,7 @@ namespace app
 			}
 		);
 
+		// New project.
 		AddMenuItem
 		(
 			fileLabel,
@@ -44,7 +47,10 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					// TODO.
+					if (s_InteractionBarrier.TryClaim(this))
+					{
+						m_CreateProjectOverlayParams.openPopup = true;
+					}
 				},
 				core::KeyCombo
 				{
@@ -64,6 +70,7 @@ namespace app
 			}
 		);
 
+		// Load project.
 		AddMenuItem
 		(
 			fileLabel,
@@ -73,26 +80,27 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					// TODO.
-				},
-				core::KeyCombo
+				// TODO.
+			},
+			core::KeyCombo
+			{
 				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::N,
-						core::KeyState::Down
-					},
-					{
-						core::Key::P,
-						core::KeyState::Pressed
-					}
+					core::Key::LeftControl,
+					core::KeyState::Down
+				},
+				{
+					core::Key::N,
+					core::KeyState::Down
+				},
+				{
+					core::Key::P,
+					core::KeyState::Pressed
 				}
+			}
 			}
 		);
 
+		// Load video.
 		AddMenuItem
 		(
 			fileLabel,
@@ -102,20 +110,7 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					// Check if MediaPlayerState exists.
-					MediaPlayerState* state = m_AppStateMachine->FindState<MediaPlayerState>();
-					// State does not yet exist. Create new media player state.
-					if (state == nullptr)
-					{
-						// Create media player state.
-						std::unique_ptr<MediaPlayerState> mediaPlayerState = std::make_unique<MediaPlayerState>(window);
-						// Add state to state machine.
-						m_AppStateMachine->PushState(std::move(mediaPlayerState));
-
-						state = m_AppStateMachine->FindState<MediaPlayerState>();
-					}
-
-					LoadVideoFromDisk(state);
+					LoadVideo();
 				},
 				core::KeyCombo
 				{
@@ -135,6 +130,7 @@ namespace app
 			}
 		);
 
+		// Load audio.
 		AddMenuItem
 		(
 			fileLabel,
@@ -144,20 +140,7 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					// Check if MediaPlayerState exists.
-					MediaPlayerState* state = m_AppStateMachine->FindState<MediaPlayerState>();
-					// State does not yet exist. Create new media player state.
-					if (state == nullptr)
-					{
-						// Create media player state.
-						std::unique_ptr<MediaPlayerState> mediaPlayerState = std::make_unique<MediaPlayerState>(window);
-						// Add state to state machine.
-						m_AppStateMachine->PushState(std::move(mediaPlayerState));
-
-						state = m_AppStateMachine->FindState<MediaPlayerState>();
-					}
-
-					LoadAudioFromDisk(state);
+					LoadAudio();
 				},
 				core::KeyCombo
 				{
@@ -176,17 +159,51 @@ namespace app
 				}
 			}
 		);
+
+
+		m_CreateProjectOverlayParams =
+		{
+			false,												// openPopup
+			12,													// maxNameLength
+			[&](string name)									// OnCreate
+			{
+				s_InteractionBarrier.Release(this);
+				CreateNewProject(name);
+			},
+			[&]() { s_InteractionBarrier.Release(this); }		//	OnCancel
+		};
 	}
 
 
 	void DefaultState::OnEnable(void* usrPtr)
 	{
-
+		// Check if MediaPlayerState exists.
+		MediaPlayerState* state = m_AppStateMachine->FindState<MediaPlayerState>();
+		// State does not yet exist. Create new media player state.
+		if (state)
+		{
+			// Register callback function.
+			state->AddOnMediaPlayerRemovedCallback
+			(
+				this,
+				[&](uint32 id)
+				{
+					m_ActorCreationData.erase(id);
+				}
+			);
+		}
 	}
 
 	void DefaultState::OnDisable(void* usrPtr)
 	{
-
+		// Check if MediaPlayerState exists.
+		MediaPlayerState* state = m_AppStateMachine->FindState<MediaPlayerState>();
+		// State does not yet exist. Create new media player state.
+		if (state)
+		{
+			// Register callback function.
+			state->RemoveOnMediaPlayerRemovedCallback(this);
+		}
 	}
 
 
@@ -211,27 +228,116 @@ namespace app
 
 	void DefaultState::Gui(float64 dt, core::Window& window)
 	{
-
+		// Always call the GUI code for the overlay.
+		ImGuiEx::CreateProjectOverlayGui(m_CreateProjectOverlayParams);
 	}
 
 
-	void DefaultState::LoadVideoFromDisk(MediaPlayerState* mediaPlayerState)
+	MediaPlayerState* DefaultState::GetOrCreateMediaPlayerState()
+	{
+		// Check if MediaPlayerState exists.
+		MediaPlayerState* state = m_AppStateMachine->FindState<MediaPlayerState>();
+		// State does not yet exist. Create new media player state.
+		if (state == nullptr)
+		{
+			// Create media player state.
+			std::unique_ptr<MediaPlayerState> mediaPlayerState = std::make_unique<MediaPlayerState>(*m_Window);
+			// Add state to state machine.
+			m_AppStateMachine->PushState(std::move(mediaPlayerState));
+
+			state = m_AppStateMachine->FindState<MediaPlayerState>();
+
+			// Register callback function.
+			state->AddOnMediaPlayerRemovedCallback
+			(
+				this,
+				[&](uint32 id)
+				{
+					m_ActorCreationData.erase(id);
+				}
+			);
+		}
+
+		return state;
+	}
+
+	void DefaultState::LoadVideo()
 	{
 		string path;
 		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp4", "*.mkv" })) return;
 
+		// Create the media player.
 		std::unique_ptr<VideoPlayer> mediaPlayer = std::make_unique<VideoPlayer>(path);
-		mediaPlayerState->AddMediaPlayer(std::move(mediaPlayer));
+		uint32 playerID = mediaPlayer->GetID();
 
+		// Find the MediaPlayerState.
+		MediaPlayerState* state = GetOrCreateMediaPlayerState();
+
+		state->AddMediaPlayer(std::move(mediaPlayer));
+
+		// Add ActorData for the MediaPlayer.
+		m_ActorCreationData[playerID] =
+		{
+			path
+		};
 	}
 
-	void DefaultState::LoadAudioFromDisk(MediaPlayerState* mediaPlayerState)
+	void DefaultState::LoadAudio()
 	{
 		string path;
 		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp3", "*.wav" })) return;
 
+		// Create the media player.
 		std::unique_ptr<AudioPlayer> mediaPlayer = std::make_unique<AudioPlayer>(path);
-		mediaPlayerState->AddMediaPlayer(std::move(mediaPlayer));
+		uint32 playerID = mediaPlayer->GetID();
+
+		// Find the MediaPlayerState.
+		MediaPlayerState* state = GetOrCreateMediaPlayerState();
+
+		state->AddMediaPlayer(std::move(mediaPlayer));
+
+		// Add ActorData for the MediaPlayer.
+		m_ActorCreationData[playerID] =
+		{
+			path
+		};
 	}
+
+
+	void DefaultState::CreateNewProject(string projectName)
+	{
+		ProjectData data
+		{
+			projectName,
+			{}
+		};
+
+		MediaPlayerState* state = GetOrCreateMediaPlayerState();
+
+		for (auto& actor : m_ActorCreationData)
+		{
+			
+
+			string label;
+			uint32 participantID;
+			string mediaPath = actor.second.mediaPath;
+			uint64 playbackOffset;
+			uint32 mediaPlayerID = actor.first;
+
+			data.actorData.push_back
+			(
+				{
+					label,
+					participantID,
+					mediaPath,
+					playbackOffset,
+					mediaPlayerID
+				}
+			);
+		}
+	}
+
+
+
 
 }; // End of namespace app.

@@ -165,14 +165,14 @@ namespace app
 			case core::Key::KPEqual:       return "Num =";
 
 				// Modifiers
-			case core::Key::LeftShift:     return "LShft";
-			case core::Key::LeftControl:   return "LCtrl";
-			case core::Key::LeftAlt:       return "LAlt";
-			case core::Key::LeftSuper:     return "LSuper";
-			case core::Key::RightShift:    return "RShift";
-			case core::Key::RightControl:  return "RCtrl";
-			case core::Key::RightAlt:      return "RAlt";
-			case core::Key::Rightsuper:    return "RSuper";
+			case core::Key::LeftShift:     return "Shft";
+			case core::Key::LeftControl:   return "Ctrl";
+			case core::Key::LeftAlt:       return "Alt";
+			case core::Key::LeftSuper:     return "Super";
+			case core::Key::RightShift:    return "Right Shift";
+			case core::Key::RightControl:  return "Right Ctrl";
+			case core::Key::RightAlt:      return "Right Alt";
+			case core::Key::Rightsuper:    return "Right Super";
 			case core::Key::KeyMenu:       return "Menu";
 
 				// Extended
@@ -196,7 +196,7 @@ namespace app
 
 			for (uint64 i = 1; i < shortcut.keyStrokes.size(); i++)
 			{
-				shortcutString += "+" + KeyToString(shortcut.keyStrokes[i].key);
+				shortcutString += " + " + KeyToString(shortcut.keyStrokes[i].key);
 			}
 
 			return shortcutString;

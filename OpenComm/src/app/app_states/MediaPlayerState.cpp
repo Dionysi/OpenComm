@@ -202,9 +202,23 @@ namespace app
 
 	std::unique_ptr<MediaPlayer> MediaPlayerState::RemoveMediaPlayer(uint32 playerID)
 	{
+		// Check if media player exists.
+		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
+		{
+			return nullptr;
+		}
+
+		// Fetch and remove MediaPlayer from map.
 		std::unique_ptr<MediaPlayer> player = std::move(m_MediaPlayers[playerID]);
 		m_MediaPlayers.erase(playerID);
 
+		// Call callback functions.
+		for (auto& keyval : m_OnMediaPlayerRemovedCallbacks)
+		{
+			keyval.second(playerID);
+		}
+
+		// Return the removed player.
 		return std::move(player);
 	}
 
@@ -285,6 +299,17 @@ namespace app
 		if (frameSkip == 0) return;
 
 		Seek((uint64)m_fPresentationTime - frameSkip);
+	}
+
+
+	void MediaPlayerState::AddOnMediaPlayerRemovedCallback(void* ptr, std::function<void(uint32)> callback)
+	{
+		m_OnMediaPlayerRemovedCallbacks[ptr] = callback;
+	}
+
+	void MediaPlayerState::RemoveOnMediaPlayerRemovedCallback(void* ptr)
+	{
+		m_OnMediaPlayerRemovedCallbacks.erase(ptr);
 	}
 
 

@@ -14,6 +14,7 @@ namespace app
 
 	}
 
+
 	bool MediaPlayer::GetPaused()
 	{
 		return m_Paused;
@@ -29,6 +30,7 @@ namespace app
 		return m_Volume;
 	}
 
+
 	MediaMetaData MediaPlayer::GetMetaData()
 	{
 		return m_MetaData;
@@ -37,6 +39,12 @@ namespace app
 	uint32 MediaPlayer::GetID()
 	{
 		return m_UniquePlayerID;
+	}
+
+
+	void MediaPlayer::SetPlaybackOffset(uint64 offset)
+	{
+		m_MetaData.playbackOffset = offset;
 	}
 
 }; // End of namespace app.
