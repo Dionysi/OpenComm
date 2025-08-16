@@ -204,18 +204,4 @@ namespace app
 
 	}; // End of struct MenuItem.
 
-	struct MenuItemGroup
-	{
-		/*
-		* Label of the menu item group.
-		*/
-		string label;
-
-		/*
-		* List with menu items for the group.
-		*/
-		std::vector<MenuItem> items;
-
-	}; // End of struct MenuItemGroup.
-
 }; // End of namespace app.

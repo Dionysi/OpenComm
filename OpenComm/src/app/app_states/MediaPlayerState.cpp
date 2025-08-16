@@ -1,5 +1,4 @@
 #include "MediaPlayerState.h"
-#include "app/utilities/FileDialogUtils.h"
 #include "app/gui/media/VideoPlayerGui.h"
 #include "app/utilities/PTSFormatUtils.h"
 
@@ -9,120 +8,39 @@
 
 namespace app
 {
-	MediaPlayerState::MediaPlayerState(std::vector<MenuItemGroup> menuItems, FMOD::System* fmodSystem, core::Window& window)
-		: AppState(menuItems)
+	MediaPlayerState::MediaPlayerState(core::Window& window)
 	{
-		m_FmodSystem = fmodSystem;
 
-		MenuItemGroup viewGroup
-		{
-			"\xef\x81\xae View",
-			{ }
-		};
+		string viewLabel = string("\xef\x81\xae View");
 
-		MenuItem toggleVideo
-		{
-			"\xef\x80\x91 Toggle Video",
-			&s_MenuItemEnabled,
-			nullptr,
-			[&]() { window.SignalClose(); },
-			core::KeyCombo
+		AddMenuItem
+		(
+			viewLabel,
 			{
+				"\xef\x80\x91 Toggle Video",
+				&s_MenuItemEnabled,
+				&m_DisplayVideoPlayer,
+				[&]()
 				{
-					core::Key::LeftControl,
-					core::KeyState::Down
+					m_DisplayVideoPlayer = !m_DisplayVideoPlayer;
 				},
+				core::KeyCombo
 				{
-					core::Key::W,
-					core::KeyState::Pressed
+					{
+						core::Key::LeftControl,
+						core::KeyState::Down
+					},
+					{
+						core::Key::LeftShift,
+						core::KeyState::Down
+					},
+					{
+						core::Key::V,
+						core::KeyState::Pressed
+					}
 				}
 			}
-		};
-
-		MenuItemGroup fileGroup
-		{
-			"\xef\x85\x9b File",
-			{}
-		};
-
-		MenuItem exit
-		{
-			"\xef\x80\x91 Exit",
-			&s_MenuItemEnabled,
-			nullptr,
-			[&]() { window.SignalClose(); },
-			core::KeyCombo
-			{
-				{
-					core::Key::LeftControl,
-					core::KeyState::Down
-				},
-				{
-					core::Key::W,
-					core::KeyState::Pressed
-				}
-			}
-		};
-
-		MenuItem loadVideo
-		{
-			"\xef\x81\xa7 Load video",
-			&s_MenuItemEnabled,
-			nullptr,
-			[&]()
-			{
-				LoadVideoFromDisk();
-			},
-			core::KeyCombo
-			{
-				{
-					core::Key::LeftControl,
-					core::KeyState::Down
-				},
-				{
-					core::Key::N,
-					core::KeyState::Down
-				},
-				{
-					core::Key::V,
-					core::KeyState::Pressed
-				}
-			}
-		};
-
-		MenuItem loadAudio
-		{
-			"\xef\x81\xa7 Load audio",
-			&s_MenuItemEnabled,
-			nullptr,
-			[&]()
-			{
-				LoadAudioFromDisk();
-			},
-			core::KeyCombo
-			{
-				{
-					core::Key::LeftControl,
-					core::KeyState::Down
-				},
-				{
-					core::Key::N,
-					core::KeyState::Down
-				},
-				{
-					core::Key::A,
-					core::KeyState::Pressed
-				}
-			}
-		};
-
-		fileGroup.items.push_back(exit);
-		fileGroup.items.push_back(loadVideo);
-		fileGroup.items.push_back(loadAudio);
-
-		// Add the items to the menu bar.
-		m_MenuBarItems.push_back(viewGroup);
-		m_MenuBarItems.push_back(fileGroup);
+		);
 
 		m_MediaControlsParams =
 		{
@@ -133,14 +51,17 @@ namespace app
 			true,											// controlsDisabled
 			[&]()											// OnPlayPause
 			{
+				if (s_InteractionBarrier.IsClaimed()) return;
 				m_Paused ? Play() : Pause();
 			},
 			[&]()											// OnNextFrame
 			{
+				if (s_InteractionBarrier.IsClaimed()) return;
 				SeekNextFrame();
 			},
 			[&]()											// OnPreviousFrame
 			{
+				if (s_InteractionBarrier.IsClaimed()) return;
 				SeekPreviousFrame();
 			},
 			[&](uint64 pts)									// OnScrubbingStart
@@ -151,29 +72,28 @@ namespace app
 					return false;
 				}
 
+				Pause();
+
 				// Do nothing if pts did not change.
 				if (pts != m_MediaControlsParams.pts)
 				{
-					// Seek to new pts.
-					Seek(pts);
+
+					m_fPresentationTime = (float64)pts;
 				}
 
 				return true;
 			},
 			[&](uint64 pts)									// OnScrubberDrag
 			{
-				// Do nothing if pts did not change.
-				if (pts == m_MediaControlsParams.pts)
-				{
-					return;
-				}
-
-				// Seek to new pts.
-				Seek(pts);
+				// Update pts for visualization only.
+				// Do not seek to prevent delays in GUI 
+				// update.
+				m_fPresentationTime = (float64)pts;
 			},
-			[&]()									// OnScrubberEnd.
+			[&](uint64 pts)									// OnScrubberEnd.
 			{
 				s_InteractionBarrier.Release(this);
+				Seek(pts);
 			}
 		};
 	}
@@ -198,7 +118,7 @@ namespace app
 		core::InputHandler& input = window.GetInputHandler();
 
 		// Play/Pause
-		if (input.KeyPressed(core::Key::Space))
+		if (input.KeyPressed(core::Key::Space) && !m_MediaControlsParams._isScrubbing)
 		{
 			if (m_Paused)
 			{
@@ -252,6 +172,8 @@ namespace app
 
 	void MediaPlayerState::Gui(float64 dt, core::Window& window)
 	{
+		if (m_MediaPlayers.size() == 0) return;
+
 		// Display the video players.
 		VideoPlayerGui();
 
@@ -366,29 +288,11 @@ namespace app
 	}
 
 
-	void MediaPlayerState::LoadVideoFromDisk()
-	{
-		string path;
-		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp4", "*.mkv" })) return;
-
-		std::unique_ptr<VideoPlayer> mediaPlayer = std::make_unique<VideoPlayer>(path, *m_FmodSystem);
-		AddMediaPlayer(std::move(mediaPlayer));
-
-	}
-
-	void MediaPlayerState::LoadAudioFromDisk()
-	{
-		string path;
-		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp3", "*.wav" })) return;
-
-		std::unique_ptr<AudioPlayer> mediaPlayer = std::make_unique<AudioPlayer>(path, *m_FmodSystem);
-
-		AddMediaPlayer(std::move(mediaPlayer));
-	}
-
-
 	void MediaPlayerState::VideoPlayerGui()
 	{
+
+		if (!m_DisplayVideoPlayer) return;
+
 		// Extract the video players from the media players.
 		std::vector<VideoPlayer*> videoPlayers;
 

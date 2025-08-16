@@ -2,8 +2,7 @@
 
 namespace app
 {
-	AnnotationState::AnnotationState(std::vector<MenuItemGroup> menuItems, core::Window& window)
-		: AppState(menuItems)
+	AnnotationState::AnnotationState(core::Window& window)
 	{
 
 	}

@@ -20,6 +20,10 @@ namespace app
 		* Path to the participant's media.
 		*/
 		string mediaPath;
+		/*
+		* Media playback offset.
+		*/
+		uint64 playbackOffset; 
 
 	};
 
@@ -28,7 +32,7 @@ namespace app
 		/*
 		* User-defined project name.
 		*/
-		string name;
+		string projectName;
 		/*
 		* Data for each of the actors in the project.
 		*/

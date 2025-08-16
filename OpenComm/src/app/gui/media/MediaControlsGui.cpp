@@ -142,7 +142,7 @@ namespace app
 								if (!circle.Contains(cursorPos))
 								{
 									// Calculate where the user pressed inside of the scrubber bar.
-									float64 progress = (cursorPos.x - scrubberMin.x) / scrubberWidth;
+									float64 progress = glm::clamp((cursorPos.x - scrubberMin.x) / scrubberWidth, 0.0f, 1.0f);
 									pts = uint64(progress * float64(params.maxPts - params.minPts));
 								}
 
@@ -157,15 +157,18 @@ namespace app
 						if (params._isScrubbing)
 						{
 							// Calculate where the user pressed inside of the scrubber bar.
-							float64 progress = (cursorPos.x - scrubberMin.x) / scrubberWidth;
+							float64 progress = glm::clamp((cursorPos.x - scrubberMin.x) / scrubberWidth, 0.0f, 1.0f);
 							uint64	pts = uint64(progress * float64(params.maxPts - params.minPts));
 
-							params.OnScrubberDrag(pts);
 
 							if (input.MouseButtonUp(core::MouseButton::Left))
 							{
-								params.OnScrubbingEnd();
+								params.OnScrubbingEnd(pts);
 								params._isScrubbing = false;
+							}
+							else
+							{
+								params.OnScrubberDrag(pts);
 							}
 						}
 					}

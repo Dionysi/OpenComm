@@ -1,5 +1,6 @@
 #include "AudioPlayer.h"
 #include "core/debug/Log.h"
+#include "OpenComm.h"
 
 extern "C" {
 #include <libavformat/avformat.h>		// avformat_open_input, av_read_frame
@@ -14,11 +15,11 @@ extern "C" {
 
 namespace app
 {
-	AudioPlayer::AudioPlayer(string path, FMOD::System& fmodSystem)
+	AudioPlayer::AudioPlayer(string path)
 		: MediaPlayer::MediaPlayer()
 	{
 		DecodeAudio(path);
-		CreateSoundAndAudioChannel(fmodSystem);
+		CreateSoundAndAudioChannel();
 
 		// Compute the audio duration.
 		uint64 audioDuration =										// SampleRate is in samples per second so
@@ -285,7 +286,7 @@ namespace app
 
 	}
 
-	void AudioPlayer::CreateSoundAndAudioChannel(FMOD::System& fmodSystem)
+	void AudioPlayer::CreateSoundAndAudioChannel()
 	{
 		// Create audio source from audio data.
 		FMOD_CREATESOUNDEXINFO exinfo = { };
@@ -297,7 +298,7 @@ namespace app
 
 		// Construct the fmod sound and store as unique_ptr.
 		FMOD::Sound* pSound;
-		fmodSystem.createSound(
+		OpenComm::GetFmodSystem()->createSound(
 			(const char*)m_AudioData.samples.data(),
 			FMOD_OPENMEMORY | FMOD_OPENRAW, &exinfo,
 			&pSound);
@@ -305,7 +306,7 @@ namespace app
 		
 		// Construct the fmod audio channel and store as unique_ptr.
 		FMOD::Channel* pAudioChannel;
-		fmodSystem.playSound(m_Sound.get(), nullptr, false, &pAudioChannel);
+		OpenComm::GetFmodSystem()->playSound(m_Sound.get(), nullptr, false, &pAudioChannel);
 		m_AudioChannel = std::unique_ptr<FMOD::Channel>(pAudioChannel);
 
 		// Set initially paused.

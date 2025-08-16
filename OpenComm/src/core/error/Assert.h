@@ -1,6 +1,6 @@
 #pragma once
 #include <assert.h>
-#include "core/error/MessageBox.h"
+#include "core/error/Message.h"
 
 // Microsoft visual studio compiler.
 #if defined(_MSC_VER) 
@@ -20,7 +20,7 @@
 	if (expr) {} \
 	else \
 	{\
-		core::WarningBox("Assertion Failed", "%s \n%s @ line: %d", #expr);\
+		core::DisplayWarning("Assertion Failed", "%s \n%s @ line: %d", #expr);\
 		DEBUG_BREAK();\
 	}
 #else
@@ -35,7 +35,7 @@
 	if (expr) {} \
 	else \
 	{\
-		core::WarningBox("Assertion Failed", "%s \n%s @ line: %d", #expr);\
+		core::DisplayWarning("Assertion Failed", "%s \n%s @ line: %d", #expr);\
 		DEBUG_BREAK();\
 	}
 #else

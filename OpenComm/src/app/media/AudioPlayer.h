@@ -15,7 +15,7 @@ namespace app
 		* @param[in] path				Path to the media file.
 		* @param[in] fmodSystem			System used for playback of sound.
 		*/
-		AudioPlayer(string path, FMOD::System& fmodSystem);
+		AudioPlayer(string path);
 
 		/*
 		* Update the mediaplayer.
@@ -85,7 +85,7 @@ namespace app
 		* Creates the fmod sound and channel objects 
 		* for playback of the audio.
 		*/
-		void CreateSoundAndAudioChannel(FMOD::System& fmodSystem);
+		void CreateSoundAndAudioChannel();
 
 
 	}; // End of class AudioPlayer.

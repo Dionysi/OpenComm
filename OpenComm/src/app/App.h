@@ -12,7 +12,7 @@ namespace app
 	{
 
 	public:
-		App(core::Window& window, FMOD::System& fmodSystem);
+		App(core::Window& window);
 		~App();
 
 		/*

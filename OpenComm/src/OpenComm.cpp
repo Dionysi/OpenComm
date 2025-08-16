@@ -25,6 +25,11 @@
 using namespace core;
 
 
+ImGuiContext* OpenComm::s_ImGuiContext = nullptr;
+
+FMOD::System* OpenComm::s_FmodSystem = nullptr;
+
+
 /*
 * Callback function called by OpenGL when there is new debug information available.
 * Source: https://www.khronos.org/opengl/wiki/OpenGL_Error.
@@ -84,15 +89,15 @@ OpenComm::OpenComm()
 	auto devices = cl::Context::EnumerateDevices();
 
 	// Initialize the sound system.
-	FMOD::System_Create(&m_FmodSystem);
-	m_FmodSystem->init(32, FMOD_INIT_NORMAL, nullptr);
+	FMOD::System_Create(&s_FmodSystem);
+	s_FmodSystem->init(32, FMOD_INIT_NORMAL, nullptr);
 }
 
 OpenComm::~OpenComm()
 {
 	// Destroy the ImGui context. 
 	ImGui_ImplGlfw_Shutdown();
-	ImGui::DestroyContext(m_ImGuiContext);
+	ImGui::DestroyContext(s_ImGuiContext);
 
 	// Terminate GLFW back-end.
 	glfwTerminate();
@@ -109,7 +114,7 @@ void OpenComm::Run()
 	// Sleep before the first frame for 16.
 	Sleep(16);
 #endif
-	std::unique_ptr<app::App> application = std::make_unique<app::App>(*m_Window, *m_FmodSystem);
+	std::unique_ptr<app::App> application = std::make_unique<app::App>(*m_Window);
 
 	while (!m_Window->ShouldClose())
 	{
@@ -124,13 +129,17 @@ void OpenComm::Run()
 		application->Tick(dt, *m_Window);
 		application->Draw(dt, *m_Window);
 		application->Gui(dt, *m_Window);
-
-		// Close the window when the user presses escape.
-		if (m_Window->GetInputHandler().KeyPressed(core::Key::Escape))
-		{
-			m_Window->SignalClose();
-		}
 	}
+}
+
+FMOD::System* OpenComm::GetFmodSystem()
+{
+	return s_FmodSystem;
+}
+
+ImGuiContext* OpenComm::GetImGuiContext()
+{
+	return s_ImGuiContext;
 }
 
 void OpenComm::InitGL()
@@ -150,7 +159,7 @@ void OpenComm::InitImGui()
 {
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
-	m_ImGuiContext = ImGui::CreateContext();
+	s_ImGuiContext = ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 
 	GLFWwindow* windowHandle = m_Window->GetHandle();

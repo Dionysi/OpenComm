@@ -15,8 +15,8 @@ extern "C" {
 
 namespace app
 {
-	VideoPlayer::VideoPlayer(string path, FMOD::System& fmodSystem)
-		: AudioPlayer(path, fmodSystem)
+	VideoPlayer::VideoPlayer(string path)
+		: AudioPlayer(path)
 	{
 
 		DecodeVideo(path);

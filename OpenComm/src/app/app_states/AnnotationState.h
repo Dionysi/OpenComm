@@ -12,7 +12,7 @@ namespace app
 		/*
 		* Initializes the app state with the corresponding menu-items.
 		*/
-		AnnotationState(std::vector<MenuItemGroup> menuItems,  core::Window& window);
+		AnnotationState(core::Window& window);
 
 		/*
 		* Is called when the app switches to the app state.

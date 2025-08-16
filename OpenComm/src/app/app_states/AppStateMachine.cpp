@@ -1,8 +1,14 @@
 #include "AppStateMachine.h"
 #include <map>
+#include <iterator>
 
 namespace app
 {
+	AppStateMachine::AppStateMachine()
+	{
+
+	}
+
 	AppStateMachine::AppStateMachine(std::unique_ptr<AppState> state, void* usrPtr)
 	{
 		PushState(std::move(state), usrPtr);
@@ -54,56 +60,44 @@ namespace app
 		return m_StateStack.back().get();
 	}
 
-	std::vector<MenuItemGroup> AppStateMachine::GetCurrentMenuBarItems()
+	std::map<string, std::vector<MenuItem>> AppStateMachine::GetCurrentMenuBarItems()
 	{
 		// Use a map for merging the MenuItemGroups from the varying app states.
-		std::map<string, MenuItemGroup> menuItems{};
+		std::map<string, std::vector<MenuItem>> menuItems;
 		
 		// Merge from bottom of stack to top of stack.
-		for (auto it = m_StateStack.begin(); it != m_StateStack.end(); ++it)
+		for (auto it = m_StateStack.begin(); it != m_StateStack.end(); it++)
 		{
 			// Retrieve the menu items for the state. 
 			std::unique_ptr<AppState>& appState = *it;
-			std::vector<MenuItemGroup> stateMenuItems = appState->GetMenuBarItems();
+
+			std::map<string, std::vector<MenuItem>> stateMenuItems = appState->GetMenuBarItems();
 
 			// Merge into the menu item groups of all states.
-			for (const MenuItemGroup& group : stateMenuItems)
+			for (const auto& keyval : stateMenuItems)
 			{
 				// Group does not yet exist.
-				if (menuItems.find(group.label) == menuItems.end())
+				if (menuItems.find(keyval.first) == menuItems.end())
 				{
-					menuItems[group.label] = group;
+					menuItems[keyval.first] = std::vector<MenuItem>();
 				}
-				// Group exists, extend items.
-				else
-				{
-					menuItems[group.label].items.insert(
-						menuItems[group.label].items.end(),
-						group.items.begin(),
-						group.items.end()
-						);
-				}
+
+				
+				// Add items to the group.
+				std::copy(keyval.second.begin(), keyval.second.end(), std::back_inserter(menuItems[keyval.first]));
 			}
 		}
 
-		// Flatten the map to a vector and return.
-		std::vector<MenuItemGroup> result{};
-		for (auto& kv : menuItems)
-		{
-			result.push_back(kv.second);
-		}
-
-		return result;
-
+		return menuItems;
 	}
 	
+
 	void app::AppStateMachine::HandleInput(float64 dt, core::Window& window)
 	{
 		// Propagate user input from top of the stack to the end.
-		for (auto it = m_StateStack.rbegin(); it != m_StateStack.rend(); ++it)
+		for (int32 i = 0; i < m_StateStack.size(); i++)
 		{
-			std::unique_ptr<AppState>& appState = *it;
-
+			std::unique_ptr<AppState>& appState = m_StateStack[i];
 			if (appState->HandleInput(dt, window))
 			{
 				break;
@@ -114,9 +108,9 @@ namespace app
 	void app::AppStateMachine::Tick(float64 dt, core::Window& window)
 	{
 		// Handle state logic from top of the stack. 
-		for (auto it = m_StateStack.rbegin(); it != m_StateStack.rend(); ++it)
+		for (int32 i = 0; i < m_StateStack.size(); i++)
 		{
-			std::unique_ptr<AppState>& appState = *it;
+			std::unique_ptr<AppState>& appState = m_StateStack[i];
 			appState->Tick(dt, window);
 		}
 	}
@@ -124,9 +118,9 @@ namespace app
 	void app::AppStateMachine::Draw(float64 dt, core::Window& window)
 	{
 		// Handle drawing logic from bottom of the stack. 
-		for (auto it = m_StateStack.begin(); it != m_StateStack.end(); ++it)
+		for (int32 i = m_StateStack.size() - 1; i >= 0; i--)
 		{
-			std::unique_ptr<AppState>& appState = *it;
+			std::unique_ptr<AppState>& appState = m_StateStack[i];
 			appState->Draw(dt, window);
 		}
 	}
@@ -134,9 +128,9 @@ namespace app
 	void app::AppStateMachine::Gui(float64 dt, core::Window& window)
 	{
 		// Handle drawing logic from bottom of the stack. 
-		for (auto it = m_StateStack.begin(); it != m_StateStack.end(); ++it)
+		for (int32 i = m_StateStack.size() - 1; i >= 0; i--)
 		{
-			std::unique_ptr<AppState>& appState = *it;
+			std::unique_ptr<AppState>& appState = m_StateStack[i];
 			appState->Gui(dt, window);
 		}
 	}

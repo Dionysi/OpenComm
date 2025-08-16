@@ -28,6 +28,15 @@ public:
 	*/
 	void Run();
 
+	/*
+	* Retrieve the global FMOD system for playing back sounds.
+	*/
+	static FMOD::System* GetFmodSystem();
+	/*
+	* Retrieve the global ImGuiContext for rendering GUI.
+	*/
+	static ImGuiContext* GetImGuiContext();
+
 private:
 
 	std::unique_ptr<core::Window> m_Window;
@@ -35,11 +44,11 @@ private:
 	/*
 	* Stores the context for the ImGUI gui graphics library.
 	*/
-	ImGuiContext* m_ImGuiContext = nullptr;
+	static ImGuiContext* s_ImGuiContext;
 	/*
 	* FMOD sound system.
 	*/
-	FMOD::System* m_FmodSystem = nullptr;
+	static FMOD::System* s_FmodSystem;
 
 	/*
 	* Initialize the glfw with glew for OpenGL.

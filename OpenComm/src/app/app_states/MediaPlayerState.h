@@ -18,7 +18,7 @@ namespace app
 		/*
 		* Initializes the app state with the corresponding menu-items.
 		*/
-		MediaPlayerState(std::vector<MenuItemGroup> menuItems, FMOD::System* fmodSystem, core::Window& window);
+		MediaPlayerState(core::Window& window);
 
 		/*
 		* Is called when the app switches to the app state.
@@ -133,11 +133,6 @@ namespace app
 		* entirety gets toggled.
 		*/
 		bool m_RecreateVideoGuiLayout = true;
-		
-		/*
-		* Store a reference to the FMOD system for playing sounds.
-		*/
-		FMOD::System* m_FmodSystem = nullptr;
 
 
 		/*
@@ -150,18 +145,14 @@ namespace app
 		bool m_Paused = true;
 
 		/*
+		* Indiates whether we should display the GUI for the video player.
+		*/
+		bool m_DisplayVideoPlayer = true;
+
+		/*
 		* Parameters to be passed to the media controls gui constructor.
 		*/
 		ImGuiEx::MediaControlsParams m_MediaControlsParams; 
-
-		/*
-		* Select a video file from disk and load into the application.
-		*/
-		void LoadVideoFromDisk();
-		/*
-		* Select an audio file from disk and load into the application.
-		*/
-		void LoadAudioFromDisk();
 
 		/*
 		* Construct the GUI for displaying the video feeds of the media players.

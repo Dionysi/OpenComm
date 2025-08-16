@@ -5,6 +5,7 @@
 #include <ImGui/imgui_impl_opengl3.h>
 
 #include "app_states/MediaPlayerState.h"
+#include "app_states/DefaultState.h"
 #include "core/debug/Log.h"
 
 using namespace core;
@@ -12,18 +13,26 @@ using namespace core;
 namespace app
 {
 
-	App::App(Window& window, FMOD::System& fmodSystem)
+	App::App(Window& window)
 	{
 
-		m_AppFSM = std::make_unique<AppStateMachine>
+		//m_AppFSM = std::make_unique<AppStateMachine>
+		//	(
+		//		std::make_unique<MediaPlayerState>
+		//		( 
+		//			window
+		//		)
+		//	);
+		m_AppFSM = std::make_unique<AppStateMachine>();
+		m_AppFSM->PushState
+		(
+			std::make_unique<DefaultState>
 			(
-				std::make_unique<MediaPlayerState>
-				(
-					std::vector<MenuItemGroup>{ }, 
-					&fmodSystem, 
-					window
-				)
-			);
+				m_AppFSM.get(),
+				window
+			),
+			nullptr
+		);
 	}
 
 	App::~App()
@@ -91,15 +100,15 @@ namespace app
 			{
 
 				// Display the menu bar items for the current AppStates.
-				std::vector<MenuItemGroup> menuItemGroups = m_AppFSM->GetCurrentMenuBarItems();
+				std::map<string, std::vector<MenuItem>> menuItems = m_AppFSM->GetCurrentMenuBarItems();
 
-				for (MenuItemGroup& group : menuItemGroups)
+				for (auto it = menuItems.rbegin(); it != menuItems.rend(); ++it)
 				{
 					// Start the menu group.
-					if (ImGui::BeginMenu(group.label.c_str()))
+					if (ImGui::BeginMenu(it->first.c_str()))
 					{
 						// Add each of the items.
-						for (MenuItem& item : group.items)
+						for (MenuItem& item : it->second)
 						{
 							if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str(), item.selected, *item.enabled))
 							{
@@ -110,7 +119,6 @@ namespace app
 						ImGui::EndMenu();
 					}
 				}
-
 
 				ImGui::EndMainMenuBar();
 			}

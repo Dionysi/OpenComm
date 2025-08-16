@@ -61,13 +61,14 @@ namespace app
 			std::function<bool(uint64)> OnScrubbingStart;
 			/*
 			* Callback function for when the user is dragging the timeline scrubber.
-			* @param[in]				
+			* @param[in]				The new pts for the media.
 			*/
 			std::function<void(uint64)> OnScrubberDrag;
 			/*
 			* Callback function for when the user stops scrubbing the timeline.  
+			* @param[in]				The pts for when the user stopped scrubbing the timeline.
 			*/
-			std::function<void()> OnScrubbingEnd;
+			std::function<void(uint64)> OnScrubbingEnd;
 
 			/*
 			* Indicates if a "long" scrubbing interaction was previously started.

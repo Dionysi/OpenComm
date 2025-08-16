@@ -4,6 +4,7 @@
 #include "core/window/InputHandler.h";
 #include "core/window/Window.h";
 #include "InteractionBarrier.h"
+#include <map>
 
 namespace app
 {
@@ -16,10 +17,10 @@ namespace app
 		/*
 		* Menu items associated with the app state.
 		*/
-		std::vector<MenuItemGroup> m_MenuBarItems;
+		std::map<string, std::vector<MenuItem>> m_MenuItems;
 
 		/*
-		* Global barrier used to claim the right to gui interaction 
+		* Global barrier used to claim the right to gui interaction
 		* between different app states.
 		*/
 		static InteractionBarrier s_InteractionBarrier;
@@ -30,11 +31,6 @@ namespace app
 		static bool s_MenuItemEnabled;
 
 	public:
-
-		/*
-		* Initializes the app state with the corresponding menu-items.
-		*/
-		AppState(std::vector<MenuItemGroup> menuItems);
 
 		/*
 		* Is called when the app switches to the app state.
@@ -74,9 +70,16 @@ namespace app
 		virtual void Gui(float64 dt, core::Window& window) = 0;
 
 		/*
+		* Add a menu item.
+		* @param[in] group			The group under which the item should be displayed.
+		* @param[in] item			The menu item that should be displayed.
+		*/
+		void AddMenuItem(string group, MenuItem item);
+
+		/*
 		* Retrieve the menu items for the app state.
 		*/
-		std::vector<MenuItemGroup> GetMenuBarItems();
+		std::map<string, std::vector<MenuItem>> GetMenuBarItems();
 
 	}; // End of class AppState.
 

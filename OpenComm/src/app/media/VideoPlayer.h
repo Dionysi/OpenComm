@@ -17,7 +17,7 @@ namespace app
 		* @param[in] path				Path to the media file.
 		* @param[in] fmodSystem			System used for playback of sound.
 		*/
-		VideoPlayer(string path, FMOD::System& fmodSystem);
+		VideoPlayer(string path);
 
 		/*
 		* Update the mediaplayer.

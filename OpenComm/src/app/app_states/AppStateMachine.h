@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include "AppState.h"
+#include "core/error/Assert.h"
 
 namespace app
 {
@@ -10,6 +11,10 @@ namespace app
 
 	public:
 
+		/*
+		* Creates empty state machine.
+		*/
+		AppStateMachine();
 		/*
 		* Initialize the AppFSM with an initial state.
 		* @param[in] state						Initial app state.
@@ -54,10 +59,17 @@ namespace app
 		AppState* GetCurrentState();
 
 		/*
+		* Search for AppState of type T. Returns pointer to the first state of 
+		* type T found. NULL if not found.
+		*/
+		template<typename T>
+		T* FindState();
+
+		/*
 		* Retrieves the menu bar items for the current application states.
 		* Merges any groups that have the same group label.
 		*/
-		std::vector<MenuItemGroup> GetCurrentMenuBarItems();
+		std::map<string, std::vector<MenuItem>> GetCurrentMenuBarItems();
 
 		/*
 		* Calls the input method for the active states.
@@ -91,8 +103,24 @@ namespace app
 		*/
 		std::vector<std::unique_ptr<AppState>> m_StateStack; 
 
-
 	}; // End of class AppFSM.
+
+	template<typename T>
+	inline T* AppStateMachine::FindState()
+	{
+
+		for (std::unique_ptr<AppState>& state : m_StateStack)
+		{
+			T* ptr = dynamic_cast<T*>(state.get());
+
+			if (ptr)
+			{
+				return ptr;
+			}
+		}
+
+		return nullptr;
+	}
 
 }; // End of namespace app.
 
