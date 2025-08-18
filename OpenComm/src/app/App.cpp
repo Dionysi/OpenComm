@@ -28,7 +28,7 @@ namespace app
 		(
 			std::make_unique<DefaultState>
 			(
-				m_AppFSM.get(),
+				*m_AppFSM,
 				window
 			),
 			nullptr

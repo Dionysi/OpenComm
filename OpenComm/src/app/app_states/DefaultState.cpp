@@ -1,15 +1,17 @@
 #include "DefaultState.h"
 #include "AppStateMachine.h"
-#include "app/utilities/FileDialogUtils.h"
-#include "app/media/VideoPlayer.h"
+
 #include <IconFontCppHeaders/IconsFontAwesome5.h>
-#include <app/project/Project.h>
+#include "app/utilities/StringUtils.h"
+#include "app/utilities/FileDialogUtils.h"
+
+#include "app/media/VideoPlayer.h"
+#include "AnnotationState.h"
 
 namespace app
 {
 
-	DefaultState::DefaultState(AppStateMachine* stateMachine, core::Window& window)
-		:m_AppStateMachine(stateMachine)
+	DefaultState::DefaultState(AppStateMachine& stateMachine, core::Window& window)
 	{
 
 		string fileLabel = string("\xef\x85\x9b File");
@@ -80,23 +82,28 @@ namespace app
 				nullptr,
 				[&]()
 				{
-				// TODO.
-			},
-			core::KeyCombo
-			{
-				{
-					core::Key::LeftControl,
-					core::KeyState::Down
+					if (s_InteractionBarrier.TryClaim(this))
+					{
+						// Immediately release. 
+						s_InteractionBarrier.Release(this);
+						LoadProject(window, stateMachine);
+					}
 				},
+				core::KeyCombo
 				{
-					core::Key::N,
-					core::KeyState::Down
-				},
-				{
-					core::Key::P,
-					core::KeyState::Pressed
+					{
+						core::Key::LeftControl,
+						core::KeyState::Down
+					},
+					{
+						core::Key::N,
+						core::KeyState::Down
+					},
+					{
+						core::Key::P,
+						core::KeyState::Pressed
+					}
 				}
-			}
 			}
 		);
 
@@ -110,7 +117,7 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					LoadVideo();
+					LoadVideo(stateMachine);
 				},
 				core::KeyCombo
 				{
@@ -140,7 +147,7 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					LoadAudio();
+					LoadAudio(stateMachine);
 				},
 				core::KeyCombo
 				{
@@ -168,7 +175,12 @@ namespace app
 			[&](string name)									// OnCreate
 			{
 				s_InteractionBarrier.Release(this);
-				CreateNewProject(name);
+
+				// A name is required. 
+				// TODO: add popup displaying this to the user.
+				if (name.empty()) return;
+
+				CreateNewProject(name, window, stateMachine);
 			},
 			[&]() { s_InteractionBarrier.Release(this); }		//	OnCancel
 		};
@@ -177,33 +189,11 @@ namespace app
 
 	void DefaultState::OnEnable(void* usrPtr)
 	{
-		// Check if MediaPlayerState exists.
-		MediaPlayerState* state = m_AppStateMachine->FindState<MediaPlayerState>();
-		// State does not yet exist. Create new media player state.
-		if (state)
-		{
-			// Register callback function.
-			state->AddOnMediaPlayerRemovedCallback
-			(
-				this,
-				[&](uint32 id)
-				{
-					m_ActorCreationData.erase(id);
-				}
-			);
-		}
 	}
 
 	void DefaultState::OnDisable(void* usrPtr)
 	{
-		// Check if MediaPlayerState exists.
-		MediaPlayerState* state = m_AppStateMachine->FindState<MediaPlayerState>();
-		// State does not yet exist. Create new media player state.
-		if (state)
-		{
-			// Register callback function.
-			state->RemoveOnMediaPlayerRemovedCallback(this);
-		}
+
 	}
 
 
@@ -233,19 +223,19 @@ namespace app
 	}
 
 
-	MediaPlayerState* DefaultState::GetOrCreateMediaPlayerState()
+	MediaPlayerState* DefaultState::GetOrCreateMediaPlayerState(AppStateMachine& stateMachine)
 	{
 		// Check if MediaPlayerState exists.
-		MediaPlayerState* state = m_AppStateMachine->FindState<MediaPlayerState>();
+		MediaPlayerState* state = stateMachine.FindState<MediaPlayerState>();
 		// State does not yet exist. Create new media player state.
 		if (state == nullptr)
 		{
 			// Create media player state.
 			std::unique_ptr<MediaPlayerState> mediaPlayerState = std::make_unique<MediaPlayerState>(*m_Window);
 			// Add state to state machine.
-			m_AppStateMachine->PushState(std::move(mediaPlayerState));
+			stateMachine.PushState(std::move(mediaPlayerState));
 
-			state = m_AppStateMachine->FindState<MediaPlayerState>();
+			state = stateMachine.FindState<MediaPlayerState>();
 
 			// Register callback function.
 			state->AddOnMediaPlayerRemovedCallback
@@ -261,7 +251,7 @@ namespace app
 		return state;
 	}
 
-	void DefaultState::LoadVideo()
+	void DefaultState::LoadVideo(AppStateMachine& stateMachine)
 	{
 		string path;
 		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp4", "*.mkv" })) return;
@@ -271,18 +261,19 @@ namespace app
 		uint32 playerID = mediaPlayer->GetID();
 
 		// Find the MediaPlayerState.
-		MediaPlayerState* state = GetOrCreateMediaPlayerState();
+		MediaPlayerState* state = GetOrCreateMediaPlayerState(stateMachine);
 
 		state->AddMediaPlayer(std::move(mediaPlayer));
 
 		// Add ActorData for the MediaPlayer.
 		m_ActorCreationData[playerID] =
 		{
-			path
+			path,
+			playerID
 		};
 	}
 
-	void DefaultState::LoadAudio()
+	void DefaultState::LoadAudio(AppStateMachine& stateMachine)
 	{
 		string path;
 		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp3", "*.wav" })) return;
@@ -292,49 +283,54 @@ namespace app
 		uint32 playerID = mediaPlayer->GetID();
 
 		// Find the MediaPlayerState.
-		MediaPlayerState* state = GetOrCreateMediaPlayerState();
+		MediaPlayerState* state = GetOrCreateMediaPlayerState(stateMachine);
 
 		state->AddMediaPlayer(std::move(mediaPlayer));
 
 		// Add ActorData for the MediaPlayer.
 		m_ActorCreationData[playerID] =
 		{
-			path
+			path,
+			playerID
 		};
 	}
 
 
-	void DefaultState::CreateNewProject(string projectName)
+	void DefaultState::CreateNewProject(string projectName, core::Window& window, AppStateMachine& stateMachine)
 	{
-		ProjectData data
+		ProjectCreateData createData
 		{
 			projectName,
 			{}
 		};
 
-		MediaPlayerState* state = GetOrCreateMediaPlayerState();
-
-		for (auto& actor : m_ActorCreationData)
+		// Add actors to create data.
+		for (auto& keyval : m_ActorCreationData)
 		{
-			
-
-			string label;
-			uint32 participantID;
-			string mediaPath = actor.second.mediaPath;
-			uint64 playbackOffset;
-			uint32 mediaPlayerID = actor.first;
-
-			data.actorData.push_back
-			(
-				{
-					label,
-					participantID,
-					mediaPath,
-					playbackOffset,
-					mediaPlayerID
-				}
-			);
+			createData.actors.push_back(keyval.second);
 		}
+
+		// Create the AnnotationState.
+		std::unique_ptr<AppState> state = AnnotationState::CreateNewProject(createData, window, stateMachine);
+
+		// On faillure.
+		if (!state) return;
+
+		// Swap to annotation state.
+		stateMachine.ReplaceState<DefaultState>(std::move(state), nullptr, nullptr);
+	}
+
+	void DefaultState::LoadProject(core::Window& window, AppStateMachine& stateMachine)
+	{
+
+		// Create the AnnotationState.
+		std::unique_ptr<AppState> state = AnnotationState::CreateLoadFromDisk(window, stateMachine);
+
+		// On faillure.
+		if (!state) return;
+
+		// Swap to annotation state.
+		stateMachine.ReplaceState<DefaultState>(std::move(state), nullptr, nullptr);
 	}
 
 

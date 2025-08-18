@@ -5,6 +5,39 @@
 namespace app
 {
 
+	/*
+	* Data structure containing the data required for adding an actor to the project.
+	*/
+	struct ActorCreateData
+	{
+		/*
+		* Actor media path.
+		*/
+		string mediaPath;
+		/*
+		* Unique identifier for coupling an actor to a media player.
+		*/
+		uint32 mediaPlayerID;
+
+	};
+
+	/*
+	* Data structure containing the data required to create a new project.
+	*/
+	struct ProjectCreateData
+	{
+		
+		/*
+		* Name for the new project.
+		*/
+		string projectName;
+
+		/*
+		* Data for adding actors to the new project.
+		*/
+		std::vector<ActorCreateData> actors;
+	};
+
 	class Project
 	{
 		
@@ -21,27 +54,33 @@ namespace app
 		*/
 		Project(ProjectData data);
 
+		/*
+		* Used to provide actors with their unique id's. 
+		* This counter can only increase for project. For 
+		* example, for a project with 4 actors, id's 0 to 
+		* 3 are distributed. The actor with id 1 is removed.
+		* When a new actor is being added to the project,
+		* this actor is assigned ID number 4. 
+		* 
+		* We do this do ensure that relational annotations 
+		* are always corresponding to the right actors. 
+		*/
+		uint32 m_NextActorID = 0;
+
 	public:
 
 		/*
 		* Constructs an empty Project.
-		* @param[in] projectName			Name for the project.
+		* @param[in] createData				Creation data.
 		*/
-		static std::unique_ptr<Project> Create();
+		static std::unique_ptr<Project> Create(ProjectCreateData createData);
 		/*
 		* Constructs a project from a file. Whenever
 		* the function fails, e.g. due to invalid file,
 		* a nullptr is returned.
 		* @param[in] path			Path to a valid project file.
 		*/
-		static std::unique_ptr<Project> Create(string path);
-		/*
-		* Constructs a project from a project data struct.
-		* Whenever the function fails for any reason, a nullptr
-		* is returned.
-		* @param[in] data			Project data.
-		*/
-		static std::unique_ptr<Project> Create(ProjectData data);
+		static std::unique_ptr<Project> Load(string path);
 
 		/*
 		* Free's any allocated resources of the Project. Prompts the

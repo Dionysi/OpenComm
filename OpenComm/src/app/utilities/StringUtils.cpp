@@ -8,7 +8,7 @@ namespace app
 	namespace StringUtils
 	{
 
-		std::vector<std::string> SplitString(std::string s, std::string delimiter)
+		std::vector<string> SplitString(string s, string delimiter)
 		{
 			// Vector for return value.
 			std::vector<std::string> splits;
@@ -32,17 +32,31 @@ namespace app
 			return splits;
 		}
 
-		std::string ReplaceAllCharacters(std::string s, const char target, const char replacement)
+		string ReplaceAllCharacters(string s, const char target, const char replacement)
 		{
 			std::replace(s.begin(), s.end(), target, replacement);
 
 			return s;
 		}
 
-		void StringToLower(std::string& s)
+		void StringToLower(string& s)
 		{
 			// Transform to lower-case
 			std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+		}
+
+		string ExtractFileNameFromUrl(string path)
+		{
+			constexpr const char* replace = "\\", * delimiter = "/";
+
+			// Convert all separators to be uniform.
+			path = ReplaceAllCharacters(path, *replace, *delimiter);
+
+			// Split based on the seperator.
+			string file = SplitString(path, string(delimiter)).back();
+
+			// Remove file extension and return.
+			return SplitString(file, string("."))[0];
 		}
 
 	}; // End of namespace StringUtils.

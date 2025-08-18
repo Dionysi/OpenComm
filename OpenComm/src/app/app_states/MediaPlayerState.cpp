@@ -19,7 +19,7 @@ namespace app
 			{
 				"\xef\x80\x91 Toggle Video",
 				&s_MenuItemEnabled,
-				&m_DisplayVideoPlayer,
+				nullptr,
 				[&]()
 				{
 					m_DisplayVideoPlayer = !m_DisplayVideoPlayer;
@@ -221,6 +221,29 @@ namespace app
 		// Return the removed player.
 		return std::move(player);
 	}
+
+	MediaPlayer* MediaPlayerState::GetMediaPlayer(uint32 playerID)
+	{
+		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
+		{
+			return nullptr;
+		}
+
+		return m_MediaPlayers[playerID].get();
+	}
+
+	std::vector<MediaPlayer*> MediaPlayerState::GetMediaPlayers()
+	{
+		std::vector<MediaPlayer*> players;
+
+		for (auto& keyvalue : m_MediaPlayers)
+		{
+			players.push_back(keyvalue.second.get());
+		}
+
+		return players;
+	}
+
 
 	void MediaPlayerState::EnableVideoPlayerGui(uint32 playerID)
 	{

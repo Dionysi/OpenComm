@@ -66,6 +66,19 @@ namespace app
 		T* FindState();
 
 		/*
+		* Find the state of type T and replace it in the stack with the new state.
+		* When there is no state of type T in the stack, the new state gets pushed
+		* to the top of the stack.
+		* @param[in] state								New state to replace the old state of type T with.
+		* @param[in, optional] usrPtrOld				Passed to the old state's OnDisable function.
+		* @param[in, optional] usrPtrNew				Passed to the new state's OnEnable function.
+		* @returns										Unique ptr to the old state that was removed. Nullptr 
+		*												if no state of type t.
+		*/
+		template<typename T>
+		std::unique_ptr<AppState> ReplaceState(std::unique_ptr<AppState> state, void* usrPtrOld = nullptr, void* usrPtrNew = nullptr);
+
+		/*
 		* Retrieves the menu bar items for the current application states.
 		* Merges any groups that have the same group label.
 		*/
@@ -118,6 +131,32 @@ namespace app
 				return ptr;
 			}
 		}
+
+		return nullptr;
+	}
+
+	template<typename T>
+	inline std::unique_ptr<AppState> AppStateMachine::ReplaceState(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
+	{
+		// Search for state of type T. 
+		for (uint32 i = 0; i < m_StateStack.size(); i++)
+		{
+			T* ptr = dynamic_cast<T*>(m_StateStack[i].get());
+
+			if (ptr)
+			{
+				// Swap the old state with the new state.
+				std::unique_ptr<AppState> oldState = std::move(m_StateStack[i]);
+				m_StateStack[i] = std::move(state);
+
+				// Return the old state.
+				return std::move(oldState);
+			}
+		}
+
+		// No state of type T found. Push new state to the top of the stack.
+		PushState(std::move(state), usrPtrNew);
+
 
 		return nullptr;
 	}

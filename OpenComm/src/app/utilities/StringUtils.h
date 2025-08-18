@@ -11,14 +11,19 @@ namespace app
 		/*
 		* Splits a string by a given delimiter.
 		*/
-		std::vector<std::string> SplitString(std::string s, std::string delimiter);
+		std::vector<string> SplitString(string s, string delimiter);
 
 		/*
 		* Replaces all occurences of target in s by replacement.
 		*/
-		std::string ReplaceAllCharacters(std::string s, const char target, const char replacement);
+		string ReplaceAllCharacters(string s, const char target, const char replacement);
 
-		void StringToLower(std::string& s);
+		void StringToLower(string& s);
+
+		/*
+		* Retrieve the filename from a path.
+		*/
+		string ExtractFileNameFromUrl(string path);
 
 	}; // End of namespace StringUtils.
 

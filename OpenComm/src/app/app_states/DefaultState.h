@@ -5,6 +5,8 @@
 #include "core/window/Window.h"
 #include "app/gui/overlays/CreateProjectOverlayGui.h"
 
+#include "app/project/Project.h"
+
 namespace app
 {
 
@@ -19,7 +21,7 @@ namespace app
 		/*
 		* Initializes the app state with the corresponding menu-items.
 		*/
-		DefaultState(AppStateMachine* stateMachine, core::Window& window);
+		DefaultState(AppStateMachine& stateMachine, core::Window& window);
 
 		/*
 		* Is called when the app switches to the app state.
@@ -61,14 +63,6 @@ namespace app
 
 	private:
 
-		struct ActorCreationData
-		{
-			/*
-			* Path to the media that was used for this participant.
-			*/
-			string mediaPath;
-		};
-
 		/*
 		* Whenever a MediaPlayer is added to the application,
 		* an ActorCreationData structure is added to this list. 
@@ -79,12 +73,8 @@ namespace app
 		* application, the corresponding actor data is removed 
 		* as well.
 		*/
-		std::map<uint32, ActorCreationData> m_ActorCreationData;
+		std::map<uint32, ActorCreateData> m_ActorCreationData;
 
-		/*
-		* Reference to the state machine.
-		*/
-		AppStateMachine* m_AppStateMachine = nullptr;
 		/*
 		* Used for constructing the MediaPlayerState whenever required.
 		*/
@@ -101,23 +91,27 @@ namespace app
 		* Retrieve the MediaPlayerState from the AppStateMachine.
 		* Creates the MediaPlayerState if it does not yet exist.
 		*/
-		MediaPlayerState* GetOrCreateMediaPlayerState();
+		MediaPlayerState* GetOrCreateMediaPlayerState(AppStateMachine& stateMachine);
 
 		/*
 		* Select a video file from disk and load into the application.
 		*/
-		void LoadVideo();
+		void LoadVideo(AppStateMachine& stateMachine);
 		/*
 		* Select an audio file from disk and load into the application.
 		*/
-		void LoadAudio();
+		void LoadAudio(AppStateMachine& stateMachine);
 
 		/*
 		* Creates a new project. For each previously loaded media,
 		* an actor is constructed accordingly.
 		* @param[in] projectName			The name for the project.
 		*/
-		void CreateNewProject(string projectName);
+		void CreateNewProject(string projectName, core::Window& window, AppStateMachine& stateMachine);
+		/*
+		* Load a project from disk.
+		*/
+		void LoadProject(core::Window& window, AppStateMachine& stateMachine);
 
 	}; // End of class DefaultState.
 

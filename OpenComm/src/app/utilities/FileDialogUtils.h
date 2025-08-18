@@ -12,7 +12,9 @@ namespace app
 		* Opens a filedialog for selecting a single file from disk.
 		* @param[out] path							Full path to the selected file.
 		* @param[in] fileHint						Hint for the type of file to select.
-		* @param[in] extensions						List of target file extensions.
+		* @param[in] extensions						List of target file extensions. File name extensions should
+		*											be passed in the format of "*.[ext]". For example "*.txt" or 
+		*											"*.mp4". 
 		* @returns									True if the user successfully selected a file, false otherwise.
 		*/
 		bool SelectSingleFileDialog(string& path, string fileHint, std::vector<string> fileExtensions);

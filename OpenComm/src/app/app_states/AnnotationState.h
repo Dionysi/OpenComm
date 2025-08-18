@@ -1,18 +1,52 @@
 #pragma once
 #include "AppState.h"
+#include "app/project/Project.h"
 
 namespace app
 {
 
+
+	// Forwad declare.
+	class AppStateMachine;
+
 	class AnnotationState : public AppState
 	{
+
+	private:
+
+		/*
+		* Annotation project responsible for maintaining and updating the project data accordingly.
+		*/
+		std::unique_ptr<Project> m_Project;
+
+		/*
+		* Initialize the annotation state with a project.
+		*/
+		AnnotationState(std::unique_ptr<Project> project, core::Window& window, AppStateMachine& stateMachine);
+
 
 	public:
 
 		/*
-		* Initializes the app state with the corresponding menu-items.
+		* Initialize the annotation state with an empty annotation project.
+		* @param[in] name					Project name.
 		*/
-		AnnotationState(core::Window& window);
+		static std::unique_ptr<AnnotationState> CreateNewProject(string name, core::Window& window, AppStateMachine& stateMachine);
+		/*
+		* Initializes the annotation state while creating a new annotation project
+		* from the given data.
+		* @param[in] createData					The data used for creating the annotation
+		*										project.
+		* @returns								Nullptr on faillure.
+		*/
+		static std::unique_ptr<AnnotationState> CreateNewProject(ProjectCreateData createData, core::Window& window, AppStateMachine& stateMachine);
+		/*
+		* Initialize the annotation state by selecting and loading a
+		* project file from disk.
+		* @returns						Nullptr on faillure.
+		*/
+		static std::unique_ptr<AnnotationState> CreateLoadFromDisk(core::Window& window, AppStateMachine& stateMachine);
+
 
 		/*
 		* Is called when the app switches to the app state.

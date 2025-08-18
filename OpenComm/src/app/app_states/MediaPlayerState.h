@@ -67,6 +67,16 @@ namespace app
 		* @returns				The unique ptr to the player.
 		*/
 		std::unique_ptr<MediaPlayer> RemoveMediaPlayer(uint32 playerID);
+		/*
+		* Retrieve a media player based on their unique id. 
+		* @param[in] playerID				The unique ID of the desired media player.
+		* @returns							Pointer to the media player with ID or nullptr if it does not exist.
+		*/
+		MediaPlayer* GetMediaPlayer(uint32 playerID);
+		/*
+		* Retrieve all media players currently in the media player state.
+		*/
+		std::vector<MediaPlayer*> GetMediaPlayers();
 
 		/*
 		* Enable the gui for the video player.
