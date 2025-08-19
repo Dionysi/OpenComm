@@ -1,17 +1,22 @@
 #include "DefaultState.h"
-#include "AppStateMachine.h"
+#include "OpenComm.h"
+#include "app/app_states/AppStateMachine.h"
 
-#include <IconFontCppHeaders/IconsFontAwesome5.h>
+#include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include "app/utilities/StringUtils.h"
 #include "app/utilities/FileDialogUtils.h"
 
 #include "app/media/VideoPlayer.h"
 #include "AnnotationState.h"
 
+#include <ImGui/imgui.h>
+#include <ImGui/imgui_internal.h>
+#include <core/debug/Log.h>
+
 namespace app
 {
 
-	DefaultState::DefaultState(AppStateMachine& stateMachine, core::Window& window)
+	DefaultState::DefaultState(AppStateMachine& stateMachine)
 	{
 
 		string fileLabel = string("\xef\x85\x9b File");
@@ -24,7 +29,7 @@ namespace app
 				"\xef\x80\x91 Exit",
 				&s_MenuItemEnabled,
 				nullptr,
-				[&]() { window.SignalClose(); },
+				[&]() { OpenComm::GetWindow().SignalClose(); },
 				core::KeyCombo
 				{
 					{
@@ -86,7 +91,7 @@ namespace app
 					{
 						// Immediately release. 
 						s_InteractionBarrier.Release(this);
-						LoadProject(window, stateMachine);
+						LoadProject(stateMachine);
 					}
 				},
 				core::KeyCombo
@@ -180,10 +185,14 @@ namespace app
 				// TODO: add popup displaying this to the user.
 				if (name.empty()) return;
 
-				CreateNewProject(name, window, stateMachine);
+				CreateNewProject(name, stateMachine);
 			},
 			[&]() { s_InteractionBarrier.Release(this); }		//	OnCancel
 		};
+
+
+		// Maximum priority for the file group.
+		SetMenuItemGroupPriority(fileLabel, UINT32_MAX);
 	}
 
 
@@ -197,26 +206,26 @@ namespace app
 	}
 
 
-	bool DefaultState::HandleInput(float64 dt, core::Window& window)
+	bool DefaultState::HandleInput(float64 dt)
 	{
 
 		// Call base input for handling menu item shortcuts.
-		AppState::HandleInput(dt, window);
+		AppState::HandleInput(dt);
 
 		return false;
 	}
 
-	void DefaultState::Tick(float64 dt, core::Window& window)
+	void DefaultState::Tick(float64 dt)
 	{
 
 	}
 
-	void DefaultState::Draw(float64 dt, core::Window& window)
+	void DefaultState::Draw(float64 dt)
 	{
 
 	}
 
-	void DefaultState::Gui(float64 dt, core::Window& window)
+	void DefaultState::Gui(float64 dt)
 	{
 		// Always call the GUI code for the overlay.
 		ImGuiEx::CreateProjectOverlayGui(m_CreateProjectOverlayParams);
@@ -231,7 +240,7 @@ namespace app
 		if (state == nullptr)
 		{
 			// Create media player state.
-			std::unique_ptr<MediaPlayerState> mediaPlayerState = std::make_unique<MediaPlayerState>(*m_Window);
+			std::unique_ptr<MediaPlayerState> mediaPlayerState = std::make_unique<MediaPlayerState>();
 			// Add state to state machine.
 			stateMachine.PushState(std::move(mediaPlayerState));
 
@@ -296,7 +305,7 @@ namespace app
 	}
 
 
-	void DefaultState::CreateNewProject(string projectName, core::Window& window, AppStateMachine& stateMachine)
+	void DefaultState::CreateNewProject(string projectName, AppStateMachine& stateMachine)
 	{
 		ProjectCreateData createData
 		{
@@ -311,7 +320,7 @@ namespace app
 		}
 
 		// Create the AnnotationState.
-		std::unique_ptr<AppState> state = AnnotationState::CreateNewProject(createData, window, stateMachine);
+		std::unique_ptr<AppState> state = AnnotationState::CreateNewProject(createData, stateMachine);
 
 		// On faillure.
 		if (!state) return;
@@ -320,11 +329,11 @@ namespace app
 		stateMachine.ReplaceState<DefaultState>(std::move(state), nullptr, nullptr);
 	}
 
-	void DefaultState::LoadProject(core::Window& window, AppStateMachine& stateMachine)
+	void DefaultState::LoadProject(AppStateMachine& stateMachine)
 	{
 
 		// Create the AnnotationState.
-		std::unique_ptr<AppState> state = AnnotationState::CreateLoadFromDisk(window, stateMachine);
+		std::unique_ptr<AppState> state = AnnotationState::CreateLoadFromDisk(stateMachine);
 
 		// On faillure.
 		if (!state) return;

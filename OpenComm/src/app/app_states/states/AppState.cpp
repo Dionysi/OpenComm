@@ -1,4 +1,5 @@
 #include "AppState.h"
+#include "OpenComm.h"
 
 namespace app
 {
@@ -7,16 +8,16 @@ namespace app
 
 	bool AppState::s_MenuItemEnabled = true;
 
-	bool AppState::HandleInput(float64 dt, core::Window& window)
+	bool AppState::HandleInput(float64 dt)
 	{
 		for (auto& keyval : m_MenuItems)
 		{
-			for (auto& item : keyval.second)
+			for (auto& item : keyval.second.menuItems)
 			{
 				// Skip keystrokes without shortcut.
 				if (item.shortcut.keyStrokes.size() == 0) continue;
 
-				if (window.GetInputHandler().MatchesCombo(item.shortcut))
+				if (OpenComm::GetWindow().GetInputHandler().MatchesCombo(item.shortcut))
 				{
 					item.onClick();
 				}
@@ -32,14 +33,30 @@ namespace app
 		if (m_MenuItems.find(group) == m_MenuItems.end())
 		{
 			// Insert empty vector.
-			m_MenuItems[group] = std::vector<MenuItem>();
+			m_MenuItems[group] =
+			{
+				group,
+				0,
+				{}
+			};
 		}
 
 		// Add menu item to the group.
-		m_MenuItems[group].push_back(item);
+		m_MenuItems[group].menuItems.push_back(item);
 	}
 
-	std::map<string, std::vector<MenuItem>> AppState::GetMenuBarItems()
+	void AppState::SetMenuItemGroupPriority(string group, uint32 priority)
+	{
+		// Check if the group exists. 
+		if (m_MenuItems.find(group) == m_MenuItems.end())
+		{
+			return;
+		}
+
+		m_MenuItems[group].priority = priority;
+	}
+
+	std::map<string, MenuItemGroup> AppState::GetMenuBarItems()
 	{
 		return m_MenuItems;
 	}

@@ -1,9 +1,8 @@
 #pragma once
 
-#include "app/gui/menu_bar/MenuItem.h"
+#include "app/gui/menubar/MenuItem.h"
 #include "core/window/InputHandler.h";
-#include "core/window/Window.h";
-#include "InteractionBarrier.h"
+#include "app/app_states/InteractionBarrier.h"
 #include <map>
 
 namespace app
@@ -17,7 +16,7 @@ namespace app
 		/*
 		* Menu items associated with the app state.
 		*/
-		std::map<string, std::vector<MenuItem>> m_MenuItems;
+		std::map<string, MenuItemGroup> m_MenuItems;
 
 		/*
 		* Global barrier used to claim the right to gui interaction
@@ -49,25 +48,25 @@ namespace app
 		* @param[in] window			Window that renders the application.
 		* @returns					True if the state should intercept any user input logic for the lower-level states.
 		*/
-		virtual bool HandleInput(float64 dt, core::Window& window);
+		virtual bool HandleInput(float64 dt);
 		/*
 		* State application logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		virtual void Tick(float64 dt, core::Window& window) = 0;
+		virtual void Tick(float64 dt) = 0;
 		/*
 		* State generic drawing logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		virtual void Draw(float64 dt, core::Window& window) = 0;
+		virtual void Draw(float64 dt) = 0;
 		/*
 		* State graphical user interface drawing logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		virtual void Gui(float64 dt, core::Window& window) = 0;
+		virtual void Gui(float64 dt) = 0;
 
 		/*
 		* Add a menu item.
@@ -75,11 +74,18 @@ namespace app
 		* @param[in] item			The menu item that should be displayed.
 		*/
 		void AddMenuItem(string group, MenuItem item);
+		/*
+		* Sets the display priority for a menu item group.
+		* Whenever the group does not exist, the function does nothing.
+		* @param[in] group				Group name.
+		* @param[in] priority			Priority value.
+		*/
+		void SetMenuItemGroupPriority(string group, uint32 priority);
 
 		/*
 		* Retrieve the menu items for the app state.
 		*/
-		std::map<string, std::vector<MenuItem>> GetMenuBarItems();
+		std::map<string, MenuItemGroup> GetMenuBarItems();
 
 	}; // End of class AppState.
 

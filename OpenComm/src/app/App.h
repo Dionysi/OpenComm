@@ -3,7 +3,6 @@
 #include <fmod/fmod.hpp>
 #include <vector>
 
-#include "core/window/Window.h"
 #include "app/app_states/AppStateMachine.h"
 
 namespace app
@@ -12,7 +11,7 @@ namespace app
 	{
 
 	public:
-		App(core::Window& window);
+		App();
 		~App();
 
 		/*
@@ -20,25 +19,25 @@ namespace app
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void HandleInput(float64 dt, core::Window& window);
+		void HandleInput(float64 dt);
 		/*
 		* Calls the tick function for the FSM.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Tick(float64 dt, core::Window& window);
+		void Tick(float64 dt);
 		/*
 		* Calls the drawing logic for the FSM.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Draw(float64 dt, core::Window& window);
+		void Draw(float64 dt);
 		/*
 		* Calls the gui rendering logic for the FSM.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Gui(float64 dt, core::Window& window);
+		void Gui(float64 dt);
 
 	private:
 
@@ -51,7 +50,7 @@ namespace app
 		* Create the main docking window for rendering the gui. 
 		* @param[in] window			Window that is used for rendering the application.
 		*/
-		void GuiDockingWindow(core::Window& window);
+		void GuiDockingWindow();
 
 
 	}; // End of class Editor.

@@ -1,16 +1,16 @@
-#include "Project.h"
+#include "OCMProject.h"
 #include "app/utilities/StringUtils.h"
 
 namespace app
 {
 
-	Project::Project(ProjectData data)
+	OCMProject::OCMProject(OCMProjectData data)
 		: m_ProjectData(data)
 	{
 		// Retrieve largest actor id.
 		uint32 maxActorID = UINT32_MAX;
 
-		for (const auto& actor : data.actorData)
+		for (const auto& actor : m_ProjectData.actorData)
 		{
 			if (actor.actorID == UINT32_MAX)
 			{
@@ -34,7 +34,7 @@ namespace app
 		}
 
 		// Assign id's to unassigned actors.
-		for (auto& actor : data.actorData)
+		for (auto& actor : m_ProjectData.actorData)
 		{
 			if (actor.actorID == UINT32_MAX)
 			{
@@ -43,10 +43,10 @@ namespace app
 		}
 	}
 
-	std::unique_ptr<Project> Project::Create(ProjectCreateData createData)
+	std::unique_ptr<OCMProject> OCMProject::Create(ProjectCreateData createData)
 	{
 		// Construct the project data.
-		ProjectData data{};
+		OCMProjectData data{};
 
 		// Set project name.
 		data.projectName = createData.projectName;
@@ -55,7 +55,7 @@ namespace app
 		for (const ActorCreateData& actorCreateData : createData.actors)
 		{
 			
-			ActorData actorData{};
+			OCMActorData actorData{};
 
 			actorData.label = StringUtils::ExtractFileNameFromUrl(actorCreateData.mediaPath);
 			actorData.actorID = UINT32_MAX;
@@ -66,19 +66,24 @@ namespace app
 			data.actorData.push_back(actorData);
 		}
 
-		return std::unique_ptr<Project>(new Project(data));
+		return std::unique_ptr<OCMProject>(new OCMProject(data));
 	}
 
-	std::unique_ptr<Project> Project::Load(string path)
+	std::unique_ptr<OCMProject> OCMProject::Load(string path)
 	{
 		// TODO: load data from project file from disk.
 		return nullptr;
 	}
 
-	Project::~Project()
+	OCMProject::~OCMProject()
 	{
 		// TODO: if the user has any unsaved data, back-up 
 		// automatically in separate save-file.
+	}
+
+	const OCMProjectData& OCMProject::GetProjectData()
+	{
+		return m_ProjectData;
 	}
 
 }; // End of namespace app.

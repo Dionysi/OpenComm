@@ -5,7 +5,7 @@
 namespace app
 {
 
-	struct ActorData
+	struct OCMActorData
 	{
 		/*
 		* [Serialized]
@@ -56,7 +56,7 @@ namespace app
 		uint32 mediaPlayerID;
 	};
 
-	struct ProjectData
+	struct OCMProjectData
 	{
 		/*
 		* [Serialized]
@@ -67,7 +67,7 @@ namespace app
 		* [Serialized]
 		* Data for each of the actors in the project.
 		*/
-		std::vector<ActorData> actorData;
+		std::vector<OCMActorData> actorData;
 
 	}; // End of struct ProjectData.
 

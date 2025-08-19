@@ -1,59 +1,99 @@
-# Convert Font Awesome, Fork Awesome, Google Material Design, Pictogrammers Material Design Icons, Kenney Game, Fontaudio and Codicons
-# icon font parameters to C, C++, C#, Python, Rust and Go compatible formats.
+# Convert Font Awesome, Fork Awesome, Google Material Design, Pictogrammers Material Design Icons, Kenney Game, 
+# Fontaudio, Codicons and Lucide icon font parameters to C, C++, C#, Python, Rust and Go compatible formats.
 #
 #------------------------------------------------------------------------------
 #
 # 1 - Source material
 #
-#   1.1 - Font Awesome
+#   1.1 - Font Awesome [ FA ]
+#       https://fontawesome.com
+#       https://github.com/FortAwesome/Font-Awesome
 #
 #       1.1.1 - version 4
+#           https://github.com/FortAwesome/Font-Awesome/tree/4.x
 #           https://github.com/FortAwesome/Font-Awesome/blob/4.x/src/icons.yml
 #           https://github.com/FortAwesome/Font-Awesome/blob/4.x/fonts/fontawesome-webfont.ttf
 #
 #       1.1.2 - version 5 Free
+#           https://github.com/FortAwesome/Font-Awesome/tree/5.x
 #           https://github.com/FortAwesome/Font-Awesome/blob/5.x/metadata/icons.yml
-#           https://github.com/FortAwesome/Font-Awesome/blob/5.x/webfonts/fa-brands-400.ttf
-#           https://github.com/FortAwesome/Font-Awesome/blob/5.x/webfonts/fa-regular-400.ttf
-#           https://github.com/FortAwesome/Font-Awesome/blob/5.x/webfonts/fa-solid-900.ttf
+#           https://github.com/FortAwesome/Font-Awesome/blob/5.x/webfonts/fa-brands-400.ttf [ FAB ]
+#           https://github.com/FortAwesome/Font-Awesome/blob/5.x/webfonts/fa-regular-400.ttf [ FAR ]
+#           https://github.com/FortAwesome/Font-Awesome/blob/5.x/webfonts/fa-solid-900.ttf [ FAS ]
 #
 #       1.1.3 - version 5 Pro
 #           Download files from https://fontawesome.com
 #           \fontawesome-pro-n.n.n-web\metadata\icons.yml
-#           \fontawesome-pro-n.n.n-web\webfonts\fa-brands-400.ttf
-#           \fontawesome-pro-n.n.n-web\webfonts\fa-light-300.ttf
-#           \fontawesome-pro-n.n.n-web\webfonts\fa-regular-400.ttf
-#           \fontawesome-pro-n.n.n-web\webfonts\fa-solid-900.ttf
+#           \fontawesome-pro-n.n.n-web\webfonts\fa-brands-400.ttf [ FAB ]
+#           \fontawesome-pro-n.n.n-web\webfonts\fa-light-300.ttf [ FAL ]
+#           \fontawesome-pro-n.n.n-web\webfonts\fa-regular-400.ttf [ FAR ]
+#           \fontawesome-pro-n.n.n-web\webfonts\fa-solid-900.ttf [ FAS ]
 #
 #       1.1.4 - version 6 Free
+#           https://github.com/FortAwesome/Font-Awesome/tree/6.x
 #           https://github.com/FortAwesome/Font-Awesome/blob/6.x/metadata/icons.yml
-#           https://github.com/FortAwesome/Font-Awesome/blob/6.x/webfonts/fa-brands-400.ttf
-#           https://github.com/FortAwesome/Font-Awesome/blob/6.x/webfonts/fa-regular-400.ttf
-#           https://github.com/FortAwesome/Font-Awesome/blob/6.x/webfonts/fa-solid-900.ttf
+#           https://github.com/FortAwesome/Font-Awesome/blob/6.x/webfonts/fa-brands-400.ttf [ FAB ]
+#           https://github.com/FortAwesome/Font-Awesome/blob/6.x/webfonts/fa-regular-400.ttf [ FAR ]
+#           https://github.com/FortAwesome/Font-Awesome/blob/6.x/webfonts/fa-solid-900.ttf [ FAS ]
 #
-#   1.2 - Fork Awesome
+#       1.1.5 - version 7 Free
+#           https://github.com/FortAwesome/Font-Awesome/tree/7.x
+#           https://github.com/FortAwesome/Font-Awesome/blob/7.x/metadata/icons.yml
+#           https://github.com/FortAwesome/Font-Awesome/blob/7.x/webfonts/fa-brands-400.woff2 [ FAB ]
+#           https://github.com/FortAwesome/Font-Awesome/blob/7.x/webfonts/fa-regular-400.woff2 [ FAR ]
+#           https://github.com/FortAwesome/Font-Awesome/blob/7.x/webfonts/fa-solid-900.woff2 [ FAS ]
+#           Note: You may need to convert the `.woff2` files to `.ttf` depending upon your loader.
+#
+#   1.2 - Fork Awesome [ FK ]
+#           https://forkaweso.me/Fork-Awesome/
+#           https://github.com/ForkAwesome/Fork-Awesome
 #           https://github.com/ForkAwesome/Fork-Awesome/blob/master/src/icons/icons.yml
 #           https://github.com/ForkAwesome/Fork-Awesome/blob/master/fonts/forkawesome-webfont.ttf
 #
-#   1.3 - Google Material Design
+#   1.3 - Google Material Design Icons [ MD ] and Material Symbols [ MS ]
+#           https://fonts.google.com/icons
+#           https://github.com/google/material-design-icons
+#
+#       1.3.1 - Material Design Icons [ MD ]
+#           https://fonts.google.com/icons?icon.set=Material+Icons
 #           https://github.com/google/material-design-icons/blob/master/font/MaterialIcons-Regular.codepoints
 #           https://github.com/google/material-design-icons/blob/master/font/MaterialIcons-Regular.ttf
 #
-#   1.4 - Pictogrammers Material Design Icons
-#           https://raw.githubusercontent.com/Templarian/MaterialDesign-Webfont/master/css/materialdesignicons.css
+#       1.3.2 - Material Symbols [ MS ]
+#           https://fonts.google.com/icons?icon.set=Material+Symbols
+#           https://github.com/google/material-design-icons/blob/master/variablefont/MaterialSymbolsOutlined%5BFILL%2CGRAD%2Copsz%2Cwght%5D.codepoints
+#           https://github.com/google/material-design-icons/blob/master/variablefont/MaterialSymbolsOutlined%5BFILL,GRAD,opsz,wght%5D.ttf [ MSO ]
+#           https://github.com/google/material-design-icons/blob/master/variablefont/MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf [ MSR ]
+#           https://github.com/google/material-design-icons/blob/master/variablefont/MaterialSymbolsSharp[FILL,GRAD,opsz,wght].ttf [ MSS ]
+#
+#   1.4 - Pictogrammers Material Design Icons [ MDI ]
+#           https://pictogrammers.com/library/mdi/
+#           https://github.com/Templarian/MaterialDesign-Webfont
+#           https://github.com/Templarian/MaterialDesign-Webfont/blob/master/css/materialdesignicons.css
 #           https://github.com/Templarian/MaterialDesign-Webfont/blob/master/fonts/materialdesignicons-webfont.ttf
 #
-#   1.5 - Kenney Game icons
+#   1.5 - Kenney Game Icons and Expansion [ KI ]
+#           http://kenney.nl/assets/game-icons http://kenney.nl/assets/game-icons-expansion
+#           https://github.com/nicodinh/kenney-icon-font
 #           https://github.com/nicodinh/kenney-icon-font/blob/master/css/kenney-icons.css
 #           https://github.com/nicodinh/kenney-icon-font/blob/master/fonts/kenney-icon-font.ttf
 #
-#   1.6 - Fontaudio
+#   1.6 - Fontaudio [ FAD ]
+#           https://github.com/fefanto/fontaudio
 #           https://github.com/fefanto/fontaudio/blob/master/font/fontaudio.css
 #           https://github.com/fefanto/fontaudio/blob/master/font/fontaudio.ttf
 #
-#   1.7 - Codicons
-#           https://github.com/microsoft/vscode-codicons/blob/main/dist/codicon.css
-#           https://github.com/microsoft/vscode-codicons/blob/main/dist/codicon.ttf
+#   1.7 - Codicons [ CI ]
+#           https://microsoft.github.io/vscode-codicons/dist/codicon.html
+#           https://github.com/microsoft/vscode-codicons
+#           https://microsoft.github.io/vscode-codicons/dist/codicon.css
+#           https://microsoft.github.io/vscode-codicons/dist/codicon.ttf
+#
+#   1.8 - Lucide [ LC ]
+#           https://lucide.dev
+#           https://github.com/lucide-icons/lucide
+#           https://unpkg.com/lucide-static@latest/font/lucide.css
+#           https://unpkg.com/lucide-static@latest/font/lucide.ttf
 #
 #
 #------------------------------------------------------------------------------
@@ -307,6 +347,19 @@ class FontFA6Brands( FontFA5Brands ):     # Font Awesome version 6 - Brand style
     ttfs = [[ 'FAB', 'fa-brands-400.ttf', 'https://github.com/FortAwesome/Font-Awesome/blob/6.x/webfonts/fa-brands-400.ttf' ]]
 
 
+class FontFA7( FontFA5 ):           # Font Awesome version 7 - Regular and Solid styles - You may need to convert the `.woff2` files to `.ttf` depending upon your loader.
+    font_name = 'Font Awesome 7'
+    font_data = 'https://github.com/FortAwesome/Font-Awesome/raw/7.x/metadata/icons.yml'
+    ttfs = [[ 'FAR', 'fa-regular-400.woff2', 'https://github.com/FortAwesome/Font-Awesome/blob/7.x/webfonts/fa-regular-400.woff2 (You may need to convert the .woff2 files to .ttf depending upon your loader.)' ],
+            [ 'FAS', 'fa-solid-900.woff2', 'https://github.com/FortAwesome/Font-Awesome/blob/7.x/webfonts/fa-solid-900.woff2 (You may need to convert the .woff2 files to .ttf depending upon your loader.)' ]]
+
+
+class FontFA7Brands( FontFA5Brands ):     # Font Awesome version 7 - Brand style - You may need to convert the `.woff2` files to `.ttf` depending upon your loader
+    font_name = 'Font Awesome 7 Brands'
+    font_data = 'https://github.com/FortAwesome/Font-Awesome/raw/7.x/metadata/icons.yml'
+    ttfs = [[ 'FAB', 'fa-brands-400.woff2', 'https://github.com/FortAwesome/Font-Awesome/blob/7.x/webfonts/fa-brands-400.woff2 (You may need to convert the .woff2 files to .ttf depending upon your loader.)' ]]
+
+
 class FontMD( Font ):               # Google Material Design
     font_name = 'Material Design'
     font_abbr = 'MD'
@@ -350,11 +403,53 @@ class FontMD( Font ):               # Google Material Design
         return icons_data
 
 
+class FontMS( Font ):               # Google Material Symbols
+    font_name = 'Material Symbols'
+    font_abbr = 'MS'
+    font_data = 'https://github.com/google/material-design-icons/raw/master/variablefont/MaterialSymbolsOutlined%5BFILL%2CGRAD%2Copsz%2Cwght%5D.codepoints'
+    ttfs = [[ 'MSO', 'MaterialSymbolsOutlined[FILL,GRAD,opsz,wght].ttf', 'https://github.com/google/material-design-icons/raw/master/variablefont/MaterialSymbolsOutlined%5BFILL,GRAD,opsz,wght%5D.ttf' ],
+            [ 'MSR', 'MaterialSymbolsRounded[FILL,GRAD,opsz,wght].ttf', 'https://github.com/google/material-design-icons/raw/master/variablefont/MaterialSymbolsRounded%5BFILL,GRAD,opsz,wght%5D.ttf' ],
+            [ 'MSS', 'MaterialSymbolsSharp[FILL,GRAD,opsz,wght].ttf', 'https://github.com/google/material-design-icons/raw/master/variablefont/MaterialSymbolsSharp%5BFILL,GRAD,opsz,wght%5D.ttf' ]]
+
+    @classmethod
+    def get_icons( cls, input_data ):
+        icons_data = {}
+        lines = str.split( input_data, '\n' )
+        if lines:
+            font_min = '0x10ffff'
+            font_min_int = int( font_min, 16 )
+            font_max_16 = '0x0'   # 16 bit max 
+            font_max_16_int = int( font_max_16, 16 )
+            font_max = '0x0'
+            font_max_int = int( font_max, 16 )
+            icons = []
+            for line in lines :
+                words = str.split(line)
+                if words and len( words ) >= 2:
+                    word_unicode = words[ 1 ].zfill( 4 )
+                    word_int = int( word_unicode, 16 )
+                    if word_int < font_min_int and word_int > 0x0127 :  # exclude ASCII characters code points
+                        font_min = word_unicode
+                        font_min_int = word_int
+                    if word_int > font_max_16_int and word_int <= 0xffff:   # exclude code points > 16 bits
+                        font_max_16 = word_unicode
+                        font_max_16_int = word_int
+                    if word_int > font_max_int:
+                        font_max = word_unicode
+                        font_max_int = word_int
+                    icons.append( words )
+            icons_data.update({ 'font_min' : font_min,
+                                'font_max_16' : font_max_16,
+                                'font_max' : font_max,
+                                'icons' : icons })
+        return icons_data
+
+
 class FontMDI( Font ):               # Pictogrammers Material Design Icons
     font_name = 'Material Design Icons'
     font_abbr = 'MDI'
     font_data_prefix = '.mdi-'
-    font_data = 'https://raw.githubusercontent.com/Templarian/MaterialDesign-Webfont/master/css/materialdesignicons.css'
+    font_data = 'https://github.com/Templarian/MaterialDesign-Webfont/raw/master/css/materialdesignicons.css'
     ttfs = [[ font_abbr, 'materialdesignicons-webfont.ttf', 'https://github.com/Templarian/MaterialDesign-Webfont/raw/master/fonts/materialdesignicons-webfont.ttf' ]]
 
     @classmethod
@@ -444,8 +539,16 @@ class FontCI( FontKI ):               # Codicons
     font_name = 'Codicons'
     font_abbr = 'CI'
     font_data_prefix = '.codicon-'
-    font_data = 'https://raw.githubusercontent.com/microsoft/vscode-codicons/main/dist/codicon.css'
-    ttfs = [[ font_abbr, 'codicon.ttf', 'https://github.com/microsoft/vscode-codicons/blob/main/dist/codicon.ttf' ]]
+    font_data = 'https://microsoft.github.io/vscode-codicons/dist/codicon.css'
+    ttfs = [[ font_abbr, 'codicon.ttf', 'https://microsoft.github.io/vscode-codicons/dist/codicon.ttf' ]]
+
+
+class FontLC( FontMDI ):               # Lucide
+    font_name = 'Lucide'
+    font_abbr = 'LC'
+    font_data_prefix = '.icon-'
+    font_data = 'https://unpkg.com/lucide-static@latest/font/lucide.css'    # alt 'https://cdn.jsdelivr.net/npm/lucide-static@latest/font/lucide.css'
+    ttfs = [[ font_abbr, 'lucide.ttf', 'https://unpkg.com/lucide-static@latest/font/lucide.ttf' ]]  # alt 'https://cdn.jsdelivr.net/npm/lucide-static@latest/font/lucide.ttf'
 
 
 # Languages
@@ -499,9 +602,10 @@ class LanguageC( Language ):
 
     @classmethod
     def prelude( cls ):
-        tmpl_prelude = '// Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py for languages {lang}\n' + \
-            '// from {font_data}\n' + \
-            '// for use with {ttf_files}\n' + \
+        tmpl_prelude = '// Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py\n' + \
+            '// for {lang}\n' + \
+            '// from codepoints {font_data}\n' + \
+            '// for use with font {ttf_files}\n\n' + \
             '#pragma once\n\n'
         ttf_files = []
         for ttf in cls.intermediate.get( 'ttfs' ):
@@ -524,7 +628,7 @@ class LanguageC( Language ):
                                            val = cls.intermediate.get( 'font_max_16' )) + \
                   tmpl_line_minmax.format( minmax = 'MAX',
                                            abbr = abbreviation,
-                                           val = cls.intermediate.get( 'font_max' ))
+                                           val = cls.intermediate.get( 'font_max' )) + '\n'
         return result
 
     @classmethod
@@ -562,9 +666,10 @@ class LanguageC( Language ):
             # convert to header and save to disk
             if ttf_data:
                 # convert ttf to header
-                tmpl_prelude_ttf = '// Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py for languages {lang}\n' + \
-                                   '// from {ttf_file}\n' + \
-                                   '// Requires #include <stdint.h>\n' + \
+                tmpl_prelude_ttf = '// Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py\n' + \
+                                   '// for {lang}\n' + \
+                                   '// from font {ttf_file}\n' + \
+                                   '// Requires #include <stdint.h>\n\n' + \
                                    '#pragma once\n\n' + \
                                    'static const uint8_t s_{name}_ttf[{size}] = \n{{'
                 result = tmpl_prelude_ttf.format( lang = cls.language_name,
@@ -594,9 +699,13 @@ class LanguageCSharp( Language ):
 
     @classmethod
     def prelude( cls ):
-        tmpl_prelude = '// Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py for language {lang}\n' + \
-            '// from {font_data}\n' + \
-            '// for use with {ttf_files}\n' + \
+        tmpl_prelude = \
+            '// <auto-generated>\n' + \
+            '// Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py\n' + \
+            '// for {lang}\n' + \
+            '// from codepoints {font_data}\n' + \
+            '// for use with font {ttf_files}\n' + \
+            '// </auto-generated>\n\n' + \
             'namespace IconFonts\n' + \
             '{{\n' + \
             '    public class {font_name}\n' + \
@@ -619,7 +728,7 @@ class LanguageCSharp( Language ):
                   tmpl_line_minmax.format( minmax = 'Max16',
                                            val = cls.intermediate.get( 'font_max_16' )) + \
                   tmpl_line_minmax.format( minmax = 'Max',
-                                          val = cls.intermediate.get( 'font_max' ))
+                                          val = cls.intermediate.get( 'font_max' )) + '\n'
         return result
 
     @classmethod
@@ -629,7 +738,7 @@ class LanguageCSharp( Language ):
 
     @classmethod
     def line_icon( cls, icon ):
-        tmpl_line_icon = '        public const string {icon} = "\\u{code}";\n'
+        tmpl_line_icon = '        public const string {icon} = {literal};\n'
         icon_name = cls.to_camelcase( icon[ 0 ])
         icon_code = icon[ 1 ]
         if icon_name[ 0 ].isdigit():
@@ -638,7 +747,14 @@ class LanguageCSharp( Language ):
         if icon_name == cls.intermediate.get( 'font_name' ).replace( ' ', '' ):
             # Member may not have same name as enclosing class
             icon_name += 'Icon'
-        result = tmpl_line_icon.format( icon = icon_name, code = icon_code )
+
+        # "\u1234"
+        if len( icon_code ) <= 4:
+            literal = '"\\u{code}"'.format( code = icon_code.rjust( 4, '0' ))
+        # "\U12345678"
+        else:
+            literal = '"\\U{code}"'.format( code = icon_code.rjust( 8, '0' ))
+        result = tmpl_line_icon.format( icon = icon_name, literal = literal )
         return result
 
     @classmethod
@@ -656,10 +772,11 @@ class LanguagePython( Language ):
 
     @classmethod
     def prelude( cls ):
-        tmpl_prelude = '# Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py for language {lang}\n' + \
-            '# from {font_data}\n' + \
-            '# for use with {ttf_files}\n' + \
-            'class Icons{font_name}:\n'
+        tmpl_prelude = '# Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py\n' + \
+            '# for {lang}\n' + \
+            '# from codepoints {font_data}\n' + \
+            '# for use with font {ttf_files}\n\n' + \
+            'class Icons{font_name}:\n\n'
         ttf_files = []
         for ttf in cls.intermediate.get( 'ttfs' ):
             ttf_files.append( ttf[ 2] )
@@ -678,7 +795,7 @@ class LanguagePython( Language ):
                   tmpl_line_minmax.format( minmax = 'MAX_16',
                                            val = cls.intermediate.get( 'font_max_16' )) + \
                   tmpl_line_minmax.format( minmax = 'MAX',
-                                           val = cls.intermediate.get( 'font_max' ))
+                                           val = cls.intermediate.get( 'font_max' )) + '\n'
         return result
 
     @classmethod
@@ -696,9 +813,10 @@ class LanguageRust( Language ):
 
     @classmethod
     def prelude( cls ):
-        tmpl_prelude = '//! Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py for language {lang}\n' + \
-            '//! from {font_data}\n' + \
-            '//! for use with {ttf_files}\n'
+        tmpl_prelude = '//! Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py\n' + \
+            '//! for {lang}\n' + \
+            '//! from codepoints {font_data}\n' + \
+            '//! for use with font {ttf_files}\n\n'
         ttf_files = []
         for ttf in cls.intermediate.get( 'ttfs' ):
             ttf_files.append( ttf[ 2] )
@@ -717,7 +835,7 @@ class LanguageRust( Language ):
                   tmpl_line_minmax.format( minmax = 'MAX_16',
                                            val = cls.intermediate.get( 'font_max_16' )) + \
                   tmpl_line_minmax.format( minmax = 'MAX',
-                                           val = cls.intermediate.get( 'font_max' ))
+                                           val = cls.intermediate.get( 'font_max' )) + '\n'
         return result
 
     @classmethod
@@ -735,9 +853,10 @@ class LanguageGo( Language ):
 
     @classmethod
     def prelude( cls ):
-        tmpl_prelude = '// Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py for languages {lang}\n' + \
-            '// from {font_data}\n' + \
-            '// for use with {ttf_files}\n\n' + \
+        tmpl_prelude = '// Generated by https://github.com/juliettef/IconFontCppHeaders script GenerateIconFontCppHeaders.py\n' + \
+            '// for {lang}\n' + \
+            '// from codepoints {font_data}\n' + \
+            '// for use with font {ttf_files}\n\n' + \
             'package IconFontCppHeaders\n\n'
         ttf_files = []
         for ttf in cls.intermediate.get( 'ttfs' ):
@@ -796,11 +915,11 @@ class LanguageGo( Language ):
 # Main
 
 
-fonts = [ FontFA4, FontFA5, FontFA5Brands, FontFA5Pro, FontFA5ProBrands, FontFA6, FontFA6Brands, FontFK, FontMD, FontMDI, FontKI, FontFAD, FontCI ]
+fonts = [ FontFA4, FontFA5, FontFA5Brands, FontFA5Pro, FontFA5ProBrands, FontFA6, FontFA6Brands, FontFA7, FontFA7Brands, FontFK, FontMD, FontMS, FontMDI, FontKI, FontFAD, FontCI, FontLC ]
 languages = [ LanguageC, LanguageCSharp, LanguagePython, LanguageRust, LanguageGo ]
 ttf2headerC = False # convert ttf files to C and C++ headers
 
-logging.basicConfig( format='%(levelname)s : %(message)s', level = logging.INFO )
+logging.basicConfig( format='%(levelname)s : %(message)s', level = logging.WARNING )
 
 intermediates = []
 for font in fonts:

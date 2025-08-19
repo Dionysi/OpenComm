@@ -111,6 +111,11 @@ namespace core
 		* @param[in] windowHeight			New window height passed to the callback functions.
 		*/
 		void CallWindowResizeCallbacks(int32 windowWidth, int32 windowHeight);
+
+		/*
+		* Sets the window to full screen.
+		*/
+		void Maximize();
 	};
 
 

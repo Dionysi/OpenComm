@@ -12,7 +12,7 @@
 
 #include <ImGui/imgui_impl_glfw.h>
 #include <ImGui/imgui_impl_opengl3.h>
-#include <IconFontCppHeaders/IconsFontAwesome5.h>
+#include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include "app/gui/GuiStyle.h"
 
 #include <glm/glm.hpp>
@@ -24,6 +24,8 @@
 
 using namespace core;
 
+
+std::unique_ptr<core::Window> OpenComm::s_Window;
 
 ImGuiContext* OpenComm::s_ImGuiContext = nullptr;
 
@@ -82,7 +84,7 @@ OpenComm::OpenComm()
 	// Initialize graphics libraries.
 	InitGL();
 	InitImGui();
-	m_Window->InitializeInputHandler();
+	s_Window->InitializeInputHandler();
 
 	// Initialize compute.
 	JobManager::StartUp();
@@ -114,22 +116,27 @@ void OpenComm::Run()
 	// Sleep before the first frame for 16.
 	Sleep(16);
 #endif
-	std::unique_ptr<app::App> application = std::make_unique<app::App>(*m_Window);
+	std::unique_ptr<app::App> application = std::make_unique<app::App>();
 
-	while (!m_Window->ShouldClose())
+	while (!s_Window->ShouldClose())
 	{
 		// Time since last frame.
 		float64 dt = (float)timer.ElapsedSeconds();
 		timer.Restart();
 
-		m_Window->Update();
+		s_Window->Update();
 
 		// Update app.
-		application->HandleInput(dt, *m_Window);
-		application->Tick(dt, *m_Window);
-		application->Draw(dt, *m_Window);
-		application->Gui(dt, *m_Window);
+		application->HandleInput(dt);
+		application->Tick(dt);
+		application->Draw(dt);
+		application->Gui(dt);
 	}
+}
+
+core::Window& OpenComm::GetWindow()
+{
+	return *s_Window;
 }
 
 FMOD::System* OpenComm::GetFmodSystem()
@@ -152,7 +159,10 @@ void OpenComm::InitGL()
 	}
 
 	// Initialize the Window, creating the OpenGL context.
-	m_Window = std::make_unique<Window>(1024, 1024, "Nucleus");
+	s_Window = std::make_unique<Window>(1024, 1024, "Nucleus");
+
+	// Start maximized.
+	s_Window->Maximize();
 }
 
 void OpenComm::InitImGui()
@@ -162,7 +172,7 @@ void OpenComm::InitImGui()
 	s_ImGuiContext = ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
 
-	GLFWwindow* windowHandle = m_Window->GetHandle();
+	GLFWwindow* windowHandle = s_Window->GetHandle();
 
 	// Setup Platform/Renderer bindings
 	ImGui_ImplGlfw_InitForOpenGL(windowHandle, true);
@@ -178,7 +188,7 @@ void OpenComm::InitImGui()
 	glfwGetWindowContentScale(windowHandle, &xscale, &yscale);
 	io.FontGlobalScale = glm::max(xscale, yscale);
 	// Set the global content scale values.
-	m_Window->m_ContentScaleX = xscale, m_Window->m_ContentScaleY = yscale;
+	s_Window->m_ContentScaleX = xscale, s_Window->m_ContentScaleY = yscale;
 	// Update the imgui rounding values.
 	ImGui::GetStyle().WindowRounding = 9.0f * glm::max(xscale, yscale);
 	ImGui::GetStyle().FrameRounding = 3.0f * glm::max(xscale, yscale);

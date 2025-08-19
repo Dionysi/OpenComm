@@ -1,5 +1,5 @@
 #include "MediaControlsGui.h"
-#include <IconFontCppHeaders/IconsFontAwesome5.h>
+#include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <ImGui/imgui_internal.h>
 #include "app/utilities/PTSFormatUtils.h"
 #include "app/utilities/GuiCircleUtils.h"
@@ -42,7 +42,7 @@ namespace app
 
 					ImGui::BeginDisabled(params.controlsDisabled);
 					// Skip to nearest frame back.
-					if (ImGui::Button(ICON_FA_BACKWARD, buttonSize))
+					if (ImGui::Button(ICON_FA_BACKWARD_STEP, buttonSize))
 					{
 						params.OnPreviousFrame();
 					}
@@ -54,7 +54,7 @@ namespace app
 					}
 					ImGui::SameLine();
 					// Go to nearest frame forward.
-					if (ImGui::Button(ICON_FA_FORWARD, buttonSize))
+					if (ImGui::Button(ICON_FA_FORWARD_STEP, buttonSize))
 					{
 						params.OnNextFrame();
 					}
@@ -122,7 +122,7 @@ namespace app
 
 						ImVec2 cursorPos{ float32(input.CursorPosition().x), float32(input.CursorPosition().y) };
 
-						if (scrubberRect.Contains(cursorPos))
+						if (scrubberRect.Contains(cursorPos) && !ImGui::IsAnyItemActive())
 						{
 							// Highlight the timeline scrubber.
 							window->DrawList->AddRect(scrubberMin, scrubberMax, 0xFFFFFFFF, style.FrameRounding);

@@ -170,6 +170,12 @@ namespace app
 				recreateDockspaceLayout = true;
 			}
 
+			// Weird bug where dockspaceSize.y is sometimes 0.0.
+			if (dockspaceSize.x == 0.0f || dockspaceSize.y == 0.0f)
+			{
+				recreateDockspaceLayout = false;
+			}
+
 			dockedPrev = dockedNow;
 			dockIdPrev = dockIdNow;
 			windowSizePrev = windowSizeNow;

@@ -2,13 +2,15 @@
 #include "app/gui/media/VideoPlayerGui.h"
 #include "app/utilities/PTSFormatUtils.h"
 
-#include <IconFontCppHeaders/IconsFontAwesome5.h>
+#include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <ImGui/imgui_internal.h>
 #include <core/debug/Log.h>
 
+#include "OpenComm.h"
+
 namespace app
 {
-	MediaPlayerState::MediaPlayerState(core::Window& window)
+	MediaPlayerState::MediaPlayerState()
 	{
 
 		string viewLabel = string("\xef\x81\xae View");
@@ -101,7 +103,7 @@ namespace app
 
 	void MediaPlayerState::OnEnable(void* usrPtr)
 	{
-
+		Pause();
 	}
 
 	void MediaPlayerState::OnDisable(void* usrPtr)
@@ -110,12 +112,12 @@ namespace app
 	}
 
 
-	bool MediaPlayerState::HandleInput(float64 dt, core::Window& window)
+	bool MediaPlayerState::HandleInput(float64 dt)
 	{
 		// Call base input for handling menu item shortcuts.
-		AppState::HandleInput(dt, window);
+		AppState::HandleInput(dt);
 
-		core::InputHandler& input = window.GetInputHandler();
+		core::InputHandler& input = OpenComm::GetWindow().GetInputHandler();
 
 		// Play/Pause
 		if (input.KeyPressed(core::Key::Space) && !m_MediaControlsParams._isScrubbing)
@@ -147,7 +149,7 @@ namespace app
 		return false;
 	}
 
-	void MediaPlayerState::Tick(float64 dt, core::Window& window)
+	void MediaPlayerState::Tick(float64 dt)
 	{
 		if (!m_Paused)
 		{
@@ -156,7 +158,7 @@ namespace app
 		}
 	}
 
-	void MediaPlayerState::Draw(float64 dt, core::Window& window)
+	void MediaPlayerState::Draw(float64 dt)
 	{
 		if (m_Paused) return;
 
@@ -170,7 +172,7 @@ namespace app
 		}
 	}
 
-	void MediaPlayerState::Gui(float64 dt, core::Window& window)
+	void MediaPlayerState::Gui(float64 dt)
 	{
 		if (m_MediaPlayers.size() == 0) return;
 
@@ -178,7 +180,7 @@ namespace app
 		VideoPlayerGui();
 
 		// Render the media controls.
-		MediaControlsGui(window.GetInputHandler(), window.m_ContentScaleY);
+		MediaControlsGui(OpenComm::GetWindow().m_ContentScaleY);
 	}
 
 
@@ -308,6 +310,8 @@ namespace app
 
 	void MediaPlayerState::SeekNextFrame()
 	{
+		Pause();
+
 		uint64 frameSkip = LowestFrameOffset();
 
 		if (frameSkip == 0) return;
@@ -317,6 +321,8 @@ namespace app
 
 	void MediaPlayerState::SeekPreviousFrame()
 	{
+		Pause();
+
 		uint64 frameSkip = glm::min(LowestFrameOffset(), (uint64)m_fPresentationTime);
 
 		if (frameSkip == 0) return;
@@ -375,7 +381,7 @@ namespace app
 		}
 	}
 
-	void MediaPlayerState::MediaControlsGui(core::InputHandler& input, float32 contentScaleY)
+	void MediaPlayerState::MediaControlsGui(float32 contentScaleY)
 	{
 		m_MediaControlsParams.pts = uint64(m_fPresentationTime);
 		m_MediaControlsParams.minPts = 0;
@@ -392,7 +398,7 @@ namespace app
 		m_MediaControlsParams.paused = m_Paused;
 		m_MediaControlsParams.controlsDisabled = m_MediaPlayers.size() == 0 && !s_InteractionBarrier.IsClaimed();
 
-		ImGuiEx::MediaControlsGui(input, contentScaleY, m_MediaControlsParams);
+		ImGuiEx::MediaControlsGui(OpenComm::GetWindow().GetInputHandler(), contentScaleY, m_MediaControlsParams);
 
 	}
 

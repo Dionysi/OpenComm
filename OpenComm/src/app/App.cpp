@@ -1,19 +1,21 @@
 #include "App.h"
 
+#include <algorithm>
+
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_impl_glfw.h>
 #include <ImGui/imgui_impl_opengl3.h>
 
-#include "app_states/MediaPlayerState.h"
-#include "app_states/DefaultState.h"
+#include "app_states/states/DefaultState.h"
 #include "core/debug/Log.h"
+#include "OpenComm.h"
 
 using namespace core;
 
 namespace app
 {
 
-	App::App(Window& window)
+	App::App()
 	{
 
 		//m_AppFSM = std::make_unique<AppStateMachine>
@@ -28,8 +30,7 @@ namespace app
 		(
 			std::make_unique<DefaultState>
 			(
-				*m_AppFSM,
-				window
+				*m_AppFSM
 			),
 			nullptr
 		);
@@ -40,22 +41,22 @@ namespace app
 
 	}
 
-	void App::HandleInput(float64 dt, Window& window)
+	void App::HandleInput(float64 dt)
 	{
-		m_AppFSM->HandleInput(dt, window);
+		m_AppFSM->HandleInput(dt);
 	}
 
-	void App::Tick(float64 dt, Window& window)
+	void App::Tick(float64 dt)
 	{
-		m_AppFSM->Tick(dt, window);
+		m_AppFSM->Tick(dt);
 	}
 
-	void App::Draw(float64 dt, Window& window)
+	void App::Draw(float64 dt)
 	{
-		m_AppFSM->Draw(dt, window);
+		m_AppFSM->Draw(dt);
 	}
 
-	void App::Gui(float64 dt, Window& window)
+	void App::Gui(float64 dt)
 	{
 		// feed inputs to dear imgui, start new frame
 		ImGui_ImplOpenGL3_NewFrame();
@@ -63,18 +64,20 @@ namespace app
 		ImGui::NewFrame();
 
 		// Render the gui docking window.
-		GuiDockingWindow(window);
+		GuiDockingWindow();
 
 		// Render the gui for the app states.
-		m_AppFSM->Gui(dt, window);
+		m_AppFSM->Gui(dt);
 
 		// Render dear imgui into screen
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 	}
 
-	void App::GuiDockingWindow(Window& window)
+	void App::GuiDockingWindow()
 	{
+		core::Window& window = OpenComm::GetWindow();
+
 		// Properties for main docking window.
 		ImGui::SetWindowPos("main", ImVec2(0.0f, 0.0f));
 		ImGui::SetWindowSize("main", ImVec2(window.m_Width, window.m_Height));
@@ -100,15 +103,31 @@ namespace app
 			{
 
 				// Display the menu bar items for the current AppStates.
-				std::map<string, std::vector<MenuItem>> menuItems = m_AppFSM->GetCurrentMenuBarItems();
+				std::map<string, MenuItemGroup> menuItems = m_AppFSM->GetCurrentMenuBarItems();
 
-				for (auto it = menuItems.rbegin(); it != menuItems.rend(); ++it)
+				// Sort menu item groups based on their priority.
+				std::vector<MenuItemGroup> sortedGroups;
+				sortedGroups.reserve(menuItems.size());
+				for (const auto& kv : menuItems)
+				{
+					sortedGroups.push_back(kv.second);
+				}
+
+				// Sort by priority.
+				std::sort(sortedGroups.begin(), sortedGroups.end(),
+					[](const MenuItemGroup& a, const MenuItemGroup& b) 
+					{
+						return a.priority < b.priority;
+					});
+
+
+				for (auto it = sortedGroups.rbegin(); it != sortedGroups.rend(); ++it)
 				{
 					// Start the menu group.
-					if (ImGui::BeginMenu(it->first.c_str()))
+					if (ImGui::BeginMenu(it->label.c_str()))
 					{
 						// Add each of the items.
-						for (MenuItem& item : it->second)
+						for (MenuItem& item : it->menuItems)
 						{
 							if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str(), item.selected, *item.enabled))
 							{

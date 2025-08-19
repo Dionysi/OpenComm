@@ -141,4 +141,9 @@ namespace core
 		}
 	}
 
+	void Window::Maximize()
+	{
+		glfwMaximizeWindow(m_WindowHandle);
+	}
+
 }; // End of namespace core.

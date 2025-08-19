@@ -29,6 +29,10 @@ public:
 	void Run();
 
 	/*
+	* Retrieve the application window.
+	*/
+	static core::Window& GetWindow();
+	/*
 	* Retrieve the global FMOD system for playing back sounds.
 	*/
 	static FMOD::System* GetFmodSystem();
@@ -39,8 +43,10 @@ public:
 
 private:
 
-	std::unique_ptr<core::Window> m_Window;
-
+	/*
+	* Application window. Single window only.
+	*/
+	static std::unique_ptr<core::Window> s_Window;
 	/*
 	* Stores the context for the ImGUI gui graphics library.
 	*/

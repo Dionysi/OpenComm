@@ -18,7 +18,7 @@ namespace app
 		/*
 		* Initializes the app state with the corresponding menu-items.
 		*/
-		MediaPlayerState(core::Window& window);
+		MediaPlayerState();
 
 		/*
 		* Is called when the app switches to the app state.
@@ -37,25 +37,25 @@ namespace app
 		* @param[in] window			Window that renders the application.
 		* @returns					True if the state should intercept any user input logic for the lower-level states.
 		*/
-		bool HandleInput(float64 dt, core::Window& window) override;
+		bool HandleInput(float64 dt) override;
 		/*
 		* State application logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Tick(float64 dt, core::Window& window) override;
+		void Tick(float64 dt) override;
 		/*
 		* State generic drawing logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Draw(float64 dt, core::Window& window) override;
+		void Draw(float64 dt) override;
 		/*
 		* State graphical user interface drawing logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Gui(float64 dt, core::Window& window) override;
+		void Gui(float64 dt) override;
 
 		
 		/*
@@ -196,7 +196,7 @@ namespace app
 		* Render a simple timeline scrubber with basic media controls.
 		* Includes a timeline scrubber, play/pause, previous/next frame.
 		*/
-		void MediaControlsGui(core::InputHandler& input, float32 contentScaleY);
+		void MediaControlsGui(float32 contentScaleY);
 
 
 		/*

@@ -1,6 +1,6 @@
 #pragma once
 #include "types.h"
-#include "ProjectData.h"
+#include "OCMProjectData.h"
 
 namespace app
 {
@@ -38,7 +38,7 @@ namespace app
 		std::vector<ActorCreateData> actors;
 	};
 
-	class Project
+	class OCMProject
 	{
 		
 	private:
@@ -46,13 +46,13 @@ namespace app
 		/*
 		* Represents the data that is stored for a project.
 		*/
-		ProjectData m_ProjectData;
+		OCMProjectData m_ProjectData;
 
 		/*
 		* Construct a project from project data. 
 		* Internal function only.
 		*/
-		Project(ProjectData data);
+		OCMProject(OCMProjectData data);
 
 		/*
 		* Used to provide actors with their unique id's. 
@@ -73,23 +73,26 @@ namespace app
 		* Constructs an empty Project.
 		* @param[in] createData				Creation data.
 		*/
-		static std::unique_ptr<Project> Create(ProjectCreateData createData);
+		static std::unique_ptr<OCMProject> Create(ProjectCreateData createData);
 		/*
 		* Constructs a project from a file. Whenever
 		* the function fails, e.g. due to invalid file,
 		* a nullptr is returned.
 		* @param[in] path			Path to a valid project file.
 		*/
-		static std::unique_ptr<Project> Load(string path);
+		static std::unique_ptr<OCMProject> Load(string path);
 
 		/*
 		* Free's any allocated resources of the Project. Prompts the
 		* user to save any unsaved changes to disk.
 		*/
-		~Project();
+		~OCMProject();
 
 
-
+		/*
+		* Retrieve the project data for the project.
+		*/
+		const OCMProjectData& GetProjectData();
 
 
 	}; // End of class Project.

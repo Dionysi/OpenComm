@@ -157,20 +157,22 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\gui\annotation\layers\ScrubberLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\AnnotationGui.cpp" />
     <ClCompile Include="src\app\gui\overlays\CreateProjectOverlayGui.cpp" />
-    <ClCompile Include="src\app\app_states\DefaultState.cpp" />
+    <ClCompile Include="src\app\app_states\states\DefaultState.cpp" />
     <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp" />
     <ClCompile Include="src\app\app_states\InteractionBarrier.cpp" />
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp" />
     <ClCompile Include="src\app\utilities\PTSFormatUtils.cpp" />
     <ClCompile Include="src\app\utilities\FileDialogUtils.cpp" />
-    <ClCompile Include="src\app\app_states\AnnotationState.cpp" />
-    <ClCompile Include="src\app\app_states\AppState.cpp" />
-    <ClCompile Include="src\app\app_states\MediaPlayerState.cpp" />
+    <ClCompile Include="src\app\app_states\states\AnnotationState.cpp" />
+    <ClCompile Include="src\app\app_states\states\AppState.cpp" />
+    <ClCompile Include="src\app\app_states\states\MediaPlayerState.cpp" />
     <ClCompile Include="src\app\gui\media\VideoPlayerGui.cpp" />
     <ClCompile Include="src\app\media\AudioPlayer.cpp" />
     <ClCompile Include="src\app\media\MediaPlayer.cpp" />
-    <ClCompile Include="src\app\project\Project.cpp" />
+    <ClCompile Include="src\app\project\OCMProject.cpp" />
     <ClCompile Include="src\app\app_states\AppStateMachine.cpp" />
     <ClCompile Include="src\app\gui\GuiStyle.cpp" />
     <ClCompile Include="src\core\compute\Context.cpp" />
@@ -186,33 +188,38 @@
     <ClCompile Include="src\OpenComm.cpp" />
     <ClCompile Include="src\app\media\VideoPlayer.cpp" />
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
+    <ClCompile Include="src\app\gui\annotation\layers\WaveLayer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\gui\annotation\layers\ScrubberLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\AnnotationGui.h" />
+    <ClInclude Include="src\app\gui\annotation\AnnotationGuiContext.h" />
+    <ClInclude Include="src\app\gui\annotation\AnnotationGuiLayer.h" />
     <ClInclude Include="src\app\gui\overlays\CreateProjectOverlayGui.h" />
-    <ClInclude Include="src\app\app_states\DefaultState.h" />
+    <ClInclude Include="src\app\app_states\states\DefaultState.h" />
     <ClInclude Include="src\app\utilities\GuiCircleUtils.h" />
     <ClInclude Include="src\app\app_states\InteractionBarrier.h" />
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h" />
     <ClInclude Include="src\app\utilities\PTSFormatUtils.h" />
     <ClInclude Include="src\app\utilities\FileDialogUtils.h" />
-    <ClInclude Include="src\app\app_states\AnnotationState.h" />
-    <ClInclude Include="src\app\app_states\MediaPlayerState.h" />
+    <ClInclude Include="src\app\app_states\states\AnnotationState.h" />
+    <ClInclude Include="src\app\app_states\states\MediaPlayerState.h" />
     <ClInclude Include="src\app\gui\media\VideoPlayerGui.h" />
     <ClInclude Include="src\app\media\AudioData.h" />
     <ClInclude Include="src\app\media\AudioPlayer.h" />
     <ClInclude Include="src\app\media\MediaPlayer.h" />
     <ClInclude Include="src\app\media\FrameDecodingData.h" />
     <ClInclude Include="src\app\media\VideoPlayerData.h" />
-    <ClInclude Include="src\app\project\Project.h" />
+    <ClInclude Include="src\app\project\OCMProject.h" />
     <ClInclude Include="src\app\app_states\AppStateMachine.h" />
-    <ClInclude Include="src\app\project\ProjectData.h" />
+    <ClInclude Include="src\app\project\OCMProjectData.h" />
     <ClInclude Include="src\app\gui\GuiStyle.h" />
     <ClInclude Include="src\core\compute\clError.h" />
     <ClInclude Include="src\core\compute\Context.h" />
-    <ClInclude Include="src\app\app_states\AppState.h" />
+    <ClInclude Include="src\app\app_states\states\AppState.h" />
     <ClInclude Include="src\core\window\InputHandler.h" />
     <ClInclude Include="src\app\App.h" />
-    <ClInclude Include="src\app\gui\menu_bar\MenuItem.h" />
+    <ClInclude Include="src\app\gui\menubar\MenuItem.h" />
     <ClInclude Include="src\OpenComm.h" />
     <ClInclude Include="src\core\debug\Log.h" />
     <ClInclude Include="src\core\error\Assert.h" />
@@ -227,9 +234,15 @@
     <ClInclude Include="src\version.h" />
     <ClInclude Include="src\app\media\VideoPlayer.h" />
     <ClInclude Include="src\app\utilities\StringUtils.h" />
+    <ClInclude Include="src\app\gui\annotation\layers\WaveLayer.h" />
   </ItemGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="assets\fonts\fa-solid-900.ttf">
+    <CopyFileToFolders Include="assets\fonts\fa-solid-900.otf">
+      <FileType>Document</FileType>
+    </CopyFileToFolders>
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="assets\fonts\fa-regular-400.otf">
       <FileType>Document</FileType>
     </CopyFileToFolders>
   </ItemGroup>

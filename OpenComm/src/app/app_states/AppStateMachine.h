@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include "AppState.h"
+#include "states/AppState.h"
 #include "core/error/Assert.h"
 
 namespace app
@@ -82,32 +82,32 @@ namespace app
 		* Retrieves the menu bar items for the current application states.
 		* Merges any groups that have the same group label.
 		*/
-		std::map<string, std::vector<MenuItem>> GetCurrentMenuBarItems();
+		std::map<string, MenuItemGroup> GetCurrentMenuBarItems();
 
 		/*
 		* Calls the input method for the active states.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void HandleInput(float64 dt, core::Window& window);
+		void HandleInput(float64 dt);
 		/*
 		* Calls the tick function for the active states.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Tick(float64 dt, core::Window& window);
+		void Tick(float64 dt);
 		/*
 		* Calls the drawing logic for the active states.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Draw(float64 dt, core::Window& window);
+		void Draw(float64 dt);
 		/*
 		* Calls the gui rendering logic for each of the states.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Gui(float64 dt, core::Window& window);
+		void Gui(float64 dt);
 
 	private:
 

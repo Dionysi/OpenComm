@@ -204,4 +204,22 @@ namespace app
 
 	}; // End of struct MenuItem.
 
+	struct MenuItemGroup
+	{
+		/*
+		* Name of the menu item group.
+		*/
+		string label;
+		/*
+		* Priority of the group to display on the menu bar. 
+		* Higher priority is further to the left.
+		*/
+		uint32 priority = 0;
+		/*
+		* List of menu items corresponding to the menu item
+		* group.
+		*/
+		std::vector<MenuItem> menuItems;
+	};
+
 }; // End of namespace app.

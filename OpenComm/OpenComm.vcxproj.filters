@@ -54,7 +54,7 @@
     <ClCompile Include="src\app\app_states\AppStateMachine.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\project\Project.cpp">
+    <ClCompile Include="src\app\project\OCMProject.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\media\MediaPlayer.cpp">
@@ -63,7 +63,7 @@
     <ClCompile Include="src\app\media\AudioPlayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\app_states\AppState.cpp">
+    <ClCompile Include="src\app\app_states\states\AppState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\media\VideoPlayer.cpp">
@@ -72,10 +72,10 @@
     <ClCompile Include="src\app\gui\media\VideoPlayerGui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\app_states\MediaPlayerState.cpp">
+    <ClCompile Include="src\app\app_states\states\MediaPlayerState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\app_states\AnnotationState.cpp">
+    <ClCompile Include="src\app\app_states\states\AnnotationState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\utilities\FileDialogUtils.cpp">
@@ -96,10 +96,19 @@
     <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\app_states\DefaultState.cpp">
+    <ClCompile Include="src\app\app_states\states\DefaultState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\gui\overlays\CreateProjectOverlayGui.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\gui\annotation\AnnotationGui.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\gui\annotation\layers\ScrubberLayer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\gui\annotation\layers\WaveLayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -146,10 +155,10 @@
     <ClInclude Include="src\core\window\InputHandler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\gui\menu_bar\MenuItem.h">
+    <ClInclude Include="src\app\gui\menubar\MenuItem.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\app_states\AppState.h">
+    <ClInclude Include="src\app\app_states\states\AppState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\core\compute\Context.h">
@@ -164,10 +173,10 @@
     <ClInclude Include="src\app\app_states\AppStateMachine.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\project\ProjectData.h">
+    <ClInclude Include="src\app\project\OCMProjectData.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\project\Project.h">
+    <ClInclude Include="src\app\project\OCMProject.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\media\MediaPlayer.h">
@@ -191,10 +200,10 @@
     <ClInclude Include="src\app\gui\media\VideoPlayerGui.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\app_states\MediaPlayerState.h">
+    <ClInclude Include="src\app\app_states\states\MediaPlayerState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\app_states\AnnotationState.h">
+    <ClInclude Include="src\app\app_states\states\AnnotationState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\utilities\FileDialogUtils.h">
@@ -215,14 +224,30 @@
     <ClInclude Include="src\app\utilities\GuiCircleUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\app_states\DefaultState.h">
+    <ClInclude Include="src\app\app_states\states\DefaultState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\overlays\CreateProjectOverlayGui.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\app\gui\annotation\AnnotationGui.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\annotation\AnnotationGuiLayer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\annotation\AnnotationGuiContext.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\annotation\layers\ScrubberLayer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\annotation\layers\WaveLayer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="assets\fonts\fa-solid-900.ttf" />
+    <CopyFileToFolders Include="assets\fonts\fa-solid-900.otf" />
+    <CopyFileToFolders Include="assets\fonts\fa-regular-400.otf" />
   </ItemGroup>
 </Project>

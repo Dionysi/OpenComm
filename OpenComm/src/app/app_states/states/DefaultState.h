@@ -5,7 +5,7 @@
 #include "core/window/Window.h"
 #include "app/gui/overlays/CreateProjectOverlayGui.h"
 
-#include "app/project/Project.h"
+#include "app/project/OCMProject.h"
 
 namespace app
 {
@@ -21,7 +21,7 @@ namespace app
 		/*
 		* Initializes the app state with the corresponding menu-items.
 		*/
-		DefaultState(AppStateMachine& stateMachine, core::Window& window);
+		DefaultState(AppStateMachine& stateMachine);
 
 		/*
 		* Is called when the app switches to the app state.
@@ -40,25 +40,25 @@ namespace app
 		* @param[in] window			Window that renders the application.
 		* @returns					True if the state should intercept any user input logic for the lower-level states.
 		*/
-		bool HandleInput(float64 dt, core::Window& window) override;
+		bool HandleInput(float64 dt) override;
 		/*
 		* State application logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Tick(float64 dt, core::Window& window) override;
+		void Tick(float64 dt) override;
 		/*
 		* State generic drawing logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Draw(float64 dt, core::Window& window) override;
+		void Draw(float64 dt) override;
 		/*
 		* State graphical user interface drawing logic. Called once per frame.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		void Gui(float64 dt, core::Window& window) override;
+		void Gui(float64 dt) override;
 
 
 	private:
@@ -74,11 +74,6 @@ namespace app
 		* as well.
 		*/
 		std::map<uint32, ActorCreateData> m_ActorCreationData;
-
-		/*
-		* Used for constructing the MediaPlayerState whenever required.
-		*/
-		core::Window* m_Window = nullptr;
 
 		/*
 		* Parameters required for displaying the popup for setting the 
@@ -107,11 +102,11 @@ namespace app
 		* an actor is constructed accordingly.
 		* @param[in] projectName			The name for the project.
 		*/
-		void CreateNewProject(string projectName, core::Window& window, AppStateMachine& stateMachine);
+		void CreateNewProject(string projectName, AppStateMachine& stateMachine);
 		/*
 		* Load a project from disk.
 		*/
-		void LoadProject(core::Window& window, AppStateMachine& stateMachine);
+		void LoadProject(AppStateMachine& stateMachine);
 
 	}; // End of class DefaultState.
 
