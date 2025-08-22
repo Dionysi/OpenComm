@@ -90,9 +90,6 @@
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\app_states\InteractionBarrier.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -219,9 +216,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\app_states\InteractionBarrier.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\utilities\GuiCircleUtils.h">

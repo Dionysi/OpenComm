@@ -82,18 +82,19 @@ namespace app
 						{
 							if (kv.first == id) continue;
 						}
-					},				
+					},
 					[&](uint32 id) // onToggleThumbnails;
 					{
 						m_ActorGuiData[id].controlParams.showThumbnails = !m_ActorGuiData[id].controlParams.showThumbnails;
 
-					},				
+					},
 					[&](uint32 id)  // onToggleVideoPlayer;
 					{
 						m_ActorGuiData[id].controlParams.showVideoPlayer = !m_ActorGuiData[id].controlParams.showVideoPlayer;
 					},
 					[&](uint32 id, float32 volume)	// onVolumeChange;
 					{
+						MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 						m_ActorGuiData[id].controlParams.volume = volume;
 						MediaPlayer* player = state->GetMediaPlayer(kv.second.mediaPlayerID);
 

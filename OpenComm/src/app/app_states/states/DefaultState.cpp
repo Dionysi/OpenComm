@@ -54,10 +54,7 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					if (s_InteractionBarrier.TryClaim(this))
-					{
-						m_CreateProjectOverlayParams.openPopup = true;
-					}
+					m_CreateProjectOverlayParams.openPopup = true;
 				},
 				core::KeyCombo
 				{
@@ -87,12 +84,7 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					if (s_InteractionBarrier.TryClaim(this))
-					{
-						// Immediately release. 
-						s_InteractionBarrier.Release(this);
-						LoadProject();
-					}
+					LoadProject();
 				},
 				core::KeyCombo
 				{
@@ -101,7 +93,7 @@ namespace app
 						core::KeyState::Down
 					},
 					{
-						core::Key::N,
+						core::Key::L,
 						core::KeyState::Down
 					},
 					{
@@ -179,15 +171,13 @@ namespace app
 			32,													// maxNameLength
 			[&](string name)									// OnCreate
 			{
-				s_InteractionBarrier.Release(this);
-
 				// A name is required. 
 				// TODO: add popup displaying this to the user.
 				if (name.empty()) return;
 
 				CreateNewProject(name);
 			},
-			[&]() { s_InteractionBarrier.Release(this); }		//	OnCancel
+			[&]() {  }		//	OnCancel
 		};
 
 

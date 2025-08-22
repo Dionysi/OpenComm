@@ -1,6 +1,10 @@
 #include "MediaControlsGui.h"
+
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
+
+#define IMGUI_DEFINE_MATH_OPERATORS
 #include <ImGui/imgui_internal.h>
+
 #include "app/utilities/PTSFormatUtils.h"
 #include "app/utilities/GuiCircleUtils.h"
 
@@ -12,13 +16,13 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		void MediaControlsButtonsEx(MediaControlsParams& params, ImVec2 size)
+		void MediaControlsButtonsEx(MediaControlsParams& params, ImVec2 size_arg)
 		{
 			ImGuiStyle style = ImGui::GetStyle();
 
 			// Create a region for the media control buttons.
 			ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
-			if (ImGui::BeginChildFrame(ImGui::GetID("media-control-buttons"), size))
+			if (ImGui::BeginChildFrame(ImGui::GetID("media-control-buttons"), size_arg))
 			{
 
 				// Calculate the button size. 
@@ -55,120 +59,188 @@ namespace app
 			ImGui::EndChildFrame();
 		}
 
-		void MediaScrubberEx(MediaControlsParams& params, ImVec2 size)
+		void PtsLabelEx(string pts, const ImGuiID& id, const ImRect& bb)
+		{
+			ImGuiWindow* window = ImGui::GetCurrentWindow();
+			ImGuiStyle& style = ImGui::GetStyle();
+			ImDrawList* dl = window->DrawList;
+
+			ImGui::ItemSize(bb);
+
+			if (!ImGui::ItemAdd(bb, id))
+			{
+				return;
+			}
+
+			dl->PushClipRect(bb.Min, bb.Max);
+
+			ImVec2 bbSize = bb.GetSize();
+			// Adjust text size according to bb.
+			const ImVec2 textSize = ImGui::CalcTextSize(pts.c_str());
+			// Scale to fit inside the bounding box.
+			//const ImVec2 scaledTextSize = ImClamp(textSize, bb.GetSize() - style.FramePadding * 2.0f, textSize);
+			const ImVec2 scaledTextSize = bb.GetSize() - style.FramePadding * 2.0f;
+			const ImVec2 textScale = scaledTextSize / textSize;
+			const ImVec2 textPos = bb.Min + (ImVec2(glm::abs(bb.GetSize().y - textSize.y), glm::abs(bb.GetSize().y - textSize.y))) * 0.5f;
+
+			const ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
+
+			// Add text.
+			dl->AddText
+			(
+				ImGui::GetCurrentContext()->Font,
+				ImGui::GetCurrentContext()->FontSize * ImMin(textScale.x, textScale.y),
+				textPos, textColor, pts.c_str()
+			);
+			dl->PopClipRect();
+
+		}
+
+		void ScrubberWidgetEx(MediaControlsParams& params, const ImRect& bb)
+		{
+
+			ImGuiWindow* window = ImGui::GetCurrentWindow();
+			ImGuiStyle& style = ImGui::GetStyle();
+			ImDrawList* dl = window->DrawList;
+
+			// Layout & add item to the nav/input system
+			ImGui::ItemSize(bb);
+
+			ImGuiID id = ImGui::GetID("##media_scrubber");
+
+			if (!ImGui::ItemAdd(bb, id))
+			{
+				return;
+			}
+
+			dl->PushClipRect(bb.Min, bb.Max);
+
+			// ButtonBehavior drives hover/held/pressed and active ID
+			bool hovered = false, held = false;
+			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
+			const bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
+
+			// Value logic.
+			uint64 min = params.maxPts > params.minPts ? params.minPts : params.maxPts;
+			uint64 max = params.maxPts > params.minPts ? params.maxPts : params.minPts;
+			uint64 pts = ImClamp(params.pts, min, max);
+			uint64 range = max - min;
+
+			float64 t = ImClamp(float64(pts - min) / float64(range), 0.0, 1.0);
+
+
+			// User is currently interacting with the timeline.
+			if (held || released)
+			{
+				float64 mx = ImClamp(ImGui::GetIO().MousePos.x, bb.Min.x, bb.Max.x);
+				t = bb.GetWidth() > 0.0 ? (mx - bb.Min.x) / bb.GetWidth() : 0.0;
+				pts = min + (uint64)((float64)range * t);
+
+				// Handle correct user interaction.
+				if (held)
+				{
+					params.OnScrubberDrag(pts);
+				}
+				else if (released)
+				{
+					params.OnScrubbingEnd(pts);
+				}
+			}
+
+			if (pts != params.pts)
+			{
+				ImGui::MarkItemEdited(id);
+			}
+
+
+			const float32 scrubberHeight = bb.GetHeight() * 0.5f;
+			const ImVec2 scrubberStart(bb.Min.x, bb.Min.y + bb.GetHeight() * 0.5f - scrubberHeight * 0.5f);
+			const ImVec2 scrubberEnd(bb.Max.x, scrubberStart.y + scrubberHeight);
+			const ImVec2 scrubberProgress(bb.Min.x + bb.GetWidth() * t, scrubberEnd.y);
+
+			ImU32 bgColor = ImGui::GetColorU32(ImGuiCol_TextDisabled);
+			ImU32 progressColor = ImGui::GetColorU32(ImGuiCol_Text);
+
+			dl->AddRectFilled(scrubberStart, scrubberEnd, bgColor, style.FrameRounding);
+			if (t > 0.0)
+			{
+				dl->AddRectFilled(scrubberStart, scrubberProgress, progressColor, style.FrameRounding);
+			}
+
+			// Draw handle.
+			if (hovered || held || released)
+			{
+				float32 circleRadius = scrubberHeight * 0.75f;
+				ImVec2 circleCenter{ ImClamp(scrubberProgress.x, scrubberStart.x + circleRadius, scrubberEnd.x - circleRadius), scrubberProgress.y - scrubberHeight * 0.5f };
+				window->DrawList->AddCircleFilled(circleCenter, circleRadius, ImGui::GetColorU32(ImGuiCol_ButtonHovered));
+			}
+
+			dl->PopClipRect();
+		}
+
+		void MediaScrubberEx(MediaControlsParams& params, ImVec2 size_arg)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 
 			// Create the region for the timeline scrubber.
 			ImGui::PushStyleColor(ImGuiCol_FrameBg, ImGui::GetStyle().Colors[ImGuiCol_WindowBg]);
-			if (ImGui::BeginChildFrame(ImGui::GetID("media-control-scrubber"), size))
+
+			
+			ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_::ImGuiWindowFlags_NoScrollWithMouse;
+
+			if (ImGui::BeginChildFrame(ImGui::GetID("media-control-scrubber"), size_arg, windowFlags))
 			{
+				ImGuiWindow* window = ImGui::GetCurrentWindow();
+
+
 				// Get timestamps as strings.
 				string pts = PTSFormatUtils::MillisecondsToString(params.pts);
 				string ptsMax = PTSFormatUtils::MillisecondsToString(params.maxPts - params.minPts);
 
-				//// Get timestamps as strings.
-				//string pts = PTSFormatUtils::MillisecondsToString(params.pts);
-				//string ptsMax = PTSFormatUtils::MillisecondsToString(params.maxPts - params.minPts);
 
-				//// Calculate the leftover space.
-				//ImVec2 pos = ImGui::GetCursorScreenPos();
-				//ImVec2 avail = ImGui::GetContentRegionAvail();
-
-				//ImGuiContext* g = ImGui::GetCurrentContext();
-				//ImGuiWindow* window = g->CurrentWindow;
-
-				//// Add text for pts.
-				//ImVec2 textSizePts = ImGui::CalcTextSize(pts.c_str());
-				//float32 fontSizePts = 0.8f * avail.y;
-				//float32 fontScalePts = fontSizePts / g->FontSize;
-				//textSizePts = ImVec2{ textSizePts.x * fontScalePts, textSizePts.y * fontScalePts };
-
-				//ImVec2 textPosPts = { pos.x + style.ItemSpacing.x + style.FramePadding.x, pos.y + 0.1f * avail.y };
-				//window->DrawList->AddText(g->Font, fontSizePts, textPosPts, ImGui::ColorConvertFloat4ToU32(style.Colors[ImGuiCol_Text]), pts.c_str());
-
-				//// Add text for max.
-				//ImVec2 textSizeMax = ImGui::CalcTextSize(ptsMax.c_str());
-				//float32 fontSizeMax = 0.8f * avail.y;
-				//float32 fontScaleMax = fontSizeMax / g->FontSize;
-				//textSizeMax = ImVec2{ textSizeMax.x * fontScaleMax, textSizeMax.y * fontScaleMax };
-
-				//ImVec2 textPosMax = { pos.x + avail.x - style.ItemSpacing.x - textSizePts.x - style.FramePadding.x, pos.y + 0.1f * avail.y };
-				//window->DrawList->AddText(g->Font, fontSizeMax, textPosMax, ImGui::ColorConvertFloat4ToU32(style.Colors[ImGuiCol_Text]), ptsMax.c_str());
-
-				//// Draw the scrubber.
-				//float32 scrubberWidth = (textPosMax.x - style.ItemSpacing.x - style.FramePadding.x) - (textPosPts.x + textSizePts.x + style.ItemSpacing.x - style.FramePadding.x);
-				//float32 scrubberHeight = avail.y * 0.5f;
-
-				//ImVec2 scrubberMin{ textPosPts.x + textSizePts.x + style.ItemSpacing.x, pos.y + 0.25f * avail.y };
-				//ImVec2 scrubberMax{ scrubberMin.x + scrubberWidth, scrubberMin.y + scrubberHeight };
-
-				//window->DrawList->AddRectFilled(scrubberMin, scrubberMax, ImGui::ColorConvertFloat4ToU32(style.Colors[ImGuiCol_::ImGuiCol_TextDisabled]), style.FrameRounding);
-
-				//// Add progress bar if we have any media in the tool.
-				//ImVec2 scrubberProgressMax{ scrubberMin.x + scrubberWidth * (float32)glm::min(1.0, ((float64)params.pts / float64(params.maxPts - params.minPts))), scrubberMin.y + scrubberHeight };
-				//if (params.pts > params.minPts)
-				//{
-				//	window->DrawList->AddRectFilled(scrubberMin, scrubberProgressMax, 0xFFFFFFFF, style.FrameRounding);
-				//}
-
-				//if (!params.controlsDisabled)
-				//{
-				//	// Check if user hovers mouse inside of the progress bar. 
-				//	ImRect scrubberRect{ scrubberMin, scrubberMax };
-
-				//	ImVec2 cursorPos{ float32(input.CursorPosition().x), float32(input.CursorPosition().y) };
-
-				//	if (scrubberRect.Contains(cursorPos) && !ImGui::IsAnyItemActive())
-				//	{
-				//		// Highlight the timeline scrubber.
-				//		window->DrawList->AddRect(scrubberMin, scrubberMax, 0xFFFFFFFF, style.FrameRounding);
-
-				//		float32 circleRadius = scrubberHeight * 0.75f;// *0.55f;
-				//		ImVec2 circleCenter{ scrubberProgressMax.x, scrubberProgressMax.y - scrubberHeight * 0.5f };
-				//		window->DrawList->AddCircleFilled(circleCenter, circleRadius, ImGui::ColorConvertFloat4ToU32(style.Colors[ImGuiCol_::ImGuiCol_ButtonHovered]));
+				// Resolve size / bounding box
+				const ImVec2 avail = ImGui::GetContentRegionAvail();
+				const ImVec2 pos = ImGui::GetCursorScreenPos();
 
 
-				//		// If user clicks within the timeline, we start scrubbing.
-				//		if (!params._isScrubbing && input.MouseButtonDown(core::MouseButton::Left))
-				//		{
-				//			uint64 pts = params.pts;
-
-				//			// Check if pressed outside of the circle.
-				//			ImCircle circle{ circleCenter, circleRadius };
-				//			if (!circle.Contains(cursorPos))
-				//			{
-				//				// Calculate where the user pressed inside of the scrubber bar.
-				//				float64 progress = glm::clamp((cursorPos.x - scrubberMin.x) / scrubberWidth, 0.0f, 1.0f);
-				//				pts = uint64(progress * float64(params.maxPts - params.minPts));
-				//			}
-
-				//			if (params.OnScrubbingStart(pts))
-				//			{
-				//				params._isScrubbing = true;
-				//			}
-				//		}
-				//	} // End of if scrubberRect.Contains(cursorPos).
-
-				//	// Check if sser is currently scrubbing the timeline.
-				//	if (params._isScrubbing)
-				//	{
-				//		// Calculate where the user pressed inside of the scrubber bar.
-				//		float64 progress = glm::clamp((cursorPos.x - scrubberMin.x) / scrubberWidth, 0.0f, 1.0f);
-				//		uint64	pts = uint64(progress * float64(params.maxPts - params.minPts));
+				const ImVec2 widgetSize = ImGui::CalcItemSize(size_arg, avail.x, ImGui::GetFrameHeight());
 
 
-				//		if (input.MouseButtonUp(core::MouseButton::Left))
-				//		{
-				//			params.OnScrubbingEnd(pts);
-				//			params._isScrubbing = false;
-				//		}
-				//		else
-				//		{
-				//			params.OnScrubberDrag(pts);
-				//		}
-				//	}
-				//}
+				const float32 fontSize = avail.y - style.FramePadding.y * 2.0f;
+				const float32 fontScale = fontSize / ImGui::GetCurrentContext()->FontSize;
+				const ImVec2 ptsTextSize = ImGui::CalcTextSize(pts.c_str()) * fontScale;
+				const ImVec2 ptsMaxTextSize = ImGui::CalcTextSize(ptsMax.c_str()) * fontScale;
+				
+				
+				const ImVec2 scrubberSize(widgetSize.x - ptsTextSize.x - ptsMaxTextSize.x - style.ItemSpacing.x * 2.0f, widgetSize.y);
+
+				const ImRect widgetBB(pos, pos + widgetSize);
+				const ImRect ptsBB(pos, pos + ImVec2(ptsTextSize.x, widgetSize.y));
+
+				const ImVec2 scrubberPos(pos.x + ptsBB.GetWidth() + style.ItemSpacing.x, pos.y);
+				const ImRect scrubberBB(scrubberPos, scrubberPos + scrubberSize);
+
+				const ImVec2 ptsMaxPos(pos.x + ptsBB.GetWidth() + scrubberBB.GetWidth() + style.ItemSpacing.x * 2.0f, pos.y);
+				const ImRect ptsMaxBB(ptsMaxPos, ptsMaxPos + ImVec2(ptsMaxTextSize.x, widgetSize.y));
+
+
+				/* Construct text for current pts. */
+
+				ImGuiID ptsID = ImGui::GetID("##pts_id");
+				PtsLabelEx(pts, ptsID, ptsBB);
+				ImGui::SameLine();
+
+
+				/* Construct the scrubber. */
+
+				ScrubberWidgetEx(params, scrubberBB);
+				ImGui::SameLine();
+
+
+				/* Construct text for max pts. */
+
+				ImGuiID ptsMaxID = ImGui::GetID("##pts_max_id");
+				PtsLabelEx(ptsMax, ptsMaxID, ptsMaxBB);
 
 			} // End of drawing media scrubber bar.
 
@@ -193,7 +265,7 @@ namespace app
 
 				MediaControlsButtonsEx(params, buttonRegionSize);
 				MediaScrubberEx(params, scrubberRegionSize);
-				
+
 
 			}; // End of ImGui::Begin().
 

@@ -53,37 +53,15 @@ namespace app
 			true,											// controlsDisabled
 			[&]()											// OnPlayPause
 			{
-				if (s_InteractionBarrier.IsClaimed()) return;
 				m_Paused ? Play() : Pause();
 			},
 			[&]()											// OnNextFrame
 			{
-				if (s_InteractionBarrier.IsClaimed()) return;
 				SeekNextFrame();
 			},
 			[&]()											// OnPreviousFrame
 			{
-				if (s_InteractionBarrier.IsClaimed()) return;
 				SeekPreviousFrame();
-			},
-			[&](uint64 pts)									// OnScrubbingStart
-			{
-				// Try to claim the right to interaction.
-				if (!s_InteractionBarrier.TryClaim(this))
-				{
-					return false;
-				}
-
-				Pause();
-
-				// Do nothing if pts did not change.
-				if (pts != m_MediaControlsParams.pts)
-				{
-
-					m_fPresentationTime = (float64)pts;
-				}
-
-				return true;
 			},
 			[&](uint64 pts)									// OnScrubberDrag
 			{
@@ -94,7 +72,6 @@ namespace app
 			},
 			[&](uint64 pts)									// OnScrubberEnd.
 			{
-				s_InteractionBarrier.Release(this);
 				Seek(pts);
 			}
 		};
@@ -444,7 +421,7 @@ namespace app
 		}
 
 		m_MediaControlsParams.paused = m_Paused;
-		m_MediaControlsParams.controlsDisabled = m_MediaPlayers.size() == 0 && !s_InteractionBarrier.IsClaimed();
+		m_MediaControlsParams.controlsDisabled = m_MediaPlayers.size() == 0;
 
 		ImGuiEx::MediaControlsGui(OpenComm::GetWindow().GetInputHandler(), contentScaleY, m_MediaControlsParams);
 

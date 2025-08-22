@@ -4,8 +4,6 @@
 namespace app
 {
 
-	InteractionBarrier AppState::s_InteractionBarrier = InteractionBarrier();
-
 	bool AppState::s_MenuItemEnabled = true;
 
 	bool AppState::HandleInput(float64 dt)

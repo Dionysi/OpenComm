@@ -55,14 +55,7 @@ namespace app
 			float32 xOffset = (frameSize.x - labelTextWidth);
 			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + xOffset - ImGui::GetStyle().ItemSpacing.x);
 
-			//ImGui::Text(actorParams.label.c_str());
-			string tmp;
-			tmp.resize(32);
-			std::copy(actorParams.label.begin(), actorParams.label.end(), tmp.begin());
-			if (ImGui::InputText("##actor_label_input", tmp.data(), tmp.size()))
-			{
-				// TODO: on label change.
-			}
+			ImGui::Text(actorParams.label.c_str());
 
 			/* Construct volume slider. */
 

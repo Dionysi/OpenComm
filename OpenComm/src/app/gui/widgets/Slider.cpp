@@ -20,7 +20,6 @@ namespace app
 
 			if (!ImGui::ItemAdd(bb, id))
 			{
-				ImGui::PopID();
 				return false;
 			}
 
@@ -99,6 +98,10 @@ namespace app
 
 			ImGuiID id = ImGui::GetID("##imguiex_slider");
 
+			if (!ImGui::ItemAdd(bb, id))
+			{
+				return false;
+			}
 
 			// Store the old value. 
 			float32 old = v;
@@ -114,12 +117,17 @@ namespace app
 				v = defaultValue;
 			}
 
+			// Mark edited for end-user "AfterEdit" detection
+			if (v != old)
+			{
+				ImGui::MarkItemEdited(id);
+			}
+
 
 			// Rendering
-			ImDrawList* dl = window->DrawList;
-			const ImGuiStyle& s = ImGui::GetStyle();
-			dl->PushClipRect(bb.Min, bb.Max, true);
 			ImGuiStyle& style = ImGui::GetStyle();
+			ImDrawList* dl = window->DrawList;
+			dl->PushClipRect(bb.Min, bb.Max, true);
 
 			// Draw label.
 			char text[16];
@@ -128,9 +136,9 @@ namespace app
 			// Adjust text size according to bb.
 			const ImVec2 textSize = ImGui::CalcTextSize(text);
 			// Scale to fit inside the button.
-			const ImVec2 scaledTextSize = ImClamp(textSize, bb.GetSize() - style.FramePadding * 2.0f, textSize);
+			const ImVec2 scaledTextSize = bb.GetSize() - style.FramePadding * 2.0f;
 			const ImVec2 textScale = scaledTextSize / textSize;
-			const ImVec2 textPos = bb.Min + (ImVec2(bb.GetWidth(), bb.GetHeight()) - textSize) * 0.5f;
+			const ImVec2 textPos = bb.Min + (ImVec2(bb.GetWidth(), bb.GetHeight()) - textSize) * 0.5f + style.FramePadding;
 
 			const ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
 			const ImU32 buttonColor = hovered || held ? ImGui::GetColorU32(ImGuiCol_ButtonHovered) :
