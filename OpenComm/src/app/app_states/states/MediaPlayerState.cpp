@@ -260,6 +260,54 @@ namespace app
 	}
 
 
+	void MediaPlayerState::MuteAll()
+	{
+		for (auto& kv : m_MediaPlayers)
+		{
+			kv.second->Mute();
+		}
+	}
+
+	void MediaPlayerState::UnMuteAll()
+	{
+		for (auto& kv : m_MediaPlayers)
+		{
+			kv.second->UnMute();
+		}
+	}
+
+	void MediaPlayerState::MutePlayer(uint32 playerID)
+	{
+		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
+		{
+			return;
+		}
+
+		m_MediaPlayers[playerID]->Mute();
+	}
+
+	void MediaPlayerState::UnMutePlayer(uint32 playerID)
+	{
+		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
+		{
+			return;
+		}
+
+		m_MediaPlayers[playerID]->UnMute();
+	}
+
+	bool MediaPlayerState::GetMuted(uint32 playerID)
+	{
+
+		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
+		{
+			return true;
+		}
+
+		return m_MediaPlayers[playerID]->GetMuted();
+	}
+
+
 	void MediaPlayerState::Pause()
 	{
 

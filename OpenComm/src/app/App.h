@@ -39,6 +39,11 @@ namespace app
 		*/
 		void Gui(float64 dt);
 
+		/*
+		* Retrieves the app state machine.
+		*/
+		AppStateMachine& GetStateMachine();
+
 	private:
 
 		/*

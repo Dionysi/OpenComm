@@ -31,6 +31,7 @@ ImGuiContext* OpenComm::s_ImGuiContext = nullptr;
 
 FMOD::System* OpenComm::s_FmodSystem = nullptr;
 
+std::unique_ptr<app::App> OpenComm::s_App;
 
 /*
 * Callback function called by OpenGL when there is new debug information available.
@@ -116,7 +117,7 @@ void OpenComm::Run()
 	// Sleep before the first frame for 16.
 	Sleep(16);
 #endif
-	std::unique_ptr<app::App> application = std::make_unique<app::App>();
+	s_App = std::make_unique<app::App>();
 
 	while (!s_Window->ShouldClose())
 	{
@@ -127,12 +128,13 @@ void OpenComm::Run()
 		s_Window->Update();
 
 		// Update app.
-		application->HandleInput(dt);
-		application->Tick(dt);
-		application->Draw(dt);
-		application->Gui(dt);
+		s_App->HandleInput(dt);
+		s_App->Tick(dt);
+		s_App->Draw(dt);
+		s_App->Gui(dt);
 	}
 }
+
 
 core::Window& OpenComm::GetWindow()
 {
@@ -148,6 +150,12 @@ ImGuiContext* OpenComm::GetImGuiContext()
 {
 	return s_ImGuiContext;
 }
+
+app::AppStateMachine& OpenComm::GetStateMachine()
+{
+	return s_App->GetStateMachine();
+}
+
 
 void OpenComm::InitGL()
 {

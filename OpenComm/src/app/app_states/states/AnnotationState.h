@@ -2,7 +2,7 @@
 #include "AppState.h"
 
 #include "app/project/OCMProject.h"
-#include "app/gui/annotation/AnnotationGuiLayer.h"
+#include "app/gui/annotation/AnnotationGui.h"
 
 namespace app
 {
@@ -25,7 +25,7 @@ namespace app
 		* correspond to the actor id's, values to the gui
 		* stack.
 		*/
-		std::map<uint32, std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>>> m_ActorGuiLayers;
+		std::map<uint32, ImGuiEx::ActorGuiData> m_ActorGuiData;
 
 		/*
 		* Annotation project responsible for maintaining and updating the project data accordingly.
@@ -35,7 +35,7 @@ namespace app
 		/*
 		* Initialize the annotation state with a project.
 		*/
-		AnnotationState(std::unique_ptr<OCMProject> project, AppStateMachine& stateMachine);
+		AnnotationState(std::unique_ptr<OCMProject> project);
 
 		/*
 		* Sets the menu items for the AnnotationState.
@@ -53,7 +53,7 @@ namespace app
 		* Initialize the annotation state with an empty annotation project.
 		* @param[in] name					Project name.
 		*/
-		static std::unique_ptr<AnnotationState> CreateNewProject(string name, AppStateMachine& stateMachine);
+		static std::unique_ptr<AnnotationState> CreateNewProject(string name);
 		/*
 		* Initializes the annotation state while creating a new annotation project
 		* from the given data.
@@ -61,13 +61,13 @@ namespace app
 		*										project.
 		* @returns								Nullptr on faillure.
 		*/
-		static std::unique_ptr<AnnotationState> CreateNewProject(ProjectCreateData createData, AppStateMachine& stateMachine);
+		static std::unique_ptr<AnnotationState> CreateNewProject(ProjectCreateData createData);
 		/*
 		* Initialize the annotation state by selecting and loading a
 		* project file from disk.
 		* @returns						Nullptr on faillure.
 		*/
-		static std::unique_ptr<AnnotationState> CreateLoadFromDisk(AppStateMachine& stateMachine);
+		static std::unique_ptr<AnnotationState> CreateLoadFromDisk();
 
 
 		/*

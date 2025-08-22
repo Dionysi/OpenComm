@@ -1,5 +1,6 @@
 #pragma once
 #include "types.h"
+#include <vector>
 #include "OCMProjectData.h"
 
 namespace app
@@ -65,7 +66,7 @@ namespace app
 		* We do this do ensure that relational annotations 
 		* are always corresponding to the right actors. 
 		*/
-		uint32 m_NextActorID = 0;
+		uint32 m_NextActorID = 1;
 
 	public:
 
@@ -92,7 +93,7 @@ namespace app
 		/*
 		* Retrieve the project data for the project.
 		*/
-		const OCMProjectData& GetProjectData();
+		OCMProjectData& GetProjectData();
 
 
 	}; // End of class Project.

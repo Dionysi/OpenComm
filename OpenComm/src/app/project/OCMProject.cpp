@@ -8,39 +8,29 @@ namespace app
 		: m_ProjectData(data)
 	{
 		// Retrieve largest actor id.
-		uint32 maxActorID = UINT32_MAX;
+		m_NextActorID = 1;
 
-		for (const auto& actor : m_ProjectData.actorData)
+		for (auto& kv : m_ProjectData.actorData)
 		{
-			if (actor.actorID == UINT32_MAX)
+			if (kv.second.actorID >= m_NextActorID)
 			{
-				continue;
-			}
-
-			if (actor.actorID > maxActorID || maxActorID == UINT32_MAX)
-			{
-				maxActorID = actor.actorID;
+				m_NextActorID = kv.second.actorID + 1;
 			}
 		}
 
-		// Set the next available actor id.
-		if (maxActorID == UINT32_MAX)
+		// Add an actor for the project itself if it does not yet exist.
+		if (m_ProjectData.actorData.find(0) == m_ProjectData.actorData.end())
 		{
-			m_NextActorID = 0;
-		}
-		else
-		{
-			m_NextActorID = maxActorID + 1;
+			OCMActorData actorData{};
+
+			actorData.label = m_ProjectData.projectName;
+			actorData.actorID = 0;
+			actorData.mediaPath = "";
+			actorData.mediaPlayerID = UINT32_MAX;
+
+			m_ProjectData.actorData[actorData.actorID] = actorData;
 		}
 
-		// Assign id's to unassigned actors.
-		for (auto& actor : m_ProjectData.actorData)
-		{
-			if (actor.actorID == UINT32_MAX)
-			{
-				actor.actorID = m_NextActorID++;
-			}
-		}
 	}
 
 	std::unique_ptr<OCMProject> OCMProject::Create(ProjectCreateData createData)
@@ -51,6 +41,11 @@ namespace app
 		// Set project name.
 		data.projectName = createData.projectName;
 
+		// Next actor id always starts from 1. 
+		// 0 is reserved to store the project itself
+		// as an actor.
+		uint32 nextActorID = 1;
+
 		// Go over each of the actors and add them to the project. 
 		for (const ActorCreateData& actorCreateData : createData.actors)
 		{
@@ -58,12 +53,12 @@ namespace app
 			OCMActorData actorData{};
 
 			actorData.label = StringUtils::ExtractFileNameFromUrl(actorCreateData.mediaPath);
-			actorData.actorID = UINT32_MAX;
+			actorData.actorID = nextActorID++;
 			actorData.mediaPath = actorCreateData.mediaPath;
 			actorData.mediaPlayerID = actorCreateData.mediaPlayerID;
 
 			// Add actor to project.
-			data.actorData.push_back(actorData);
+			data.actorData[actorData.actorID] = actorData;
 		}
 
 		return std::unique_ptr<OCMProject>(new OCMProject(data));
@@ -81,7 +76,7 @@ namespace app
 		// automatically in separate save-file.
 	}
 
-	const OCMProjectData& OCMProject::GetProjectData()
+	OCMProjectData& OCMProject::GetProjectData()
 	{
 		return m_ProjectData;
 	}

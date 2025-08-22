@@ -11,9 +11,11 @@
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
+#include "MediaPlayerState.h";
+
 namespace app
 {
-	AnnotationState::AnnotationState(std::unique_ptr<OCMProject> project, AppStateMachine& stateMachine)
+	AnnotationState::AnnotationState(std::unique_ptr<OCMProject> project)
 		: m_Project(std::move(project))
 	{
 		SetMenuItems();
@@ -21,9 +23,88 @@ namespace app
 		// Setup the gui layers for each of the actors.
 		const OCMProjectData& projectData = m_Project->GetProjectData();
 
-		for (const OCMActorData& actor : projectData.actorData)
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		if (!state)
 		{
-			m_ActorGuiLayers[actor.actorID] = SetupActorLayers(actor);
+			OpenComm::GetStateMachine().PushState(std::make_unique<MediaPlayerState>());
+			state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+			// TODO: resolve missing media for each actor.
+		}
+
+
+		for (const auto& kv : projectData.actorData)
+		{
+			m_ActorGuiData[kv.second.actorID] =
+			{
+				{
+					kv.first,
+					kv.second.label,																		// label;
+					dynamic_cast<VideoPlayer*>(state->GetMediaPlayer(kv.second.mediaPlayerID)) != nullptr,	// hasVideo;
+					false,																					// muted;
+					1.0f,																					// volume;
+					false,																					// showThumbnails;
+					true,																					// showVideoPlayer;
+					0.0f,																					// minVolume;
+					4.0f,																					// maxVolume;
+					[&](uint32 id)																			// onToggleMute;
+					{
+						MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+						if (!state)
+						{
+							m_ActorGuiData[id].controlParams.muted = !m_ActorGuiData[id].controlParams.muted;
+							return;
+						}
+
+						MediaPlayer* mediaPlayer = state->GetMediaPlayer(kv.second.mediaPlayerID);
+
+						if (!mediaPlayer)
+						{
+							return;
+						}
+
+						if (mediaPlayer->GetMuted())
+						{
+							mediaPlayer->UnMute();
+							m_ActorGuiData[id].controlParams.muted = false;
+						}
+						else
+						{
+							mediaPlayer->Mute();
+							m_ActorGuiData[id].controlParams.muted = true;
+						}
+					},
+					[&](uint32 id)  // onToggleMuteOthers;
+					{
+						for (auto& kv : projectData.actorData)
+						{
+							if (kv.first == id) continue;
+						}
+					},				
+					[&](uint32 id) // onToggleThumbnails;
+					{
+						m_ActorGuiData[id].controlParams.showThumbnails = !m_ActorGuiData[id].controlParams.showThumbnails;
+
+					},				
+					[&](uint32 id)  // onToggleVideoPlayer;
+					{
+						m_ActorGuiData[id].controlParams.showVideoPlayer = !m_ActorGuiData[id].controlParams.showVideoPlayer;
+					},
+					[&](uint32 id, float32 volume)	// onVolumeChange;
+					{
+						m_ActorGuiData[id].controlParams.volume = volume;
+						MediaPlayer* player = state->GetMediaPlayer(kv.second.mediaPlayerID);
+
+						if (player)
+						{
+							player->SetVolume(volume);
+						}
+					}
+				},
+				SetupActorLayers(kv.second)
+			};
 		}
 	}
 
@@ -113,7 +194,7 @@ namespace app
 	}
 
 
-	std::unique_ptr<AnnotationState> AnnotationState::CreateNewProject(string name, AppStateMachine& stateMachine)
+	std::unique_ptr<AnnotationState> AnnotationState::CreateNewProject(string name)
 	{
 		ProjectCreateData createData
 		{
@@ -122,10 +203,10 @@ namespace app
 		};
 
 		// Try to create the project.
-		return CreateNewProject(createData, stateMachine);
+		return CreateNewProject(createData);
 	}
 
-	std::unique_ptr<AnnotationState> AnnotationState::CreateNewProject(ProjectCreateData createData, AppStateMachine& stateMachine)
+	std::unique_ptr<AnnotationState> AnnotationState::CreateNewProject(ProjectCreateData createData)
 	{
 		// Create new project.
 		std::unique_ptr<OCMProject> project = OCMProject::Create(createData);
@@ -136,11 +217,10 @@ namespace app
 			return nullptr;
 		}
 
-
-		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project), stateMachine));
+		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project)));
 	}
 
-	std::unique_ptr<AnnotationState> AnnotationState::CreateLoadFromDisk(AppStateMachine& stateMachine)
+	std::unique_ptr<AnnotationState> AnnotationState::CreateLoadFromDisk()
 	{
 		string path;
 
@@ -160,7 +240,7 @@ namespace app
 		}
 
 
-		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project), stateMachine));
+		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project)));
 	}
 
 
@@ -198,7 +278,7 @@ namespace app
 		if (ImGuiEx::BeginAnnotationGui(m_AnnotationGuiCtx))
 		{
 
-			for (auto& kv : m_ActorGuiLayers)
+			for (auto& kv : m_ActorGuiData)
 			{
 				ImGuiEx::ConstructActorGui(m_AnnotationGuiCtx, kv.second);
 			}

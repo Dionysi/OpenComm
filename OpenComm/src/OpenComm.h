@@ -40,6 +40,10 @@ public:
 	* Retrieve the global ImGuiContext for rendering GUI.
 	*/
 	static ImGuiContext* GetImGuiContext();
+	/*
+	* Retrieve the currently active state machine.
+	*/
+	static app::AppStateMachine& GetStateMachine();
 
 private:
 
@@ -55,6 +59,10 @@ private:
 	* FMOD sound system.
 	*/
 	static FMOD::System* s_FmodSystem;
+	/*
+	* Application.
+	*/
+	static std::unique_ptr<app::App> s_App;
 
 	/*
 	* Initialize the glfw with glew for OpenGL.

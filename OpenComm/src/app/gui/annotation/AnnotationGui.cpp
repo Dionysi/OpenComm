@@ -1,6 +1,9 @@
 #include "AnnotationGui.h"
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
+#include <IconFontCppHeaders/IconsFontAwesome7.h>
+
+#include "app/gui/widgets/Slider.h"
 
 #include "OpenComm.h"
 
@@ -31,7 +34,8 @@ namespace app
 			ImGui::End();
 		}
 
-		bool ConstructControlRegionGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx)
+
+		bool ConstructControlRegionGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx, ActorGuiParams& actorParams)
 		{
 			// Generate ID for actor.
 			ImGuiID id = ImGui::GetID((string("##actor_control_") + std::to_string(s_ImGuiIDCounter++)).c_str());
@@ -44,14 +48,82 @@ namespace app
 				return false;
 			}
 
-			// TODO: construct gui for controls.
+			/* Display actor label. */
 
+			// Position the text.
+			float32 labelTextWidth = ImGui::CalcTextSize(actorParams.label.c_str()).x;
+			float32 xOffset = (frameSize.x - labelTextWidth);
+			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + xOffset - ImGui::GetStyle().ItemSpacing.x);
+
+			//ImGui::Text(actorParams.label.c_str());
+			string tmp;
+			tmp.resize(32);
+			std::copy(actorParams.label.begin(), actorParams.label.end(), tmp.begin());
+			if (ImGui::InputText("##actor_label_input", tmp.data(), tmp.size()))
+			{
+				// TODO: on label change.
+			}
+
+			/* Construct volume slider. */
+
+			// Construct slider for volume controls.
+			float32 volume = actorParams.volume;
+			if (Slider(volume, actorParams.minVolume, actorParams.maxVolume, 1.0f))
+			{
+				actorParams.onVolumeChange(actorParams.actorID, volume);
+			}	
+
+
+
+			/* Construct the media and gui control buttons. */
+
+			// Toggle mute. Hold Ctrl for mute others.
+			if (ImGui::Button(
+				actorParams.muted ? ICON_FA_VOLUME_XMARK :
+				actorParams.volume == 0.0f ? ICON_FA_VOLUME_OFF :
+				actorParams.volume >= 1.0f ? ICON_FA_VOLUME_HIGH :
+				ICON_FA_VOLUME_LOW))
+			{
+				// Check if the user is holding down the shift button.
+				if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
+				{
+					actorParams.onToggleMuteOthers(actorParams.actorID);
+				}
+				else
+				{
+					actorParams.onToggleMute(actorParams.actorID);
+				}
+			}
+
+			// Video control buttons. Do not render if no video.
+			if (actorParams.hasVideo)
+			{
+				// Toggle display video.
+				ImGui::SameLine();
+				if (ImGui::Button(
+					!actorParams.showVideoPlayer ? ICON_FA_VIDEO_SLASH :
+					ICON_FA_VIDEO
+				))
+				{
+					actorParams.onToggleVideoPlayer(actorParams.actorID);
+				}
+
+				// Toggle display thumbnails.
+				ImGui::SameLine();
+				if (ImGui::Button(
+					!actorParams.showThumbnails ? ICON_FA_WAVE_SQUARE :
+					ICON_FA_PHOTO_FILM
+				))
+				{
+					actorParams.onToggleThumbnails(actorParams.actorID);
+				}
+			}
 
 			ImGui::EndChildFrame();
 			return true;
 		}
 
-		bool ConstructAnnotationLayerGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx, std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>>& layers)
+		bool ConstructAnnotationLayerGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx, ActorGuiData& guiData)
 		{
 			// Generate ID for actor.
 			ImGuiID id = ImGui::GetID((string("##actor_control_") + std::to_string(s_ImGuiIDCounter++)).c_str());
@@ -65,7 +137,7 @@ namespace app
 			}
 
 			// If no layers, do nothing.
-			if (layers.size() == 0)
+			if (guiData.layers.size() == 0)
 			{
 				ImGui::EndChildFrame();
 				return true;
@@ -82,12 +154,12 @@ namespace app
 			ImDrawList* drawlist = ImGui::GetWindowDrawList();
 
 			ImDrawListSplitter splitter;
-			splitter.Split(drawlist, layers.size());
+			splitter.Split(drawlist, guiData.layers.size());
 
 
 			// Draw the GUI for each of the layers.
 			int32 i = 0;
-			for (std::unique_ptr<AnnotationGuiLayer>& layer : layers)
+			for (std::unique_ptr<AnnotationGuiLayer>& layer : guiData.layers)
 			{
 				// Set the current channel for the drawlist.
 				splitter.SetCurrentChannel(drawlist, i++);
@@ -96,7 +168,7 @@ namespace app
 			}
 
 			// Handle user interactions from top to bottom.
-			for (auto it = layers.rbegin(); it != layers.rend(); it++)
+			for (auto it = guiData.layers.rbegin(); it != guiData.layers.rend(); it++)
 			{
 				if (it->get()->OnInteraction(ctx))
 				{
@@ -115,7 +187,8 @@ namespace app
 			return true;
 		}
 
-		bool ConstructActorGui(AnnotationGuiCtx& ctx, std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>>& layers)
+
+		bool ConstructActorGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData)
 		{
 
 			ImGuiStyle& style = ImGui::GetStyle();
@@ -127,7 +200,7 @@ namespace app
 
 			// Media/button control region.
 			constexpr float32 c_controlWidth = 120;
-			constexpr float32 c_actorHeight = 65;
+			constexpr float32 c_actorHeight = 60;
 
 			ImVec2 controlRegionSize{ window.m_ContentScaleX * c_controlWidth, window.m_ContentScaleY * c_actorHeight };
 			ImVec2 layerRegionSize{ 0.0f, window.m_ContentScaleY * c_actorHeight };
@@ -135,16 +208,16 @@ namespace app
 			ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_::ImGuiCol_FrameBg]);
 
 			// Construct the control region.
-			if (!ConstructControlRegionGuiEx(controlRegionSize, ctx))
+			if (!ConstructControlRegionGuiEx(controlRegionSize, ctx, guiData.controlParams))
 			{
 				ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
 				return false;
 			}
 
-			// Place layer-gui's next to the contorl region.
+			// Place layer-gui's next to the control region.
 			ImGui::SameLine();
 
-			if (!ConstructAnnotationLayerGuiEx(layerRegionSize, ctx, layers))
+			if (!ConstructAnnotationLayerGuiEx(layerRegionSize, ctx, guiData))
 			{
 				ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
 				return false;

@@ -1,6 +1,6 @@
 #pragma once
 #include "types.h"
-#include <vector>
+#include <map>
 
 namespace app
 {
@@ -66,8 +66,10 @@ namespace app
 		/*
 		* [Serialized]
 		* Data for each of the actors in the project.
+		* Key: actor id.
+		* Value: actor data.
 		*/
-		std::vector<OCMActorData> actorData;
+		std::map<uint32, OCMActorData> actorData;
 
 	}; // End of struct ProjectData.
 

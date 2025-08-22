@@ -20,12 +20,6 @@ namespace app
 			ImVec2 canvasSize = ImGui::GetContentRegionAvail();
 
 			ImRect contentRect{ canvasPos, { canvasPos.x + canvasSize.x, canvasPos.y + canvasSize.y} };
-			drawlist->AddRectFilled
-			(
-				contentRect.Min, contentRect.Max,
-				0xFFFF00FF,
-				style.FrameRounding
-			);
 
 
 

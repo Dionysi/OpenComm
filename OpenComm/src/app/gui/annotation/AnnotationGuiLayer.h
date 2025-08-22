@@ -8,8 +8,6 @@ namespace app
 
 	namespace ImGuiEx
 	{
-
-
 		struct AnnotationGuiLayer
 		{
 			/*

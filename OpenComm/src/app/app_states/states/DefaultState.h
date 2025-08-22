@@ -21,7 +21,7 @@ namespace app
 		/*
 		* Initializes the app state with the corresponding menu-items.
 		*/
-		DefaultState(AppStateMachine& stateMachine);
+		DefaultState();
 
 		/*
 		* Is called when the app switches to the app state.
@@ -86,27 +86,27 @@ namespace app
 		* Retrieve the MediaPlayerState from the AppStateMachine.
 		* Creates the MediaPlayerState if it does not yet exist.
 		*/
-		MediaPlayerState* GetOrCreateMediaPlayerState(AppStateMachine& stateMachine);
+		MediaPlayerState* GetOrCreateMediaPlayerState();
 
 		/*
 		* Select a video file from disk and load into the application.
 		*/
-		void LoadVideo(AppStateMachine& stateMachine);
+		void LoadVideo();
 		/*
 		* Select an audio file from disk and load into the application.
 		*/
-		void LoadAudio(AppStateMachine& stateMachine);
+		void LoadAudio();
 
 		/*
 		* Creates a new project. For each previously loaded media,
 		* an actor is constructed accordingly.
 		* @param[in] projectName			The name for the project.
 		*/
-		void CreateNewProject(string projectName, AppStateMachine& stateMachine);
+		void CreateNewProject(string projectName);
 		/*
 		* Load a project from disk.
 		*/
-		void LoadProject(AppStateMachine& stateMachine);
+		void LoadProject();
 
 	}; // End of class DefaultState.
 

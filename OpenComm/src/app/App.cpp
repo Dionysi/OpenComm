@@ -28,10 +28,7 @@ namespace app
 		m_AppFSM = std::make_unique<AppStateMachine>();
 		m_AppFSM->PushState
 		(
-			std::make_unique<DefaultState>
-			(
-				*m_AppFSM
-			),
+			std::make_unique<DefaultState>(),
 			nullptr
 		);
 	}
@@ -72,6 +69,11 @@ namespace app
 		// Render dear imgui into screen
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+	}
+
+	AppStateMachine& App::GetStateMachine()
+	{
+		return *m_AppFSM;
 	}
 
 	void App::GuiDockingWindow()

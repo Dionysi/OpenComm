@@ -76,7 +76,7 @@ namespace app
 		*												if no state of type t.
 		*/
 		template<typename T>
-		std::unique_ptr<AppState> ReplaceState(std::unique_ptr<AppState> state, void* usrPtrOld = nullptr, void* usrPtrNew = nullptr);
+		std::unique_ptr<AppState> SwapState(std::unique_ptr<AppState> state, void* usrPtrOld = nullptr, void* usrPtrNew = nullptr);
 
 		/*
 		* Retrieves the menu bar items for the current application states.
@@ -136,7 +136,7 @@ namespace app
 	}
 
 	template<typename T>
-	inline std::unique_ptr<AppState> AppStateMachine::ReplaceState(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
+	inline std::unique_ptr<AppState> AppStateMachine::SwapState(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
 	{
 		// Search for state of type T. 
 		for (uint32 i = 0; i < m_StateStack.size(); i++)

@@ -3,12 +3,115 @@
 #include "AnnotationGuiContext.h"
 #include "AnnotationGuiLayer.h"
 #include <vector>
+#include <functional>
 
 namespace app
 {
 
 	namespace ImGuiEx
 	{
+		/*
+		* Parameters for the control gui.
+		*/
+		struct ActorGuiParams
+		{
+			/*
+			* Reference to the actor ID.
+			*/
+			uint32 actorID;
+
+			/*
+			* Label to be displayed in the control gui region.
+			*/
+			string label;
+			/*
+			* Indicates whether the control region has a corresponding video player.
+			*/
+			bool hasVideo;
+
+			/*
+			* Indicates if the media is currently muted.
+			*/
+			bool muted;
+			/*
+			* Current volume level.
+			*/
+			float32 volume;
+
+			/*
+			* Indicates if the timeline gui currently displays the video thumbnails.
+			*/
+			bool showThumbnails;
+			/*
+			* Indicates if the MediaPlayerState currently shows the media player's video.
+			*/
+			bool showVideoPlayer;
+
+			/*
+			* Minimum volume level.
+			*/
+			float32 minVolume;
+			/*
+			* Maximum volume level.
+			*/
+			float32 maxVolume;
+
+			/*
+			* Callback function for when the user presses the mute button.
+			* @param[in]				Actor identifier.
+			*/
+			std::function<void(uint32)> onToggleMute;
+			/*
+			* Callback function for when the user presses the mute others 
+			* callback function.
+			* @param[in]				Actor identifier.
+			*/
+			std::function<void(uint32)> onToggleMuteOthers;
+			/*
+			* Callback function for when the user presses the toggle for displaying
+			* either the audio wave format or the video thumbnails.
+			* This button is disabled when the "hasVideo" member is set to false.
+			* @param[in]				Actor identifier.
+			*/
+			std::function<void(uint32)> onToggleThumbnails;
+			/*
+			* Callback function for when the user presses the show/hide video 
+			* player button.
+			* @param[in]				Actor identifier.
+			*/
+			std::function<void(uint32)> onToggleVideoPlayer;
+
+
+			/* Changing the volume is a long interaction. */
+			/*
+			* Callback function for when the user is currently changing the volume.
+			* @param[in]			Actor identifier.
+			* @param[in]			New volume level.
+			*/
+			std::function<void(uint32, float32)> onVolumeChange;
+
+			/*
+			* This value is set internally and should not be changed by the user.
+			* Indicates whether the user is currently changing the volume in the GUI.
+			*/
+			bool _IsChangingVolume = false;
+		};
+
+
+		/*
+		* Stores all data required for constructing the layer-based gui for an actor.
+		*/
+		struct ActorGuiData
+		{
+			/*
+			* Actor-specific parameters.
+			*/
+			ActorGuiParams controlParams;
+			/*
+			* Different layers for building the GUI.
+			*/
+			std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> layers;
+		};
 
 		/*
 		* Setup the GUI window and context for the annotation gui layers. Note that any 
@@ -26,11 +129,12 @@ namespace app
 
 		/*
 		* Construct the actor gui based on the layers for the actor.
-		* @param[in] ctx			Annotation gui context for communication between layers and actors.
-		* @param[in] layers			Layers that should be included in the gui.
-		* @returns					True if successfully constructed GUI.
+		* @param[in] ctx				Annotation gui context for communication between layers and actors.
+		* @param[in] controlParams		Parameters for constructing the control gui.
+		* @param[in] layers				Layers that should be included in the gui.
+		* @returns						True if successfully constructed GUI.
 		*/
-		bool ConstructActorGui(AnnotationGuiCtx& ctx, std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>>& layers);
+		bool ConstructActorGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData);
 
 
 		

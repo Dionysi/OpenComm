@@ -89,7 +89,27 @@ namespace app
 		*/
 		void DisableVideoPlayerGui(uint32 playerID);
 
-
+		/*
+		* Mutes all media players.
+		*/
+		void MuteAll();
+		/*
+		* Unmutes all media players.
+		*/
+		void UnMuteAll();
+		/*
+		* Mutes a specific media player.
+		*/
+		void MutePlayer(uint32 playerID);
+		/*
+		* Unmutes a specific media player.
+		*/
+		void UnMutePlayer(uint32 playerID);
+		/*
+		* Retrieve the muted state of a media player.
+		* @returns				True if the media player is muted OR if the media player does not exist. 
+		*/
+		bool GetMuted(uint32 playerID);
 
 		/*
 		* Pause all media players.

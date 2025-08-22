@@ -161,6 +161,7 @@
     <ClCompile Include="src\app\gui\annotation\AnnotationGui.cpp" />
     <ClCompile Include="src\app\gui\overlays\CreateProjectOverlayGui.cpp" />
     <ClCompile Include="src\app\app_states\states\DefaultState.cpp" />
+    <ClCompile Include="src\app\gui\widgets\Slider.cpp" />
     <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp" />
     <ClCompile Include="src\app\app_states\InteractionBarrier.cpp" />
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp" />
@@ -197,6 +198,7 @@
     <ClInclude Include="src\app\gui\annotation\AnnotationGuiLayer.h" />
     <ClInclude Include="src\app\gui\overlays\CreateProjectOverlayGui.h" />
     <ClInclude Include="src\app\app_states\states\DefaultState.h" />
+    <ClInclude Include="src\app\gui\widgets\Slider.h" />
     <ClInclude Include="src\app\utilities\GuiCircleUtils.h" />
     <ClInclude Include="src\app\app_states\InteractionBarrier.h" />
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h" />
