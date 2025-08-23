@@ -1,9 +1,112 @@
 #pragma once
 #include "types.h"
 #include <map>
+#include <vector>
 
 namespace app
 {
+	struct ObjectIdentifier
+	{
+		/*
+		* ID of the object to identify; i.e., SpeechSegment,
+		* KeyframeAnnotation, or TimespanAnnotation.
+		*/
+		uint32 id;
+		/*
+		* Unique actor identifier.
+		*/
+		uint32 actorID;
+	};
+
+	/*
+	* Represents a speech segment that was either automatically
+	* detected by the speech-to-text system or imported by the 
+	* user.
+	*/
+	struct SpeechSegment
+	{
+		/*
+		* Unique speech segment identifier.
+		*/
+		uint32 id; 
+
+		/*
+		* Start of the speech segment in ms.
+		*/
+		uint64 start;
+		/*
+		* End of the speech segment in ms.
+		*/
+		uint64 end;
+
+		/*
+		* The text that was detected by the STT system.
+		*/
+		string text;
+	};
+
+	/*
+	* General annotation data.
+	*/
+	struct AnnotationData
+	{
+		/*
+		* Label distinguishing between different types of annotations.
+		* This is always set to one of the labels in the project.
+		*/
+		string label;
+		/*
+		* Annotation description. Can contain any type of user data.
+		*/
+		string description;
+	};
+
+	/*
+	* Annotation that represents a period of time.
+	*/
+	struct TimespanAnnotation
+	{
+		/*
+		* Start of the annotation in ms.
+		*/
+		uint64 start;
+		/*
+		* End of the annotation in ms.
+		*/
+		uint64 end;
+
+		/*
+		* Annotation-type unspecific data.
+		*/
+		AnnotationData data;
+
+		/*
+		* Unique timespan annotation identifier.
+		* Overriden by the project internally.
+		*/
+		uint32 id;
+	};
+
+	/*
+	* Annotation that represents to a single point in time.
+	*/
+	struct KeyframeAnnotation
+	{
+		/*
+		* Annotation timestamp.
+		*/
+		uint64 timestamp;
+		/*
+		* Annotation-type unspecific data.
+		*/
+		AnnotationData data;
+
+		/*
+		* Unique keyframe annotation identifier.
+		* Overriden by the project internally.
+		*/
+		uint32 id;
+	};
 
 	struct OCMActorData
 	{
@@ -36,12 +139,11 @@ namespace app
 		* values from the MediaPlayerState and store
 		* these in the save file. 
 		* 
-		* Leaving out this value may prevent issues
-		* with correctly updating this value whenever
-		* the user changes the playback offsets for
-		* one of the actors, or that a user uses this
-		* value to determine the playback offset while
-		* it is not being updated correctly.
+		* Maintaining the playback offset for an actor
+		* in the project, as well as in the media 
+		* players results in having to synchronize 
+		* between these two. This may cause problems where 
+		* these are not synchronized properly.
 		* 
 		* On the other hand, for the sake of clarity,
 		* leaving in the value provides the users with 
@@ -54,6 +156,25 @@ namespace app
 		* Unique ID used for identifying the corresponding media player.
 		*/
 		uint32 mediaPlayerID;
+
+		/*
+		* Stores the keyframe annotations for the actor.
+		* The project always stores these annotations sorted
+		* based on the annotations' timestamp member.
+		*/
+		std::vector<KeyframeAnnotation> keyframeAnnotations;
+		/*
+		* Stores the timespan annotations for the actor.
+		* The project always stores these annotations
+		* sorted based on the annotations' "start" member.
+		*/
+		std::vector<TimespanAnnotation> timespanAnnotations;
+		/*
+		* Stores the speech segments for the participant.
+		* The project always stores speech segments sorted
+		* based on the segments' start member.
+		*/
+		std::vector<SpeechSegment> speechSegments;
 	};
 
 	struct OCMProjectData
@@ -70,6 +191,10 @@ namespace app
 		* Value: actor data.
 		*/
 		std::map<uint32, OCMActorData> actorData;
+		/*
+		* Labels that can be assigned to the annotations.
+		*/
+		std::vector<string> labels;
 
 	}; // End of struct ProjectData.
 

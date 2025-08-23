@@ -76,9 +76,26 @@ namespace app
 		// automatically in separate save-file.
 	}
 
+	bool OCMProject::AddKeyframeAnnotation(uint32 actorID, KeyframeAnnotation& annotation, uint32& id)
+	{
+		// Adjust the annotation. 
+		std::unique_ptr<AddKeyframeCommand> cmd = std::make_unique<AddKeyframeCommand>(actorID, annotation);
+		return false;
+	}
+
 	OCMProjectData& OCMProject::GetProjectData()
 	{
 		return m_ProjectData;
+	}
+
+	OCMActorData* OCMProject::GetActorData(uint32 id)
+	{
+		if (m_ProjectData.actorData.find(id) == m_ProjectData.actorData.end())
+		{
+			return nullptr;
+		}
+
+		return &m_ProjectData.actorData[id];
 	}
 
 }; // End of namespace app.
