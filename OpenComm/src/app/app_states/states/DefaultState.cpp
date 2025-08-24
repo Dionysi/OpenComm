@@ -267,6 +267,7 @@ namespace app
 		// Add ActorData for the MediaPlayer.
 		m_ActorCreationData[playerID] =
 		{
+			StringUtils::ExtractFileNameFromUrl(path),
 			path,
 			playerID
 		};
@@ -289,6 +290,7 @@ namespace app
 		// Add ActorData for the MediaPlayer.
 		m_ActorCreationData[playerID] =
 		{
+			StringUtils::ExtractFileNameFromUrl(path),
 			path,
 			playerID
 		};

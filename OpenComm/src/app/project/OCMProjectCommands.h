@@ -107,7 +107,7 @@ namespace app
 
 	}; // End of struct DeleteSpeechSegmentCommand.
 
-	
+
 	struct SetKeyframeLabelCommand : public Command
 	{
 
@@ -169,6 +169,21 @@ namespace app
 
 	}; // End of struct SetKeyframeDescriptionCommand.
 
+	struct SetSpeechSegmentTextCommand : public Command
+	{
+
+		ObjectIdentifier identifier;
+		string text;
+		string oldText;
+
+		SetSpeechSegmentTextCommand(ObjectIdentifier identifier, string text);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct SetSpeechSegmentTextCommand.
+
 	struct AdjustKeyframeTimestampCommand : public Command
 	{
 		ObjectIdentifier identifier;
@@ -183,13 +198,13 @@ namespace app
 
 	}; // End of struct AdjustKeyframeTimestampCommand.
 
-	struct AdjustTimestampStartEndCommand : public Command
+	struct AdjustTimespanStartEndCommand : public Command
 	{
 		ObjectIdentifier identifier;
 		uint64 start, end;
 		uint64 oldStart, oldEnd;
 
-		AdjustTimestampStartEndCommand(ObjectIdentifier identifier, uint64 start, uint64 end);
+		AdjustTimespanStartEndCommand(ObjectIdentifier identifier, uint64 start, uint64 end);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
@@ -210,7 +225,7 @@ namespace app
 		virtual bool Revert(OCMProjectData& projectData) override;
 
 	}; // End of struct AdjustSpeechSegmentStartEndCommand.
-	
+
 
 	struct SetActorLabelCommand : public Command
 	{
@@ -276,8 +291,8 @@ namespace app
 		AddLabelCommand(string label);
 
 		/*
-		* After applying the command, it may be that the originally passed 
-		* label was changed to have a prefix if the label already existed. 
+		* After applying the command, it may be that the originally passed
+		* label was changed to have a postfix if the label already existed.
 		* It is recommended to check for this scenario after calling Apply.
 		*/
 		virtual bool Apply(OCMProjectData& projectData) override;
@@ -299,9 +314,9 @@ namespace app
 
 	private:
 		/*
-		* After calling Apply(), the given label is removed from any 
-		* annotation in the project. The annotations that were affected 
-		* by this command are stored in this list. In the revert actions, 
+		* After calling Apply(), the given label is removed from any
+		* annotation in the project. The annotations that were affected
+		* by this command are stored in this list. In the revert actions,
 		* each of the labels are restored to the annotations in the list.
 		*/
 		std::vector<ObjectIdentifier> removedKeyframeLabels;
@@ -340,5 +355,31 @@ namespace app
 		virtual bool Revert(OCMProjectData& projectData) override;
 
 	}; // End of struct RenameLabelCommand.
+
+
+	struct AddActorCommand : public Command
+	{
+		ActorCreateData actorCreateData;
+
+		AddActorCommand(ActorCreateData actorCreateData);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct AddActorCommand.
+
+
+	struct RemoveActorCommand : public Command
+	{
+
+		RemoveActorCommand();
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct RemoveActorCommand.
+
 
 }; // End of namespace app.

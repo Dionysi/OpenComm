@@ -7,39 +7,6 @@
 namespace app
 {
 
-	/*
-	* Data structure containing the data required for adding an actor to the project.
-	*/
-	struct ActorCreateData
-	{
-		/*
-		* Actor media path.
-		*/
-		string mediaPath;
-		/*
-		* Unique identifier for coupling an actor to a media player.
-		*/
-		uint32 mediaPlayerID;
-
-	};
-
-	/*
-	* Data structure containing the data required to create a new project.
-	*/
-	struct ProjectCreateData
-	{
-		
-		/*
-		* Name for the new project.
-		*/
-		string projectName;
-
-		/*
-		* Data for adding actors to the new project.
-		*/
-		std::vector<ActorCreateData> actors;
-	};
-
 	class OCMProject
 	{
 		
@@ -72,7 +39,7 @@ namespace app
 		/*
 		* Stack of actions that were performed and/or undone.
 		*/
-		std::vector<std::unique_ptr<Command>> m_ActionStack;
+		std::vector<std::unique_ptr<Command>> m_CommandStack;
 		/*
 		* Action cursor indicating how many previously performed actions 
 		* live on the action stack. If the size of the action-stack is 
@@ -80,13 +47,14 @@ namespace app
 		* are actions that were previously reverted. These can be redone
 		* as long as no new actions are performed by the user.
 		*/
-		uint64 m_ActionCursor = 0;
+		uint64 m_CommandCursor = 0;
 
 		/*
 		* Adds a new command to the action stack, trims the stack accordingly,
 		* and updates the action cursor.
 		*/
 		bool ApplyCommand(std::unique_ptr<Command> command);
+
 
 	public:
 
@@ -300,7 +268,7 @@ namespace app
 		* @returns					True if the label was added to the project.
 		*							False if the label already existed in the project.
 		*/
-		bool AddLabel(string label);
+		bool AddLabel(string& label);
 		/*
 		* Remove the label from the project. The removed label is also removed from
 		* any of the annotation in the project.
@@ -320,23 +288,40 @@ namespace app
 		* @returns					True if the old label was renamed to the new label.
 		*							False if the oldLabel does not exist.
 		*/
-		bool RenameLabel(string oldLabel, string newLabel);
+		bool RenameLabel(string oldLabel, string& newLabel);
 
+
+		/* Command history. */
 		
 		/*
-		* Undo a previous action.
-		* @returns				True if the action was successfully undone.
-		*						False if no actions to undo, or if the action
-		*						failed to undo.
+		* Revert the previous command on the command stack.
 		*/
-		bool UndoAction();
+		bool RevertCommand();
 		/*
-		* Redo a previously undone action.
-		* @returns				True if action was successfully redone. 
-		*						False if no more actions to redo, or failed
-		*						to redo the previously undone action.
+		* Redo previously undone command.
 		*/
-		bool RedoAction();
+		bool RedoCommand();
+
+
+
+		/* Project save. */
+
+		/*
+		* Save project to the save file. Whenever no save file
+		* is assigned to the project it triggers a select save
+		* file dialog.
+		* @returns			True on successfully saving the project to disk.
+		*/
+		bool Save();
+		/*
+		* Select a save file through a file dialog and 
+		* save the project to disk. On success, the 
+		* selected save file is the default save file 
+		* to which the Save() function tries to write to.
+		* 
+		* @returns			True on successfully saving the project to disk.
+		*/
+		bool SaveAs();
 
 
 

@@ -5,6 +5,43 @@
 
 namespace app
 {
+	/*
+	* Data structure containing the data required for adding an actor to the project.
+	*/
+	struct ActorCreateData
+	{
+		/*
+		* User-defined label to identify the actor.
+		*/
+		string label;
+		/*
+		* Actor media path.
+		*/
+		string mediaPath;
+		/*
+		* Unique identifier for coupling an actor to a media player.
+		*/
+		uint32 mediaPlayerID;
+	};
+
+	/*
+	* Data structure containing the data required to create a new project.
+	*/
+	struct ProjectCreateData
+	{
+
+		/*
+		* Name for the new project.
+		*/
+		string projectName;
+
+		/*
+		* Data for adding actors to the new project.
+		*/
+		std::vector<ActorCreateData> actors;
+	};
+
+
 	struct ObjectIdentifier
 	{
 		/*
@@ -44,7 +81,6 @@ namespace app
 		*/
 		string text;
 	};
-
 	/*
 	* General annotation data.
 	*/
@@ -60,7 +96,6 @@ namespace app
 		*/
 		string description;
 	};
-
 	/*
 	* Annotation that represents a period of time.
 	*/
@@ -86,7 +121,6 @@ namespace app
 		*/
 		uint32 id;
 	};
-
 	/*
 	* Annotation that represents to a single point in time.
 	*/
@@ -107,6 +141,7 @@ namespace app
 		*/
 		uint32 id;
 	};
+
 
 	struct OCMActorData
 	{

@@ -142,7 +142,7 @@ namespace app
 		auto& annotations = projectData.actorData[identifier.actorID].timespanAnnotations;
 
 		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == annotation.id; });
+		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == annotation.id; });
 
 		// Could not find annotation for actor.
 		if (it == annotations.end())
@@ -599,6 +599,8 @@ namespace app
 	{
 		oldProjectName = projectData.projectName;
 		projectData.projectName = projectName;
+
+		return true;
 	}
 	/*
 	* Add a label to the project. If the new label already exists, the label is post-fixed
@@ -824,7 +826,7 @@ namespace app
 	bool AddSpeechSegmentCommand::Revert(OCMProjectData& projectData)
 	{
 		SpeechSegment _segment;
-		DeleteSpeechSegment({ segment.id, actorID }, projectData, _segment);
+		return DeleteSpeechSegment({ segment.id, actorID }, projectData, _segment);
 	}
 
 
@@ -948,6 +950,23 @@ namespace app
 
 
 
+	SetSpeechSegmentTextCommand::SetSpeechSegmentTextCommand(ObjectIdentifier identifier, string text)
+		: identifier(identifier), text(text)
+	{
+	}
+
+	bool SetSpeechSegmentTextCommand::Apply(OCMProjectData& projectData)
+	{
+		return SetSpeechSegmentText(identifier, text, projectData, oldText);
+	}
+
+	bool SetSpeechSegmentTextCommand::Revert(OCMProjectData& projectData)
+	{
+		return SetSpeechSegmentText(identifier, oldText, projectData, text);
+	}
+
+
+
 	AdjustKeyframeTimestampCommand::AdjustKeyframeTimestampCommand(ObjectIdentifier identifier, uint64 timestamp)
 		: identifier(identifier), timestamp(timestamp)
 	{
@@ -965,17 +984,17 @@ namespace app
 
 
 
-	AdjustTimestampStartEndCommand::AdjustTimestampStartEndCommand(ObjectIdentifier identifier, uint64 start, uint64 end)
+	AdjustTimespanStartEndCommand::AdjustTimespanStartEndCommand(ObjectIdentifier identifier, uint64 start, uint64 end)
 		: identifier(identifier), start(start), end(end)
 	{
 	}
 
-	bool AdjustTimestampStartEndCommand::Apply(OCMProjectData& projectData)
+	bool AdjustTimespanStartEndCommand::Apply(OCMProjectData& projectData)
 	{
 		return AdjustTimespanStartEnd(identifier, start, end, projectData, oldStart, oldEnd);
 	}
 
-	bool AdjustTimestampStartEndCommand::Revert(OCMProjectData& projectData)
+	bool AdjustTimespanStartEndCommand::Revert(OCMProjectData& projectData)
 	{
 		return AdjustTimespanStartEnd(identifier, oldStart, oldEnd, projectData, start, end);
 	}
@@ -1132,6 +1151,8 @@ namespace app
 		return true;
 	}
 
+
+
 	RenameLabelCommand::RenameLabelCommand(string oldLabel, string newlabel)
 		: oldLabel(oldLabel), newLabel(newLabel)
 	{
@@ -1146,5 +1167,7 @@ namespace app
 	{
 		return RenameProjectLabel(newLabel, oldLabel, projectData);
 	}
+
+
 
 }; // End of namespace app.
