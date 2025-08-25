@@ -21,8 +21,6 @@ namespace app
 		SetMenuItems();
 
 		// Setup the gui layers for each of the actors.
-		//const OCMProjectData& projectData = m_Project->GetProjectData();
-
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
 		if (!state)

@@ -32,20 +32,29 @@ namespace app
 
 
 	// Helper function for insert/remove annotations/speech segments.
+	// These functions discriminate between actors and the project itself
+	// based on the passed actorID.
 
 	/*
 	* Insert a keyframe annotation into the project.
 	*/
 	bool InsertKeyframeAnnotation(uint32 actorID, KeyframeAnnotation annotation, OCMProjectData& projectData)
 	{
+
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(actorID) == projectData.actorData.end())
+		if (actorID > 0 && projectData.actorData.find(actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Retrieve the KEYFRAME annotations.
-		auto& annotations = projectData.actorData[actorID].keyframeAnnotations;
+
+		// Fetch the correct data.
+		std::vector<KeyframeAnnotation>& annotations = 
+			actorID > 0 ? 
+			projectData.actorData[actorID].keyframeAnnotations :			// Actor data.
+			projectData.keyframeAnnotations;								// Project data.
+
 
 		// Add the annotation to the project.
 		auto it = std::lower_bound
@@ -68,13 +77,15 @@ namespace app
 	bool DeleteKeyframeAnnotation(ObjectIdentifier identifier, OCMProjectData& projectData, KeyframeAnnotation& annotation)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
-		// Search for the annotation.
-		auto& annotations = projectData.actorData[identifier.actorID].keyframeAnnotations;
+		// Fetch the correct data.
+		auto& annotations = identifier.actorID > 0 ? 
+			projectData.actorData[identifier.actorID].keyframeAnnotations :			// Project data.
+			projectData.keyframeAnnotations;										// Actor data.
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == annotation.id; });
@@ -104,13 +115,15 @@ namespace app
 	bool InsertTimespanAnnotation(uint32 actorID, TimespanAnnotation annotation, OCMProjectData& projectData)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(actorID) == projectData.actorData.end())
+		if (actorID > 0 && projectData.actorData.find(actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
-		// Retrieve the TIMESPAN annotations.
-		auto& annotations = projectData.actorData[actorID].timespanAnnotations;
+		// Retrieve the correct data..
+		auto& annotations = actorID > 0 ?
+			projectData.actorData[actorID].timespanAnnotations :			// Actor data.
+			projectData.timespanAnnotations;								// Project data.
 
 		// Add the annotation to the project.
 		auto it = std::lower_bound
@@ -133,13 +146,15 @@ namespace app
 	bool DeleteTimespanAnnotation(ObjectIdentifier identifier, OCMProjectData& projectData, TimespanAnnotation& annotation)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
-		// Search for the annotation.
-		auto& annotations = projectData.actorData[identifier.actorID].timespanAnnotations;
+		// Retrieve the correct data.
+		auto& annotations = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].timespanAnnotations :			// Actor data.
+			projectData.timespanAnnotations;										// Project data.
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == annotation.id; });
@@ -171,13 +186,15 @@ namespace app
 	bool InsertSpeechSegment(uint32 actorID, SpeechSegment segment, OCMProjectData& projectData)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(actorID) == projectData.actorData.end())
+		if (actorID > 0 && projectData.actorData.find(actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
-		// Retrieve the SPEECH SEGMENTS.
-		auto& segments = projectData.actorData[actorID].speechSegments;
+		// Retrieve the correct data.
+		auto& segments = actorID > 0 ?
+			projectData.actorData[actorID].speechSegments :				// Actor data.
+			projectData.speechSegments;									// Project data.
 
 		// Add the segment to the project.
 		auto it = std::lower_bound
@@ -200,13 +217,15 @@ namespace app
 	bool DeleteSpeechSegment(ObjectIdentifier identifier, OCMProjectData& projectData, SpeechSegment& segment)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
-		// Search for the segment.
-		auto& segments = projectData.actorData[identifier.actorID].speechSegments;
+		// Retrieve the correct data.
+		auto& segments = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].speechSegments :				// Actor data.
+			projectData.speechSegments;												// Project data.
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(segments.begin(), segments.end(), [&](const SpeechSegment& v) { return v.id == segment.id; });
@@ -225,7 +244,9 @@ namespace app
 	}
 
 
-	// Helper functions for setting properties.
+	// Helper functions for setting properties. These functions 
+	// discriminate between actors and the project itself based 
+	// on the passed actorID.
 
 	/*
 	* Set the label for a keyframe annotation. On successfully changing the label, the old label is returned through
@@ -234,13 +255,15 @@ namespace app
 	bool SetKeyframeLabel(ObjectIdentifier identifier, string label, OCMProjectData& projectData, string& oldLabel)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Search for the annotation.
-		auto& annotations = projectData.actorData[identifier.actorID].keyframeAnnotations;
+		auto& annotations = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].keyframeAnnotations :
+			projectData.keyframeAnnotations;
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == identifier.id; });
@@ -270,13 +293,15 @@ namespace app
 	bool SetTimespanLabel(ObjectIdentifier identifier, string label, OCMProjectData& projectData, string& oldLabel)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Search for the annotation.
-		auto& annotations = projectData.actorData[identifier.actorID].timespanAnnotations;
+		auto& annotations = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].timespanAnnotations :
+			projectData.timespanAnnotations;
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == identifier.id; });
@@ -308,13 +333,15 @@ namespace app
 	bool SetKeyframeDescription(ObjectIdentifier identifier, string description, OCMProjectData& projectData, string& oldDescription)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Search for the annotation.
-		auto& annotations = projectData.actorData[identifier.actorID].keyframeAnnotations;
+		auto& annotations = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].keyframeAnnotations :
+			projectData.keyframeAnnotations;
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == identifier.id; });
@@ -344,13 +371,15 @@ namespace app
 	bool SetTimespanDescription(ObjectIdentifier identifier, string description, OCMProjectData& projectData, string& oldDescription)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Search for the annotation.
-		auto& annotations = projectData.actorData[identifier.actorID].timespanAnnotations;
+		auto& annotations = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].timespanAnnotations :
+			projectData.timespanAnnotations;
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == identifier.id; });
@@ -382,13 +411,15 @@ namespace app
 	bool SetSpeechSegmentText(ObjectIdentifier identifier, string text, OCMProjectData& projectData, string& oldText)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Search for the speech segment.
-		auto& segments = projectData.actorData[identifier.actorID].speechSegments;
+		auto& segments = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].speechSegments :
+			projectData.speechSegments;
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(segments.begin(), segments.end(), [&](const SpeechSegment& v) { return v.id == identifier.id; });
@@ -413,19 +444,23 @@ namespace app
 	}
 
 
+	// Helper functions for adjusting timestamps.
+
 	/*
 	* Adjust the timestamp for a keyframe annotation. On success, the old timestamp is returned through oldTimestamp.
 	*/
 	bool AdjustKeyframeTimestamp(ObjectIdentifier identifier, uint64 timestamp, OCMProjectData& projectData, uint64& oldTimestamp)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Search for the annotation.
-		auto& annotations = projectData.actorData[identifier.actorID].keyframeAnnotations;
+		auto& annotations = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].keyframeAnnotations :
+			projectData.keyframeAnnotations;
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == identifier.id; });
@@ -454,13 +489,15 @@ namespace app
 	bool AdjustTimespanStartEnd(ObjectIdentifier identifier, uint64 start, uint64 end, OCMProjectData& projectData, uint64& oldStart, uint64& oldEnd)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Search for the annotation.
-		auto& annotations = projectData.actorData[identifier.actorID].timespanAnnotations;
+		auto& annotations = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].timespanAnnotations :
+			projectData.timespanAnnotations;
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == identifier.id; });
@@ -492,13 +529,15 @@ namespace app
 	bool AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, uint64 start, uint64 end, OCMProjectData& projectData, uint64& oldStart, uint64& oldEnd)
 	{
 		// Check if actor exists for the project.
-		if (projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
+		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
 		// Search for the speech segment.
-		auto& segments = projectData.actorData[identifier.actorID].speechSegments;
+		auto& segments = identifier.actorID > 0 ?
+			projectData.actorData[identifier.actorID].speechSegments :
+			projectData.speechSegments;
 
 		// Check if we can find an annotation with the same id for the actor.
 		auto it = std::find_if(segments.begin(), segments.end(), [&](const SpeechSegment& v) { return v.id == identifier.id; });
@@ -524,6 +563,9 @@ namespace app
 
 		return true;
 	}
+
+
+	// Helper functions for adjusting actor data.
 
 	/*
 	* Set the label for an actor. On success, the old actor label is returned through the oldLabel parameter.
@@ -591,6 +633,9 @@ namespace app
 
 		return true;
 	}
+
+
+	// Helper function for adjusting project properties.
 
 	/*
 	* Adjust the name of the project. On success the old project name is returned through the parameters.
@@ -723,6 +768,9 @@ namespace app
 		return true;
 	}
 
+
+	// Helper functions for removing a label from annotations.
+
 	/*
 	* Removes the given label from each actor. For each removed label, an object identifier is returned
 	* for undo/redo purposes.
@@ -744,6 +792,17 @@ namespace app
 				}
 			}
 		}
+
+		// Update the labels for the project.
+		for (auto& annotation : projectData.keyframeAnnotations)
+		{
+			if (annotation.data.label == label)
+			{
+				annotation.data.label.clear();
+				identifiers.push_back({ annotation.id, 0 });
+			}
+		}
+
 
 		return identifiers;
 	}
@@ -770,11 +829,22 @@ namespace app
 			}
 		}
 
+		// Update the labels for the project.
+		for (auto& annotation : projectData.timespanAnnotations)
+		{
+			if (annotation.data.label == label)
+			{
+				annotation.data.label.clear();
+				identifiers.push_back({ annotation.id, 0 });
+			}
+		}
+
 		return identifiers;
 	}
 
-	// Command implementations.
 
+
+	// Command implementations.
 
 	AddKeyframeCommand::AddKeyframeCommand(uint32 actorID, KeyframeAnnotation& annotation)
 		: actorID(actorID), annotation(annotation)

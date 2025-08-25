@@ -3,7 +3,7 @@
 #include <vector>
 #include "OCMProjectData.h"
 #include "OCMProjectCommands.h"
-#include "OCMIterators.h"
+#include "app/utilities/IteratorUtils.h"
 
 namespace app
 {
@@ -336,24 +336,24 @@ namespace app
 		/* Iterators and data access. */
 		
 		// Iterate over the actors in the project.
-		OCMMapRange<uint32, OCMActorData>			Actors();
-		OCMConstMapRange<uint32, OCMActorData>		Actors() const;
+		MapRange<uint32, OCMActorData>			Actors();
+		ConstMapRange<uint32, OCMActorData>		Actors() const;
 
 		// Iterate over the available labels in the project.
-		OCMVectorRange<string>						Labels();
-		OCMConstVectorRange<string>					Labels() const;
+		VectorRange<string>						Labels();
+		ConstVectorRange<string>					Labels() const;
 
 		// Iterate over the project's keyframe annotations.
-		OCMVectorRange<KeyframeAnnotation>			KeyframeAnnotations();
-		OCMConstVectorRange<KeyframeAnnotation>		KeyframeAnnotations() const;
+		VectorRange<KeyframeAnnotation>			KeyframeAnnotations();
+		ConstVectorRange<KeyframeAnnotation>		KeyframeAnnotations() const;
 
 		// Iterate over the project's timespan annotations.
-		OCMVectorRange<TimespanAnnotation>			TimespanAnnotations();
-		OCMConstVectorRange<TimespanAnnotation>		TimespanAnnotations() const;
+		VectorRange<TimespanAnnotation>			TimespanAnnotations();
+		ConstVectorRange<TimespanAnnotation>		TimespanAnnotations() const;
 
 		// Iterate over the project's speech segments.
-		OCMVectorRange<SpeechSegment>				SpeechSegments();
-		OCMConstVectorRange<SpeechSegment>			SpeechSegments() const;
+		VectorRange<SpeechSegment>				SpeechSegments();
+		ConstVectorRange<SpeechSegment>			SpeechSegments() const;
 
 
 		/*

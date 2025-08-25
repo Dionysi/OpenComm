@@ -349,58 +349,58 @@ namespace app
 
 	/* Iterators and data access. */
 
-	OCMMapRange<uint32, OCMActorData> OCMProject::Actors()
+	MapRange<uint32, OCMActorData> OCMProject::Actors()
 	{
-		return OCMMapRange<uint32, OCMActorData>{ &m_ProjectData.actorData };
+		return MapRange<uint32, OCMActorData>{ &m_ProjectData.actorData };
 	}
 
-	OCMConstMapRange<uint32, OCMActorData> OCMProject::Actors() const
+	ConstMapRange<uint32, OCMActorData> OCMProject::Actors() const
 	{
-		return OCMConstMapRange < uint32, OCMActorData>{ &m_ProjectData.actorData };
-	}
-
-
-	OCMVectorRange<string> OCMProject::Labels()
-	{
-		return OCMVectorRange<string>{ &m_ProjectData.labels };
-	}
-
-	OCMConstVectorRange<string> OCMProject::Labels() const
-	{
-		return OCMConstVectorRange<string>{ &m_ProjectData.labels };
+		return ConstMapRange < uint32, OCMActorData>{ &m_ProjectData.actorData };
 	}
 
 
-	OCMVectorRange<KeyframeAnnotation> OCMProject::KeyframeAnnotations()
+	VectorRange<string> OCMProject::Labels()
 	{
-		return OCMVectorRange<KeyframeAnnotation>{ &m_ProjectData.keyframeAnnotations };
+		return VectorRange<string>{ &m_ProjectData.labels };
 	}
 
-	OCMConstVectorRange<KeyframeAnnotation> OCMProject::KeyframeAnnotations() const
+	ConstVectorRange<string> OCMProject::Labels() const
 	{
-		return OCMConstVectorRange<KeyframeAnnotation>{ &m_ProjectData.keyframeAnnotations };
-	}
-
-
-	OCMVectorRange<TimespanAnnotation> OCMProject::TimespanAnnotations()
-	{
-		return OCMVectorRange<TimespanAnnotation>{ &m_ProjectData.timespanAnnotations };
-	}
-
-	OCMConstVectorRange<TimespanAnnotation> OCMProject::TimespanAnnotations() const
-	{
-		return OCMConstVectorRange<TimespanAnnotation>{ &m_ProjectData.timespanAnnotations };
+		return ConstVectorRange<string>{ &m_ProjectData.labels };
 	}
 
 
-	OCMVectorRange<SpeechSegment> OCMProject::SpeechSegments()
+	VectorRange<KeyframeAnnotation> OCMProject::KeyframeAnnotations()
 	{
-		return OCMVectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
+		return VectorRange<KeyframeAnnotation>{ &m_ProjectData.keyframeAnnotations };
 	}
 
-	OCMConstVectorRange<SpeechSegment> OCMProject::SpeechSegments() const
+	ConstVectorRange<KeyframeAnnotation> OCMProject::KeyframeAnnotations() const
 	{
-		return OCMConstVectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
+		return ConstVectorRange<KeyframeAnnotation>{ &m_ProjectData.keyframeAnnotations };
+	}
+
+
+	VectorRange<TimespanAnnotation> OCMProject::TimespanAnnotations()
+	{
+		return VectorRange<TimespanAnnotation>{ &m_ProjectData.timespanAnnotations };
+	}
+
+	ConstVectorRange<TimespanAnnotation> OCMProject::TimespanAnnotations() const
+	{
+		return ConstVectorRange<TimespanAnnotation>{ &m_ProjectData.timespanAnnotations };
+	}
+
+
+	VectorRange<SpeechSegment> OCMProject::SpeechSegments()
+	{
+		return VectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
+	}
+
+	ConstVectorRange<SpeechSegment> OCMProject::SpeechSegments() const
+	{
+		return ConstVectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
 	}
 
 
