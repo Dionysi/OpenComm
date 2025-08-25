@@ -205,7 +205,7 @@ namespace app
 		*/
 		std::vector<TimespanAnnotation> timespanAnnotations;
 		/*
-		* Stores the speech segments for the participant.
+		* Stores the speech segments for the actor.
 		* The project always stores speech segments sorted
 		* based on the segments' start member.
 		*/
@@ -230,6 +230,25 @@ namespace app
 		* Labels that can be assigned to the annotations.
 		*/
 		std::vector<string> labels;
+
+		/*
+		* Stores the keyframe annotations for the project.
+		* The project always stores these annotations sorted
+		* based on the annotations' timestamp member.
+		*/
+		std::vector<KeyframeAnnotation> keyframeAnnotations;
+		/*
+		* Stores the timespan annotations for the project.
+		* The project always stores these annotations
+		* sorted based on the annotations' "start" member.
+		*/
+		std::vector<TimespanAnnotation> timespanAnnotations;
+		/*
+		* Stores the speech segments for the project.
+		* The project always stores speech segments sorted
+		* based on the segments' start member.
+		*/
+		std::vector<SpeechSegment> speechSegments;
 
 	}; // End of struct ProjectData.
 

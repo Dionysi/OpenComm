@@ -1170,4 +1170,40 @@ namespace app
 
 
 
+	AddActorCommand::AddActorCommand(ActorCreateData actorCreateData)
+		: actorCreateData(actorCreateData)
+	{
+	}
+
+	bool AddActorCommand::Apply(OCMProjectData& projectData)
+	{
+		// TODO.
+		return false;
+	}
+
+	bool AddActorCommand::Revert(OCMProjectData& projectData)
+	{
+		// TODO.
+		return false;
+	}
+
+
+
+	RemoveActorCommand::RemoveActorCommand(uint32 actorID)
+		: actorID(actorID)
+	{
+	}
+
+	bool RemoveActorCommand::Apply(OCMProjectData& projectData)
+	{
+		// TODO.
+		return false;
+	}
+
+	bool RemoveActorCommand::Revert(OCMProjectData& projectData)
+	{
+		// TODO.
+		return false;
+	}
+
 }; // End of namespace app.

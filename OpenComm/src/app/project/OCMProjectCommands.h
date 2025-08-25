@@ -372,8 +372,9 @@ namespace app
 
 	struct RemoveActorCommand : public Command
 	{
+		uint32 actorID;
 
-		RemoveActorCommand();
+		RemoveActorCommand(uint32 actorID);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 

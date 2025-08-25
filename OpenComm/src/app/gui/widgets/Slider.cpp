@@ -113,7 +113,6 @@ namespace app
 			// Reset to default value when the user presses the label.
 			if (clicked)
 			{
-				core::Debug::Log("Button behaviour");
 				v = defaultValue;
 			}
 

@@ -21,7 +21,7 @@ namespace app
 		SetMenuItems();
 
 		// Setup the gui layers for each of the actors.
-		const OCMProjectData& projectData = m_Project->GetProjectData();
+		//const OCMProjectData& projectData = m_Project->GetProjectData();
 
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
@@ -33,15 +33,15 @@ namespace app
 			// TODO: resolve missing media for each actor.
 		}
 
-
-		for (const auto& kv : projectData.actorData)
+		for (const auto& actor : m_Project->Actors())
+		//for (const auto& kv : projectData.actorData)
 		{
-			m_ActorGuiData[kv.second.actorID] =
+			m_ActorGuiData[actor.actorID] =
 			{
 				{
-					kv.first,
-					kv.second.label,																		// label;
-					dynamic_cast<VideoPlayer*>(state->GetMediaPlayer(kv.second.mediaPlayerID)) != nullptr,	// hasVideo;
+					actor.actorID,
+					actor.label,																			// label;
+					dynamic_cast<VideoPlayer*>(state->GetMediaPlayer(actor.mediaPlayerID)) != nullptr,		// hasVideo;
 					false,																					// muted;
 					1.0f,																					// volume;
 					false,																					// showThumbnails;
@@ -58,7 +58,7 @@ namespace app
 							return;
 						}
 
-						MediaPlayer* mediaPlayer = state->GetMediaPlayer(kv.second.mediaPlayerID);
+						MediaPlayer* mediaPlayer = state->GetMediaPlayer(actor.mediaPlayerID);
 
 						if (!mediaPlayer)
 						{
@@ -78,15 +78,11 @@ namespace app
 					},
 					[&](uint32 id)  // onToggleMuteOthers;
 					{
-						for (auto& kv : projectData.actorData)
-						{
-							if (kv.first == id) continue;
-						}
+						
 					},
 					[&](uint32 id) // onToggleThumbnails;
 					{
 						m_ActorGuiData[id].controlParams.showThumbnails = !m_ActorGuiData[id].controlParams.showThumbnails;
-
 					},
 					[&](uint32 id)  // onToggleVideoPlayer;
 					{
@@ -95,8 +91,9 @@ namespace app
 					[&](uint32 id, float32 volume)	// onVolumeChange;
 					{
 						MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+						
 						m_ActorGuiData[id].controlParams.volume = volume;
-						MediaPlayer* player = state->GetMediaPlayer(kv.second.mediaPlayerID);
+						MediaPlayer* player = state->GetMediaPlayer(actor.mediaPlayerID);
 
 						if (player)
 						{
@@ -104,7 +101,7 @@ namespace app
 						}
 					}
 				},
-				SetupActorLayers(kv.second)
+				SetupActorLayers(actor)
 			};
 		}
 	}

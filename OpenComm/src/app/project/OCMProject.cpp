@@ -1,5 +1,7 @@
 #include "OCMProject.h"
 #include "app/utilities/StringUtils.h"
+#include "core/error/Assert.h"
+
 
 namespace app
 {
@@ -43,11 +45,26 @@ namespace app
 			return false;
 		}
 
-		// Update stack and stack ptr.
+		// Debug saveguard to enforce that the cursor does not point
+		// outside of the command stack.
+		ASSERT_DEBUG(m_CommandCursor <= m_CommandStack.size());
+
+		// Command cursor does not point to the back of the stack.
+		// Purge the tail of the stack.
+		if (m_CommandCursor < m_CommandStack.size())
+		{
+			m_CommandStack.erase(m_CommandStack.begin() + m_CommandCursor, m_CommandStack.end());
+		}
+
+		// Add the command cursor the back of the stack. 
 		m_CommandStack.push_back(std::move(command));
 		m_CommandCursor++;
 
 		return true;
+	}
+
+	void OCMProject::SetDirty()
+	{
 	}
 
 
@@ -276,6 +293,10 @@ namespace app
 			return false;
 		}
 
+		// Debug saveguard to enforce that the cursor does not point
+		// outside of the command stack.
+		ASSERT_DEBUG(m_CommandCursor <= m_CommandStack.size());
+
 		// Revert the command. On faillure we do not decrement the command cursor.
 		if (!m_CommandStack[m_CommandCursor - 1]->Revert(m_ProjectData))
 		{
@@ -289,12 +310,17 @@ namespace app
 	bool OCMProject::RedoCommand()
 	{
 		// Action cursor points to the top of the command stack.
-		if (m_CommandCursor >= m_CommandStack.size())
+		if (m_CommandCursor == m_CommandStack.size())
 		{
 			return false;
 		}
 
-		// Try to redo the command at the 
+		// Debug saveguard to enforce that the cursor does not point
+		// outside of the command stack.
+		ASSERT_DEBUG(m_CommandCursor <= m_CommandStack.size());
+
+		// Try redoing the command at the command cursor. On faillure, 
+		// command cursor does not get updated.
 		if (!m_CommandStack[m_CommandCursor]->Apply(m_ProjectData))
 		{
 			// Command failed.
@@ -303,19 +329,82 @@ namespace app
 
 		// Update the command cursor.
 		m_CommandCursor++;
+
 		return true;
 	}
 
 
-
-
-
-	OCMProjectData& OCMProject::GetProjectData()
+	bool OCMProject::Save()
 	{
-		return m_ProjectData;
+		// TODO
+		return false;
 	}
 
-	OCMActorData* OCMProject::GetActorData(uint32 id)
+	bool OCMProject::SaveAs()
+	{
+		// TODO
+		return false;
+	}
+
+
+	/* Iterators and data access. */
+
+	OCMMapRange<uint32, OCMActorData> OCMProject::Actors()
+	{
+		return OCMMapRange<uint32, OCMActorData>{ &m_ProjectData.actorData };
+	}
+
+	OCMConstMapRange<uint32, OCMActorData> OCMProject::Actors() const
+	{
+		return OCMConstMapRange < uint32, OCMActorData>{ &m_ProjectData.actorData };
+	}
+
+
+	OCMVectorRange<string> OCMProject::Labels()
+	{
+		return OCMVectorRange<string>{ &m_ProjectData.labels };
+	}
+
+	OCMConstVectorRange<string> OCMProject::Labels() const
+	{
+		return OCMConstVectorRange<string>{ &m_ProjectData.labels };
+	}
+
+
+	OCMVectorRange<KeyframeAnnotation> OCMProject::KeyframeAnnotations()
+	{
+		return OCMVectorRange<KeyframeAnnotation>{ &m_ProjectData.keyframeAnnotations };
+	}
+
+	OCMConstVectorRange<KeyframeAnnotation> OCMProject::KeyframeAnnotations() const
+	{
+		return OCMConstVectorRange<KeyframeAnnotation>{ &m_ProjectData.keyframeAnnotations };
+	}
+
+
+	OCMVectorRange<TimespanAnnotation> OCMProject::TimespanAnnotations()
+	{
+		return OCMVectorRange<TimespanAnnotation>{ &m_ProjectData.timespanAnnotations };
+	}
+
+	OCMConstVectorRange<TimespanAnnotation> OCMProject::TimespanAnnotations() const
+	{
+		return OCMConstVectorRange<TimespanAnnotation>{ &m_ProjectData.timespanAnnotations };
+	}
+
+
+	OCMVectorRange<SpeechSegment> OCMProject::SpeechSegments()
+	{
+		return OCMVectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
+	}
+
+	OCMConstVectorRange<SpeechSegment> OCMProject::SpeechSegments() const
+	{
+		return OCMConstVectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
+	}
+
+
+	OCMActorData* OCMProject::GetActor(uint32 id)
 	{
 		if (m_ProjectData.actorData.find(id) == m_ProjectData.actorData.end())
 		{
@@ -323,6 +412,11 @@ namespace app
 		}
 
 		return &m_ProjectData.actorData[id];
+	}
+
+	string OCMProject::GetProjectName()
+	{
+		return string();
 	}
 
 }; // End of namespace app.

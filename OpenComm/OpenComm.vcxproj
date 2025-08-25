@@ -199,6 +199,7 @@
     <ClInclude Include="src\app\gui\overlays\CreateProjectOverlayGui.h" />
     <ClInclude Include="src\app\app_states\states\DefaultState.h" />
     <ClInclude Include="src\app\gui\widgets\Slider.h" />
+    <ClInclude Include="src\app\project\OCMIterators.h" />
     <ClInclude Include="src\app\project\OCMProjectCommands.h" />
     <ClInclude Include="src\app\utilities\GuiCircleUtils.h" />
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h" />

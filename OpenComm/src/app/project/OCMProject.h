@@ -3,14 +3,20 @@
 #include <vector>
 #include "OCMProjectData.h"
 #include "OCMProjectCommands.h"
+#include "OCMIterators.h"
 
 namespace app
 {
 
 	class OCMProject
 	{
-		
+
 	private:
+
+		/*
+		* Indicates if the project contains any unsaved changes.
+		*/
+		bool m_Dirty = false;
 
 		/*
 		* Represents the data that is stored for a project.
@@ -18,21 +24,21 @@ namespace app
 		OCMProjectData m_ProjectData;
 
 		/*
-		* Construct a project from project data. 
+		* Construct a project from project data.
 		* Internal function only.
 		*/
 		OCMProject(OCMProjectData data);
 
 		/*
-		* Used to provide actors with their unique id's. 
-		* This counter can only increase for project. For 
-		* example, for a project with 4 actors, id's 0 to 
+		* Used to provide actors with their unique id's.
+		* This counter can only increase for project. For
+		* example, for a project with 4 actors, id's 0 to
 		* 3 are distributed. The actor with id 1 is removed.
 		* When a new actor is being added to the project,
-		* this actor is assigned ID number 4. 
-		* 
-		* We do this do ensure that relational annotations 
-		* are always corresponding to the right actors. 
+		* this actor is assigned ID number 4.
+		*
+		* We do this do ensure that relational annotations
+		* are always corresponding to the right actors.
 		*/
 		uint32 m_NextActorID = 1;
 
@@ -41,8 +47,8 @@ namespace app
 		*/
 		std::vector<std::unique_ptr<Command>> m_CommandStack;
 		/*
-		* Action cursor indicating how many previously performed actions 
-		* live on the action stack. If the size of the action-stack is 
+		* Action cursor indicating how many previously performed actions
+		* live on the action stack. If the size of the action-stack is
 		* greater than the value of the action cursor, it means that these
 		* are actions that were previously reverted. These can be redone
 		* as long as no new actions are performed by the user.
@@ -54,6 +60,11 @@ namespace app
 		* and updates the action cursor.
 		*/
 		bool ApplyCommand(std::unique_ptr<Command> command);
+
+		/*
+		* Indicates that the project contains unsaved changes.
+		*/
+		void SetDirty();
 
 
 	public:
@@ -79,7 +90,7 @@ namespace app
 		*/
 		~OCMProject();
 
-		
+
 		/* Project manipulation functions. */
 
 		/*
@@ -144,12 +155,12 @@ namespace app
 
 
 		/*
-		* Set the label for a keyframe annotation. 
+		* Set the label for a keyframe annotation.
 		* @param[in] identifier				ObjectIdentifier for identifying the keyframe annotation.
 		* @param[in] label					The label to set for the keyframe annotation. If the label
 		*									does not currently exist in the project, it is added.
 		* @returns							True if the label was successfully added for the annotation.
-		*									False if the annotation could not be found, or if the label 
+		*									False if the annotation could not be found, or if the label
 		*									of the annotation was the same as the label pased to the call.
 		*/
 		bool SetKeyframeLabel(ObjectIdentifier identifier, string label);
@@ -162,7 +173,7 @@ namespace app
 		*									False if the annotation could not be found, or if the label
 		*									of the annotation was the same as the label pased to the call.
 		*/
-		bool SetTimespanLabel(ObjectIdentifier identifier, string label);		
+		bool SetTimespanLabel(ObjectIdentifier identifier, string label);
 
 		/*
 		* Set the description for a keyframe annotation.
@@ -197,8 +208,8 @@ namespace app
 		* Adjust the timestamp for a keyframe annotation.
 		* @param[in] identifier				ObjectIdentifier for identifying the keyframe annotation.
 		* @param[in] timestamp				The new timestamp in ms for the keyframe annotation.
-		* @returns							True if the timestamp was successfully adjusted. 
-		*									False if the annotation could not be found, or if the 
+		* @returns							True if the timestamp was successfully adjusted.
+		*									False if the annotation could not be found, or if the
 		*									timestamp is the same as the old timestamp.
 		*/
 		bool AdjustKeyframeTimestamp(ObjectIdentifier identifier, uint64 timestamp);
@@ -227,8 +238,8 @@ namespace app
 		* Set the label for an actor.
 		* @param[in] actorID			Unique actor identifier.
 		* @param[in] label				New label for the actor.
-		* @returns						True if the label was succesfully updated. False if the 
-		*								actor could not be found, or if the label is the same as 
+		* @returns						True if the label was succesfully updated. False if the
+		*								actor could not be found, or if the label is the same as
 		*								the current actor label.
 		*/
 		bool SetActorLabel(uint32 actorID, string label);
@@ -250,7 +261,7 @@ namespace app
 		*									the current media player id.
 		*/
 		bool SetActorMediaPlayerID(uint32 actorID, uint32 mediaPlayerID);
-		
+
 		/*
 		* Set the name for the project.
 		* @param[in] projectName				New name for the project.
@@ -262,8 +273,8 @@ namespace app
 
 		/*
 		* Add a new label to the project. If the new label already exists, the label is post-fixed
-		* with a number. For example, if newLabel is set to "new" and this label already 
-		* exists, the label "new-0" is added. If "new-0" also existed, "new-1" is added, etc. 
+		* with a number. For example, if newLabel is set to "new" and this label already
+		* exists, the label "new-0" is added. If "new-0" also existed, "new-1" is added, etc.
 		* @param[in] label			New label.
 		* @returns					True if the label was added to the project.
 		*							False if the label already existed in the project.
@@ -280,9 +291,9 @@ namespace app
 		/*
 		* Rename an existing label. All annotations with the old label are automatically
 		* renamed to the new label. If the new label already exists, the label is post-fixed
-		* with a number. For example, if newLabel is set to "new" and this label already 
-		* exists, the label "new-0" is added. If "new-0" also existed, "new-1" is added, etc. 
-		* 
+		* with a number. For example, if newLabel is set to "new" and this label already
+		* exists, the label "new-0" is added. If "new-0" also existed, "new-1" is added, etc.
+		*
 		* @param[in] oldLabel		Old label to be renamed.
 		* @param[in] newLabel		New label.
 		* @returns					True if the old label was renamed to the new label.
@@ -292,7 +303,7 @@ namespace app
 
 
 		/* Command history. */
-		
+
 		/*
 		* Revert the previous command on the command stack.
 		*/
@@ -301,7 +312,6 @@ namespace app
 		* Redo previously undone command.
 		*/
 		bool RedoCommand();
-
 
 
 		/* Project save. */
@@ -314,28 +324,48 @@ namespace app
 		*/
 		bool Save();
 		/*
-		* Select a save file through a file dialog and 
-		* save the project to disk. On success, the 
-		* selected save file is the default save file 
+		* Select a save file through a file dialog and
+		* save the project to disk. On success, the
+		* selected save file is the default save file
 		* to which the Save() function tries to write to.
-		* 
+		*
 		* @returns			True on successfully saving the project to disk.
 		*/
 		bool SaveAs();
 
+		/* Iterators and data access. */
+		
+		// Iterate over the actors in the project.
+		OCMMapRange<uint32, OCMActorData>			Actors();
+		OCMConstMapRange<uint32, OCMActorData>		Actors() const;
+
+		// Iterate over the available labels in the project.
+		OCMVectorRange<string>						Labels();
+		OCMConstVectorRange<string>					Labels() const;
+
+		// Iterate over the project's keyframe annotations.
+		OCMVectorRange<KeyframeAnnotation>			KeyframeAnnotations();
+		OCMConstVectorRange<KeyframeAnnotation>		KeyframeAnnotations() const;
+
+		// Iterate over the project's timespan annotations.
+		OCMVectorRange<TimespanAnnotation>			TimespanAnnotations();
+		OCMConstVectorRange<TimespanAnnotation>		TimespanAnnotations() const;
+
+		// Iterate over the project's speech segments.
+		OCMVectorRange<SpeechSegment>				SpeechSegments();
+		OCMConstVectorRange<SpeechSegment>			SpeechSegments() const;
 
 
 		/*
-		* Retrieve the project data for the project.
-		*/
-		OCMProjectData& GetProjectData();
-
-		/*
-		* Retrieve the data for an actor. 
+		* Retrieve the data for an actor.
 		* @param[in] id			Unique actor id.
 		* @returns				Ptr to the actor data. Nullptr if actor not present.
 		*/
-		OCMActorData* GetActorData(uint32 id);
+		OCMActorData* GetActor(uint32 id);
+		/*
+		* Retrieve the project name.
+		*/
+		string GetProjectName();
 
 	}; // End of class Project.
 
