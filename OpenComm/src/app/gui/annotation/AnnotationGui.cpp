@@ -78,7 +78,7 @@ namespace app
 				ICON_FA_VOLUME_LOW))
 			{
 				// Check if the user is holding down the shift button.
-				if (ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
+				if (ImGui::IsKeyDown(ImGuiKey_LeftShift))
 				{
 					actorParams.onToggleMuteOthers(actorParams.actorID);
 				}
@@ -88,7 +88,8 @@ namespace app
 				}
 			}
 
-			// Video control buttons. Do not render if no video.
+			// Video control buttons.
+			// Only render if the actor has a video.
 			if (actorParams.hasVideo)
 			{
 				// Toggle display video.

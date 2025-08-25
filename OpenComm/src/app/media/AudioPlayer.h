@@ -11,11 +11,22 @@ namespace app
 	public:
 
 		/*
-		* Opens the media player for the media at the given path.
-		* @param[in] path				Path to the media file.
-		* @param[in] fmodSystem			System used for playback of sound.
+		* Creates an AudioPlayer from the media file from the given path.
+		* @param[in] path			Path to the media file.
+		* @returns					Pointer to the created AudioPlayer. Nullptr on faillure.
 		*/
-		AudioPlayer(string path);
+		static std::unique_ptr<AudioPlayer> Create(string path);
+		/*
+		* Constructs an AudioPlayer from the given audio data.
+		*/
+		static std::unique_ptr<AudioPlayer> Create(AudioData& audioData);
+		/*
+		* Extracts audio as WAV from media file.
+		* @param[in] path				Path to the media file.
+		* @param[out] audioData			Audio data decoded from file. Only on success.
+		* @returns						True if audio data was successfully decoded.
+		*/
+		static bool DecodeAudio(string path, AudioData& audioData);
 
 		/*
 		* Update the mediaplayer.
@@ -59,6 +70,15 @@ namespace app
 	protected:
 
 		/*
+		* Opens the media player for the media at the given path.
+		* @param[in] path				Path to the media file.
+		* @param[in] fmodSystem			System used for playback of sound.
+		*/
+		AudioPlayer(AudioData audioData);
+
+
+
+		/*
 		* Stores the data for playing back audio. 
 		*/
 		AudioData m_AudioData;
@@ -77,10 +97,6 @@ namespace app
 		*/
 		void Close();
 
-		/*
-		* Extracts audio as WAV from media file.
-		*/
-		void DecodeAudio(string path);
 		/*
 		* Creates the fmod sound and channel objects 
 		* for playback of the audio.

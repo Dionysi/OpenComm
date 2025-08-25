@@ -13,11 +13,25 @@ namespace app
 	public:
 
 		/*
-		* Opens the media player for the media at the given path.
-		* @param[in] path				Path to the media file.
-		* @param[in] fmodSystem			System used for playback of sound.
+		* Tries to create a video player from the given path.
+		* param[in] path				Path to the media file.
+		* @returns						Nullptr on faillure.
 		*/
-		VideoPlayer(string path);
+		static std::unique_ptr<VideoPlayer> Create(string path);
+		/*
+		* Constructs a video player from the media data.
+		*/
+		static std::unique_ptr<VideoPlayer> Create(FrameDecodingData& frameDecodingData, VideoPlayerData& videoPlayerData, AudioData& audioData);
+
+		/*
+		* Implements the logic for loading a media file from disk.
+		* @param[in] path						Full path to the media file.
+		* @param[out] frameDecodingData			Frame decoding data. Filled in on successfull decode.
+		* @param[out] videoPlayerData			Video player data. Filled in on successfull decode.
+		* @returns								True on successfull decode.
+		*/
+		static bool DecodeVideo(string path, FrameDecodingData& frameDecodingData, VideoPlayerData& videoPlayerData);
+
 
 		/*
 		* Update the mediaplayer.
@@ -44,13 +58,20 @@ namespace app
 	protected:
 
 		/*
+		* Opens the media player for the media at the given path.
+		* @param[in] path				Path to the media file.
+		* @param[in] fmodSystem			System used for playback of sound.
+		*/
+		VideoPlayer(FrameDecodingData frameDecodingData, VideoPlayerData videoPlayerData, AudioData audioData);
+
+		/*
 		* Maintains the data for video playback.
 		*/
 		FrameDecodingData m_FrameDecodingData;
 		/*
 		* Maintains the data for displaying a video frame.
 		*/
-		VideoPlayerData m_VideoFrameData;
+		VideoPlayerData m_VideoPlayerData;
 
 		/*
 		* Current frame presentation time in ms.
@@ -58,10 +79,6 @@ namespace app
 		uint64 m_CurrentFramePresentationTime = 0;
 		
 
-		/*
-		* Implements the logic for loading a media file from disk.
-		*/
-		void DecodeVideo(string path);
 		/*
 		* Frees any of the previously allocated media resources.
 		*/
@@ -81,6 +98,7 @@ namespace app
 		bool DecodePixels();
 
 	private:
+
 
 		/*
 		* Force an update step. 

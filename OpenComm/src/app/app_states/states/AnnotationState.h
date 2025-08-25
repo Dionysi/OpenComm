@@ -32,6 +32,20 @@ namespace app
 		*/
 		std::unique_ptr<OCMProject> m_Project;
 
+
+		/*
+		* Setup the media player state. If no MediaPlayerState exists, one is created.
+		* For each missing actor, the corresponding media player is loaded. Whenever
+		* the media file is missing (cannot be found on disk), the user is prompted to
+		* select the right media file for the actor.
+		*
+		* @returns				True if the MediaPlayerState is properly setup for each
+		*						of the actors. False if the media player for at least
+		*						one of the actors is missing.
+		*/
+		static bool SetupMediaPlayerState(const OCMProject& project);
+
+
 		/*
 		* Initialize the annotation state with a project.
 		*/
@@ -43,9 +57,17 @@ namespace app
 		void SetMenuItems();
 
 		/*
+		* Set up the gui layers for the general project data and for 
+		* the actor data.
+		*/
+		void SetupGuiLayers();
+
+		/*
 		* Sets up the GUI layers for an actor.
 		*/
 		std::vector <std::unique_ptr< ImGuiEx::AnnotationGuiLayer >> SetupActorLayers(const OCMActorData& actor);
+
+
 
 	public:
 
@@ -56,7 +78,7 @@ namespace app
 		static std::unique_ptr<AnnotationState> CreateNewProject(string name);
 		/*
 		* Initializes the annotation state while creating a new annotation project
-		* from the given data.
+		* from the given data. The MediaPlayerState is initialized accordingly. 
 		* @param[in] createData					The data used for creating the annotation
 		*										project.
 		* @returns								Nullptr on faillure.
@@ -64,7 +86,7 @@ namespace app
 		static std::unique_ptr<AnnotationState> CreateNewProject(ProjectCreateData createData);
 		/*
 		* Initialize the annotation state by selecting and loading a
-		* project file from disk.
+		* project file from disk. The MediaPlayerState is initialized accordingly.
 		* @returns						Nullptr on faillure.
 		*/
 		static std::unique_ptr<AnnotationState> CreateLoadFromDisk();

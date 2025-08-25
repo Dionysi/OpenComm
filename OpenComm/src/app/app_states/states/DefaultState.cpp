@@ -64,10 +64,6 @@ namespace app
 					},
 					{
 						core::Key::N,
-						core::KeyState::Down
-					},
-					{
-						core::Key::P,
 						core::KeyState::Pressed
 					}
 				}
@@ -94,10 +90,6 @@ namespace app
 					},
 					{
 						core::Key::L,
-						core::KeyState::Down
-					},
-					{
-						core::Key::P,
 						core::KeyState::Pressed
 					}
 				}
@@ -109,12 +101,12 @@ namespace app
 		(
 			fileLabel,
 			{
-				"\xef\x81\xa7 Load video",
+				string(ICON_FA_FILE_VIDEO) + string(" Load video"),
 				&s_MenuItemEnabled,
 				nullptr,
 				[&]()
 				{
-					LoadVideo();
+					LoadMediaPlayer();
 				},
 				core::KeyCombo
 				{
@@ -123,41 +115,7 @@ namespace app
 						core::KeyState::Down
 					},
 					{
-						core::Key::N,
-						core::KeyState::Down
-					},
-					{
-						core::Key::V,
-						core::KeyState::Pressed
-					}
-				}
-			}
-		);
-
-		// Load audio.
-		AddMenuItem
-		(
-			fileLabel,
-			{
-				"\xef\x81\xa7 Load audio",
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]()
-				{
-					LoadAudio();
-				},
-				core::KeyCombo
-				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::N,
-						core::KeyState::Down
-					},
-					{
-						core::Key::A,
+						core::Key::M,
 						core::KeyState::Pressed
 					}
 				}
@@ -250,36 +208,22 @@ namespace app
 		return state;
 	}
 
-	void DefaultState::LoadVideo()
+	void DefaultState::LoadMediaPlayer()
 	{
 		string path;
-		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp4", "*.mkv" })) return;
-
-		// Create the media player.
-		std::unique_ptr<VideoPlayer> mediaPlayer = std::make_unique<VideoPlayer>(path);
-		uint32 playerID = mediaPlayer->GetID();
-
-		// Find the MediaPlayerState.
-		MediaPlayerState* state = GetOrCreateMediaPlayerState();
-
-		state->AddMediaPlayer(std::move(mediaPlayer));
-
-		// Add ActorData for the MediaPlayer.
-		m_ActorCreationData[playerID] =
+		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp3", "*.wav", "*.mp4", "*.mkv" }))
 		{
-			StringUtils::ExtractFileNameFromUrl(path),
-			path,
-			playerID
-		};
-	}
+			return;
+		}
 
-	void DefaultState::LoadAudio()
-	{
-		string path;
-		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp3", "*.wav" })) return;
+		// Construct the media player.
+		std::unique_ptr<MediaPlayer> mediaPlayer = MediaPlayer::Create(path);
 
-		// Create the media player.
-		std::unique_ptr<AudioPlayer> mediaPlayer = std::make_unique<AudioPlayer>(path);
+		if (!mediaPlayer)
+		{
+			return;
+		}
+
 		uint32 playerID = mediaPlayer->GetID();
 
 		// Find the MediaPlayerState.

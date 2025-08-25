@@ -15,10 +15,44 @@
 
 namespace app
 {
+
+	bool AnnotationState::SetupMediaPlayerState(const OCMProject& project)
+	{
+		// Try to fetch the media player state from the state machine.
+		MediaPlayerState* mps = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		// Media player state not found. Add to state machine.
+		if (!mps)
+		{
+			// Add media player state to state machine.
+			OpenComm::GetStateMachine().PushState(std::make_unique<MediaPlayerState>());
+			mps = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		}
+
+		// Check if a media player exists for each of the actors in the project.
+		for (const OCMActorData& actor : project.Actors())
+		{
+			// If a media player exists for the actor, we do not have to do anything.
+			if (mps->GetMediaPlayer(actor.actorID))
+			{
+				continue;
+			}
+
+			
+		}
+
+
+
+
+		return true;
+	}
+
 	AnnotationState::AnnotationState(std::unique_ptr<OCMProject> project)
 		: m_Project(std::move(project))
 	{
 		SetMenuItems();
+
+
 
 		// Setup the gui layers for each of the actors.
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
@@ -32,7 +66,6 @@ namespace app
 		}
 
 		for (const auto& actor : m_Project->Actors())
-		//for (const auto& kv : projectData.actorData)
 		{
 			m_ActorGuiData[actor.actorID] =
 			{
@@ -179,6 +212,10 @@ namespace app
 		SetMenuItemGroupPriority(projectLabel, 16);
 	}
 
+	void AnnotationState::SetupGuiLayers()
+	{
+	}
+
 	std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> AnnotationState::SetupActorLayers(const OCMActorData& actor)
 	{
 		std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> layers;
@@ -213,6 +250,12 @@ namespace app
 			return nullptr;
 		}
 
+		// Setup the media player state.
+		if (!SetupMediaPlayerState(*project))
+		{
+			return nullptr;
+		}
+
 		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project)));
 	}
 
@@ -231,6 +274,13 @@ namespace app
 
 		// Return faillure when no project could be created from the selected file.
 		if (!project)
+		{
+			return nullptr;
+		}
+
+
+		// Setup the media player state.
+		if (!SetupMediaPlayerState(*project))
 		{
 			return nullptr;
 		}

@@ -1,11 +1,35 @@
 #include "MediaPlayer.h"
 #include "core/debug/Log.h"
+#include "AudioPlayer.h"
+#include "VideoPlayer.h"
 
 namespace app
 {
 
 	uint32 MediaPlayer::s_NextMediaPlayerID = 0;
 
+	std::unique_ptr<MediaPlayer> MediaPlayer::Create(string path)
+	{
+		AudioData audioData{ 0, 0, std::vector<int16>() };
+		FrameDecodingData frameDecodingData{};
+		VideoPlayerData videoPlayerData{};
+
+		// Contains audio stream.
+		if (AudioPlayer::DecodeAudio(path, audioData))
+		{
+			// Contains video stream.
+			if (VideoPlayer::DecodeVideo(path, frameDecodingData, videoPlayerData))
+			{
+				return VideoPlayer::Create(frameDecodingData, videoPlayerData, audioData);
+
+			}
+
+			return AudioPlayer::Create(audioData);
+		}
+
+		// Does not contain any audio.
+		return nullptr;
+	}
 
 	MediaPlayer::MediaPlayer()
 		// Assign the unique media player id.

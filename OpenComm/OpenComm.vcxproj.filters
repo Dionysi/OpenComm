@@ -251,7 +251,7 @@
     <ClInclude Include="src\app\project\OCMProjectCommands.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\project\OCMIterators.h">
+    <ClInclude Include="src\app\utilities\IteratorUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

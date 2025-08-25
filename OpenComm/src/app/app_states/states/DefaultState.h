@@ -89,13 +89,9 @@ namespace app
 		MediaPlayerState* GetOrCreateMediaPlayerState();
 
 		/*
-		* Select a video file from disk and load into the application.
+		* Loads media from disk and creates a corresponding media player.
 		*/
-		void LoadVideo();
-		/*
-		* Select an audio file from disk and load into the application.
-		*/
-		void LoadAudio();
+		void LoadMediaPlayer();
 
 		/*
 		* Creates a new project. For each previously loaded media,

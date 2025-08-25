@@ -15,10 +15,223 @@ extern "C" {
 
 namespace app
 {
-	AudioPlayer::AudioPlayer(string path)
-		: MediaPlayer::MediaPlayer()
+	std::unique_ptr<AudioPlayer> AudioPlayer::Create(string path)
 	{
-		DecodeAudio(path);
+		// Try decoding the audio.
+		AudioData audioData{ 0, 0, std::vector<int16>() };
+		if (!DecodeAudio(path, audioData))
+		{
+			return nullptr;
+		}
+
+		return Create(audioData);
+	}
+
+	std::unique_ptr<AudioPlayer> AudioPlayer::Create(AudioData& audioData)
+	{
+		return std::unique_ptr<AudioPlayer>(new AudioPlayer(audioData));
+	}
+
+	bool AudioPlayer::DecodeAudio(string path, AudioData& audioData)
+	{
+		AVFormatContext* fmtCtx = nullptr;
+		avformat_open_input(&fmtCtx, path.c_str(), nullptr, nullptr);
+		avformat_find_stream_info(fmtCtx, nullptr);
+
+		// Setup the decoder.
+		const AVCodec* avCodec = nullptr;
+
+		// Find the audio stream.
+		int32 audioStreamIndex = -1;
+		AVCodecParameters* codecParams = nullptr;
+
+		for (int32 i = 0; i < fmtCtx->nb_streams; i++)
+		{
+			// Fetch next stream.
+			AVStream* stream = fmtCtx->streams[i];
+
+			// Search for video stream.
+			codecParams = stream->codecpar;
+			avCodec = avcodec_find_decoder(codecParams->codec_id);
+
+			// No decoder found.
+			if (!avCodec) continue;
+
+			if (codecParams->codec_type == AVMediaType::AVMEDIA_TYPE_AUDIO)
+			{
+				audioStreamIndex = i;
+				break;
+			}
+		}
+
+		if (audioStreamIndex == -1)
+		{
+			core::Debug::Log("No audio stream found.");
+			return false;
+		}
+
+		AVCodecContext* avCodecContext = avcodec_alloc_context3(avCodec);
+		if (!avCodecContext)
+		{
+			avcodec_free_context(&avCodecContext);
+			core::Debug::Log("Failed to allocate AVCodecContext for audio stream.");
+			return false;
+		}
+
+		if (avcodec_parameters_to_context(avCodecContext, codecParams) < 0)
+		{
+			avcodec_free_context(&avCodecContext);
+			core::Debug::Log("Failed to extract parameters from context.");
+			return false;
+		}
+
+		if (avcodec_open2(avCodecContext, avCodec, NULL) < 0)
+		{
+			avcodec_free_context(&avCodecContext);
+			core::Debug::Log("Could not open codec\n");
+			return false;
+		}
+
+
+		// Prepare the resampler for encoding to wav.
+		SwrContext* avResampler = swr_alloc();
+		if (!avResampler)
+		{
+			avcodec_free_context(&avCodecContext);
+			core::Debug::Log("Failed to allocate the resampler context.\n");
+			return false;
+		}
+
+		// Set resampling parameters.
+		av_opt_set_int(avResampler, "in_channel_layout", avCodecContext->ch_layout.u.mask, 0); // In this case ch_layout.u.mask is the channel_layout value for AV_CH_LAYOUT_STEREO
+		av_opt_set_int(avResampler, "in_sample_rate", avCodecContext->sample_rate, 0);
+		av_opt_set_sample_fmt(avResampler, "in_sample_fmt", avCodecContext->sample_fmt, 0);
+
+		av_opt_set_int(avResampler, "out_channel_layout", AV_CH_LAYOUT_STEREO, 0);	// Always format to stereo.
+		av_opt_set_int(avResampler, "out_sample_rate", avCodecContext->sample_rate, 0);
+		av_opt_set_sample_fmt(avResampler, "out_sample_fmt", AV_SAMPLE_FMT_S16, 0); // Resample to signed 16-bit values.
+
+		const int32 nbChannels = 2; // We always resample to stereo.
+
+		// Initialize the resampler.
+		int32 errorCode = swr_init(avResampler);
+		if (errorCode < 0)
+		{
+			avcodec_free_context(&avCodecContext);
+			swr_free(&avResampler);
+			core::Debug::Log("Failed to initialize the resampler (%d)\n", errorCode);
+			return false;
+		}
+
+		AVFrame* avFrame = av_frame_alloc();
+		AVPacket* avPacket = av_packet_alloc();
+
+		// Extract the samples from the file.
+		std::vector<int16> samples;
+
+		while (!av_read_frame(fmtCtx, avPacket))
+		{
+			// Check if it is the packet from our stream. 
+			if (avPacket->stream_index != audioStreamIndex)
+			{
+				// Dereference the packet to prevent memory leaks. 
+				av_packet_unref(avPacket);
+				continue;
+			}
+
+			int32 response = avcodec_send_packet(avCodecContext, avPacket);
+			if (response < 0)
+			{
+				int8 msg[64]; av_make_error_string((char*)msg, sizeof(msg), response);
+				av_packet_unref(avPacket);
+				av_packet_free(&avPacket);
+				avcodec_free_context(&avCodecContext);
+				core::Debug::Log("Could not decode packet.\n%s", msg);
+				return false;
+			}
+
+			// Fetch frames and decode/encode to wave.
+			while (1)
+			{
+				// Fetch next frame.
+				response = avcodec_receive_frame(avCodecContext, avFrame);
+				// Check if we should break (end of file).
+				if (response == AVERROR(EAGAIN) || response == AVERROR_EOF)
+				{
+					break;
+				}
+
+				// Error which is not end of file.
+				if (response < 0)
+				{
+					av_packet_unref(avPacket);
+					av_packet_free(&avPacket);
+					av_frame_unref(avFrame);
+					av_frame_free(&avFrame);
+					avcodec_free_context(&avCodecContext);
+					core::Debug::Log("Failed to receive frame from packet\n");
+					return false;
+				}
+
+				int32 maxDstSamples = av_rescale_rnd(avFrame->nb_samples,
+					avCodecContext->sample_rate,
+					avCodecContext->sample_rate,
+					AV_ROUND_UP);
+
+				uint8* dstData[AV_NUM_DATA_POINTERS] = { nullptr };
+
+				int32 ret = av_samples_alloc(dstData, NULL, nbChannels, maxDstSamples, AV_SAMPLE_FMT_S16, 0);
+				if (ret < 0)
+				{
+					core::Debug::Log("av_samples_alloc failed");
+					return false;
+				}
+
+				// Now do the resampling
+				int32 numDstSamples = swr_convert(avResampler, dstData, maxDstSamples, (const uint8**)avFrame->data, avFrame->nb_samples);
+
+				if (numDstSamples < 0)
+				{
+					av_freep(&dstData[0]);
+					core::Debug::Log("swr_convert failed");
+					return false;
+				}
+
+				// Calculate the actual size in bytes of the resampled audio
+				int32 bufferSize = av_samples_get_buffer_size(NULL, nbChannels, numDstSamples, AV_SAMPLE_FMT_S16, 0);
+
+				// Use the buffer safely (e.g., store in your output vector)
+				samples.insert(samples.end(), (int16*)dstData[0], (int16*)(dstData[0]) + bufferSize / 2);
+
+				// Free correctly — ONLY the first pointer!
+				av_freep(&dstData[0]);
+
+			}
+
+			av_frame_unref(avFrame);
+			av_packet_unref(avPacket);
+		}
+
+		// Store audio data.
+		audioData.nbChannels = nbChannels;
+		audioData.sampleRate = avCodecContext->sample_rate;
+		audioData.samples.resize(samples.size());
+		memcpy(audioData.samples.data(), samples.data(), samples.size() * sizeof(int16));
+
+		// Free any allocated memory.
+		av_frame_unref(avFrame);
+		av_packet_unref(avPacket);
+		av_frame_free(&avFrame);
+		av_packet_free(&avPacket);
+		avcodec_free_context(&avCodecContext);
+
+		return true;
+	}
+
+
+	AudioPlayer::AudioPlayer(AudioData audioData)
+		: m_AudioData(audioData)
+	{
 		CreateSoundAndAudioChannel();
 
 		// Compute the audio duration.
@@ -37,6 +250,7 @@ namespace app
 		Pause();
 	}
 
+
 	void AudioPlayer::Update(uint64 pts)
 	{
 		// Do nothing for audio players. 
@@ -46,7 +260,9 @@ namespace app
 	bool AudioPlayer::Seek(uint64 pts)
 	{
 		// Set position for audio.
-		m_AudioChannel->setPosition(pts, FMOD_TIMEUNIT_MS);
+		FMOD_RESULT result = m_AudioChannel->setPosition(glm::min(pts, m_MetaData.duration - 1), FMOD_TIMEUNIT_MS);
+
+		core::Debug::Log("Seek result: %d", result);
 
 		return true;
 	}
@@ -91,200 +307,6 @@ namespace app
 		m_Sound->release();
 	}
 
-	void AudioPlayer::DecodeAudio(string path)
-	{
-		AVFormatContext* fmtCtx = nullptr;
-		avformat_open_input(&fmtCtx, path.c_str(), nullptr, nullptr);
-		avformat_find_stream_info(fmtCtx, nullptr);
-
-		// Setup the decoder.
-		const AVCodec* avCodec = nullptr;
-
-		// Find the audio stream.
-		int32 audioStreamIndex = -1;
-		AVCodecParameters* codecParams = nullptr;
-
-		for (int32 i = 0; i < fmtCtx->nb_streams; i++)
-		{
-			// Fetch next stream.
-			AVStream* stream = fmtCtx->streams[i];
-
-			// Search for video stream.
-			codecParams = stream->codecpar;
-			avCodec = avcodec_find_decoder(codecParams->codec_id);
-
-			// No decoder found.
-			if (!avCodec) continue;
-
-			if (codecParams->codec_type == AVMediaType::AVMEDIA_TYPE_AUDIO)
-			{
-				audioStreamIndex = i;
-				break;
-			}
-		}
-
-		if (audioStreamIndex == -1)
-		{
-			ERROR("No audio stream found.");
-		}
-
-		AVCodecContext* avCodecContext = avcodec_alloc_context3(avCodec);
-		if (!avCodecContext)
-		{
-			avcodec_free_context(&avCodecContext);
-			ERROR("Failed to allocate AVCodecContext for audio stream.");
-			return;
-		}
-
-		if (avcodec_parameters_to_context(avCodecContext, codecParams) < 0)
-		{
-			avcodec_free_context(&avCodecContext);
-			ERROR("Failed to extract parameters from context.");
-			return;
-		}
-
-		if (avcodec_open2(avCodecContext, avCodec, NULL) < 0)
-		{
-			avcodec_free_context(&avCodecContext);
-			ERROR("Could not open codec\n");
-			return;
-		}
-
-
-		// Prepare the resampler for encoding to wav.
-		SwrContext* avResampler = swr_alloc();
-		if (!avResampler)
-		{
-			avcodec_free_context(&avCodecContext);
-			ERROR("Failed to allocate the resampler context.\n");
-			return;
-		}
-
-		// Set resampling parameters.
-		av_opt_set_int(avResampler, "in_channel_layout", avCodecContext->ch_layout.u.mask, 0); // In this case ch_layout.u.mask is the channel_layout value for AV_CH_LAYOUT_STEREO
-		av_opt_set_int(avResampler, "in_sample_rate", avCodecContext->sample_rate, 0);
-		av_opt_set_sample_fmt(avResampler, "in_sample_fmt", avCodecContext->sample_fmt, 0);
-
-		av_opt_set_int(avResampler, "out_channel_layout", AV_CH_LAYOUT_STEREO, 0);	// Always format to stereo.
-		av_opt_set_int(avResampler, "out_sample_rate", avCodecContext->sample_rate, 0);
-		av_opt_set_sample_fmt(avResampler, "out_sample_fmt", AV_SAMPLE_FMT_S16, 0); // Resample to signed 16-bit values.
-
-		const int32 nbChannels = 2; // We always resample to stereo.
-
-		// Initialize the resampler.
-		int32 errorCode = swr_init(avResampler);
-		if (errorCode < 0)
-		{
-			avcodec_free_context(&avCodecContext);
-			swr_free(&avResampler);
-			ERROR("Failed to initialize the resampler (%d)\n", errorCode);
-			return;
-		}
-
-		AVFrame* avFrame = av_frame_alloc();
-		AVPacket* avPacket = av_packet_alloc();
-
-		// Extract the samples from the file.
-		std::vector<int16> samples;
-
-		while (!av_read_frame(fmtCtx, avPacket))
-		{
-			// Check if it is the packet from our stream. 
-			if (avPacket->stream_index != audioStreamIndex)
-			{
-				// Dereference the packet to prevent memory leaks. 
-				av_packet_unref(avPacket);
-				continue;
-			}
-
-			int32 response = avcodec_send_packet(avCodecContext, avPacket);
-			if (response < 0)
-			{
-				int8 msg[64]; av_make_error_string((char*)msg, sizeof(msg), response);
-				av_packet_unref(avPacket);
-				av_packet_free(&avPacket);
-				avcodec_free_context(&avCodecContext);
-				ERROR("Could not decode packet.\n%s", msg);
-				return;
-			}
-
-			// Fetch frames and decode/encode to wave.
-			while (1)
-			{
-				// Fetch next frame.
-				response = avcodec_receive_frame(avCodecContext, avFrame);
-				// Check if we should break (end of file).
-				if (response == AVERROR(EAGAIN) || response == AVERROR_EOF)
-				{
-					break;
-				}
-
-				// Error which is not end of file.
-				if (response < 0)
-				{
-					av_packet_unref(avPacket);
-					av_packet_free(&avPacket);
-					av_frame_unref(avFrame);
-					av_frame_free(&avFrame);
-					avcodec_free_context(&avCodecContext);
-					ERROR("Failed to receive frame from packet\n");
-					return;
-				}
-
-				int32 maxDstSamples = av_rescale_rnd(avFrame->nb_samples,
-					avCodecContext->sample_rate,
-					avCodecContext->sample_rate,
-					AV_ROUND_UP);
-
-				uint8* dstData[AV_NUM_DATA_POINTERS] = { nullptr };
-
-				int32 ret = av_samples_alloc(dstData, NULL, nbChannels, maxDstSamples, AV_SAMPLE_FMT_S16, 0);
-				if (ret < 0) 
-				{
-					ERROR("av_samples_alloc failed");
-					return;
-				}
-
-				// Now do the resampling
-				int32 numDstSamples = swr_convert(avResampler, dstData, maxDstSamples, (const uint8**)avFrame->data, avFrame->nb_samples);
-
-				if (numDstSamples < 0) 
-				{
-					av_freep(&dstData[0]);
-					ERROR("swr_convert failed");
-					return;
-				}
-
-				// Calculate the actual size in bytes of the resampled audio
-				int32 bufferSize = av_samples_get_buffer_size(NULL, nbChannels, numDstSamples, AV_SAMPLE_FMT_S16, 0);
-
-				// Use the buffer safely (e.g., store in your output vector)
-				samples.insert(samples.end(), (int16*)dstData[0], (int16*)(dstData[0]) + bufferSize / 2);
-
-				// Free correctly — ONLY the first pointer!
-				av_freep(&dstData[0]);
-
-			}
-
-			av_frame_unref(avFrame);
-			av_packet_unref(avPacket);
-		}
-
-		// Store audio data.
-		m_AudioData.nbChannels = nbChannels;
-		m_AudioData.sampleRate = avCodecContext->sample_rate;
-
-		m_AudioData.samples.resize(samples.size());
-		memcpy(m_AudioData.samples.data(), samples.data(), samples.size() * sizeof(int16));
-
-		// Free any allocated memory.
-		av_frame_unref(avFrame);
-		av_packet_unref(avPacket);
-		av_frame_free(&avFrame);
-		av_packet_free(&avPacket);
-		avcodec_free_context(&avCodecContext);
-
-	}
 
 	void AudioPlayer::CreateSoundAndAudioChannel()
 	{

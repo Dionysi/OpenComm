@@ -3,6 +3,7 @@
 
 namespace app
 {
+
 	struct MediaMetaData
 	{
 		/*
@@ -30,6 +31,17 @@ namespace app
 	{
 		
 	public:
+
+		/*
+		* Tries to construct a media player from the media file at
+		* the given path. Whenever the file contains both an audio 
+		* and a video stream, a video player is constructed. If the
+		* file only contains an audio stream, an audio player is 
+		* constructed. 
+		* @param[in] path				Path to the media file.
+		* @returns						Nullptr on faillure.
+		*/
+		static std::unique_ptr<MediaPlayer> Create(string path);
 
 		MediaPlayer();
 		~MediaPlayer() = default;		
