@@ -235,7 +235,13 @@ namespace app
 
 	bool VideoPlayer::Seek(uint64 pts)
 	{
-		//m_VideoPlayerData.nbFrames;
+
+		// Calculate the ideal frame duration.
+		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
+		// Last frame is at:
+		uint64 finalFramePTS = uint64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
+
+		pts = glm::min(pts, finalFramePTS);
 
 		// Convert the timestamp to time_base pst. 
 		int64 tb = (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
@@ -284,7 +290,12 @@ namespace app
 		av_frame_unref(m_FrameDecodingData.avFrame);
 
 		// Seek audio.
-		AudioPlayer::Seek(pts);
+		if (!AudioPlayer::Seek(pts))
+		{
+			return false;
+		}
+
+		return true;
 	}
 
 	const VideoPlayerData& VideoPlayer::GetVideoPlayerData()

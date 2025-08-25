@@ -262,9 +262,7 @@ namespace app
 		// Set position for audio.
 		FMOD_RESULT result = m_AudioChannel->setPosition(glm::min(pts, m_MetaData.duration - 1), FMOD_TIMEUNIT_MS);
 
-		core::Debug::Log("Seek result: %d", result);
-
-		return true;
+		return result == FMOD_RESULT::FMOD_OK;
 	}
 
 	void AudioPlayer::Play()
