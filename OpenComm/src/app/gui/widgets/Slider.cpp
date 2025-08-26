@@ -1,5 +1,6 @@
 #include "Slider.h"
 #include "OpenComm.h"
+
 #include <ImGui/imgui_internal.h>
 #include <core/debug/Log.h>
 

@@ -7,27 +7,71 @@ namespace app
 
 	namespace ImGuiEx
 	{
+
+
 		/*
-		* Contains the type of interaction that was performed in the GUI.
+		* Internal annotation gui context. These values are updated by the 
+		* gui layers themselves rather than by the AnnotationState (or any
+		* other state for that matter). Although it makes more sense to 
+		* store specific values as, for example unsigned integers (like
+		* the scrollBarOffset), everything is stored as 32-bit floating
+		* point to prevent any rounding issues.
 		*/
-		enum class InteractionType
+		struct AnnotationGuiCtxInternal
 		{
+
+
+
+			/* Scroll bar properties. */
+
+			/*
+			* Size of the scroll bar handle. Userd to:
+			* 1) Render the scroll bar handle.
+			* 2) Determine the visible pts area in the layers.
+			*/
+			float32 scrollBarWidth = 800.0f;
+			/*
+			* Offset of the scrollbar in pixels.
+			*/
+			float32 scrollBarOffset;
+
+			
 
 		};
 
-		/*
-		* Layer-specific GUI information.
-		*/
-		struct LayerGuiCtx
-		{
-
-		};
+		struct AnnotationGuiLayer;
 
 		/*
 		* Contains the context for drawing the annotation GUI timeline.
-		*/
+		*/  
 		struct AnnotationGuiCtx
 		{
+			// Befriend the annotation gui layer to access the internal data.
+			friend AnnotationGuiLayer;
+
+			/* User-defined data. */
+
+			/*
+			* Current presentation timestamp in ms.
+			*/
+			uint64 pts;
+
+			/*
+			* Minimum presentation time (start of media).
+			*/
+			uint64 minPts;
+			/*
+			* Maximum presentation time (end of media).
+			*/
+			uint64 maxPts;
+
+			/* Internally managed data. */
+		private:
+
+			/*
+			* Internal data, invisible for external objects except for the AnnotationGuiLayer.
+			*/
+			AnnotationGuiCtxInternal internal;
 
 		};
 

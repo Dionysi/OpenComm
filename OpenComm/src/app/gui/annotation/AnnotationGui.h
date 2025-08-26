@@ -1,7 +1,9 @@
 #pragma once
 #include "types.h"
+
 #include "AnnotationGuiContext.h"
 #include "AnnotationGuiLayer.h"
+
 #include <vector>
 #include <functional>
 

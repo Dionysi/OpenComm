@@ -9,7 +9,6 @@
 
 #include "app/gui/annotation/AnnotationGui.h"
 #include "app/gui/annotation/layers/ScrubberLayer.h"
-#include "app/gui/annotation/layers/WaveLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
@@ -48,7 +47,7 @@ namespace app
 				mps->AddMediaPlayer(std::move(mediaPlayer));
 				continue;
 			}
-			
+
 			// Prompt the user to select a player from disk.
 			string mediaPath;
 			if (FileDialogUtils::SelectSingleFileDialog(mediaPath, "", { "*.mp3", "*.mp4", "*.wav", "*.mkv" }))
@@ -69,7 +68,7 @@ namespace app
 					actor.label = actor.label.empty() ?
 						actor.label = StringUtils::ExtractFileNameFromUrl(mediaPath) :
 						actor.label;
-					
+
 
 					mps->AddMediaPlayer(std::move(mediaPlayer));
 					continue;
@@ -108,7 +107,7 @@ namespace app
 		{
 			mps->RemoveMediaPlayer(id);
 		}
-		
+
 		return true;
 	}
 
@@ -122,13 +121,75 @@ namespace app
 		// Setup the gui layers for each of the actors.
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
-		if (!state)
-		{
-			OpenComm::GetStateMachine().PushState(std::make_unique<MediaPlayerState>());
-			state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> projectLayers;
+		std::unique_ptr<ImGuiEx::ScrubberLayer> scrubberLayer = std::make_unique<ImGuiEx::ScrubberLayer>
+			(
+				[&](uint64 pts)
+				{
+					m_AnnotationGuiCtx.pts = pts;
+					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Pause();
+				},
+				[&](uint64 pts)
+				{
+					m_AnnotationGuiCtx.pts = pts;
+					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Seek(pts);
+				}
+			);
+		projectLayers.push_back(std::move(scrubberLayer));
 
-			// TODO: resolve missing media for each actor.
-		}
+
+		// Add actor gui for the project itself.
+		m_ActorGuiData[0] =
+		{
+			{
+				0,
+				m_Project->GetProjectName(),															// label;
+				false,																					// hasVideo;
+				false,																					// muted;
+				1.0f,																					// volume;
+				false,																					// showThumbnails;
+				true,																					// showVideoPlayer;
+				0.0f,																					// minVolume;
+				4.0f,																					// maxVolume;
+				[&](uint32 id)																			// onToggleMute;
+				{
+					MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+					// Check if any of the media players is not muted.
+					// In this case we mute all the media players.
+					for (const uint32& id : state->MediaPlayerIDs())
+					{
+						if (!state->GetMuted(id))
+						{
+							state->MuteAll();
+							return;
+						}
+					}
+
+					// All media players were muted, unmute all.
+					state->UnMuteAll();
+
+				},
+				[&](uint32 id)  // onToggleMuteOthers;
+				{
+
+				},
+				[&](uint32 id) // onToggleThumbnails;
+				{
+					m_ActorGuiData[id].controlParams.showThumbnails = !m_ActorGuiData[id].controlParams.showThumbnails;
+				},
+				[&](uint32 id)  // onToggleVideoPlayer;
+				{
+					m_ActorGuiData[id].controlParams.showVideoPlayer = !m_ActorGuiData[id].controlParams.showVideoPlayer;
+				},
+				[&](uint32 id, float32 volume)	// onVolumeChange;
+				{
+
+				}
+			},
+			std::move(projectLayers)
+		};
+
 
 		for (const auto& actor : m_Project->Actors())
 		{
@@ -174,7 +235,7 @@ namespace app
 					},
 					[&](uint32 id)  // onToggleMuteOthers;
 					{
-						
+
 					},
 					[&](uint32 id) // onToggleThumbnails;
 					{
@@ -187,7 +248,7 @@ namespace app
 					[&](uint32 id, float32 volume)	// onVolumeChange;
 					{
 						MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-						
+
 						m_ActorGuiData[id].controlParams.volume = volume;
 						MediaPlayer* player = state->GetMediaPlayer(actor.mediaPlayerID);
 
@@ -286,8 +347,22 @@ namespace app
 	{
 		std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> layers;
 
-		layers.push_back(std::make_unique<ImGuiEx::WaveLayer>());
-		layers.push_back(std::make_unique<ImGuiEx::ScrubberLayer>());
+		layers.push_back
+		(
+			std::make_unique<ImGuiEx::ScrubberLayer>
+			(
+				[&](uint64 pts)
+				{
+					m_AnnotationGuiCtx.pts = pts;
+					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Pause();
+				},
+				[&](uint64 pts)
+				{
+					m_AnnotationGuiCtx.pts = pts;
+					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Seek(pts);
+				}
+			)
+		);
 
 		return layers;
 	}

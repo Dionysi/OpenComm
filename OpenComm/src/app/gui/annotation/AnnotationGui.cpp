@@ -1,6 +1,5 @@
 #include "AnnotationGui.h"
-#include <ImGui/imgui.h>
-#include <ImGui/imgui_internal.h>
+
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
 #include "app/gui/widgets/Slider.h"
@@ -12,12 +11,9 @@ namespace app
 
 	namespace ImGuiEx
 	{
-		static uint32 s_ImGuiIDCounter = 0;
 
 		bool BeginAnnotationGui(AnnotationGuiCtx& ctx)
 		{
-			// Reset the id counter.
-			s_ImGuiIDCounter = 0;
 
 			if (!ImGui::Begin("Annotation timeline", nullptr))
 			{
@@ -38,7 +34,7 @@ namespace app
 		bool ConstructControlRegionGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx, ActorGuiParams& actorParams)
 		{
 			// Generate ID for actor.
-			ImGuiID id = ImGui::GetID((string("##actor_control_") + std::to_string(s_ImGuiIDCounter++)).c_str());
+			ImGuiID id = ImGui::GetID((string("##actor_control_") + std::to_string(actorParams.actorID)).c_str());
 			// Configure window flags.
 			ImGuiWindowFlags windowFlags = ImGuiWindowFlags_::ImGuiWindowFlags_NoTitleBar;
 
@@ -120,7 +116,7 @@ namespace app
 		bool ConstructAnnotationLayerGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx, ActorGuiData& guiData)
 		{
 			// Generate ID for actor.
-			ImGuiID id = ImGui::GetID((string("##actor_control_") + std::to_string(s_ImGuiIDCounter++)).c_str());
+			ImGuiID id = ImGui::GetID((string("##actor_layers_") + std::to_string(guiData.controlParams.actorID)).c_str());
 			// Configure window flags.
 			ImGuiWindowFlags windowFlags = ImGuiWindowFlags_::ImGuiWindowFlags_NoTitleBar;
 
@@ -139,9 +135,14 @@ namespace app
 
 			// Push a clipping rectangle to ensure drawing within child frame region.
 			ImVec2 min = ImGui::GetCursorScreenPos();
-			ImVec2 contentsize = ImGui::GetContentRegionAvail();
-			ImVec2 max{ min.x + contentsize.x, min.y + contentsize.y };
+			ImVec2 max = min + ImGui::GetContentRegionAvail();
+			ImRect bb{ min, max };
+
+			// Push the clipping rect once, since each layer has the same content region for drawing the GUI.
 			ImGui::PushClipRect(min, max, true);
+
+			// Register the bounding box in ImGui.
+			ImGui::ItemSize(bb);
 
 
 			// Split the drawlist in the number of layers available.
@@ -158,7 +159,7 @@ namespace app
 				// Set the current channel for the drawlist.
 				splitter.SetCurrentChannel(drawlist, i++);
 
-				layer->DrawGui(drawlist, ctx);
+				layer->DrawGui(drawlist, ctx, bb, i, guiData.controlParams.actorID);
 			}
 
 			// Handle user interactions from top to bottom.

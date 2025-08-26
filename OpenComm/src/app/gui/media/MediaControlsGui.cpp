@@ -2,7 +2,7 @@
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
-#define IMGUI_DEFINE_MATH_OPERATORS
+
 #include <ImGui/imgui_internal.h>
 
 #include "app/utilities/PTSFormatUtils.h"

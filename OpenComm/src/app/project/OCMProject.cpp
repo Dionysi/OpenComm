@@ -19,20 +19,6 @@ namespace app
 				m_NextActorID = kv.second.actorID + 1;
 			}
 		}
-
-		// Add an actor for the project itself if it does not yet exist.
-		if (m_ProjectData.actorData.find(0) == m_ProjectData.actorData.end())
-		{
-			OCMActorData actorData{};
-
-			actorData.label = m_ProjectData.projectName;
-			actorData.actorID = 0;
-			actorData.mediaPath = "";
-			actorData.mediaPlayerID = UINT32_MAX;
-
-			m_ProjectData.actorData[actorData.actorID] = actorData;
-		}
-
 	}
 
 

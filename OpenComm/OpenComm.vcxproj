@@ -110,7 +110,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_VALIDATION_LAYERS;%(PreprocessorDefinitions);NOMINMAX</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;_VALIDATION_LAYERS;%(PreprocessorDefinitions);NOMINMAX;IMGUI_DEFINE_MATH_OPERATORS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SolutionDir)vendor;$(ProjectDir)src;$(SolutionDir)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -135,7 +135,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);NOMINMAX</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);NOMINMAX;IMGUI_DEFINE_MATH_OPERATORS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>$(SolutionDir)vendor;$(ProjectDir)src;$(SolutionDir)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -165,6 +165,7 @@
     <ClCompile Include="src\app\project\OCMProjectCommands.cpp" />
     <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp" />
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp" />
+    <ClCompile Include="src\app\utilities\GuiTextScaleUtils.cpp" />
     <ClCompile Include="src\app\utilities\PTSFormatUtils.cpp" />
     <ClCompile Include="src\app\utilities\FileDialogUtils.cpp" />
     <ClCompile Include="src\app\app_states\states\AnnotationState.cpp" />
@@ -189,7 +190,6 @@
     <ClCompile Include="src\OpenComm.cpp" />
     <ClCompile Include="src\app\media\VideoPlayer.cpp" />
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
-    <ClCompile Include="src\app\gui\annotation\layers\WaveLayer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\gui\annotation\layers\ScrubberLayer.h" />
@@ -202,6 +202,7 @@
     <ClInclude Include="src\app\project\OCMProjectCommands.h" />
     <ClInclude Include="src\app\utilities\GuiCircleUtils.h" />
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h" />
+    <ClInclude Include="src\app\utilities\GuiTextScaleUtils.h" />
     <ClInclude Include="src\app\utilities\IteratorUtils.h" />
     <ClInclude Include="src\app\utilities\PTSFormatUtils.h" />
     <ClInclude Include="src\app\utilities\FileDialogUtils.h" />
@@ -237,7 +238,6 @@
     <ClInclude Include="src\version.h" />
     <ClInclude Include="src\app\media\VideoPlayer.h" />
     <ClInclude Include="src\app\utilities\StringUtils.h" />
-    <ClInclude Include="src\app\gui\annotation\layers\WaveLayer.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="assets\fonts\fa-solid-900.otf">
