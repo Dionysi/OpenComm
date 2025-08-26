@@ -226,6 +226,18 @@ namespace app
 	}
 
 
+	uint64 MediaPlayerState::pts()
+	{
+		return (uint64)m_fPresentationTime;
+	}
+
+	void MediaPlayerState::SetPtsNoSeek(uint64 pts)
+	{
+		Pause();
+		m_fPresentationTime = (float64)pts;
+	}
+
+
 	void MediaPlayerState::MuteAll()
 	{
 		for (auto& kv : m_MediaPlayers)
@@ -262,7 +274,7 @@ namespace app
 		m_MediaPlayers[playerID]->UnMute();
 	}
 
-	bool MediaPlayerState::GetMuted(uint32 playerID)
+	bool MediaPlayerState::muted(uint32 playerID)
 	{
 
 		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
@@ -270,7 +282,7 @@ namespace app
 			return true;
 		}
 
-		return m_MediaPlayers[playerID]->GetMuted();
+		return m_MediaPlayers[playerID]->muted();
 	}
 
 
@@ -295,7 +307,7 @@ namespace app
 		m_Paused = false;
 	}
 
-	bool MediaPlayerState::GetPaused()
+	bool MediaPlayerState::paused()
 	{
 		return m_Paused;
 	}

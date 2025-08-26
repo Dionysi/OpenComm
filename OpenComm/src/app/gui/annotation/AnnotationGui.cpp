@@ -162,16 +162,6 @@ namespace app
 				layer->DrawGui(drawlist, ctx, bb, i, guiData.controlParams.actorID);
 			}
 
-			// Handle user interactions from top to bottom.
-			for (auto it = guiData.layers.rbegin(); it != guiData.layers.rend(); it++)
-			{
-				if (it->get()->OnInteraction(ctx))
-				{
-					// Interaction consumed.
-					break;
-				}
-			}
-
 			// Merge the channels in the drawlist.
 			splitter.Merge(drawlist);
 
@@ -185,6 +175,9 @@ namespace app
 
 		bool ConstructActorGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData)
 		{
+
+			// Fix gui context just in case.
+			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
 
 			ImGuiStyle& style = ImGui::GetStyle();
 			// Content size.

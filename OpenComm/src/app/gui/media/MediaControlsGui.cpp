@@ -145,12 +145,13 @@ namespace app
 				{
 					params.OnScrubbingEnd(pts);
 				}
+
+				if (pts != params.pts)
+				{
+					ImGui::MarkItemEdited(id);
+				}
 			}
 
-			if (pts != params.pts)
-			{
-				ImGui::MarkItemEdited(id);
-			}
 
 
 			const float32 scrubberHeight = bb.GetHeight() * 0.5f;

@@ -39,12 +39,12 @@ namespace app
 	}
 
 
-	const bool MediaPlayer::GetPaused()
+	const bool MediaPlayer::paused()
 	{
 		return m_Paused;
 	}
 
-	const bool MediaPlayer::GetMuted()
+	const bool MediaPlayer::muted()
 	{
 		return m_Muted;
 	}

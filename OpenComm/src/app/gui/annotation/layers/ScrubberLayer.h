@@ -34,13 +34,6 @@ namespace app
 			*/
 			void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) override;
 
-			/*
-			* Callback function for when the user interacted with the gui.
-			* @param[in] ctx					GUI context.
-			* @returns							True if the function "consumes" the interaction.
-			*/
-			bool OnInteraction(AnnotationGuiCtx& ctx) override;
-
 		private:
 			
 			/*

@@ -20,8 +20,6 @@ namespace app
 		struct AnnotationGuiCtxInternal
 		{
 
-
-
 			/* Scroll bar properties. */
 
 			/*
@@ -34,8 +32,6 @@ namespace app
 			* Offset of the scrollbar in pixels.
 			*/
 			float32 scrollBarOffset;
-
-			
 
 		};
 

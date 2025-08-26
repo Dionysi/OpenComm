@@ -83,11 +83,11 @@ namespace app
 		/*
 		* Retrieve whether the media player is in paused state.
 		*/
-		const bool GetPaused();
+		const bool paused();
 		/*
 		* Retrieve whether the media player is in muted state.
 		*/
-		const bool GetMuted();
+		const bool muted();
 		/*
 		* Retrieve the media player's current volume level.
 		*/

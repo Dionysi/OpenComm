@@ -87,6 +87,19 @@ namespace app
 		void DisableVideoPlayerGui(uint32 playerID);
 
 		/*
+		* Retrieve the current presentation timestamp in ms.
+		*/
+		uint64 pts();
+		/*
+		* Set the presentation time without seeking. Automatically 
+		* pauses the media player. This function is used by GUIs
+		* that scrub the pts, but do not want to immediately seek
+		* to the pts while scrubbing.
+		* @param[in] pts			New pts. 
+		*/
+		void SetPtsNoSeek(uint64 pts);
+
+		/*
 		* Mutes all media players.
 		*/
 		void MuteAll();
@@ -106,7 +119,7 @@ namespace app
 		* Retrieve the muted state of a media player.
 		* @returns				True if the media player is muted OR if the media player does not exist. 
 		*/
-		bool GetMuted(uint32 playerID);
+		bool muted(uint32 playerID);
 
 		/*
 		* Pause all media players.
@@ -119,7 +132,7 @@ namespace app
 		/*
 		* Retrieve the global paused state for all media players.
 		*/
-		bool GetPaused();
+		bool paused();
 
 		/*
 		* Seek in all media players.

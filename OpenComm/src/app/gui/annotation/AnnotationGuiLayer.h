@@ -32,13 +32,6 @@ namespace app
 			*/
 			virtual void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) = 0;
 
-			/*
-			* Callback function for when the user interacted with the gui.
-			* @param[in] ctx					GUI context.
-			* @returns							True if the function "consumes" the interaction.
-			*/
-			virtual bool OnInteraction(AnnotationGuiCtx& ctx) = 0;
-
 		protected:
 
 			/*
@@ -58,6 +51,16 @@ namespace app
 			inline float32 GetVisibleMilliseconds(AnnotationGuiCtx& ctx, float32 width)
 			{
 				return (ctx.maxPts - ctx.minPts) * (ctx.internal.scrollBarWidth / width);
+			}
+			/*
+			* Compute the presentation timestamp for the first pixel in the layer.
+			* @param[in] ctx			Annotation context for the current layer.
+			* @param[in] width			Content area width.
+			* @returns					The presentation timestamp for the first pixel in milliseconds.
+			*/
+			inline int32 GetPresentatonTimeOffset(AnnotationGuiCtx& ctx, float32 width)
+			{
+				return int32(ctx.internal.scrollBarOffset * (ctx.maxPts - ctx.minPts) / width);
 			}
 		};
 
