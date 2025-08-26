@@ -1,4 +1,4 @@
-#pragma once
+ #pragma once
 #include "AppState.h"
 
 #include "app/project/OCMProject.h"
@@ -43,7 +43,7 @@ namespace app
 		*						of the actors. False if the media player for at least
 		*						one of the actors is missing.
 		*/
-		static bool SetupMediaPlayerState(const OCMProject& project);
+		static bool SetupMediaPlayerState(OCMProject& project);
 
 
 		/*

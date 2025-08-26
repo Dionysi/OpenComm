@@ -3,6 +3,9 @@
 
 namespace app
 {
+
+	/* Value iterators for std::map. */
+
 	template<typename k, typename v>
 	struct MapIterator
 	{
@@ -59,10 +62,106 @@ namespace app
 	struct ConstMapRange
 	{
 		const std::map<k, v>* m;
-		ConstMapIterator<k, v> begin() { return ConstMapIterator<k, v>{ m->begin() }; }
-		ConstMapIterator<k, v> end() { return ConstMapIterator<k, v>{ m->end() }; }
+		ConstMapIterator<k, v> begin() { return ConstMapIterator<k, v>{ m->cbegin() }; }
+		ConstMapIterator<k, v> end() { return ConstMapIterator<k, v>{ m->cend() }; }
 
 	}; // End of struct ConstMapRange.
+
+
+	/* Value iterators for std::map where value is std::unique_ptr. */
+
+	template<class k, class v>
+	struct MapUniquePtrIterator
+	{
+		using Base = typename std::map<k, std::unique_ptr<v>>::const_iterator;
+		Base it;
+
+		using iterator_category = std::forward_iterator_tag;
+		using value_type = v;            // non-const per iterator_traits convention
+		using difference_type = std::ptrdiff_t;
+		using pointer = v*;
+		using reference = v&;
+
+		reference operator*()  const { return *it->second; }      // const v&
+		pointer   operator->() const { return it->second.get(); } // const v*
+		MapUniquePtrIterator& operator++() { ++it; return *this; }
+		MapUniquePtrIterator  operator++(int) { auto tmp = *this; ++it; return tmp; }
+
+		friend bool operator==(const MapUniquePtrIterator& a, const MapUniquePtrIterator& b) { return a.it == b.it; }
+		friend bool operator!=(const MapUniquePtrIterator& a, const MapUniquePtrIterator& b) { return a.it != b.it; }
+	};
+
+	template<class k, class v>
+	struct MapUniquePtrRange
+	{
+		const std::map<k, std::unique_ptr<v>>* m{};
+		MapUniquePtrIterator<k, v> begin() const { return { m->begin() }; }
+		MapUniquePtrIterator<k, v> end()   const { return { m->end() }; }
+	};
+
+
+	template<class k, class v>
+	struct ConstMapUniquePtrIterator 
+	{
+		using Base = typename std::map<k, std::unique_ptr<v>>::const_iterator;
+		Base it;
+
+		using iterator_category = std::forward_iterator_tag;
+		using value_type = v;            // non-const per iterator_traits convention
+		using difference_type = std::ptrdiff_t;
+		using pointer = const v*;
+		using reference = const v&;
+
+		reference operator*()  const { return *it->second; }      // const v&
+		pointer   operator->() const { return it->second.get(); } // const v*
+		ConstMapUniquePtrIterator& operator++() { ++it; return *this; }
+		ConstMapUniquePtrIterator  operator++(int) { auto tmp = *this; ++it; return tmp; }
+
+		friend bool operator==(const ConstMapUniquePtrIterator& a, const ConstMapUniquePtrIterator& b) { return a.it == b.it; }
+		friend bool operator!=(const ConstMapUniquePtrIterator& a, const ConstMapUniquePtrIterator& b) { return a.it != b.it; }
+	};
+
+	template<class k, class v>
+	struct ConstMapUniquePtrRange 
+	{
+		const std::map<k, std::unique_ptr<v>>* m;
+		ConstMapUniquePtrIterator<k, v> begin() const { return { m->cbegin() }; }
+		ConstMapUniquePtrIterator<k, v> end()   const { return { m->cend() }; }
+	};
+
+
+	/* Key-iterators for std::map. */
+
+	template<class k, class v>
+	struct ConstMapKeyIterator
+	{
+		using Base = typename std::map<k, v>::const_iterator; // note: const_iterator
+		Base it;
+
+		using iterator_category = std::forward_iterator_tag;
+		using value_type = k;
+		using difference_type = std::ptrdiff_t;
+		using pointer = const k*;
+		using reference = const k&;
+
+		reference operator*()  const { return it->first; }
+		pointer   operator->() const { return std::addressof(it->first); }
+
+		ConstMapKeyIterator& operator++() { ++it; return *this; }
+		ConstMapKeyIterator  operator++(int) { auto tmp = *this; ++it; return tmp; }
+
+		friend bool operator==(const ConstMapKeyIterator& a, const ConstMapKeyIterator& b) { return a.it == b.it; }
+		friend bool operator!=(const ConstMapKeyIterator& a, const ConstMapKeyIterator& b) { return a.it != b.it; }
+	};
+
+	// Range wrapper to iterate keys.
+	template<class k, class v>
+	struct ConstMapKeyRange 
+	{
+		const std::map<k, v>* m;
+		ConstMapKeyIterator<k, v> begin() const { return { m->cbegin() }; } // construct from iterator, not pointer
+		ConstMapKeyIterator<k, v> end()   const { return { m->cend() }; }
+	};
 
 
 	template<typename T>

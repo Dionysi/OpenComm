@@ -356,7 +356,7 @@ namespace app
 
 	ConstMapRange<uint32, OCMActorData> OCMProject::Actors() const
 	{
-		return ConstMapRange < uint32, OCMActorData>{ &m_ProjectData.actorData };
+		return ConstMapRange<uint32, OCMActorData>{ &m_ProjectData.actorData };
 	}
 
 

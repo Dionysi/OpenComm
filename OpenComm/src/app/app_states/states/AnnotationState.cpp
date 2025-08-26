@@ -2,8 +2,10 @@
 
 #include "OpenComm.h"
 
+#include "MediaPlayerState.h"
 #include "app/app_states/AppStateMachine.h"
 #include "app/utilities/FileDialogUtils.h"
+#include "app/utilities/StringUtils.h"
 
 #include "app/gui/annotation/AnnotationGui.h"
 #include "app/gui/annotation/layers/ScrubberLayer.h"
@@ -11,12 +13,11 @@
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
-#include "MediaPlayerState.h";
 
 namespace app
 {
 
-	bool AnnotationState::SetupMediaPlayerState(const OCMProject& project)
+	bool AnnotationState::SetupMediaPlayerState(OCMProject& project)
 	{
 		// Try to fetch the media player state from the state machine.
 		MediaPlayerState* mps = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
@@ -30,20 +31,84 @@ namespace app
 		}
 
 		// Check if a media player exists for each of the actors in the project.
-		for (const OCMActorData& actor : project.Actors())
+		for (OCMActorData& actor : project.Actors())
 		{
 			// If a media player exists for the actor, we do not have to do anything.
-			if (mps->GetMediaPlayer(actor.actorID))
+			if (MediaPlayer* player = mps->GetMediaPlayer(actor.actorID))
 			{
 				continue;
 			}
 
+			// Try to load the media player from the path.
+			std::unique_ptr<MediaPlayer> mediaPlayer = MediaPlayer::Create(actor.mediaPath);
+
+			// Add media player to playing state if it exists.
+			if (mediaPlayer)
+			{
+				mps->AddMediaPlayer(std::move(mediaPlayer));
+				continue;
+			}
 			
+			// Prompt the user to select a player from disk.
+			string mediaPath;
+			if (FileDialogUtils::SelectSingleFileDialog(mediaPath, "", { "*.mp3", "*.mp4", "*.wav", "*.mkv" }))
+			{
+				// Load the media player from path.
+				std::unique_ptr<MediaPlayer> mediaPlayer = MediaPlayer::Create(mediaPath);
+
+				// Add media player to playing state if it exists.
+				// TODO: if the tool fails to load a media player,
+				// for example because the video has no audio stream,
+				// we should provide the user with a pop-up stating
+				// the error, providing another chance to load a
+				// different media file.
+				if (mediaPlayer)
+				{
+					actor.mediaPath = mediaPath;
+					actor.mediaPlayerID = mediaPlayer->GetID();
+					actor.label = actor.label.empty() ?
+						actor.label = StringUtils::ExtractFileNameFromUrl(mediaPath) :
+						actor.label;
+					
+
+					mps->AddMediaPlayer(std::move(mediaPlayer));
+					continue;
+				}
+			}
+
+			// Failed to retrieve a media player path.
+			return false;
 		}
 
+		// Remove any media players for which there is no Actor in the project.
+		std::vector<uint32> idsToRemove{};
 
+		for (const uint32& id : mps->MediaPlayerIDs())
+		{
+			bool idFound = false;
+			// Check if actor does not exists in project.
+			for (const OCMActorData& actor : project.Actors())
+			{
+				// ID found.
+				if (actor.mediaPlayerID == id)
+				{
+					idFound = true;
+					break;
+				}
+			}
 
+			if (!idFound)
+			{
+				idsToRemove.push_back(id);
+			}
+		}
 
+		// Remove all media players that do not correspond to an actor.
+		for (const uint32& id : idsToRemove)
+		{
+			mps->RemoveMediaPlayer(id);
+		}
+		
 		return true;
 	}
 
@@ -136,6 +201,7 @@ namespace app
 			};
 		}
 	}
+
 
 	void AnnotationState::SetMenuItems()
 	{
@@ -277,7 +343,6 @@ namespace app
 		{
 			return nullptr;
 		}
-
 
 		// Setup the media player state.
 		if (!SetupMediaPlayerState(*project))

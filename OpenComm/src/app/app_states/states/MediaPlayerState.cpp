@@ -211,18 +211,6 @@ namespace app
 		return m_MediaPlayers[playerID].get();
 	}
 
-	std::vector<MediaPlayer*> MediaPlayerState::GetMediaPlayers()
-	{
-		std::vector<MediaPlayer*> players;
-
-		for (auto& keyvalue : m_MediaPlayers)
-		{
-			players.push_back(keyvalue.second.get());
-		}
-
-		return players;
-	}
-
 
 	void MediaPlayerState::EnableVideoPlayerGui(uint32 playerID)
 	{
@@ -364,6 +352,21 @@ namespace app
 	void MediaPlayerState::RemoveOnMediaPlayerRemovedCallback(void* ptr)
 	{
 		m_OnMediaPlayerRemovedCallbacks.erase(ptr);
+	}
+
+	ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>> MediaPlayerState::MediaPlayerIDs() const
+	{
+		return ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>>{ &m_MediaPlayers };
+	}
+
+	MapUniquePtrRange<uint32, MediaPlayer> MediaPlayerState::MediaPlayers()
+	{
+		return MapUniquePtrRange<uint32, MediaPlayer>{ &m_MediaPlayers };
+	}
+
+	ConstMapUniquePtrRange<uint32, MediaPlayer> MediaPlayerState::MediaPlayers() const
+	{
+		return ConstMapUniquePtrRange<uint32, MediaPlayer>{ &m_MediaPlayers };
 	}
 
 

@@ -6,6 +6,7 @@
 
 #include "app/media/VideoPlayer.h"
 #include "app/gui/media/MediaControlsGui.h"
+#include "app/utilities/IteratorUtils.h"
 
 namespace app 
 {
@@ -73,10 +74,6 @@ namespace app
 		* @returns							Pointer to the media player with ID or nullptr if it does not exist.
 		*/
 		MediaPlayer* GetMediaPlayer(uint32 playerID);
-		/*
-		* Retrieve all media players currently in the media player state.
-		*/
-		std::vector<MediaPlayer*> GetMediaPlayers();
 
 		/*
 		* Enable the gui for the video player.
@@ -155,6 +152,14 @@ namespace app
 		*							the callback function initially.
 		*/
 		void RemoveOnMediaPlayerRemovedCallback(void* ptr);
+
+
+
+		ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>>			MediaPlayerIDs() const;
+
+		MapUniquePtrRange<uint32, MediaPlayer>							MediaPlayers();
+		ConstMapUniquePtrRange<uint32, MediaPlayer>						MediaPlayers() const;
+
 
 	private:
 

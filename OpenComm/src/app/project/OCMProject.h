@@ -336,24 +336,24 @@ namespace app
 		/* Iterators and data access. */
 		
 		// Iterate over the actors in the project.
-		MapRange<uint32, OCMActorData>			Actors();
-		ConstMapRange<uint32, OCMActorData>		Actors() const;
+		MapRange<uint32, OCMActorData>				Actors();
+		ConstMapRange<uint32, OCMActorData>			Actors() const;
 
 		// Iterate over the available labels in the project.
-		VectorRange<string>						Labels();
+		VectorRange<string>							Labels();
 		ConstVectorRange<string>					Labels() const;
 
 		// Iterate over the project's keyframe annotations.
-		VectorRange<KeyframeAnnotation>			KeyframeAnnotations();
+		VectorRange<KeyframeAnnotation>				KeyframeAnnotations();
 		ConstVectorRange<KeyframeAnnotation>		KeyframeAnnotations() const;
 
 		// Iterate over the project's timespan annotations.
-		VectorRange<TimespanAnnotation>			TimespanAnnotations();
+		VectorRange<TimespanAnnotation>				TimespanAnnotations();
 		ConstVectorRange<TimespanAnnotation>		TimespanAnnotations() const;
 
 		// Iterate over the project's speech segments.
-		VectorRange<SpeechSegment>				SpeechSegments();
-		ConstVectorRange<SpeechSegment>			SpeechSegments() const;
+		VectorRange<SpeechSegment>					SpeechSegments();
+		ConstVectorRange<SpeechSegment>				SpeechSegments() const;
 
 
 		/*
