@@ -31,17 +31,13 @@ namespace app
 			// Internal context information.
 			AnnotationGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
-			ImVec2 bbSize = bb.GetSize();		
-
+			ImVec2 bbSize = bb.GetSize();
 
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
 
+
 			/* Draw scrubber GUI. */
-
-			// Add background rectangle.
-			drawlist->AddRectFilled(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBg), style.FrameRounding);
-
 
 			// Compute the size of a timestamp string.
 			std::string ptsString("00:00:00:000");

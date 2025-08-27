@@ -9,6 +9,7 @@
 
 #include "app/gui/annotation/AnnotationGui.h"
 #include "app/gui/annotation/layers/ScrubberLayer.h"
+#include "app/gui/annotation/layers/AudioWaveLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
@@ -209,7 +210,6 @@ namespace app
 
 	void AnnotationState::SetupGuiLayers()
 	{
-		// Setup the gui layers for each of the actors.
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
 		std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> projectLayers;
@@ -357,22 +357,21 @@ namespace app
 
 	std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> AnnotationState::SetupActorLayers(const OCMActorData& actor)
 	{
+		// Construct the layer stack.
 		std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> layers;
 
+		// Retrieve the MediaPlayerState.
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		AudioPlayer* player = dynamic_cast<AudioPlayer*>(state->GetMediaPlayer(actor.mediaPlayerID));
+
+		ASSERT_DEBUG(player != nullptr);
+
+		// Setup the audio wave layer.
 		layers.push_back
 		(
-			std::make_unique<ImGuiEx::ScrubberLayer>
+			std::make_unique<ImGuiEx::AudioWaveLayer>
 			(
-				[&](uint64 pts)
-				{
-					m_AnnotationGuiCtx.pts = pts;
-					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Pause();
-				},
-				[&](uint64 pts)
-				{
-					m_AnnotationGuiCtx.pts = pts;
-					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Seek(pts);
-				}
+				ImGuiEx::AudioWaveLayer::ExtractWaveLayerData(player->GetAudioData(), 1000)
 			)
 		);
 

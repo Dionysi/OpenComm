@@ -49,20 +49,20 @@ namespace app
 			* @param[in] width			Content area width.
 			* @returns					The number of milliseconds visible in the timeline.
 			*/
-			inline float32 GetVisibleMilliseconds(AnnotationGuiCtx& ctx, float32 width)
+			inline int32 GetVisibleMilliseconds(AnnotationGuiCtx& ctx, float32 width)
+			{
+				return int32(float32(ctx.maxPts - ctx.minPts) * (ctx.internal.scrollBarWidth / width));
+			}
+
 			/*
 			* Compute the presentation timestamp for the first pixel in the layer.
 			* @param[in] ctx			Annotation context for the current layer.
 			* @param[in] width			Content area width.
 			* @returns					The presentation timestamp for the first pixel in milliseconds.
 			*/
-			{
-				return (ctx.maxPts - ctx.minPts) * (ctx.internal.scrollBarWidth / width);
-			}
-
 			inline int32 GetPresentatonTimeOffset(AnnotationGuiCtx& ctx, float32 width)
 			{
-				return int32(ctx.internal.scrollBarOffset * (ctx.maxPts - ctx.minPts) / width);
+				return int32(ctx.internal.scrollBarOffset * float32(ctx.maxPts - ctx.minPts) / width);
 			}
 		};
 
