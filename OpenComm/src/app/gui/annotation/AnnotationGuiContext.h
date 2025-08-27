@@ -65,9 +65,10 @@ namespace app
 			* Maximum presentation time (end of media).
 			*/
 			uint64 maxPts;
+			
 
-			/* Internally managed data. */
 		private:
+			/* Internally managed data. */
 
 			/*
 			* Internal data, invisible for external objects except for the AnnotationGuiLayer.

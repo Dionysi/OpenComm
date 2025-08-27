@@ -1,0 +1,75 @@
+#include "InvisibleScrubberLayer.h"
+#include "core/debug/Log.h"
+#include "app/utilities/PTSFormatUtils.h"
+#include "OpenComm.h"
+
+namespace app
+{
+
+	namespace ImGuiEx
+	{
+
+		InvisibleScrubberLayer::InvisibleScrubberLayer(std::function<void(uint64)> onScrubbing, std::function<void(uint64)> onScrubbingEnd)
+			: onScrubbing(onScrubbing), onScrubbingEnd(onScrubbingEnd)
+		{
+		}
+
+
+		void InvisibleScrubberLayer::DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
+		{
+			// Register the bounding box for user input.
+			ImGuiID id = ImGui::GetID((string("##invisible_scrubber_layer_") + std::to_string(layerIndex)).c_str());
+
+			// Add an item the size of the entire content region to catch
+			// user input for scrubbing on the timeline.
+			if (!ImGui::ItemAdd(bb, id))
+			{
+				return;
+			}
+
+			// Internal context information.
+			AnnotationGuiCtxInternal& ctxi = GetInternalCtx(ctx);
+
+			ImVec2 bbSize = bb.GetSize();
+
+			ImGuiStyle& style = ImGui::GetStyle();
+			ImGuiIO& io = ImGui::GetIO();
+
+
+			// Retrieve the total number of milliseconds visible in the timeline.
+			float32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
+			float32 msPerPixel = nbVisibleMilliseconds / bbSize.x;
+			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
+
+
+
+			/* Handle user input. */
+
+			// ButtonBehavior drives hover/held/pressed and active ID
+			bool hovered = false, held = false;
+			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
+			const bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
+
+			if (released || held)
+			{
+				// Compute the mouse pts.
+				uint64 mpts = ImClamp
+				(
+					uint64(ptsOffset + (io.MousePos.x - bb.Min.x) * msPerPixel),
+					ctx.minPts,
+					ctx.maxPts
+				);
+
+				ImGui::MarkItemEdited(id);
+
+				// Call the correct callback function.
+				released ? onScrubbingEnd(mpts) : onScrubbing(mpts);
+			}
+		}
+
+
+
+
+	}; // End of namespace ImGuiEx.
+
+}; // End of namespace app.

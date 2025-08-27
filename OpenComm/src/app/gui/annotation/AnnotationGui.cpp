@@ -14,6 +14,11 @@ namespace app
 	{
 		bool BeginAnnotationGui(AnnotationGuiCtx& ctx)
 		{
+			// Fix gui context just in case.
+			AnnotationGuiCtxInternal& ctxi = AnnotationGuiLayer::GetInternalCtx(ctx);
+
+			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
+			ctxi.scrollBarWidth = ImMin(ctxi.scrollBarWidth, ctxi.scrollBarMaxWidth);
 
 			if (!ImGui::Begin("Annotation timeline", nullptr))
 			{
@@ -222,10 +227,6 @@ namespace app
 			// Content size.
 			ImVec2 pos = ImGui::GetCursorScreenPos();
 			ImVec2 size = ImGui::GetContentRegionAvail();
-
-
-			// Fix gui context just in case.
-			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
 
 			// Media/button control region.
 			constexpr float32 c_controlWidth = 120;

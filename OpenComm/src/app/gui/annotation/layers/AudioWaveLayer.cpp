@@ -86,7 +86,6 @@ namespace app
 
 				// TODO: scale by the volume level.
 
-
 				// Middle of the line. 
 				ImVec2 center(bb.Min.x + px, bb.Min.y + bbSize.y * 0.5f);
 

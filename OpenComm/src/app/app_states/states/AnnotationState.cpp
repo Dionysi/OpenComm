@@ -10,6 +10,7 @@
 #include "app/gui/annotation/AnnotationGui.h"
 #include "app/gui/annotation/layers/ScrubberLayer.h"
 #include "app/gui/annotation/layers/AudioWaveLayer.h"
+#include "app/gui/annotation/layers/InvisibleScrubberLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
@@ -366,6 +367,25 @@ namespace app
 
 		ASSERT_DEBUG(player != nullptr);
 
+		// Setup the invisible scrubber layer.
+		layers.push_back
+		(
+			std::make_unique<ImGuiEx::InvisibleScrubberLayer>
+			(
+				[&](uint64 pts)
+				{
+					MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+					state->Pause();
+					state->SetPtsNoSeek(pts);
+				},
+				[&](uint64 pts)
+				{
+					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Seek(pts);
+				}
+			)
+		);
+
 		// Setup the audio wave layer.
 		layers.push_back
 		(
@@ -374,6 +394,7 @@ namespace app
 				ImGuiEx::AudioWaveLayer::ExtractWaveLayerData(player->GetAudioData(), 1000)
 			)
 		);
+
 
 		return layers;
 	}
