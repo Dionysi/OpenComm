@@ -60,8 +60,8 @@ namespace app
 
 
 				// Deze indices worden niet correct berekend.
-				int32 idxStart = ImClamp(int32(float32(msStart * 1000.0f) / data.samplerate), 0, (int32)data.sqrdSamples.size());
-				int32 idxEnd = ImClamp(int32(float32(msEnd * 1000.0f) / data.samplerate), 0, (int32)data.sqrdSamples.size());
+				int32 idxStart = ImClamp(int32(float32(msStart * 1000.0f) / data.samplerate), 0, (int32)data.sqrdSamples.size() - 1);
+				int32 idxEnd = ImClamp(int32(float32(msEnd * 1000.0f) / data.samplerate), 0, (int32)data.sqrdSamples.size() - 1);
 
 				// Accumulate the samples.
 				int64 smin = 0, smax = 0, ssqrd = 0;

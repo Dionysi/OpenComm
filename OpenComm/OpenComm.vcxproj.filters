@@ -272,6 +272,9 @@
     <ClInclude Include="src\app\gui\annotation\layers\InvisibleScrubberLayer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\app\media\Thumbnail.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="assets\fonts\fa-solid-900.otf" />

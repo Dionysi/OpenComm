@@ -133,7 +133,7 @@ namespace app
 				// Compute the mouse pts.
 				uint64 mpts = ImClamp
 				(
-					uint64(ptsOffset + (io.MousePos.x - bb.Min.x) * msPerPixel),
+					uint64(ptsOffset + ImClamp((io.MousePos.x - bb.Min.x), 0.0f, bb.Max.x) * msPerPixel),
 					ctx.minPts,
 					ctx.maxPts
 				);
