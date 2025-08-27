@@ -3,6 +3,7 @@
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
 #include "app/gui/widgets/Slider.h"
+#include "app/gui/widgets/ResizableScrollBar.h"
 
 #include "OpenComm.h"
 
@@ -11,7 +12,6 @@ namespace app
 
 	namespace ImGuiEx
 	{
-
 		bool BeginAnnotationGui(AnnotationGuiCtx& ctx)
 		{
 
@@ -21,11 +21,53 @@ namespace app
 				return false;
 			}
 
+			
+
 			return true;
 		}
 
 		void EndAnnotationGui(AnnotationGuiCtx& ctx)
 		{
+			core::Window& window = OpenComm::GetWindow();
+			ImGuiStyle& style = ImGui::GetStyle();
+
+			// Content size.
+			ImVec2 pos = ImGui::GetCursorScreenPos();
+			ImVec2 size = ImGui::GetContentRegionAvail();
+
+			ImVec2 frameSize(0.0f, 20.0f * window.m_ContentScaleY);
+
+			ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_::ImGuiCol_FrameBg]);
+			ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
+
+			ImGuiID id = ImGui::GetID("##scrollbar_region");
+			if (ImGui::BeginChildFrame(id, frameSize, windowFlags))
+			{
+				AnnotationGuiCtxInternal& ctxi = AnnotationGuiLayer::GetInternalCtx(ctx);
+
+				ResizableScrollBarParams params
+				{
+					ctxi.scrollBarWidth,
+					ctxi.scrollBarOffset,
+					[&](float32 offset)
+					{
+						ctxi.scrollBarOffset = offset;
+					},
+					[&](float32 width, float32 offset)
+					{
+						ctxi.scrollBarWidth = width;
+						ctxi.scrollBarOffset = offset;
+					}
+				};
+
+				ResizableScrollBar(params, ctxi.scrollBarMaxWidth);
+			}
+			ImGui::EndChildFrame();
+
+
+
+			ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
+
 
 			ImGui::End();
 		}
@@ -60,9 +102,9 @@ namespace app
 			if (Slider(volume, actorParams.minVolume, actorParams.maxVolume, 1.0f))
 			{
 				actorParams.onVolumeChange(actorParams.actorID, volume);
-			}	
+			}
 
-
+			
 
 			/* Construct the media and gui control buttons. */
 
@@ -176,29 +218,28 @@ namespace app
 		bool ConstructActorGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData)
 		{
 
-			// Fix gui context just in case.
-			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
-
 			ImGuiStyle& style = ImGui::GetStyle();
 			// Content size.
 			ImVec2 pos = ImGui::GetCursorScreenPos();
 			ImVec2 size = ImGui::GetContentRegionAvail();
 
-			core::Window& window = OpenComm::GetWindow();
+
+			// Fix gui context just in case.
+			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
 
 			// Media/button control region.
 			constexpr float32 c_controlWidth = 120;
 			constexpr float32 c_actorHeight = 60;
 
+
+			core::Window& window = OpenComm::GetWindow();
 			ImVec2 controlRegionSize{ window.m_ContentScaleX * c_controlWidth, window.m_ContentScaleY * c_actorHeight };
 			ImVec2 layerRegionSize{ 0.0f, window.m_ContentScaleY * c_actorHeight };
 
-			ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_::ImGuiCol_FrameBg]);
 
 			// Construct the control region.
 			if (!ConstructControlRegionGuiEx(controlRegionSize, ctx, guiData.controlParams))
 			{
-				ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
 				return false;
 			}
 
@@ -207,12 +248,10 @@ namespace app
 
 			if (!ConstructAnnotationLayerGuiEx(layerRegionSize, ctx, guiData))
 			{
-				ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
 				return false;
 			}
 
 
-			ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
 			return true;
 		}
 

@@ -56,7 +56,7 @@ namespace app
 			/* Slots rendering. */
 
 			// Calculate rendering values.
-			int32 linePixelDistance = CalculateLineDistance(ctxi.scrollBarWidth, bbSize.x, minPtsDistance, maxPtsDistance, bbSize.x / 512.0f);
+			int32 linePixelDistance = CalculateLineDistance(ctxi.scrollBarWidth, ctxi.scrollBarMaxWidth, minPtsDistance, maxPtsDistance, bbSize.x / 512.0f);
 
 			int32 linePixelOffset = int32(ctxi.scrollBarOffset) % linePixelDistance;
 			int32 lineIndexOffset = int32(ctxi.scrollBarOffset) / linePixelDistance;
@@ -85,10 +85,10 @@ namespace app
 			/* Timestamp rendering. */
 
 			// Retrieve the total number of milliseconds visible in the timeline.
-			float32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, bbSize.x);
+			float32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
 			float32 msPerPixel = nbVisibleMilliseconds / bbSize.x;
 
-			int32 ptsOffset = GetPresentatonTimeOffset(ctx, bbSize.x);
+			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
 
 			ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
 
@@ -129,6 +129,7 @@ namespace app
 			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 			const bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
+			
 
 
 			if (released || held)

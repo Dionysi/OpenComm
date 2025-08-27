@@ -32,15 +32,16 @@ namespace app
 			*/
 			virtual void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) = 0;
 
-		protected:
-
 			/*
 			* Retrieve the internal annotation gui context data.
 			*/
-			inline AnnotationGuiCtxInternal& GetInternalCtx(AnnotationGuiCtx& ctx)
+			inline static AnnotationGuiCtxInternal& GetInternalCtx(AnnotationGuiCtx& ctx)
 			{
 				return ctx.internal;
 			}
+
+		protected:
+
 
 			/*
 			* Calculates the total number of visible milliseconds in the annotation tool.
@@ -49,15 +50,16 @@ namespace app
 			* @returns					The number of milliseconds visible in the timeline.
 			*/
 			inline float32 GetVisibleMilliseconds(AnnotationGuiCtx& ctx, float32 width)
-			{
-				return (ctx.maxPts - ctx.minPts) * (ctx.internal.scrollBarWidth / width);
-			}
 			/*
 			* Compute the presentation timestamp for the first pixel in the layer.
 			* @param[in] ctx			Annotation context for the current layer.
 			* @param[in] width			Content area width.
 			* @returns					The presentation timestamp for the first pixel in milliseconds.
 			*/
+			{
+				return (ctx.maxPts - ctx.minPts) * (ctx.internal.scrollBarWidth / width);
+			}
+
 			inline int32 GetPresentatonTimeOffset(AnnotationGuiCtx& ctx, float32 width)
 			{
 				return int32(ctx.internal.scrollBarOffset * (ctx.maxPts - ctx.minPts) / width);

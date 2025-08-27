@@ -31,7 +31,12 @@ namespace app
 			/*
 			* Offset of the scrollbar in pixels.
 			*/
-			float32 scrollBarOffset;
+			float32 scrollBarOffset = 0.0f;
+
+			/*
+			* Maximum width.
+			*/
+			float32 scrollBarMaxWidth = 800.0f;
 
 		};
 
