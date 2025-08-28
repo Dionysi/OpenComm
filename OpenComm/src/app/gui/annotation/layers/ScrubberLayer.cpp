@@ -16,7 +16,7 @@ namespace app
 		}
 
 
-		void ScrubberLayer::DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
+		void ScrubberLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
 		{
 			// Register the bounding box for user input.
 			ImGuiID id = ImGui::GetID((string("##scrubber_layer_") + std::to_string(layerIndex)).c_str());

@@ -15,7 +15,7 @@ namespace app
 		{
 		}
 
-		void ThumbnailLayer::DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
+		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
 		{
 			// No user-input in ThumbnailLayer, no need to register to ImGui.
 

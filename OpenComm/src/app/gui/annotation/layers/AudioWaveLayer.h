@@ -49,11 +49,6 @@ namespace app
 			*/
 			AudioWaveLayer(AudioWaveLayerData data, uint64 duration, uint64 offset);
 
-			/*
-			* Draw commands for drawing the GUI for this layer.
-			*/
-			void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) override;
-
 
 			/*
 			* Extract the wave layer data from the audio data of a media player.
@@ -62,6 +57,11 @@ namespace app
 			*/
 			static AudioWaveLayerData ExtractWaveLayerData(const AudioData& data, uint64 sr);
 
+		protected:
+			/*
+			* Draw commands for drawing the GUI for this layer.
+			*/
+			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) override;
 		};
 
 

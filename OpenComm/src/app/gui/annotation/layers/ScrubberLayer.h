@@ -29,10 +29,12 @@ namespace app
 			ScrubberLayer(std::function<void(uint64)> onScrubbing, std::function<void(uint64)> onScrubbingEnd);
 
 
+		protected:
+
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) override;
+			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) override;
 
 		private:
 			

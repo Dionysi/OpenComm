@@ -157,6 +157,7 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\gui\annotation\AnnotationGuiLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\layers\InvisibleScrubberLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\layers\AudioWaveLayer.cpp" />
     <ClCompile Include="src\app\gui\widgets\ResizableScrollBar.cpp" />

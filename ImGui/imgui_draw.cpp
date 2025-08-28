@@ -3260,10 +3260,10 @@ bool ImFont::IsGlyphRangeUnused(unsigned int c_begin, unsigned int c_last)
     return true;
 }
 
-void ImFont::SetGlyphVisible(ImWchar c, bool visible)
+void ImFont::SetGlyphVisible(ImWchar c, bool active)
 {
     if (ImFontGlyph* glyph = (ImFontGlyph*)(void*)FindGlyph((ImWchar)c))
-        glyph->Visible = visible ? 1 : 0;
+        glyph->Visible = active ? 1 : 0;
 }
 
 void ImFont::GrowIndex(int new_size)

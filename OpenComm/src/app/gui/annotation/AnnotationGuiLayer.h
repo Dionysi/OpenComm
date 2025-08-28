@@ -17,7 +17,7 @@ namespace app
 			/*
 			* Indicates if the layer should be drawn.
 			*/
-			bool visible = true;
+			bool active = true;
 
 			virtual ~AnnotationGuiLayer() = default;
 
@@ -30,18 +30,26 @@ namespace app
 			* @param[in] layerIndex				Index of the layer. Used for generating unique id's.
 			* @param[in] actorID				Id for the actor for which the layer is currently being drawn.
 			*/
-			virtual void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) = 0;
+			void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID);
 
 			/*
 			* Retrieve the internal annotation gui context data.
 			*/
-			inline static AnnotationGuiCtxInternal& GetInternalCtx(AnnotationGuiCtx& ctx)
-			{
-				return ctx.internal;
-			}
+			static AnnotationGuiCtxInternal& GetInternalCtx(AnnotationGuiCtx& ctx);
 
 		protected:
 
+
+			/*
+			* Draw commands for drawing the GUI for this layer.
+			* @param[in] drawlist				Layer-specific drawlist.
+			* @param[in] ctx					Annotation gui context shared between layers.
+			* @param[in] bb						Content region available. When a layer enables user-input
+			*									it needs to call ImGui::ItemAdd(id, bb).
+			* @param[in] layerIndex				Index of the layer. Used for generating unique id's.
+			* @param[in] actorID				Id for the actor for which the layer is currently being drawn.
+			*/
+			virtual void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) = 0;
 
 			/*
 			* Calculates the total number of visible milliseconds in the annotation tool.
@@ -49,10 +57,7 @@ namespace app
 			* @param[in] width			Content area width.
 			* @returns					The number of milliseconds visible in the timeline.
 			*/
-			inline int32 GetVisibleMilliseconds(AnnotationGuiCtx& ctx, float32 width)
-			{
-				return int32(float32(ctx.maxPts - ctx.minPts) * (ctx.internal.scrollBarWidth / width));
-			}
+			int32 GetVisibleMilliseconds(AnnotationGuiCtx& ctx, float32 width);
 
 			/*
 			* Compute the presentation timestamp for the first pixel in the layer.
@@ -60,10 +65,7 @@ namespace app
 			* @param[in] width			Content area width.
 			* @returns					The presentation timestamp for the first pixel in milliseconds.
 			*/
-			inline int32 GetPresentatonTimeOffset(AnnotationGuiCtx& ctx, float32 width)
-			{
-				return int32(ctx.internal.scrollBarOffset * float32(ctx.maxPts - ctx.minPts) / width);
-			}
+			int32 GetPresentatonTimeOffset(AnnotationGuiCtx& ctx, float32 width);
 		};
 
 

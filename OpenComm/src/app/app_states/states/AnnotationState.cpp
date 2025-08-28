@@ -528,18 +528,40 @@ namespace app
 
 	void AnnotationState::Gui(float64 dt)
 	{
+		using namespace ImGuiEx;
 
 		// Update annotation gui context.
 		m_AnnotationGuiCtx.pts = OpenComm::GetStateMachine().FindState<MediaPlayerState>()->pts();
 
-		if (ImGuiEx::BeginAnnotationGui(m_AnnotationGuiCtx))
+		if (BeginAnnotationGui(m_AnnotationGuiCtx))
 		{
 			for (auto& kv : m_ActorGuiData)
 			{
-				ImGuiEx::ConstructActorGui(m_AnnotationGuiCtx, kv.second);
+				// Enable/disable all layers according to the actor params.
+				ActorGuiParams& params = kv.second.controlParams;
+				std::vector<std::unique_ptr<AnnotationGuiLayer>>& layers = kv.second.layers;
+
+				for (std::unique_ptr<ImGuiEx::AnnotationGuiLayer>& layer : layers)
+				{
+					ThumbnailLayer* thmbLayer = dynamic_cast<ThumbnailLayer*>(layer.get());
+					AudioWaveLayer* waveLayer = dynamic_cast<AudioWaveLayer*>(layer.get());
+
+					if (thmbLayer)
+					{
+						thmbLayer->active = params.showThumbnails;
+					}
+					else if (waveLayer)
+					{
+						waveLayer->active = !params.showThumbnails;
+					}
+
+
+				}
+
+				ConstructActorGui(m_AnnotationGuiCtx, kv.second);
 			}
 
-			ImGuiEx::EndAnnotationGui(m_AnnotationGuiCtx);
+			EndAnnotationGui(m_AnnotationGuiCtx);
 		}
 	}
 

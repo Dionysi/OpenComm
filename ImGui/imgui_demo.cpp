@@ -8181,7 +8181,7 @@ void ShowExampleAppDocuments(bool* p_open)
                     continue;
 
                 ImGuiTabItemFlags tab_flags = (doc->Dirty ? ImGuiTabItemFlags_UnsavedDocument : 0);
-                bool visible = ImGui::BeginTabItem(doc->Name, &doc->Open, tab_flags);
+                bool active = ImGui::BeginTabItem(doc->Name, &doc->Open, tab_flags);
 
                 // Cancel attempt to close when unsaved add to save queue so we can display a popup.
                 if (!doc->Open && doc->Dirty)
@@ -8191,7 +8191,7 @@ void ShowExampleAppDocuments(bool* p_open)
                 }
 
                 MyDocument::DisplayContextMenu(doc);
-                if (visible)
+                if (active)
                 {
                     MyDocument::DisplayContents(doc);
                     ImGui::EndTabItem();
@@ -8220,7 +8220,7 @@ void ShowExampleAppDocuments(bool* p_open)
 
                 ImGui::SetNextWindowDockID(dockspace_id, redock_all ? ImGuiCond_Always : ImGuiCond_FirstUseEver);
                 ImGuiWindowFlags window_flags = (doc->Dirty ? ImGuiWindowFlags_UnsavedDocument : 0);
-                bool visible = ImGui::Begin(doc->Name, &doc->Open, window_flags);
+                bool active = ImGui::Begin(doc->Name, &doc->Open, window_flags);
 
                 // Cancel attempt to close when unsaved add to save queue so we can display a popup.
                 if (!doc->Open && doc->Dirty)
@@ -8230,7 +8230,7 @@ void ShowExampleAppDocuments(bool* p_open)
                 }
 
                 MyDocument::DisplayContextMenu(doc);
-                if (visible)
+                if (active)
                     MyDocument::DisplayContents(doc);
 
                 ImGui::End();
