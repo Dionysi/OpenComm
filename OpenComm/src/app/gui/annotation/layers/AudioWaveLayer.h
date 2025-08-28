@@ -1,7 +1,6 @@
 #pragma once
 #include "types.h"
 #include <vector>
-#include <functional>
 #include "app/gui/annotation/AnnotationGuiLayer.h"
 #include "app/media/AudioData.h"
 
@@ -13,6 +12,7 @@ namespace app
 	{
 		struct AudioWaveLayerData
 		{
+
 			/*
 			* Sampling rate used to downsample the samples.
 			*/
@@ -26,6 +26,16 @@ namespace app
 		struct AudioWaveLayer : public AnnotationGuiLayer
 		{
 			/*
+			* Duration of audio in ms. The total duration is determined as
+			* duration - offset;
+			*/
+			uint64 duration;
+			/*
+			* Offset of audio in ms.
+			*/
+			uint64 offset;
+
+			/*
 			* Audio data used for rendering the samples to screen.
 			* Typically an average-based reduction of the original
 			* samples of the corresponding audio stream.
@@ -37,7 +47,7 @@ namespace app
 			* @param[in] onScrubbing				Callback function for when the user is scrubbing the timeline.
 			* @param[in] onSCrubbingEnd				Callback function for when the user stops scrubbing the timeline.
 			*/
-			AudioWaveLayer(AudioWaveLayerData data);
+			AudioWaveLayer(AudioWaveLayerData data, uint64 duration, uint64 offset);
 
 			/*
 			* Draw commands for drawing the GUI for this layer.

@@ -9,8 +9,8 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data)
-			: data(data)
+		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data, uint64 duration, uint64 offset)
+			: data(data), duration(duration), offset(offset)
 		{
 		}
 
@@ -31,8 +31,8 @@ namespace app
 			drawlist->PushClipRect(bb.Min, bb.Max, true);
 
 
-			// Compute the start in ms of the gui layer.
-			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
+			// Compute the start in ms of the gui layer. Add the offset of the audio player itself.
+			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth) + offset;
 
 			// Calculate how many ms are represent per pixel.
 			int32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
@@ -57,6 +57,11 @@ namespace app
 				// Compute the start and end index of the audio samples that should be sampled.
 				int32 msStart = ptsOffset + px * msPerPixel;
 				int32 msEnd = msStart + msPerPixel;
+
+				// Whenever we exceed the duration of the audio we stop drawing the audio to the screen.
+				// We simply check against the duration, not adjusted for the offset, because the offset
+				// is already included in the ptsOffset.
+				if (msStart >= duration) break;
 
 
 				// Deze indices worden niet correct berekend.

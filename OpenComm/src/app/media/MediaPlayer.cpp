@@ -18,7 +18,7 @@ namespace app
 		if (AudioPlayer::DecodeAudio(path, audioData))
 		{
 			// Contains video stream.
-			if (VideoPlayer::DecodeVideo(path, frameDecodingData, videoPlayerData))
+			if (VideoPlayer::SetupVideoDecoder(path, frameDecodingData, videoPlayerData))
 			{
 				return VideoPlayer::Create(frameDecodingData, videoPlayerData, audioData);
 

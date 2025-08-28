@@ -15,12 +15,13 @@ extern "C" {
 
 namespace app
 {
+
 	VideoPlayer::VideoPlayer(FrameDecodingData frameDecodingData, VideoPlayerData videoPlayerData, AudioData audioData)
 		: AudioPlayer(audioData), m_FrameDecodingData(frameDecodingData), m_VideoPlayerData(videoPlayerData)
 	{
 
 		// Create the Render Texture.
-		CreateRenderTexture();
+		CreateRenderTexture(m_VideoPlayerData.textureHandle, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight);
 
 		// Retrieve the first frame.
 		ForceUpdate(0);
@@ -39,7 +40,7 @@ namespace app
 		}
 
 		// Try to decode the video data.
-		if (!DecodeVideo(path, frameDecodingData, videoPlayerData))
+		if (!SetupVideoDecoder(path, frameDecodingData, videoPlayerData))
 		{
 			return nullptr;
 		}
@@ -53,7 +54,7 @@ namespace app
 	}
 
 
-	bool VideoPlayer::DecodeVideo(string path, FrameDecodingData& frameDecodingData, VideoPlayerData& videoPlayerData)
+	bool VideoPlayer::SetupVideoDecoder(string path, FrameDecodingData& frameDecodingData, VideoPlayerData& videoPlayerData)
 	{
 		// Try to open the video file.
 		AVFormatContext* avFormatContext = avformat_alloc_context();
@@ -97,7 +98,7 @@ namespace app
 
 				// Save time base used for seeking in the video
 				// (used for conversion of time in ms to video
-				// time base). 
+				// time base (ticks)). 
 				frameDecodingData.avTimeBase = stream->time_base;
 
 				streamIndex = i;
@@ -184,6 +185,7 @@ namespace app
 		return true;
 	}
 
+
 	void VideoPlayer::Update(uint64 pts)
 	{
 		// Do not update if paused.
@@ -216,7 +218,7 @@ namespace app
 		}
 
 		// Upload the pixel data to the texture for rendering.
-		UploadFrameToTexture();
+		UploadFrameToTexture(m_VideoPlayerData.textureHandle, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight, m_VideoPlayerData.pixelsRGBA);
 
 		// Update the current frame presentation time.
 		m_CurrentFramePresentationTime =
@@ -235,7 +237,6 @@ namespace app
 
 	bool VideoPlayer::Seek(uint64 pts)
 	{
-
 		// Calculate the ideal frame duration.
 		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
 		// Last frame is at:
@@ -250,6 +251,7 @@ namespace app
 		if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
 		{
 			core::Debug::Log("Failed to seek frame at time %llu", pts);
+			return false;
 		}
 		avcodec_flush_buffers(m_FrameDecodingData.avCodecContext);
 
@@ -280,7 +282,8 @@ namespace app
 		}
 
 		// Upload the pixel data to the texture for rendering.
-		UploadFrameToTexture();
+		UploadFrameToTexture(m_VideoPlayerData.textureHandle, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight, m_VideoPlayerData.pixelsRGBA);
+
 
 		// Update the current frame presentation time.
 		m_CurrentFramePresentationTime =
@@ -298,9 +301,163 @@ namespace app
 		return true;
 	}
 
-	const VideoPlayerData& VideoPlayer::GetVideoPlayerData()
+
+	const VideoPlayerData& VideoPlayer::videoPlayerData()
 	{
 		return m_VideoPlayerData;
+	}
+
+	std::vector<Thumbnail> VideoPlayer::ExtractThumbnails(uint32 width, uint32 height, uint64 interval)
+	{
+		// Prepare the thumbnails container.
+		std::vector<Thumbnail> thumbnails;
+
+		// Scale desired width and height based on the video's original aspect ratio.
+		// Find the largest size for the desired width and height that fit in the "box"
+		// defined by the parameters.
+		float32 scale = glm::min((float32)width / (float32)m_VideoPlayerData.frameWidth, (float32)height / (float32)m_VideoPlayerData.frameHeight);
+		width = uint32((float32)m_VideoPlayerData.frameWidth * scale);
+		height = uint32((float32)m_VideoPlayerData.frameHeight * scale);
+
+		// Backup the original pts.
+		uint64 checkpoint = m_CurrentFramePresentationTime;
+
+
+		// Calculate the ideal frame duration.
+		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
+		// Last frame is at:
+		uint64 finalFramePTS = uint64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
+
+		// Setup the video scaler to decode into raw video RGBA data within the 
+		// thumbnail frame dimensions. Is set up in the decoding loop.
+		SwsContext* swscontext = nullptr;
+
+		/*
+		* Trimmed version of the VideoPlayer's seek function.
+		* The frame's presentation time is retrieved via the
+		* fpts parameter.
+		*/
+		auto seek = [&](uint64 pts, uint64& fpts)
+			{
+				pts = glm::min(pts, finalFramePTS);
+
+				// Convert the timestamp to time_base pst. 
+				int64 tb = (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
+
+				// Find the closest keyframe to the desired frame.
+				if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
+				{
+					core::Debug::Log("Failed to seek frame at time %llu", pts);
+					return false;
+				}
+				avcodec_flush_buffers(m_FrameDecodingData.avCodecContext);
+
+				// Skip from the keyframe to the actual frame.
+				int64 fts;
+				uint64 nextFramePst = 0;
+
+				while (1)
+				{
+
+					// Try extract the next frame.
+					if (!ExtractFrame(nextFramePst)) break;
+
+					// Compute next frame presentation time and convert to ms.
+					fts = (1000 * m_FrameDecodingData.avFrame->best_effort_timestamp * m_FrameDecodingData.avTimeBase.num) / m_FrameDecodingData.avTimeBase.den;
+
+					// Break if we found the correct frame.
+					if (fts >= pts) break;
+
+					// Dereference the frame to prevent memory leaks.
+					av_frame_unref(m_FrameDecodingData.avFrame);
+				}
+
+
+				// Update the current frame presentation time.
+				fpts =
+					(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
+					(m_FrameDecodingData.avTimeBase.den);
+
+
+				return true;
+			};
+
+		/*
+		* Decodes the pixels from the last frame. The raw 32-bit rgba
+		* pixel values are returned in the pixels vector.
+		*/
+		auto decode = [&](std::vector<uint32>& pixels)
+			{
+				if (pixels.size() != width * height)
+				{
+					pixels.resize(width * height);
+				}
+
+				// Extract pixels from frame.
+				uint8* dstBufers[4] = { (uint8*)pixels.data() , nullptr, nullptr, nullptr };
+				int32 dstLineSize[4] = { width * 4, 0, 0, 0 };
+				int32 outHSlice = sws_scale(swscontext, m_FrameDecodingData.avFrame->data, m_FrameDecodingData.avFrame->linesize, 0, m_FrameDecodingData.avFrame->height, dstBufers, dstLineSize);
+
+				return true;
+			};
+
+		std::vector<uint32> pixels;
+		pixels.resize(width * height);
+
+		// Seek to each of the thumbnail frams.
+		uint64 duration = uint64(m_VideoPlayerData.duration * 1000.0f);
+		for (uint64 pts = 0; pts < duration; pts += interval)
+		{
+			uint64 fpts;
+			// Seek to the correct frame.
+			if (!seek(pts, fpts))
+			{
+				continue;
+			}
+
+			if (!swscontext)
+			{
+				swscontext = sws_getContext
+				(
+
+					// m_VideoData frame parameters.
+					m_FrameDecodingData.avFrame->width, m_FrameDecodingData.avFrame->height, (AVPixelFormat)m_FrameDecodingData.avFrame->format,
+					// Destination frame parameters.
+					width, height, AV_PIX_FMT_RGBA,
+					// Filter values.
+					SWS_FAST_BILINEAR, NULL, NULL, NULL
+				);
+			}
+
+			// Decode the pixels of the frame.
+			if (!decode(pixels))
+			{
+				av_frame_unref(m_FrameDecodingData.avFrame);
+				continue;
+			}
+
+			// Construct the thumbnail.
+			Thumbnail thumbnail;
+			thumbnail.width = width;
+			thumbnail.height = height;
+			thumbnail.pts = fpts;
+
+			// Create the render texture for the thumbnail and upload pixel data to device.
+			CreateRenderTexture(thumbnail.textureHandle, width, height);
+			UploadFrameToTexture(thumbnail.textureHandle, width, height, pixels);
+
+			// Add thumbnail to list.
+			thumbnails.push_back(thumbnail);
+
+			av_frame_unref(m_FrameDecodingData.avFrame);
+		}
+
+		sws_freeContext(swscontext);
+
+		// Seek back to the checkpoint to restore the original state of the video player.
+		Seek(checkpoint);
+
+		return thumbnails;
 	}
 
 
@@ -308,6 +465,7 @@ namespace app
 	{
 		AudioPlayer::Close();
 	}
+
 
 	bool VideoPlayer::ExtractFrame(uint64& pts)
 	{
@@ -369,7 +527,8 @@ namespace app
 		if (!m_FrameDecodingData.swsContext)
 		{
 			// Setup the video scaler to decode into raw video RGBA data.
-			m_FrameDecodingData.swsContext = sws_getContext(
+			m_FrameDecodingData.swsContext = sws_getContext
+			(
 				// m_VideoData frame parameters.
 				m_FrameDecodingData.avFrame->width, m_FrameDecodingData.avFrame->height, (AVPixelFormat)m_FrameDecodingData.avFrame->format,
 				// Destination frame parameters.
@@ -394,6 +553,7 @@ namespace app
 		return true;
 	}
 
+
 	void VideoPlayer::ForceUpdate(uint64 pts)
 	{
 		bool pausedPrev = m_Paused;
@@ -404,26 +564,26 @@ namespace app
 		m_Paused = pausedPrev;
 	}
 
-	void VideoPlayer::CreateRenderTexture()
+	void VideoPlayer::CreateRenderTexture(uint32& handle, uint32 width, uint32 height)
 	{
-		glGenTextures(1, &m_VideoPlayerData.textureHandle);
-		glBindTexture(GL_TEXTURE_2D, m_VideoPlayerData.textureHandle);
+		glGenTextures(1, &handle);
+		glBindTexture(GL_TEXTURE_2D, handle);
 
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight, 0,
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0,
 			GL_RGBA, GL_UNSIGNED_BYTE, nullptr); // no data yet
 
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
-	void VideoPlayer::UploadFrameToTexture()
+	void VideoPlayer::UploadFrameToTexture(uint32& handle, uint32 width, uint32 height, std::vector<uint32> pixels)
 	{
-		glBindTexture(GL_TEXTURE_2D, m_VideoPlayerData.textureHandle);
+		glBindTexture(GL_TEXTURE_2D, handle);
 		glTexSubImage2D(GL_TEXTURE_2D, 0,
-			0, 0, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight,
-			GL_RGBA, GL_UNSIGNED_BYTE, m_VideoPlayerData.pixelsRGBA.data());
+			0, 0, width, height,
+			GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 

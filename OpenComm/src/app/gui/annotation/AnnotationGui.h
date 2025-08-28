@@ -139,7 +139,10 @@ namespace app
 		bool ConstructActorGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData);
 
 
-		
+		/*
+		* Retrieve the height for the actor gui region.
+		*/
+		float32 GetActorGuiHeight();
 
 	}; // End of namespace ImGuiEx.
 

@@ -193,6 +193,7 @@
     <ClCompile Include="src\OpenComm.cpp" />
     <ClCompile Include="src\app\media\VideoPlayer.cpp" />
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
+    <ClCompile Include="src\app\gui\annotation\layers\ThumbnailLayer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\gui\annotation\layers\InvisibleScrubberLayer.h" />
@@ -245,6 +246,7 @@
     <ClInclude Include="src\version.h" />
     <ClInclude Include="src\app\media\VideoPlayer.h" />
     <ClInclude Include="src\app\utilities\StringUtils.h" />
+    <ClInclude Include="src\app\gui\annotation\layers\ThumbnailLayer.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="assets\fonts\fa-solid-900.otf">

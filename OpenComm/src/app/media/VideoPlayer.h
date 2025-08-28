@@ -3,6 +3,7 @@
 #include "VideoPlayerData.h"
 #include "FrameDecodingData.h"
 #include <fmod/fmod.hpp>
+#include "Thumbnail.h"
 
 namespace app
 {
@@ -30,7 +31,7 @@ namespace app
 		* @param[out] videoPlayerData			Video player data. Filled in on successfull decode.
 		* @returns								True on successfull decode.
 		*/
-		static bool DecodeVideo(string path, FrameDecodingData& frameDecodingData, VideoPlayerData& videoPlayerData);
+		static bool SetupVideoDecoder(string path, FrameDecodingData& frameDecodingData, VideoPlayerData& videoPlayerData);
 
 
 		/*
@@ -53,7 +54,21 @@ namespace app
 		/*
 		* Retrieve the frame data for the current frame.
 		*/
-		const VideoPlayerData& GetVideoPlayerData();
+		const VideoPlayerData& videoPlayerData();
+
+		/*
+		* Extract thumbnails from the video.The original video frames are scaled
+		* to the dimensions passed by the user. Note that the original ratio is
+		* perceived. As such, the output frames may have (slightly) different 
+		* width or height.
+		* 
+		* @param[in] width				Desired frame width in pixels.
+		* @param[in] height				Desired frame height in pixels.
+		* @param[in] interval			Interval in ms between frames.
+		* @returns						Vector containing the thumbnails sorted by
+		*								their pts.
+		*/
+		std::vector<Thumbnail> ExtractThumbnails(uint32 width, uint32 height, uint64 interval);
 
 	protected:
 
@@ -108,11 +123,11 @@ namespace app
 		/*
 		* Creates a new OpenGL texture for rendering a frame to the screen.
 		*/
-		void CreateRenderTexture();
+		void CreateRenderTexture(uint32& handle, uint32 width, uint32 height);
 		/*
 		* Uploads the pixels for the current frame to the screen.
 		*/
-		void UploadFrameToTexture();
+		void UploadFrameToTexture(uint32& handle, uint32 width, uint32 height, std::vector<uint32> pixels);
 
 	}; // End of class VideoPlayer.
 

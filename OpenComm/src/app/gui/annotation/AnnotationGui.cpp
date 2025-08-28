@@ -12,6 +12,11 @@ namespace app
 
 	namespace ImGuiEx
 	{
+		// Media/button control region.
+		constexpr float32 c_controlWidth = 120;
+		constexpr float32 c_actorHeight = 60;
+
+
 		bool BeginAnnotationGui(AnnotationGuiCtx& ctx)
 		{
 			// Fix gui context just in case.
@@ -228,10 +233,6 @@ namespace app
 			ImVec2 pos = ImGui::GetCursorScreenPos();
 			ImVec2 size = ImGui::GetContentRegionAvail();
 
-			// Media/button control region.
-			constexpr float32 c_controlWidth = 120;
-			constexpr float32 c_actorHeight = 60;
-
 
 			core::Window& window = OpenComm::GetWindow();
 			ImVec2 controlRegionSize{ window.m_ContentScaleX * c_controlWidth, window.m_ContentScaleY * c_actorHeight };
@@ -254,6 +255,11 @@ namespace app
 
 
 			return true;
+		}
+
+		float32 GetActorGuiHeight()
+		{
+			return c_actorHeight * OpenComm::GetWindow().m_ContentScaleY;
 		}
 
 	}; // End of namespace ImGuiEx.

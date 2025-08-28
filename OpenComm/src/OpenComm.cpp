@@ -219,6 +219,7 @@ void OpenComm::InitImGui()
 	fontConfig.MergeMode = true;
 
 	app::ImGuiEx::AdjustStyleFromHue();
+
 }
 
 void OpenComm::EnableGlDebugInfo()

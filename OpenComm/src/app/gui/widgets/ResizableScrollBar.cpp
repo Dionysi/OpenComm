@@ -21,6 +21,15 @@ namespace app
 			// Layout & add item to the nav/input system
 			ImGui::ItemSize(bb);
 
+
+			// Construct background.
+			ImGuiID idFull = ImGui::GetID("##scrollbar");
+			if (!ImGui::ItemAdd(bb, idFull))
+			{
+				return;
+			}
+
+
 			// Construct the main scroll bar.
 			ImVec2 posBar = ImVec2(bb.Min.x + params.offset, bb.Min.y);
 			ImVec2 sizeBar = ImVec2(params.width, bb.GetHeight());
@@ -124,6 +133,24 @@ namespace app
 				}
 			}
 
+			// ButtonBehavior drives hover/held/pressed and active ID
+			bool bgHovered = false, bgHeld = false;
+			const bool bgPressed = ImGui::ButtonBehavior(bb, idFull, &bgHovered, &bgHeld, flags);
+
+			if (bgHeld)
+			{
+				// Compute the new offset.
+				float32 offset = ImClamp((io.MousePos.x - bb.Min.x) - bbBar.GetWidth() * 0.5f,
+					0.0f, bb.GetWidth() - params.width);
+
+				// Call the callback function.
+				if (offset != params.offset)
+				{
+					params.onScroll(offset);
+					ImGui::MarkItemEdited(idFull);
+					ImGui::RenderNavHighlight(bb, idFull);
+				}
+			}
 
 
 
@@ -133,8 +160,8 @@ namespace app
 			// Draw the background.
 			dl->AddRectFilled(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBg), s.FrameRounding);
 			
-			ImU32 barcol = barHeld ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
-				barHovered ? ImGui::GetColorU32(ImGuiCol_ButtonHovered) :
+			ImU32 barcol = (barHeld || bgHeld) ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
+				(barHovered || bgHovered) ? ImGui::GetColorU32(ImGuiCol_ButtonHovered) :
 				ImGui::GetColorU32(ImGuiCol_Button);
 
 			dl->AddRectFilled(bbBar.Min, bbBar.Max, barcol, s.FrameRounding);

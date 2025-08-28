@@ -123,6 +123,9 @@
     <ClCompile Include="src\app\gui\annotation\layers\InvisibleScrubberLayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\app\gui\annotation\layers\ThumbnailLayer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\profiling\HighResolutionTimer.h">
@@ -273,6 +276,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\media\Thumbnail.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\annotation\layers\ThumbnailLayer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

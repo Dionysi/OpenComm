@@ -10,6 +10,7 @@
 #include "app/gui/annotation/AnnotationGui.h"
 #include "app/gui/annotation/layers/ScrubberLayer.h"
 #include "app/gui/annotation/layers/AudioWaveLayer.h"
+#include "app/gui/annotation/layers/ThumbnailLayer.h"
 #include "app/gui/annotation/layers/InvisibleScrubberLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
@@ -231,6 +232,7 @@ namespace app
 		projectLayers.push_back(std::move(scrubberLayer));
 
 
+
 		// Add actor gui for the project itself.
 		m_ActorGuiData[0] =
 		{
@@ -391,9 +393,43 @@ namespace app
 		(
 			std::make_unique<ImGuiEx::AudioWaveLayer>
 			(
-				ImGuiEx::AudioWaveLayer::ExtractWaveLayerData(player->GetAudioData(), 1000)
+				ImGuiEx::AudioWaveLayer::ExtractWaveLayerData(player->GetAudioData(), 1000),
+				player->GetMetaData().duration, player->GetMetaData().playbackOffset
 			)
 		);
+
+
+		// Setup the thumbnail layer if a video player exists for the stream.
+		VideoPlayer* videoPlayer = dynamic_cast<VideoPlayer*>(state->GetMediaPlayer(actor.mediaPlayerID));
+		if (videoPlayer)
+		{
+			// Extract the thumbnails from the video player.
+			uint32 width = uint32((float32)videoPlayer->videoPlayerData().frameWidth * (ImGuiEx::GetActorGuiHeight() / (float32)videoPlayer->videoPlayerData().frameHeight));
+			uint32 height = ImGuiEx::GetActorGuiHeight();
+			uint64 interval = 2500;
+
+			std::vector<Thumbnail> thumbnails = videoPlayer->ExtractThumbnails(width, height, interval);
+
+			if (thumbnails.size() > 0)
+			{
+
+				ImGuiEx::ThumbnailLayerData thumbnailLayerData;
+				thumbnailLayerData.width = width;
+				thumbnailLayerData.height = height;
+				thumbnailLayerData.interval = interval;
+				thumbnailLayerData.thumbnails = thumbnails;
+
+				layers.push_back
+				(
+					std::make_unique<ImGuiEx::ThumbnailLayer>
+					(
+						thumbnailLayerData,
+						player->GetMetaData().duration,
+						player->GetMetaData().playbackOffset
+					)
+				);
+			}
+		}
 
 
 		return layers;

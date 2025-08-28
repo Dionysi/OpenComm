@@ -410,7 +410,7 @@ namespace app
 		{
 			for (VideoPlayer*& player : videoPlayers)
 			{
-				if (ImGuiEx::BeginVideoPlayerFrameGui(player->GetVideoPlayerData()))
+				if (ImGuiEx::BeginVideoPlayerFrameGui(player->videoPlayerData()))
 				{
 
 
@@ -457,7 +457,7 @@ namespace app
 			// MediaPlayer is not video player.
 			if (!videoPlayer) continue;
 
-			const VideoPlayerData& playerData = videoPlayer->GetVideoPlayerData();
+			const VideoPlayerData& playerData = videoPlayer->videoPlayerData();
 
 			if ((float32(fps.num) / float32(fps.den)) >
 				float32(playerData.frameRate.num) / float32(playerData.frameRate.den))

@@ -20,6 +20,11 @@ namespace app
 		uint32 height;
 
 		/*
+		* Position of thumbnail in original media.
+		*/
+		uint64 pts;
+
+		/*
 		* Handle to the OpenGL texture used for rendering the pixels to screen.
 		*/
 		uint32 textureHandle;
