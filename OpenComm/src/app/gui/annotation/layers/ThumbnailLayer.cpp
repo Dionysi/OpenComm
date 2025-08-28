@@ -51,32 +51,50 @@ namespace app
 					// Find the first thumbnail to be drawn based on the pts offset.
 					uint32 imgIndex = 0;
 
-					for (uint32 i = 0; i < data.thumbnails.size(); i++, imgIndex++)
+					for (uint32 i = 0; i < data.thumbnails.size() - 1; i++)
 					{
 						// Image belongs to next pts. 
-						if (data.thumbnails[i].pts >= pts) break;
+						if (data.thumbnails[i + 1].pts > pts)
+						{
+							return i;
+						}
 					}
 
-					return imgIndex;
+					return (uint32)data.thumbnails.size() - 1;
 				};
 
 
-			
+			// Compute a good interval value. Whenever the visible region becomes too
+			// large in the timeline, we cannot distinguish any more thumbnails. For 
+			// this reason, we limit the interval to a minimum of one full thumbnail 
+			// displayed in the timeline.
+			uint64 interval = ImMax(data.interval, uint64(msPerPixel * (float32)fwidth));
+
 			int32 pts = ptsOffset;
 
+			// Alternate colors.
+			int32 alternate = 0;
+			ImU32 colors[2]{ ImGui::GetColorU32(ImGuiCol_Text), ImGui::GetColorU32(ImGuiCol_TextSelectedBg) };
+
 			// Draw each of the thumbnails.
-			while ( pts < ptsOffset + nbVisibleMilliseconds)
+			while (pts < ptsOffset + nbVisibleMilliseconds)
 			{
 
+				// Check if pts is out of bounds for the current video. 
+				if (pts >= duration)
+				{
+					break;
+				}
+
 				// Number of milliseconds to draw for the current thumbnail.
-				uint32 nbMilliseconds = data.interval - (pts % data.interval);
+				uint32 nbMilliseconds = ImMin(interval - (pts % interval), duration - pts);
 
 				// Calculate the area for the thumbnail.
 				uint32 px = (pts - ptsOffset) / msPerPixel;
-				uint32 pxlWidth = nbMilliseconds / msPerPixel; 
+				uint32 pxlWidth = nbMilliseconds / msPerPixel;
 
 				// Calculate uv-start for the thumbnail.
-				float32 uvstart = float32(pts % data.interval) / (float32)fwidth;
+				float32 uvstart = float32(pts % interval) / (float32)interval;
 				float32 uvend = uvstart + ((float32)pxlWidth / (float32)fwidth);
 
 
@@ -84,15 +102,15 @@ namespace app
 				ImVec2 regionMin(bb.Min.x + px, bb.Min.y);
 				ImVec2 regionMax(regionMin.x + pxlWidth, bb.Max.y);
 
+
 				uint32 imgIndex = thumbnailIndex(pts);
 
 				drawlist->AddImage((ImTextureID)data.thumbnails[imgIndex].textureHandle, regionMin, regionMax, ImVec2(uvstart, 0.0f), ImVec2(uvend, 1.0f));
-				drawlist->AddRect(regionMin, regionMax, ImGui::GetColorU32(ImGuiCol_::ImGuiCol_Text), style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleX);
+				drawlist->AddRect(regionMin, regionMax, colors[alternate], style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleX);
 
 				pts += nbMilliseconds;
+				alternate = (alternate + 1) % 2;
 			}
-
-
 
 			// Draw a vertical line to indicate the current pts.
 			if (ctx.pts >= ptsOffset && ctx.pts <= ptsOffset + nbVisibleMilliseconds)

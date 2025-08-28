@@ -406,7 +406,7 @@ namespace app
 			// Extract the thumbnails from the video player.
 			uint32 width = uint32((float32)videoPlayer->videoPlayerData().frameWidth * (ImGuiEx::GetActorGuiHeight() / (float32)videoPlayer->videoPlayerData().frameHeight));
 			uint32 height = ImGuiEx::GetActorGuiHeight();
-			uint64 interval = 2500;
+			uint64 interval = 5000;
 
 			std::vector<Thumbnail> thumbnails = videoPlayer->ExtractThumbnails(width, height, interval);
 
