@@ -40,6 +40,12 @@ namespace app
 				return;
 			}
 
+			// Do not recreate the layout whenever we have an invalid dockspace size.
+			if (dockspaceSize.x <= 0.0f || dockspaceSize.y <= 0.0f)
+			{
+				return;
+			}
+
 			// Remove any previous layouts.
 			ImGui::DockBuilderRemoveNode(dockspaceId);
 			ImGui::DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags_DockSpace);

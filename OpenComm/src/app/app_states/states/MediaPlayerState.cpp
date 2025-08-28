@@ -1,16 +1,36 @@
 #include "MediaPlayerState.h"
 #include "app/gui/media/VideoPlayerGui.h"
 #include "app/utilities/PTSFormatUtils.h"
+#include "core/threading/JobManager.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
-
-
-#include <core/debug/Log.h>
-
+#include "core/debug/Log.h"
 #include "OpenComm.h"
 
 namespace app
 {
+
+	class VideoPlayerDecodeJob : public core::Job
+	{
+
+	public:
+
+		uint64 pts = 0;
+		VideoPlayer* player;
+
+		VideoPlayerDecodeJob(VideoPlayer* player, uint64 pts)
+			: player(player), pts(pts)
+		{
+
+		}
+
+		void Execute() override
+		{
+			player->DecodeNextFrame(pts);
+		}
+	};
+
+
 	MediaPlayerState::MediaPlayerState()
 	{
 
@@ -140,14 +160,57 @@ namespace app
 	{
 		if (m_Paused) return;
 
+#if 1 // Multi-threaded update.
+
+		std::vector<VideoPlayerDecodeJob> jobs;
+
+		uint64 pts = (uint64)m_fPresentationTime;
+		for (auto& kv : m_MediaPlayers)
+		{
+
+			VideoPlayer* player = dynamic_cast<VideoPlayer*>(kv.second.get());
+
+			if (player)
+			{
+				jobs.push_back(VideoPlayerDecodeJob(player, pts));
+			}
+			else
+			{
+				kv.second->Update(pts);
+			}
+		}
+
+		// Execute update jobs.
+		if (jobs.size() > 0)
+		{
+
+			for (uint64 i = 0; i < jobs.size(); i++)
+			{
+				core::JobManager::QueueJob(&jobs[i]);
+			}
+
+			core::JobManager::ExecuteJobs();
+
+			for (VideoPlayerDecodeJob& job : jobs)
+			{
+				// Finalize the upload to texture.
+				job.player->UploadFrameToTexture();
+			}
+		}
+
+
+#else // Single threaded update.
+
 		for (auto& keyval : m_MediaPlayers)
 		{
 			// Only update if the media player is currently being displayed in the media player.
 			if (m_MediaPlayerDisplayData[keyval.second->GetID()].displayVideo)
 			{
-				keyval.second->Update((int64)m_fPresentationTime);
+				keyval.second->Update((uint64)m_fPresentationTime);
 			}
 		}
+
+#endif
 	}
 
 	void MediaPlayerState::Gui(float64 dt)

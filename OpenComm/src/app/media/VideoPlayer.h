@@ -39,17 +39,31 @@ namespace app
 		* @param[in] pts				Current presentation time in milliseconds.
 		*/
 		virtual void Update(uint64 pts) override;
-
 		/*
 		* Syncs the audio and video whenever playing resumes.
 		*/
 		virtual void Play() override;
-
 		/*
 		* Seek in the media file.
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
 		virtual bool Seek(uint64 pts) override;
+
+
+		/*
+		* Split the update method into a thread-safe part for multithreading.
+		* This function can be called thread-safe. After successfull decoding
+		* of the next frame, call the UploadFrameToTexture() function to 
+		* pass the pixels to the render texture.
+		*/
+		bool DecodeNextFrame(uint64 pts);
+		/*
+		* Upload the pixels from the last decode to the render texture. Only 
+		* call this function from the same thread that created the video player.
+		*/
+		void UploadFrameToTexture();
+
+
 
 		/*
 		* Retrieve the frame data for the current frame.

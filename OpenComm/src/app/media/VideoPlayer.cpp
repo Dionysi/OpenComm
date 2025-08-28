@@ -188,45 +188,10 @@ namespace app
 
 	void VideoPlayer::Update(uint64 pts)
 	{
-		// Do not update if paused.
-		if (m_Paused) return;
-
-		AudioPlayer::Update(pts);
-
-		// Do not update the next frame if the current frame is currently still ahead of the next frame.
-		if (m_CurrentFramePresentationTime > pts) return;
-
-		uint64 nextFramePst;
-		// Try decode the next frame from the	 video. 
-		if (!ExtractFrame(nextFramePst))
+		if (DecodeNextFrame(pts))
 		{
-			// Dereference the last AVFRame to prevent memory leaks.
-			av_frame_unref(m_FrameDecodingData.avFrame);
-
-			return;
+			UploadFrameToTexture();
 		}
-
-		// Decode the pixels for the new frame.
-		if (!DecodePixels())
-		{
-			core::Debug::Log("Failed to decode pixels for the previously extracted frame: %llu", m_CurrentFramePresentationTime);
-
-			// Dereference the last AVFRame to prevent memory leaks.
-			av_frame_unref(m_FrameDecodingData.avFrame);
-
-			return;
-		}
-
-		// Upload the pixel data to the texture for rendering.
-		UploadFrameToTexture(m_VideoPlayerData.textureHandle, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight, m_VideoPlayerData.pixelsRGBA);
-
-		// Update the current frame presentation time.
-		m_CurrentFramePresentationTime =
-			(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
-			(m_FrameDecodingData.avTimeBase.den);
-
-		// Dereference the last AVFRame to prevent memory leaks.
-		av_frame_unref(m_FrameDecodingData.avFrame);
 	}
 
 	void VideoPlayer::Play()
@@ -299,6 +264,55 @@ namespace app
 		}
 
 		return true;
+	}
+
+
+	bool VideoPlayer::DecodeNextFrame(uint64 pts)
+	{
+		// Do not update if paused.
+		if (m_Paused) return false;
+
+		AudioPlayer::Update(pts);
+
+		// Do not update the next frame if the current frame is currently still ahead of the next frame.
+		if (m_CurrentFramePresentationTime > pts) return false;
+
+		uint64 nextFramePst;
+		// Try decode the next frame from the	 video. 
+		if (!ExtractFrame(nextFramePst))
+		{
+			// Dereference the last AVFRame to prevent memory leaks.
+			av_frame_unref(m_FrameDecodingData.avFrame);
+
+			return false;
+		}
+
+		// Decode the pixels for the new frame.
+		if (!DecodePixels())
+		{
+			core::Debug::Log("Failed to decode pixels for the previously extracted frame: %llu", m_CurrentFramePresentationTime);
+
+			// Dereference the last AVFRame to prevent memory leaks.
+			av_frame_unref(m_FrameDecodingData.avFrame);
+
+			return false;
+		}
+
+		// Update the current frame presentation time.
+		m_CurrentFramePresentationTime =
+			(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
+			(m_FrameDecodingData.avTimeBase.den);
+
+		// Dereference the last AVFRame to prevent memory leaks.
+		av_frame_unref(m_FrameDecodingData.avFrame);
+
+		return true;
+	}
+
+	void VideoPlayer::UploadFrameToTexture()
+	{
+		// Upload the pixel data to the texture for rendering.
+		UploadFrameToTexture(m_VideoPlayerData.textureHandle, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight, m_VideoPlayerData.pixelsRGBA);
 	}
 
 
