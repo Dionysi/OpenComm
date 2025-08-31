@@ -83,7 +83,7 @@ namespace app
 		using reference = v&;
 
 		reference operator*()  const { return *it->second; }      // const v&
-		pointer   operator->() const { return it->second.get(); } // const v*
+		pointer   operator->() const { return it->second.logs(); } // const v*
 		MapUniquePtrIterator& operator++() { ++it; return *this; }
 		MapUniquePtrIterator  operator++(int) { auto tmp = *this; ++it; return tmp; }
 
@@ -113,7 +113,7 @@ namespace app
 		using reference = const v&;
 
 		reference operator*()  const { return *it->second; }      // const v&
-		pointer   operator->() const { return it->second.get(); } // const v*
+		pointer   operator->() const { return it->second.logs(); } // const v*
 		ConstMapUniquePtrIterator& operator++() { ++it; return *this; }
 		ConstMapUniquePtrIterator  operator++(int) { auto tmp = *this; ++it; return tmp; }
 

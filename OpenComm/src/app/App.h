@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "app/app_states/AppStateMachine.h"
+#include "gui/textbox/TextBox.h"
 
 namespace app
 {
@@ -45,6 +46,11 @@ namespace app
 		AppStateMachine& GetStateMachine();
 
 	private:
+
+		/*
+		* Parameters for debug logger window.
+		*/
+		ImGuiEx::TextBoxParams m_LoggerGuiParams;
 
 		/*
 		* FSM for maintaining the application state.

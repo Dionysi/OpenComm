@@ -7,7 +7,7 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		void ResizableScrollBarEx(ResizableScrollBarParams params, float32& maxwidth, const ImRect bb)
+		void ResizableScrollBarEx(ResizableScrollBarParams m_TextboxParams, float32& maxwidth, const ImRect bb)
 		{
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
 
@@ -31,8 +31,8 @@ namespace app
 
 
 			// Construct the main scroll bar.
-			ImVec2 posBar = ImVec2(bb.Min.x + params.offset, bb.Min.y);
-			ImVec2 sizeBar = ImVec2(params.width, bb.GetHeight());
+			ImVec2 posBar = ImVec2(bb.Min.x + m_TextboxParams.offset, bb.Min.y);
+			ImVec2 sizeBar = ImVec2(m_TextboxParams.width, bb.GetHeight());
 			ImRect bbBar(posBar, posBar + sizeBar);
 
 			// Register main scroll bar.
@@ -80,14 +80,14 @@ namespace app
 			{
 				// Compute the new size for the scrollbar.
 				float32 dx = io.MouseDelta.x;
-				float32 width = ImClamp(params.width - dx, handleSize.x * 2.5f, bb.GetWidth());
+				float32 width = ImClamp(m_TextboxParams.width - dx, handleSize.x * 2.5f, bb.GetWidth());
 
-				if (width != params.width)
+				if (width != m_TextboxParams.width)
 				{
-					float32 offset = ImClamp(params.offset + dx,
+					float32 offset = ImClamp(m_TextboxParams.offset + dx,
 						0.0f, bb.GetWidth() - width);
 
-					params.onResize(width, offset);
+					m_TextboxParams.onResize(width, offset);
 					ImGui::MarkItemEdited(idLeft);
 					ImGui::RenderNavHighlight(bbLeft, idLeft);
 				}
@@ -101,14 +101,14 @@ namespace app
 			{
 				// Compute the new size for the scrollbar.
 				float32 dx = io.MouseDelta.x;
-				float32 width = ImClamp(params.width + dx, handleSize.x * 2.5f, bb.GetWidth());
+				float32 width = ImClamp(m_TextboxParams.width + dx, handleSize.x * 2.5f, bb.GetWidth());
 
-				if (width != params.width)
+				if (width != m_TextboxParams.width)
 				{
-					float32 offset = ImClamp(params.offset,
+					float32 offset = ImClamp(m_TextboxParams.offset,
 						0.0f, bb.GetWidth() - width);
 
-					params.onResize(width, offset);
+					m_TextboxParams.onResize(width, offset);
 					ImGui::MarkItemEdited(idRight);
 					ImGui::RenderNavHighlight(bbRight, idRight);
 				}
@@ -121,13 +121,13 @@ namespace app
 			if (barHeld)
 			{
 				// Compute the new offset.
-				float32 offset = ImClamp(params.offset + io.MouseDelta.x,
-					0.0f, bb.GetWidth() - params.width);
+				float32 offset = ImClamp(m_TextboxParams.offset + io.MouseDelta.x,
+					0.0f, bb.GetWidth() - m_TextboxParams.width);
 
 				// Call the callback function.
-				if (offset != params.offset)
+				if (offset != m_TextboxParams.offset)
 				{
-					params.onScroll(offset);
+					m_TextboxParams.onScroll(offset);
 					ImGui::MarkItemEdited(idBar);
 					ImGui::RenderNavHighlight(bbBar, idBar);
 				}
@@ -141,12 +141,12 @@ namespace app
 			{
 				// Compute the new offset.
 				float32 offset = ImClamp((io.MousePos.x - bb.Min.x) - bbBar.GetWidth() * 0.5f,
-					0.0f, bb.GetWidth() - params.width);
+					0.0f, bb.GetWidth() - m_TextboxParams.width);
 
 				// Call the callback function.
-				if (offset != params.offset)
+				if (offset != m_TextboxParams.offset)
 				{
-					params.onScroll(offset);
+					m_TextboxParams.onScroll(offset);
 					ImGui::MarkItemEdited(idFull);
 					ImGui::RenderNavHighlight(bb, idFull);
 				}
@@ -185,8 +185,7 @@ namespace app
 
 		}
 
-		
-		void ResizableScrollBar(ResizableScrollBarParams params, float32& maxwidth, string id)
+		void ResizableScrollBar(ResizableScrollBarParams m_TextboxParams, float32& maxwidth, string id)
 		{
 
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
@@ -207,7 +206,7 @@ namespace app
 
 			ImGui::PushID(ImGui::GetID(id.c_str()));
 
-			ResizableScrollBarEx(params, maxwidth, bb);
+			ResizableScrollBarEx(m_TextboxParams, maxwidth, bb);
 
 			ImGui::PopID();
 

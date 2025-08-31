@@ -55,7 +55,7 @@ namespace app
 			{
 				AnnotationGuiCtxInternal& ctxi = AnnotationGuiLayer::GetInternalCtx(ctx);
 
-				ResizableScrollBarParams params
+				ResizableScrollBarParams m_TextboxParams
 				{
 					ctxi.scrollBarWidth,
 					ctxi.scrollBarOffset,
@@ -70,7 +70,7 @@ namespace app
 					}
 				};
 
-				ResizableScrollBar(params, ctxi.scrollBarMaxWidth);
+				ResizableScrollBar(m_TextboxParams, ctxi.scrollBarMaxWidth);
 			}
 			ImGui::EndChildFrame();
 
@@ -109,7 +109,7 @@ namespace app
 
 			// Construct slider for volume controls.
 			float32 volume = actorParams.volume;
-			if (Slider(volume, actorParams.minVolume, actorParams.maxVolume, 1.0f))
+			if (Slider(volume, actorParams.minVolume, actorParams.maxVolume, 1.0f, ImVec2(0.0f, 0.0f), actorParams.muted))
 			{
 				actorParams.onVolumeChange(actorParams.actorID, volume);
 			}
@@ -153,7 +153,7 @@ namespace app
 				// Toggle display thumbnails.
 				ImGui::SameLine();
 				if (ImGui::Button(
-					!actorParams.showThumbnails ? ICON_FA_WAVE_SQUARE :
+					actorParams.showThumbnails ? ICON_FA_WAVE_SQUARE :
 					ICON_FA_PHOTO_FILM
 				))
 				{

@@ -344,12 +344,15 @@ namespace app
 					{
 						MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
+						m_ActorGuiData[id].controlParams.muted = false;
 						m_ActorGuiData[id].controlParams.volume = volume;
+
 						MediaPlayer* player = state->GetMediaPlayer(actor.mediaPlayerID);
 
 						if (player)
 						{
 							player->SetVolume(volume);
+							player->UnMute();
 						}
 					}
 				},

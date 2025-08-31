@@ -16,7 +16,7 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		void MediaControlsButtonsEx(MediaControlsParams& params, ImVec2 size_arg)
+		void MediaControlsButtonsEx(MediaControlsParams& m_TextboxParams, ImVec2 size_arg)
 		{
 			ImGuiStyle style = ImGui::GetStyle();
 
@@ -33,23 +33,23 @@ namespace app
 				float32 horizontalSpacing = avail.x * 0.5f - (buttonSize.x * 3.0f + 2.0f * style.ItemSpacing.x) * 0.5f;
 				ImGui::SetCursorPosX(horizontalSpacing);
 
-				ImGui::BeginDisabled(params.controlsDisabled);
+				ImGui::BeginDisabled(m_TextboxParams.controlsDisabled);
 				// Skip to nearest frame back.
 				if (ImGui::Button(ICON_FA_BACKWARD_STEP, buttonSize))
 				{
-					params.OnPreviousFrame();
+					m_TextboxParams.OnPreviousFrame();
 				}
 				ImGui::SameLine();
 				// Toggle play/pause.
-				if (ImGui::Button(params.paused ? ICON_FA_PLAY : ICON_FA_PAUSE, buttonSize))
+				if (ImGui::Button(m_TextboxParams.paused ? ICON_FA_PLAY : ICON_FA_PAUSE, buttonSize))
 				{
-					params.OnPlayPause();
+					m_TextboxParams.OnPlayPause();
 				}
 				ImGui::SameLine();
 				// Go to nearest frame forward.
 				if (ImGui::Button(ICON_FA_FORWARD_STEP, buttonSize))
 				{
-					params.OnNextFrame();
+					m_TextboxParams.OnNextFrame();
 				}
 				ImGui::EndDisabled();
 
@@ -96,7 +96,7 @@ namespace app
 
 		}
 
-		void ScrubberWidgetEx(MediaControlsParams& params, const ImRect& bb)
+		void ScrubberWidgetEx(MediaControlsParams& m_TextboxParams, const ImRect& bb)
 		{
 
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
@@ -121,9 +121,9 @@ namespace app
 			const bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
 			// Value logic.
-			uint64 min = params.maxPts > params.minPts ? params.minPts : params.maxPts;
-			uint64 max = params.maxPts > params.minPts ? params.maxPts : params.minPts;
-			uint64 pts = ImClamp(params.pts, min, max);
+			uint64 min = m_TextboxParams.maxPts > m_TextboxParams.minPts ? m_TextboxParams.minPts : m_TextboxParams.maxPts;
+			uint64 max = m_TextboxParams.maxPts > m_TextboxParams.minPts ? m_TextboxParams.maxPts : m_TextboxParams.minPts;
+			uint64 pts = ImClamp(m_TextboxParams.pts, min, max);
 			uint64 range = max - min;
 
 			float64 t = ImClamp(float64(pts - min) / float64(range), 0.0, 1.0);
@@ -139,14 +139,14 @@ namespace app
 				// Handle correct user interaction.
 				if (held)
 				{
-					params.OnScrubberDrag(pts);
+					m_TextboxParams.OnScrubberDrag(pts);
 				}
 				else if (released)
 				{
-					params.OnScrubbingEnd(pts);
+					m_TextboxParams.OnScrubbingEnd(pts);
 				}
 
-				if (pts != params.pts)
+				if (pts != m_TextboxParams.pts)
 				{
 					ImGui::MarkItemEdited(id);
 				}
@@ -179,7 +179,7 @@ namespace app
 			dl->PopClipRect();
 		}
 
-		void MediaScrubberEx(MediaControlsParams& params, ImVec2 size_arg)
+		void MediaScrubberEx(MediaControlsParams& m_TextboxParams, ImVec2 size_arg)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 
@@ -195,8 +195,8 @@ namespace app
 
 
 				// Get timestamps as strings.
-				string pts = PTSFormatUtils::MillisecondsToString(params.pts);
-				string ptsMax = PTSFormatUtils::MillisecondsToString(params.maxPts - params.minPts);
+				string pts = PTSFormatUtils::MillisecondsToString(m_TextboxParams.pts);
+				string ptsMax = PTSFormatUtils::MillisecondsToString(m_TextboxParams.maxPts - m_TextboxParams.minPts);
 
 
 				// Resolve size / bounding box
@@ -234,7 +234,7 @@ namespace app
 
 				/* Construct the scrubber. */
 
-				ScrubberWidgetEx(params, scrubberBB);
+				ScrubberWidgetEx(m_TextboxParams, scrubberBB);
 				ImGui::SameLine();
 
 
@@ -249,7 +249,7 @@ namespace app
 			ImGui::EndChildFrame();
 		}
 
-		void MediaControlsGui(core::InputHandler& input, float32 contentScaleY, MediaControlsParams& params)
+		void MediaControlsGui(core::InputHandler& input, float32 contentScaleY, MediaControlsParams& m_TextboxParams)
 		{
 			ImGuiWindowFlags windowFlags =
 				ImGuiWindowFlags_NoCollapse;
@@ -264,8 +264,8 @@ namespace app
 				ImVec2 buttonRegionSize(contentWidth, contentHeight * 0.67f);
 				ImVec2 scrubberRegionSize(contentWidth, contentHeight * 0.33f);
 
-				MediaControlsButtonsEx(params, buttonRegionSize);
-				MediaScrubberEx(params, scrubberRegionSize);
+				MediaControlsButtonsEx(m_TextboxParams, buttonRegionSize);
+				MediaScrubberEx(m_TextboxParams, scrubberRegionSize);
 
 
 			}; // End of ImGui::Begin().

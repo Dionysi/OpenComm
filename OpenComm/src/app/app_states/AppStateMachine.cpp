@@ -1,6 +1,7 @@
 #include "AppStateMachine.h"
 #include <map>
 #include <iterator>
+#include <core/debug/Log.h>
 
 namespace app
 {

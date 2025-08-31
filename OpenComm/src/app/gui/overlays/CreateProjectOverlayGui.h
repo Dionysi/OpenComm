@@ -39,7 +39,7 @@ namespace app
 		/*
 		* Construct the GUI for setting the parameters for creating a new project.
 		*/
-		void CreateProjectOverlayGui(CreateProjectOverlayParams& params);
+		void CreateProjectOverlayGui(CreateProjectOverlayParams& m_TextboxParams);
 
 
 	}; // End of namespace ImGuiEx.

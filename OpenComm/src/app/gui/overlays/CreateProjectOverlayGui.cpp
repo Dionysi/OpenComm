@@ -12,17 +12,17 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		void CreateProjectOverlayGui(CreateProjectOverlayParams& params)
+		void CreateProjectOverlayGui(CreateProjectOverlayParams& m_TextboxParams)
 		{
 
             string popupName = string("Create Project");
             
-            if (params.openPopup)
+            if (m_TextboxParams.openPopup)
             {
-                params.openPopup = false;
+                m_TextboxParams.openPopup = false;
 
-                params._ProjectName.assign("");
-                params._ProjectName.resize(params.maxNameLength + 1);
+                m_TextboxParams._ProjectName.assign("");
+                m_TextboxParams._ProjectName.resize(m_TextboxParams.maxNameLength + 1);
 
                 ImGui::OpenPopup(popupName.c_str());
             }
@@ -40,7 +40,7 @@ namespace app
                 // Text input field.
                 ImGui::Text("Project name");
                 ImGui::SameLine();
-                if (ImGui::InputText("##", params._ProjectName.data(), params.maxNameLength))
+                if (ImGui::InputText("##", m_TextboxParams._ProjectName.data(), m_TextboxParams.maxNameLength))
                 {
 
                 }
@@ -62,14 +62,14 @@ namespace app
                 { 
                     ImGui::CloseCurrentPopup();
 
-                    params._ProjectName.resize(std::strlen(params._ProjectName.c_str()));
-                    params.OnCreate(params._ProjectName);
+                    m_TextboxParams._ProjectName.resize(std::strlen(m_TextboxParams._ProjectName.c_str()));
+                    m_TextboxParams.OnCreate(m_TextboxParams._ProjectName);
                 }
                 ImGui::SameLine(0.0f, buttonSpacing);
                 if (ImGui::Button("Cancel")) 
                 { 
                     ImGui::CloseCurrentPopup();
-                    params.OnCancel();
+                    m_TextboxParams.OnCancel();
                 }
                 ImGui::EndPopup();
             }

@@ -72,13 +72,22 @@ void GLAPIENTRY GLDebugMessageCallback(GLenum source, GLenum type, GLuint id, GL
 
 }
 
-int32 main()
+
+
+int32 main(int32 argc, char* argv[])
 {
 	OpenComm openComm;
 	openComm.Run();
 
 	return 0;
 }
+
+#ifdef _WIN32
+int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int32 nCmdShow)
+{
+	return main(__argc, __argv);
+}
+#endif
 
 OpenComm::OpenComm()
 {
@@ -170,7 +179,7 @@ void OpenComm::InitGL()
 	s_Window = std::make_unique<Window>(1024, 1024, "Nucleus");
 
 	// Start maximized.
-	s_Window->Maximize();
+	//s_Window->Maximize();
 }
 
 void OpenComm::InitImGui()

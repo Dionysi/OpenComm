@@ -10,7 +10,7 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		bool SliderEx(float32& v, float32 min, float32 max, const ImRect& bb)
+		bool SliderEx(float32& v, float32 min, float32 max, const ImRect& bb, bool muted)
 		{
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
 
@@ -76,10 +76,8 @@ namespace app
 			const ImGuiStyle& s = ImGui::GetStyle();
 			dl->PushClipRect(bb.Min, bb.Max, true);
 
-			const ImU32 colorBg = ImGui::GetColorU32(ImGuiCol_Text);
-			const ImU32 colorGrab = ImGui::GetColorU32(held ? ImGuiCol_Text
-				: hovered ? ImGuiCol_Text
-				: ImGuiCol_Text);
+			const ImU32 colorBg = ImGui::GetColorU32(muted ? ImGuiCol_TextDisabled : ImGuiCol_Text);
+			const ImU32 colorGrab = ImGui::GetColorU32(muted ? ImGuiCol_TextDisabled : ImGuiCol_Text);
 
 			const ImVec2 lineStart(bb.Min.x, bb.Min.y + bb.GetHeight() * 0.5f);
 			const ImVec2 lineEnd(bb.Max.x, lineStart.y);
@@ -99,7 +97,7 @@ namespace app
 			return v != old;
 		}
 
-		bool SliderLabelEx(float32& v, float32 defaultValue, const ImRect& bb)
+		bool SliderLabelEx(float32& v, float32 defaultValue, const ImRect& bb, bool muted)
 		{
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
 
@@ -149,7 +147,7 @@ namespace app
 			const ImVec2 textScale = scaledTextSize / textSize;
 			const ImVec2 textPos = bb.Min + (ImVec2(bb.GetWidth(), bb.GetHeight()) - textSize) * 0.5f + style.FramePadding;
 
-			const ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
+			const ImU32 textColor = ImGui::GetColorU32(muted ? ImGuiCol_TextDisabled : ImGuiCol_Text);
 			const ImU32 buttonColor = hovered || held ? ImGui::GetColorU32(ImGuiCol_ButtonHovered) :
 				clicked ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
 				ImGui::GetColorU32(ImGuiCol_Button);
@@ -170,7 +168,7 @@ namespace app
 			return v != old;
 		}
 
-		bool Slider(float32& v, float32 min, float32 max, float32 defaultValue, ImVec2 size_arg)
+		bool Slider(float32& v, float32 min, float32 max, float32 defaultValue, ImVec2 size_arg, bool muted)
 		{
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
 			if (window->SkipItems)
@@ -198,9 +196,9 @@ namespace app
 			ImGui::PushID(&v);
 
 			// Construct widget.
-			bool c0 = SliderEx(v, min, max, sliderBB);
+			bool c0 = SliderEx(v, min, max, sliderBB, muted);
 			ImGui::SameLine();
-			bool c1 = SliderLabelEx(v, defaultValue, labelBB);
+			bool c1 = SliderLabelEx(v, defaultValue, labelBB, muted);
 
 
 			ImGui::PopID();
