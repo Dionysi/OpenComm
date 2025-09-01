@@ -179,7 +179,7 @@ void OpenComm::InitGL()
 	s_Window = std::make_unique<Window>(1024, 1024, "Nucleus");
 
 	// Start maximized.
-	//s_Window->Maximize();
+	s_Window->Maximize();
 }
 
 void OpenComm::InitImGui()

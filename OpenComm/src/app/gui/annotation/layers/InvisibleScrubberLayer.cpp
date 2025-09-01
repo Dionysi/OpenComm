@@ -26,6 +26,8 @@ namespace app
 			{
 				return;
 			}
+			// Allow subsequent items to overlap this one.
+			ImGui::SetItemAllowOverlap();   
 
 			// Internal context information.
 			AnnotationGuiCtxInternal& ctxi = GetInternalCtx(ctx);
@@ -47,7 +49,7 @@ namespace app
 
 			// ButtonBehavior drives hover/held/pressed and active ID
 			bool hovered = false, held = false;
-			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
+			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere | ImGuiButtonFlags_AllowItemOverlap;
 			const bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
 			if (released || held)

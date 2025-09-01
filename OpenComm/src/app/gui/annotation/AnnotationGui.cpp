@@ -204,14 +204,17 @@ namespace app
 			splitter.Split(drawlist, guiData.layers.size());
 
 
-			// Draw the GUI for each of the layers.
-			int32 i = 0;
-			for (std::unique_ptr<AnnotationGuiLayer>& layer : guiData.layers)
+			// Draw the GUI layers for the actor. The layers are drawn in reverse
+			// order to ensure proper input handling. However, the drawlist are passed
+			// in reversed order as well to ensure right overlapped rendering.
+			int32 i = guiData.layers.size() - 1;
+
+			for (auto it = guiData.layers.rbegin(); it < guiData.layers.rend(); it++)
 			{
 				// Set the current channel for the drawlist.
-				splitter.SetCurrentChannel(drawlist, i++);
+				splitter.SetCurrentChannel(drawlist, i--);
 
-				layer->DrawGui(drawlist, ctx, bb, i, guiData.controlParams.actorID);
+				it->get()->DrawGui(drawlist, ctx, bb, i, guiData.controlParams.actorID);
 			}
 
 			// Merge the channels in the drawlist.

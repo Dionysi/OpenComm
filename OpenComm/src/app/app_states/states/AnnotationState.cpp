@@ -12,6 +12,7 @@
 #include "app/gui/annotation/layers/AudioWaveLayer.h"
 #include "app/gui/annotation/layers/ThumbnailLayer.h"
 #include "app/gui/annotation/layers/InvisibleScrubberLayer.h"
+#include "app/gui/annotation/layers/TimespanAnnotationLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
@@ -433,6 +434,14 @@ namespace app
 				);
 			}
 		}
+
+		layers.push_back
+		(
+			std::make_unique<ImGuiEx::TimespanAnnotationLayer>
+			(
+
+			)
+		);
 
 
 		return layers;
