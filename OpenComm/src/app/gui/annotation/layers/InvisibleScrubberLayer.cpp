@@ -62,7 +62,8 @@ namespace app
 					ctx.maxPts
 				);
 
-				ImGui::MarkItemEdited(id);
+				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+				//ImGui::MarkItemEdited(id);
 
 				// Call the correct callback function.
 				released ? onScrubbingEnd(mpts) : onScrubbing(mpts);

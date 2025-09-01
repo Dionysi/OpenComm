@@ -148,7 +148,8 @@ namespace app
 
 				if (pts != m_TextboxParams.pts)
 				{
-					ImGui::MarkItemEdited(id);
+					//ImGui::MarkItemEdited(id);
+					ImGui::SetActiveID(id, window);
 				}
 			}
 

@@ -294,7 +294,8 @@ namespace app
 			if (held || handleHeld)
 			{
 				params._offset = ImClamp(params._offset + ImGui::GetIO().MouseDelta.y, 0.0f, bb.GetHeight() - params._barsize);
-				ImGui::MarkItemEdited(id);
+				//ImGui::MarkItemEdited(id);
+				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 			}
 
 			// Draw the scrollbar.
@@ -506,7 +507,8 @@ namespace app
 					(ImGui::IsKeyPressed(ImGuiKey_Escape) && !ImGui::IsAnyItemActive() && ImGui::IsWindowFocused())))
 			{
 				params._selection.reset();
-				ImGui::MarkItemEdited(id);
+				//ImGui::MarkItemEdited(id);
+				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 			}
 
 			// Handle right-mouse clicks for copying text.
