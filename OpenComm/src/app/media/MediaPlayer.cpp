@@ -39,28 +39,28 @@ namespace app
 	}
 
 
-	const bool MediaPlayer::paused()
+	bool MediaPlayer::paused() const
 	{
 		return m_Paused;
 	}
 
-	const bool MediaPlayer::muted()
+	bool MediaPlayer::muted() const
 	{
 		return m_Muted;
 	}
 
-	const float32 MediaPlayer::GetVolume()
+	float32 MediaPlayer::GetVolume() const
 	{
 		return m_Volume;
 	}
 
 
-	const MediaMetaData MediaPlayer::GetMetaData()
+	MediaMetaData MediaPlayer::GetMetaData() const
 	{
 		return m_MetaData;
 	}
 
-	const uint32 MediaPlayer::GetID()
+	uint32 MediaPlayer::GetID() const
 	{
 		return m_UniquePlayerID;
 	}

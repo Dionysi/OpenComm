@@ -62,12 +62,12 @@ namespace app
 					selecting = false;
 				}
 
-				bool has()
+				bool has() const
 				{
 					return lineStart >= 0 && lineEnd >= 0 && charStart >= 0 && charEnd >= 0;
 				}
 
-			} selection;
+			} _selection;
 		};
 		
 		/*

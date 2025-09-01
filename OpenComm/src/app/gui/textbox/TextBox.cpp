@@ -4,6 +4,7 @@
 #include "OpenComm.h"
 #include "core/debug/Log.h"
 #include "app/utilities/StringUtils.h"
+#include <IconFontCppHeaders/IconsFontAwesome7.h>
 
 namespace app
 {
@@ -66,7 +67,6 @@ namespace app
 
 			return width;
 		}
-
 		/*
 		* Simple text-splitting function into visible lines. Splits based on
 		* newline characters ('\n') and based on the wrap width using ImGui's
@@ -122,7 +122,6 @@ namespace app
 
 			return lines;
 		}
-
 		/*
 		* Calculate the position of the selected character in the string.
 		* This function assumes that we render the text with the default
@@ -200,6 +199,53 @@ namespace app
 
 			// Return the final position.
 			return int32(cidx + (current - begin));
+		}
+		/*
+		* Copies the selected lines to the device clipboard.
+		*/
+		void CopySelectionToClipboard(const std::vector<string>& lines, const TextBoxParams& params)
+		{
+			// Check if any selected text.
+			if (!params._selection.has())
+			{
+				return;
+			}
+
+
+			// Fix indices.
+			int32 lstart = params._selection.lineStart, lend = params._selection.lineEnd;
+			int32 cstart = params._selection.charStart, cend = params._selection.charEnd;
+
+			// Swap whenever start and end are switched.
+			if (lstart > lend)
+			{
+				std::swap(lstart, lend);
+				std::swap(cstart, cend);
+			}
+			// Swap character indices based on size whenever 
+			// only a single line is selected.
+			else if (lstart == lend && cstart > cend)
+			{
+				std::swap(cstart, cend);
+			}
+
+
+			// Accumulate text.
+			string selection;
+
+			for (int32 i = lstart; i <= lend; i++)
+			{
+				const string& line = lines[i];
+
+				int32 start = i == lstart ? cstart : 0;
+				int32 end = i == lend ? cend : line.size();
+
+				// Add to selection.
+				selection += string(line.c_str() + start, line.c_str() + end) + string("\n");
+			}
+
+			// Copy to clipboard.
+			ImGui::SetClipboardText(selection.c_str());
 		}
 
 
@@ -314,54 +360,69 @@ namespace app
 
 				// Calculate text position.
 				ImVec2 pos(bb.Min.x, bb.Min.y + offset - ymin);
-
-				// Handle text selection.
 				ImRect linebb(pos, pos + ImVec2(bb.GetWidth(), textheight));
 
-				ImGui::ItemAdd(linebb, lineID);
+				// Split line into visible lines.
+				std::vector<string> visibleLines = SplitTextInVisibleLines(line, font, lineheight, fontscale, wrapWidth);
 
-
-				// Handle user-interaction for selecting text.
-				ImGuiButtonFlags bflags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
-				bool hovered, held;
-				bool released = ImGui::ButtonBehavior(linebb, lineID, &hovered, &held, bflags);
-
-				if (held && !params.selection.selecting)
+				// Create a bounding box for each visible line and handle text selection.
+				float32 vbboffset = 0.0f;
+				for (const string& vline : visibleLines)
 				{
-					params.selection.reset();
+					
+					// Construct bounding box for the visible line.
+					float32 offset;
+					float32 width = CalcVisibleLineSize(vline, font, fontscale, 0, vline.size(), offset);
+					ImRect vlinebb(pos, pos + ImVec2(width, vbboffset + lineheight));
+					vbboffset += lineheight;
 
-					params.selection.selecting = true;
-
-					params.selection.lineStart = i;
-					params.selection.lineEnd = i;
-
-					params.selection.charStart =
-						params.selection.charEnd =
-						GetCharacterPosition(line, font, lineheight, fontscale, linebb.Min, io.MousePos, wrapWidth);
+					ImGui::ItemAdd(vlinebb, lineID);
 
 
-					ImGui::MarkItemEdited(lineID);
-				}
-				else if (held && linebb.Contains(io.MousePos))
-				{
-					params.selection.lineEnd = i;
-					params.selection.charEnd = GetCharacterPosition(line, font, lineheight, fontscale, linebb.Min, io.MousePos, wrapWidth);
+					// Handle user-interaction for selecting text.
+					ImGuiButtonFlags bflags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
+					bool hovered, held;
+					bool released = ImGui::ButtonBehavior(vlinebb, lineID, &hovered, &held, bflags);
+
+					if (held && !params._selection.selecting)
+					{
+						params._selection.reset();
+
+						params._selection.selecting = true;
+
+						params._selection.lineStart = i;
+						params._selection.lineEnd = i;
+
+						params._selection.charStart =
+							params._selection.charEnd =
+							GetCharacterPosition(line, font, lineheight, fontscale, vlinebb.Min, io.MousePos, wrapWidth);
 
 
-					ImGui::MarkItemEdited(lineID);
-				}
-				else if (released)
-				{
-					params.selection.selecting = false;
-					ImGui::MarkItemEdited(lineID);
+						ImGui::MarkItemEdited(lineID);
+					}
+					else if (held && linebb.Contains(io.MousePos))
+					{
+						params._selection.lineEnd = i;
+						params._selection.charEnd = GetCharacterPosition(line, font, lineheight, fontscale, vlinebb.Min, io.MousePos, wrapWidth);
+
+
+						ImGui::MarkItemEdited(lineID);
+					}
+					else if (released)
+					{
+						params._selection.selecting = false;
+						ImGui::MarkItemEdited(lineID);
+					}
+
+
 				}
 
 
 				// Highlight background for selected text.
-				if (params.selection.has())
+				if (params._selection.has())
 				{
-					int32 lstart = params.selection.lineStart, lend = params.selection.lineEnd;
-					int32 cstart = params.selection.charStart, cend = params.selection.charEnd;
+					int32 lstart = params._selection.lineStart, lend = params._selection.lineEnd;
+					int32 cstart = params._selection.charStart, cend = params._selection.charEnd;
 
 					// Swap whenever start and end are switched.
 					if (lstart > lend)
@@ -383,9 +444,6 @@ namespace app
 						int32 lineCharStart = i == lstart ? cstart : 0;
 						int32 lineCharEnd = i == lend ? cend : line.size();
 
-						// Retrieve the widths for each of the visible lines.
-						std::vector<string> visibleLines = SplitTextInVisibleLines(line, font, lineheight, fontscale, wrapWidth);
-						
 						// Go over each of the visible lines and draw background
 						float32 voffset = 0.0f;
 						int32 current = 0;
@@ -405,11 +463,11 @@ namespace app
 							{
 								break;
 							}
-							
+
 							// Calculate the character offset in the visible line.
 							int32 characterOffset = current < lineCharStart ? lineCharStart - current : 0;
-							int32 characterLimit = current + vline.size() > lineCharEnd ? 
-								lineCharEnd - current: 
+							int32 characterLimit = current + vline.size() > lineCharEnd ?
+								lineCharEnd - current :
 								vline.size();
 
 							// Draw the background for the visible line.
@@ -443,14 +501,27 @@ namespace app
 			bool hovered, held;
 			bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, bflags);
 
-			if (params.selection.has() &&
+			if (params._selection.has() &&
 				(released ||
 					(ImGui::IsKeyPressed(ImGuiKey_Escape) && !ImGui::IsAnyItemActive() && ImGui::IsWindowFocused())))
 			{
-				params.selection.reset();
+				params._selection.reset();
 				ImGui::MarkItemEdited(id);
 			}
 
+			// Handle right-mouse clicks for copying text.
+			// Inside the window that should react to right-clicks:
+			if (ImGui::BeginPopupContextWindow("TextBoxContext", ImGuiPopupFlags_MouseButtonRight))
+			{
+				ImGui::BeginDisabled(!params._selection.has());
+				if (ImGui::MenuItem((string(ICON_FA_COPY) + string(" Copy")).c_str()))
+				{ 
+					CopySelectionToClipboard(lines, params);
+				}
+				ImGui::EndDisabled();
+
+				ImGui::EndPopup();
+			}
 
 			drawlist->PopClipRect();
 		}
@@ -500,6 +571,15 @@ namespace app
 				if (io.MouseWheel != 0 && !ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftShift))
 				{
 					params._offset = ImClamp(params._offset - io.MouseWheel * 0.5f * ImGui::GetTextLineHeightWithSpacing(), 0.0f, bbTextBox.GetHeight() - params._barsize);
+				}
+			}
+
+			// Copy-pase using ctrl+c.
+			if (ImGui::IsWindowFocused())
+			{
+				if (ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftCtrl) && ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_C))
+				{
+					CopySelectionToClipboard(lines, params);
 				}
 			}
 

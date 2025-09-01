@@ -83,25 +83,25 @@ namespace app
 		/*
 		* Retrieve whether the media player is in paused state.
 		*/
-		const bool paused();
+		bool paused() const;
 		/*
 		* Retrieve whether the media player is in muted state.
 		*/
-		const bool muted();
+		bool muted() const;
 		/*
 		* Retrieve the media player's current volume level.
 		*/
-		const float32 GetVolume();
+		float32 GetVolume() const;
 
 		/*
 		* Retrieve the media meta data.
 		*/
-		const MediaMetaData GetMetaData();
+		MediaMetaData GetMetaData() const;
 
 		/*
 		* Retrieve the unique id used for identifying the media player.
 		*/
-		const uint32 GetID();
+		uint32 GetID() const;
 
 		/*
 		* Set the playback offset for the media.

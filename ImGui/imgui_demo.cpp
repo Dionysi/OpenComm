@@ -1267,14 +1267,14 @@ static void ShowDemoWindowWidgets()
         IMGUI_DEMO_MARKER("Widgets/Selectables/Basic");
         if (ImGui::TreeNode("Basic"))
         {
-            static bool selection[5] = { false, true, false, false, false };
-            ImGui::Selectable("1. I am selectable", &selection[0]);
-            ImGui::Selectable("2. I am selectable", &selection[1]);
+            static bool _selection[5] = { false, true, false, false, false };
+            ImGui::Selectable("1. I am selectable", &_selection[0]);
+            ImGui::Selectable("2. I am selectable", &_selection[1]);
             ImGui::Text("(I am not selectable)");
-            ImGui::Selectable("4. I am selectable", &selection[3]);
-            if (ImGui::Selectable("5. I am double clickable", selection[4], ImGuiSelectableFlags_AllowDoubleClick))
+            ImGui::Selectable("4. I am selectable", &_selection[3]);
+            if (ImGui::Selectable("5. I am double clickable", _selection[4], ImGuiSelectableFlags_AllowDoubleClick))
                 if (ImGui::IsMouseDoubleClicked(0))
-                    selection[4] = !selection[4];
+                    _selection[4] = !_selection[4];
             ImGui::TreePop();
         }
         IMGUI_DEMO_MARKER("Widgets/Selectables/Single Selection");
@@ -1294,16 +1294,16 @@ static void ShowDemoWindowWidgets()
         if (ImGui::TreeNode("Selection State: Multiple Selection"))
         {
             HelpMarker("Hold CTRL and click to select multiple items.");
-            static bool selection[5] = { false, false, false, false, false };
+            static bool _selection[5] = { false, false, false, false, false };
             for (int n = 0; n < 5; n++)
             {
                 char buf[32];
                 sprintf(buf, "Object %d", n);
-                if (ImGui::Selectable(buf, selection[n]))
+                if (ImGui::Selectable(buf, _selection[n]))
                 {
                     if (!ImGui::GetIO().KeyCtrl)    // Clear selection when CTRL is not held
-                        memset(selection, 0, sizeof(selection));
-                    selection[n] ^= 1;
+                        memset(_selection, 0, sizeof(_selection));
+                    _selection[n] ^= 1;
                 }
             }
             ImGui::TreePop();
@@ -2851,12 +2851,12 @@ static void ShowDemoWindowLayout()
 
         ImGui::PushItemWidth(80);
         ImGui::Text("Lists:");
-        static int selection[4] = { 0, 1, 2, 3 };
+        static int _selection[4] = { 0, 1, 2, 3 };
         for (int i = 0; i < 4; i++)
         {
             if (i > 0) ImGui::SameLine();
             ImGui::PushID(i);
-            ImGui::ListBox("", &selection[i], items, IM_ARRAYSIZE(items));
+            ImGui::ListBox("", &_selection[i], items, IM_ARRAYSIZE(items));
             ImGui::PopID();
             //if (ImGui::IsItemHovered()) ImGui::SetTooltip("ListBox %d hovered", i);
         }
@@ -5415,7 +5415,7 @@ static void ShowDemoWindowTables()
 
         // Update item list if we changed the number of items
         static ImVector<MyItem> items;
-        static ImVector<int> selection;
+        static ImVector<int> _selection;
         static bool items_need_sort = false;
         if (items.Size != items_count)
         {
@@ -5491,7 +5491,7 @@ static void ShowDemoWindowTables()
                     //if (!filter.PassFilter(item->Name))
                     //    continue;
 
-                    const bool item_is_selected = selection.contains(item->ID);
+                    const bool item_is_selected = _selection.contains(item->ID);
                     ImGui::PushID(item->ID);
                     ImGui::TableNextRow(ImGuiTableRowFlags_None, row_min_height);
 
@@ -5515,14 +5515,14 @@ static void ShowDemoWindowTables()
                             if (ImGui::GetIO().KeyCtrl)
                             {
                                 if (item_is_selected)
-                                    selection.find_erase_unsorted(item->ID);
+                                    _selection.find_erase_unsorted(item->ID);
                                 else
-                                    selection.push_back(item->ID);
+                                    _selection.push_back(item->ID);
                             }
                             else
                             {
-                                selection.clear();
-                                selection.push_back(item->ID);
+                                _selection.clear();
+                                _selection.push_back(item->ID);
                             }
                         }
                     }
