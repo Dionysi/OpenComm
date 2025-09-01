@@ -3,6 +3,7 @@
 #include <ImGui/imgui_internal.h>
 #include "OpenComm.h"
 #include "core/debug/Log.h"
+#include "app/utilities/StringUtils.h"
 
 namespace app
 {
@@ -12,6 +13,117 @@ namespace app
 		constexpr float32 barwidth = 10.0f;
 
 		/*
+		* Retrieve the linewidth for string. Does not account for word wrapping.
+		* @param[in] line						Input string.
+		* @param[in] font						Font used for rendering the string.
+		* @param[in] fontscale					Font rendering scale.
+		* @param[in] cstart						Character offset.
+		* @param[in] cend						Character limit.
+		* @param[out] offset					Offset where the line "starts".
+		* @returns								Visible line width in pixels.
+		*/
+		float32 CalcVisibleLineSize(const string& line, ImFont* font, float32 fontscale, int32 cstart, int32 cend, float32& offset)
+		{
+			const char* begin = line.data();
+			const char* end = begin + ImMin(line.size(), (uint64)cend);
+			const char* current = begin;
+
+
+			// Line width.
+			float32 width = 0.0f;
+			// Set line offset initially to 0.
+			offset = 0.0f;
+
+			// Current character position.
+			uint32 cp = 0;
+			while (current < end)
+			{
+				// Retrieve code-point for next character.
+				int32 adv = ImTextCharFromUtf8(&cp, current, end);
+
+				if (adv == 0)
+				{
+					// Note to self: this may be erroneous. 
+					// If this function fails and debugging
+					// does not lead to any clear errors,
+					// try replacing this if-body with a
+					// break rather than continue.
+					current++;
+					continue;
+				}
+
+				// Retrieve the corresponding glyph for the font. 
+				const ImFontGlyph* g = font->FindGlyph(cp);
+				float32 a = (g ? g->AdvanceX : font->GetCharAdvance('?')) * fontscale;
+
+				// Increment offset or width based on whether we passed the starting character.
+				int32(current - begin) < cstart ? offset += a : width += a;
+
+				// Advance to the next glyph.
+				current++;
+			}
+
+
+			return width;
+		}
+
+		/*
+		* Simple text-splitting function into visible lines. Splits based on
+		* newline characters ('\n') and based on the wrap width using ImGui's
+		* ImFont::CalcWordWrapPositionA function.
+		* @param[in] text				The text to split into visible lines.
+		* @param[in] wrapwidth			Text wrapping width. Ignored if 0.
+		*/
+		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 lineheight, float32 fontscale, float32 wrapwidth)
+		{
+
+			std::vector<string> splits = StringUtils::SplitString(text, string("\n"), true);
+
+			// Go over each of the splits and separate them into visible lines based 
+			// on ImGui's Font::CalcWordWrapPositionA function.
+			std::vector<string> lines;
+
+			for (const string& split : splits)
+			{
+				const char* begin = split.data();
+				const char* end = begin + split.size();
+				const char* current = begin;
+
+				// Empty line, add to list.
+				if (current == end)
+				{
+					lines.push_back(string(current, end));
+				}
+
+				while (current < end)
+				{
+					// Find wrapping position.
+					const char* lend = font->CalcWordWrapPositionA(fontscale, current, end, wrapwidth);
+
+					// For very small lines.
+					if (lend == current)
+					{
+						lend++;
+					}
+
+					// Advance to the next visible line.
+					while (lend < end && (*lend == ' ' || *lend == '\n' || *lend == '\r'))
+					{
+						lend++;
+					}
+
+					// Add line to the 
+					lines.push_back(string(current, lend));
+
+					// Go to next line.
+					current = lend;
+				}
+			}
+
+			return lines;
+		}
+
+		/*
 		* Calculate the position of the selected character in the string.
 		* This function assumes that we render the text with the default
 		* font and font scale.
@@ -19,74 +131,43 @@ namespace app
 		* @param[in] pos				Text rendering position.
 		* @param[in] mouse				Cursor position.
 		* @param[in] wrapwidth			Text wrap width. If set to 0 assumes no wrap width.
-		* @param[out] dx				Offset on x-axis where the character is located. Used for rendering
-		*								background for highlighting the selected text.
 		* @returns						The index of the character that the user is currently hovering over.
 		*								Returns text.size() whenever out of bounds.
 		*/
-		int32 GetCharacterPosition(const string& text, ImVec2 pos, ImVec2 mouse, float32 wrapwidth, float32& dx)
+		int32 GetCharacterPosition(const string& text, ImFont* font, float32 lineheight, float32 fontscale, ImVec2 pos, ImVec2 mouse, float32 wrapwidth)
 		{
-			// Line height. 
-			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
-			float32 lineheight = ImGui::GetTextLineHeight();
-			float32 fontscale = lineheight / font->FontSize;
+			// Split the text into visible lines.
+			std::vector<string> lines = SplitTextInVisibleLines(text, font, lineheight, fontscale, wrapwidth);
 
 			// Calculate the - visible - line that the cursor is currently on.
-			int32 line = int32((mouse.y - pos.y) / lineheight);
+			int32 lineIndex = int32((mouse.y - pos.y) / lineheight);
 
 			// Invalid line.
-			if (line < 0) return text.size();
+			if (lineIndex < 0 || lineIndex >= lines.size()) return text.size();
 
-			// Go over each of the characters until we reach the corresponding line.
-			int32 i = 0;			// Current line index.
-			int32 cidx = 0;			// Character index.
+			// Accumulate nb characters up until the current line index.
+			int32 cidx = 0;
 
-
-			// Begin and end pointer for the text characters.
-			const char* begin = text.data();
-			const char* end = begin + text.size();
-			const char* current = begin;
-
-
-			// Skip characters until we find the right line.
-			while (i < line && current < end)
+			// Note to self: I feel that this will likely cause an error. 
+			// Whenever we are copy-pasting text, we should also copy-paste 
+			// the newline symbols. However, that is currently not the case.
+			// We must test to see how this actually behaves. 
+			for (uint32 i = 0; i < lineIndex; i++)
 			{
-				// Find wrapping positino.
-				const char* lineEnd = font->CalcWordWrapPositionA(fontscale, current, end, wrapwidth);
-				
-				if (lineEnd == current)
-				{
-					lineEnd++;
-				}
-
-				// Advance to the next visible line.
-				while (lineEnd < end && (*lineEnd == ' ' || *lineEnd == '\n' || *lineEnd == '\r')) lineEnd++;
-				//while (lineEnd < end && *lineEnd == ' ') lineEnd++;
-
-				current = lineEnd;
-				i++;
+				// Add the number of characters to the line.
+				cidx += lines[i].size();
 			}
 
-			// Find the end of the current line.
-			const char* endCurrent = font->CalcWordWrapPositionA(fontscale, current, end, wrapwidth);
-			if (endCurrent == current) endCurrent++;
-			// Advance to the next visible line.
-			while (endCurrent < end && (*endCurrent == ' ' || *endCurrent == '\n' || *endCurrent == '\r')) endCurrent++;
-			//while (endCurrent < end && *endCurrent == ' ') endCurrent++;
-
-			// Check if we went out of bounds.
-			if (current == end)
-			{
-				return text.size();
-			}
-
-			// Advance within the visible line to the right character position.
+			// Find the position in the line of interest.
 			uint32 cp = 0;
 			// Stores the glyph-advances.
-			dx = 0.0f;
+			float32 dx = 0.0f;
 
+			const char* begin = lines[lineIndex].data();
+			const char* end = begin + lines[lineIndex].size();
+			const char* current = begin;
 
-			while (current < endCurrent)
+			while (current < end)
 			{
 				// Retrieve code-point for next character.
 				int32 adv = ImTextCharFromUtf8(&cp, current, end);
@@ -118,7 +199,7 @@ namespace app
 			}
 
 			// Return the final position.
-			return int32(current - begin);
+			return int32(cidx + (current - begin));
 		}
 
 
@@ -190,6 +271,13 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
 
+
+			// Line height. 
+			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
+			float32 lineheight = ImGui::GetTextLineHeight();
+			float32 fontscale = lineheight / font->FontSize;
+			float32 fontsize = ImGui::GetFontSize();
+
 			ImGuiID id = ImGui::GetID("##text_box_content");
 			ImGui::ItemAdd(bb, id);
 
@@ -203,8 +291,6 @@ namespace app
 			float32 offset = 0.0f;
 			float32 wrapWidth = bb.GetWidth();// -style.FramePadding.x * 2.0f;
 
-			ImFont* font = io.Fonts->Fonts[0];
-			float32 fontsize = ImGui::GetFontSize();
 
 			ImGuiID lineID = ImGui::GetID("##text_box_line_id");
 
@@ -234,11 +320,11 @@ namespace app
 
 				ImGui::ItemAdd(linebb, lineID);
 
+
+				// Handle user-interaction for selecting text.
 				ImGuiButtonFlags bflags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 				bool hovered, held;
 				bool released = ImGui::ButtonBehavior(linebb, lineID, &hovered, &held, bflags);
-				float32 dx;
-
 
 				if (held && !params.selection.selecting)
 				{
@@ -250,8 +336,8 @@ namespace app
 					params.selection.lineEnd = i;
 
 					params.selection.charStart =
-						params.selection.charEnd = 
-						GetCharacterPosition(line, linebb.Min, io.MousePos, wrapWidth, dx);
+						params.selection.charEnd =
+						GetCharacterPosition(line, font, lineheight, fontscale, linebb.Min, io.MousePos, wrapWidth);
 
 
 					ImGui::MarkItemEdited(lineID);
@@ -259,9 +345,8 @@ namespace app
 				else if (held && linebb.Contains(io.MousePos))
 				{
 					params.selection.lineEnd = i;
-					params.selection.charEnd = GetCharacterPosition(line, linebb.Min, io.MousePos, wrapWidth, dx);
+					params.selection.charEnd = GetCharacterPosition(line, font, lineheight, fontscale, linebb.Min, io.MousePos, wrapWidth);
 
-					printf("%d\n", params.selection.charEnd);
 
 					ImGui::MarkItemEdited(lineID);
 				}
@@ -271,19 +356,89 @@ namespace app
 					ImGui::MarkItemEdited(lineID);
 				}
 
-				if (params.selection.has() &&
-					i >= ImMin(params.selection.lineStart, params.selection.lineEnd) &&
-					i <= ImMax(params.selection.lineStart, params.selection.lineEnd))
+
+				// Highlight background for selected text.
+				if (params.selection.has())
 				{
-					drawlist->AddRectFilled(linebb.Min, linebb.Max, ImGui::GetColorU32(ImGuiCol_TextSelectedBg), style.FrameRounding);
-				}
+					int32 lstart = params.selection.lineStart, lend = params.selection.lineEnd;
+					int32 cstart = params.selection.charStart, cend = params.selection.charEnd;
+
+					// Swap whenever start and end are switched.
+					if (lstart > lend)
+					{
+						std::swap(lstart, lend);
+						std::swap(cstart, cend);
+					}
+					// Swap character indices based on size whenever 
+					// only a single line is selected.
+					else if (lstart == lend && cstart > cend)
+					{
+						std::swap(cstart, cend);
+					}
+
+					// Check if line is one of the selected lines.
+					if (i >= lstart && i <= lend)
+					{
+						// Compute range of active characters.
+						int32 lineCharStart = i == lstart ? cstart : 0;
+						int32 lineCharEnd = i == lend ? cend : line.size();
+
+						// Retrieve the widths for each of the visible lines.
+						std::vector<string> visibleLines = SplitTextInVisibleLines(line, font, lineheight, fontscale, wrapWidth);
+						
+						// Go over each of the visible lines and draw background
+						float32 voffset = 0.0f;
+						int32 current = 0;
+
+						for (const string& vline : visibleLines)
+						{
+							// This visible line is before the selected region.
+							if (current + vline.size() < lineCharStart)
+							{
+								voffset += lineheight;
+								current += vline.size();
+								continue;
+							}
+
+							// This visible line is beyond the selected region.
+							if (current > lineCharEnd)
+							{
+								break;
+							}
+							
+							// Calculate the character offset in the visible line.
+							int32 characterOffset = current < lineCharStart ? lineCharStart - current : 0;
+							int32 characterLimit = current + vline.size() > lineCharEnd ? 
+								lineCharEnd - current: 
+								vline.size();
+
+							// Draw the background for the visible line.
+							float32 hoffset;
+							float32 width = CalcVisibleLineSize(vline, font, fontscale, characterOffset, characterLimit, hoffset);
+
+							ImVec2 bgmin(linebb.Min.x + hoffset, linebb.Min.y + voffset);
+							ImVec2 bgmax = bgmin + ImVec2(width, lineheight);
+
+							drawlist->AddRectFilled(bgmin, bgmax, ImGui::GetColorU32(ImGuiCol_TextSelectedBg), style.FrameRounding);
+
+							voffset += lineheight;
+							current += vline.size();
+
+						} // End of for-loop drawing backgrounds.
+
+					} // End of if-statement checking if line is selected.
+
+				} // End of check if the textbox contains a selection.
+
 				drawlist->AddText(font, fontsize, pos, ImGui::GetColorU32(ImGuiCol_Text), line.c_str(), nullptr, wrapWidth);
 
 				// Increment total item height. 
 				offset += textheight;
-			}
+
+			} // End of for-loop rendering the lines to the textbox.
 
 
+			// Handle user-input for deselecting the selection.
 			ImGuiButtonFlags bflags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickRelease;
 			bool hovered, held;
 			bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, bflags);

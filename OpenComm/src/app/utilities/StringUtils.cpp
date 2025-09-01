@@ -1,6 +1,7 @@
 #include "StringUtils.h"
 #include <algorithm>		// std::transform
 #include <cctype>			// std::tolower
+#include <glm/glm.hpp>
 
 namespace app
 {
@@ -8,7 +9,7 @@ namespace app
 	namespace StringUtils
 	{
 
-		std::vector<string> SplitString(string s, string delimiter)
+		std::vector<string> SplitString(string s, string delimiter, bool keepDelimiter)
 		{
 			// Vector for return value.
 			std::vector<std::string> splits;
@@ -16,10 +17,17 @@ namespace app
 			// Search for each of the delimiter tokens in the string.
 			do {
 				// Find the first delimiter we encounter.
-				size_t p = s.find(delimiter);
+				uint64 p = s.find(delimiter);
 
-				// Fetch the sub string.
-				splits.push_back(s.substr(0, p));
+				if (p == std::string::npos)
+				{
+					splits.push_back(s.substr(0, p));
+					break;
+				}
+
+
+				// Fetch substring.
+				splits.push_back(s.substr(0, p + (keepDelimiter ? delimiter.size() : 0)));
 
 				// If end of string, break.
 				if (p == std::string::npos) break;

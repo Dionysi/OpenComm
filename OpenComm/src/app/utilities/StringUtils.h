@@ -10,8 +10,11 @@ namespace app
 
 		/*
 		* Splits a string by a given delimiter.
+		* @param[in] s						String to split.
+		* @param[in] delimiter				Characters determining the split.
+		* @param[in] keepDelimiter			Indicates whether we should append the delimiter to the end of the splits.
 		*/
-		std::vector<string> SplitString(string s, string delimiter);
+		std::vector<string> SplitString(string s, string delimiter, bool keepDelimiter = false);
 
 		/*
 		* Replaces all occurences of target in s by replacement.
