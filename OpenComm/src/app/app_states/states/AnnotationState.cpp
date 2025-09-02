@@ -13,6 +13,7 @@
 #include "app/gui/annotation/layers/ThumbnailLayer.h"
 #include "app/gui/annotation/layers/InvisibleScrubberLayer.h"
 #include "app/gui/annotation/layers/TimespanAnnotationLayer.h"
+#include "app/gui/annotation/layers/KeyframeAnnotationLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
@@ -162,6 +163,33 @@ namespace app
 					{
 						"Test",
 						"This is a test description for an annotation label. This description is a little bit longer than the previous."
+					}
+				},
+				id
+			);
+
+			m_Project->AddKeyframeAnnotation
+			(
+				actor.actorID,
+				{
+					2000,
+					{
+						"Test",
+						"This is a long description"
+					}
+				},
+				id
+			);
+
+			// No label
+			m_Project->AddKeyframeAnnotation
+			(
+				actor.actorID,
+				{
+					2300,
+					{
+						"",
+						"This is a long description"
 					}
 				},
 				id
@@ -482,6 +510,21 @@ namespace app
 					[&](ObjectIdentifier id, int64 a, int64 b)
 					{
 						m_Project->AdjustTimespanStartEnd(id, a, b);
+					}
+				}
+			)
+		);
+
+		layers.push_back
+		(
+			std::make_unique<ImGuiEx::KeyframeAnnotationLayer>
+			(
+				ImGuiEx::KeyframeAnnotationLayerParams
+				{
+					&actor.keyframeAnnotations,
+					[&](ObjectIdentifier id, int64 a)
+					{
+						m_Project->AdjustKeyframeTimestamp(id, a);
 					}
 				}
 			)

@@ -44,12 +44,12 @@ namespace app
 				ImGuiID idLeftHandle = id + ImGui::GetID("##timespan_annotation_left");
 
 
-				// // All future annotations are out of view.
-				//if (annotation.start > (msOffset + msVisible))
-				//	break;
-				// // Annotation is not in view, next one might be.
-				//if (annotation.end < msOffset)
-				//	continue;
+				 // All future annotations are out of view.
+				if (annotation.start > (msOffset + msVisible))
+					break;
+				 // Annotation is not in view, next one might be.
+				if (annotation.end < msOffset)
+					continue;
 
 				// Annotation is (partially) in sight, draw to screen.
 				float32 pxstart = bb.Min.x + ((int32)annotation.start - msOffset) / msPerPixel;
