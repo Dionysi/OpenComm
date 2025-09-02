@@ -34,7 +34,7 @@ namespace app
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) override;
+			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
 
 		private:
 			

@@ -65,9 +65,10 @@ namespace app
 			* Maximum presentation time (end of media).
 			*/
 			uint64 maxPts;
-			
+
 
 		private:
+
 			/* Internally managed data. */
 
 			/*

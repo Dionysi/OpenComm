@@ -8,7 +8,7 @@ namespace app
 		/*
 		* Converts milliseconds to easy readable string for displaying in media GUIs.
 		*/
-		string MillisecondsToString(uint64 pts);
+		string MillisecondsToString(int64 pts);
 
 	}; // End of namespace PTSFormatUtils.
 

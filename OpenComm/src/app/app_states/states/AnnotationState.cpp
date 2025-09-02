@@ -133,6 +133,42 @@ namespace app
 		{
 			m_AnnotationGuiCtx.maxPts = glm::max(m_AnnotationGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
 		}
+
+		// Add two annotations for first actor.
+		for (const auto& actor : m_Project->Actors())
+		{
+			uint32 id;
+
+			m_Project->AddTimespanAnnotation
+			(
+				actor.actorID,
+				{
+					0,
+					1000,
+					{
+						"Test",
+						"This is a test description for an annotation label."
+					}
+				},
+				id
+			);
+
+			m_Project->AddTimespanAnnotation
+			(
+				actor.actorID,
+				{
+					3000,
+					4500,
+					{
+						"Test",
+						"This is a test description for an annotation label. This description is a little bit longer than the previous."
+					}
+				},
+				id
+			);
+
+			break;
+		}
 	}
 
 
@@ -239,6 +275,7 @@ namespace app
 		{
 			{
 				0,
+				0,
 				m_Project->GetProjectName(),															// label;
 				false,																					// hasVideo;
 				false,																					// muted;
@@ -272,11 +309,11 @@ namespace app
 				},
 				[&](uint32 id) // onToggleThumbnails;
 				{
-					m_ActorGuiData[id].controlParams.showThumbnails = !m_ActorGuiData[id].controlParams.showThumbnails;
+					m_ActorGuiData[id].actorParams.showThumbnails = !m_ActorGuiData[id].actorParams.showThumbnails;
 				},
 				[&](uint32 id)  // onToggleVideoPlayer;
 				{
-					m_ActorGuiData[id].controlParams.showVideoPlayer = !m_ActorGuiData[id].controlParams.showVideoPlayer;
+					m_ActorGuiData[id].actorParams.showVideoPlayer = !m_ActorGuiData[id].actorParams.showVideoPlayer;
 				},
 				[&](uint32 id, float32 volume)	// onVolumeChange;
 				{
@@ -293,6 +330,7 @@ namespace app
 			{
 				{
 					actor.actorID,
+					actor.playbackOffset,
 					actor.label,																			// label;
 					dynamic_cast<VideoPlayer*>(state->GetMediaPlayer(actor.mediaPlayerID)) != nullptr,		// hasVideo;
 					false,																					// muted;
@@ -307,7 +345,7 @@ namespace app
 
 						if (!state)
 						{
-							m_ActorGuiData[id].controlParams.muted = !m_ActorGuiData[id].controlParams.muted;
+							m_ActorGuiData[id].actorParams.muted = !m_ActorGuiData[id].actorParams.muted;
 							return;
 						}
 
@@ -321,12 +359,12 @@ namespace app
 						if (mediaPlayer->muted())
 						{
 							mediaPlayer->UnMute();
-							m_ActorGuiData[id].controlParams.muted = false;
+							m_ActorGuiData[id].actorParams.muted = false;
 						}
 						else
 						{
 							mediaPlayer->Mute();
-							m_ActorGuiData[id].controlParams.muted = true;
+							m_ActorGuiData[id].actorParams.muted = true;
 						}
 					},
 					[&](uint32 id)  // onToggleMuteOthers;
@@ -335,18 +373,18 @@ namespace app
 					},
 					[&](uint32 id) // onToggleThumbnails;
 					{
-						m_ActorGuiData[id].controlParams.showThumbnails = !m_ActorGuiData[id].controlParams.showThumbnails;
+						m_ActorGuiData[id].actorParams.showThumbnails = !m_ActorGuiData[id].actorParams.showThumbnails;
 					},
 					[&](uint32 id)  // onToggleVideoPlayer;
 					{
-						m_ActorGuiData[id].controlParams.showVideoPlayer = !m_ActorGuiData[id].controlParams.showVideoPlayer;
+						m_ActorGuiData[id].actorParams.showVideoPlayer = !m_ActorGuiData[id].actorParams.showVideoPlayer;
 					},
 					[&](uint32 id, float32 volume)	// onVolumeChange;
 					{
 						MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
-						m_ActorGuiData[id].controlParams.muted = false;
-						m_ActorGuiData[id].controlParams.volume = volume;
+						m_ActorGuiData[id].actorParams.muted = false;
+						m_ActorGuiData[id].actorParams.volume = volume;
 
 						MediaPlayer* player = state->GetMediaPlayer(actor.mediaPlayerID);
 
@@ -398,7 +436,7 @@ namespace app
 			std::make_unique<ImGuiEx::AudioWaveLayer>
 			(
 				ImGuiEx::AudioWaveLayer::ExtractWaveLayerData(player->GetAudioData(), 1000),
-				player->GetMetaData().duration, player->GetMetaData().playbackOffset
+				player->GetMetaData().duration
 			)
 		);
 
@@ -428,8 +466,7 @@ namespace app
 					std::make_unique<ImGuiEx::ThumbnailLayer>
 					(
 						thumbnailLayerData,
-						player->GetMetaData().duration,
-						player->GetMetaData().playbackOffset
+						player->GetMetaData().duration
 					)
 				);
 			}
@@ -439,7 +476,14 @@ namespace app
 		(
 			std::make_unique<ImGuiEx::TimespanAnnotationLayer>
 			(
-
+				ImGuiEx::TimeSpanAnnotationLayerParams
+				{
+					&actor.timespanAnnotations,
+					[&](ObjectIdentifier id, int64 a, int64 b)
+					{
+						m_Project->AdjustTimespanStartEnd(id, a, b);
+					}
+				}
 			)
 		);
 
@@ -523,7 +567,24 @@ namespace app
 
 	bool AnnotationState::HandleInput(float64 dt)
 	{
+		using namespace core;
+
 		AppState::HandleInput(dt);
+
+		InputHandler& handler = OpenComm::GetWindow().GetInputHandler();
+
+		if (handler.KeyDown(Key::LeftControl))
+		{
+			if (handler.KeyPressed(Key::Z))
+			{
+				m_Project->RevertCommand();
+			}
+
+			if (handler.KeyPressed(Key::Y))
+			{
+				m_Project->RedoCommand();
+			}
+		}
 
 		return false;
 	}
@@ -550,7 +611,7 @@ namespace app
 			for (auto& kv : m_ActorGuiData)
 			{
 				// Enable/disable all layers according to the actor params.
-				ActorGuiParams& params = kv.second.controlParams;
+				ActorGuiParams& params = kv.second.actorParams;
 				std::vector<std::unique_ptr<AnnotationGuiLayer>>& layers = kv.second.layers;
 
 				for (std::unique_ptr<ImGuiEx::AnnotationGuiLayer>& layer : layers)

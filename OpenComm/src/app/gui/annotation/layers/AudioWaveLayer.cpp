@@ -9,12 +9,12 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data, uint64 duration, uint64 offset)
-			: data(data), duration(duration), offset(offset)
+		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data, uint64 duration)
+			: data(data), duration(duration)
 		{
 		}
 
-		void AudioWaveLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
+		void AudioWaveLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 
 			// No user-input in AudioWaveLayer, no need to register to ImGui.

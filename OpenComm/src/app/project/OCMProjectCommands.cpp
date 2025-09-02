@@ -120,7 +120,7 @@ namespace app
 			return false;
 		}
 
-		// Retrieve the correct data..
+		// Retrieve the correct data.
 		auto& annotations = actorID > 0 ?
 			projectData.actorData[actorID].timespanAnnotations :			// Actor data.
 			projectData.timespanAnnotations;								// Project data.
@@ -449,7 +449,7 @@ namespace app
 	/*
 	* Adjust the timestamp for a keyframe annotation. On success, the old timestamp is returned through oldTimestamp.
 	*/
-	bool AdjustKeyframeTimestamp(ObjectIdentifier identifier, uint64 timestamp, OCMProjectData& projectData, uint64& oldTimestamp)
+	bool AdjustKeyframeTimestamp(ObjectIdentifier identifier, int64 timestamp, OCMProjectData& projectData, int64& oldTimestamp)
 	{
 		// Check if actor exists for the project.
 		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
@@ -486,7 +486,7 @@ namespace app
 	/*
 	* Adjust the start and end for a timespan annotation. On success, the old start and end are returned through oldStart and oldEnd, accordingly.
 	*/
-	bool AdjustTimespanStartEnd(ObjectIdentifier identifier, uint64 start, uint64 end, OCMProjectData& projectData, uint64& oldStart, uint64& oldEnd)
+	bool AdjustTimespanStartEnd(ObjectIdentifier identifier, int64 start, int64 end, OCMProjectData& projectData, int64& oldStart, int64& oldEnd)
 	{
 		// Check if actor exists for the project.
 		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
@@ -526,7 +526,7 @@ namespace app
 	/*
 	* Adjust the start and end for a speech segment. On success, the old start and end are returned through oldStart and oldEnd, accordingly.
 	*/
-	bool AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, uint64 start, uint64 end, OCMProjectData& projectData, uint64& oldStart, uint64& oldEnd)
+	bool AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, int64 start, int64 end, OCMProjectData& projectData, int64& oldStart, int64& oldEnd)
 	{
 		// Check if actor exists for the project.
 		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
@@ -846,7 +846,7 @@ namespace app
 
 	// Command implementations.
 
-	AddKeyframeCommand::AddKeyframeCommand(uint32 actorID, KeyframeAnnotation& annotation)
+	AddKeyframeCommand::AddKeyframeCommand(uint32 actorID, KeyframeAnnotation annotation)
 		: actorID(actorID), annotation(annotation)
 	{
 
@@ -865,7 +865,7 @@ namespace app
 
 
 
-	AddTimespanCommand::AddTimespanCommand(uint32 actorID, TimespanAnnotation& annotation)
+	AddTimespanCommand::AddTimespanCommand(uint32 actorID, TimespanAnnotation annotation)
 		: actorID(actorID), annotation(annotation)
 	{
 	}
@@ -883,7 +883,7 @@ namespace app
 
 
 
-	AddSpeechSegmentCommand::AddSpeechSegmentCommand(uint32 actorID, SpeechSegment& segment)
+	AddSpeechSegmentCommand::AddSpeechSegmentCommand(uint32 actorID, SpeechSegment segment)
 		: actorID(actorID), segment(segment)
 	{
 	}
@@ -1037,7 +1037,7 @@ namespace app
 
 
 
-	AdjustKeyframeTimestampCommand::AdjustKeyframeTimestampCommand(ObjectIdentifier identifier, uint64 timestamp)
+	AdjustKeyframeTimestampCommand::AdjustKeyframeTimestampCommand(ObjectIdentifier identifier, int64 timestamp)
 		: identifier(identifier), timestamp(timestamp)
 	{
 	}
@@ -1054,7 +1054,7 @@ namespace app
 
 
 
-	AdjustTimespanStartEndCommand::AdjustTimespanStartEndCommand(ObjectIdentifier identifier, uint64 start, uint64 end)
+	AdjustTimespanStartEndCommand::AdjustTimespanStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end)
 		: identifier(identifier), start(start), end(end)
 	{
 	}
@@ -1071,7 +1071,7 @@ namespace app
 
 
 
-	AdjustSpeechSegmentStartEndCommand::AdjustSpeechSegmentStartEndCommand(ObjectIdentifier identifier, uint64 start, uint64 end)
+	AdjustSpeechSegmentStartEndCommand::AdjustSpeechSegmentStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end)
 		: identifier(identifier), start(start), end(end)
 	{
 	}

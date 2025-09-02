@@ -104,11 +104,11 @@ namespace app
 		/*
 		* Start of the annotation in ms.
 		*/
-		uint64 start;
+		int64 start;
 		/*
 		* End of the annotation in ms.
 		*/
-		uint64 end;
+		int64 end;
 
 		/*
 		* Annotation-type unspecific data.
@@ -129,7 +129,7 @@ namespace app
 		/*
 		* Annotation timestamp.
 		*/
-		uint64 timestamp;
+		int64 timestamp;
 		/*
 		* Annotation-type unspecific data.
 		*/
@@ -184,7 +184,7 @@ namespace app
 		* leaving in the value provides the users with 
 		* a full picture of what the save file stores.
 		*/
-		uint64 playbackOffset; 
+		int64 playbackOffset; 
 
 		/*
 		* [Not serialized]

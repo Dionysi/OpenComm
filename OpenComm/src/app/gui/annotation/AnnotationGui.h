@@ -21,6 +21,10 @@ namespace app
 			* Reference to the actor ID.
 			*/
 			uint32 actorID;
+			/*
+			* Playback offset in ms.
+			*/
+			int64 offset;
 
 			/*
 			* Label to be displayed in the control gui region.
@@ -108,7 +112,7 @@ namespace app
 			/*
 			* Actor-specific parameters.
 			*/
-			ActorGuiParams controlParams;
+			ActorGuiParams actorParams;
 			/*
 			* Different layers for building the GUI.
 			*/

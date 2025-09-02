@@ -16,7 +16,7 @@ namespace app
 		}
 
 
-		void ScrubberLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
+		void ScrubberLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 			// Register the bounding box for user input.
 			ImGuiID id = ImGui::GetID((string("##scrubber_layer_") + std::to_string(layerIndex)).c_str());
@@ -125,8 +125,17 @@ namespace app
 			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 			const bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
-			
+			if (!held && hovered)
+			{
+				if (io.MouseWheel != 0)
+				{
+					// Compute the new offset.
+					float32 offset = ImClamp(ctxi.scrollBarOffset + io.MouseWheel * 5.0f,
+						0.0f, ctxi.scrollBarMaxWidth - ctxi.scrollBarWidth);
 
+					ctxi.scrollBarOffset = offset;
+				}
+			}
 
 			if (released || held)
 			{

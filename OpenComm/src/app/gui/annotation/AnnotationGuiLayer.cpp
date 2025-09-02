@@ -6,12 +6,12 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		void AnnotationGuiLayer::DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
+		void AnnotationGuiLayer::DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 			// Only draw the gui when active.
 			if (!active) return;
 
-			DrawGuiInternal(drawlist, ctx, bb, layerIndex, actorID);
+			DrawGuiInternal(drawlist, ctx, bb, layerIndex, actorID, offset);
 		}
 
 		AnnotationGuiCtxInternal& AnnotationGuiLayer::GetInternalCtx(AnnotationGuiCtx& ctx)

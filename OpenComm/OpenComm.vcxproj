@@ -160,6 +160,7 @@
     <ClCompile Include="src\app\gui\annotation\AnnotationGuiLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\layers\InvisibleScrubberLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\layers\AudioWaveLayer.cpp" />
+    <ClCompile Include="src\app\gui\RoundedRect.cpp" />
     <ClCompile Include="src\app\gui\widgets\ResizableScrollBar.cpp" />
     <ClCompile Include="src\app\gui\annotation\layers\ScrubberLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\AnnotationGui.cpp" />
@@ -201,6 +202,7 @@
   <ItemGroup>
     <ClInclude Include="src\app\gui\annotation\layers\InvisibleScrubberLayer.h" />
     <ClInclude Include="src\app\gui\annotation\layers\AudioWaveLayer.h" />
+    <ClInclude Include="src\app\gui\RoundedRect.h" />
     <ClInclude Include="src\app\gui\widgets\ResizableScrollBar.h" />
     <ClInclude Include="src\app\gui\annotation\layers\ScrubberLayer.h" />
     <ClInclude Include="src\app\gui\annotation\AnnotationGui.h" />

@@ -30,7 +30,7 @@ namespace app
 			* @param[in] layerIndex				Index of the layer. Used for generating unique id's.
 			* @param[in] actorID				Id for the actor for which the layer is currently being drawn.
 			*/
-			void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID);
+			void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset);
 
 			/*
 			* Retrieve the internal annotation gui context data.
@@ -48,8 +48,11 @@ namespace app
 			*									it needs to call ImGui::ItemAdd(id, bb).
 			* @param[in] layerIndex				Index of the layer. Used for generating unique id's.
 			* @param[in] actorID				Id for the actor for which the layer is currently being drawn.
+			* @param[in] offset					Media playback offset in ms for the actor. Each element that
+			*									starts at time 'n' ms should draw their gui elements at time
+			*									n + offset.
 			*/
-			virtual void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) = 0;
+			virtual void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) = 0;
 
 			/*
 			* Calculates the total number of visible milliseconds in the annotation tool.

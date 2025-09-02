@@ -31,16 +31,30 @@ namespace app
 
 		/*
 		* Used to provide actors with their unique id's.
-		* This counter can only increase for project. For
-		* example, for a project with 4 actors, id's 0 to
-		* 3 are distributed. The actor with id 1 is removed.
+		* This counter can only increase for a project. For
+		* example, for a project with 4 actors, id's 1 to
+		* 4 are distributed. The actor with id 1 is removed.
 		* When a new actor is being added to the project,
-		* this actor is assigned ID number 4.
+		* this actor is assigned ID number 5.
 		*
 		* We do this do ensure that relational annotations
 		* are always corresponding to the right actors.
 		*/
 		uint32 m_NextActorID = 1;
+		/*
+		* Used to provide annotations with their unique id's. 
+		* This counter can only increase for a project. For
+		* example, please refer to the comment for m_NextActorID
+		* member.
+		*/
+		uint32 m_NextAnnotationID = 1;
+		/*
+		* Used to provide segments with their unique id's.
+		* This counter can only increase for a project. For
+		* example, please refer to the comment for m_NextActorID
+		* member.
+		*/
+		uint32 m_NextSegmentID = 1;
 
 		/*
 		* Stack of actions that were performed and/or undone.
@@ -103,7 +117,7 @@ namespace app
 		* @returns							True if the keyframe annotation was added to the project.
 		*									False if the actor could not be located.
 		*/
-		bool AddKeyframeAnnotation(uint32 actorID, KeyframeAnnotation& annotation, uint32& id);
+		bool AddKeyframeAnnotation(uint32 actorID, KeyframeAnnotation annotation, uint32& id);
 		/*
 		* Add a new timespan annotation for the actor.
 		* @param[in] actorID				Unique identifier for the actor.
@@ -114,7 +128,7 @@ namespace app
 		* @returns							True if the timespan annotation was added to the project.
 		*									False if the actor could not be located.
 		*/
-		bool AddTimespanAnnotation(uint32 actorID, TimespanAnnotation& annotation, uint32& id);
+		bool AddTimespanAnnotation(uint32 actorID, TimespanAnnotation annotation, uint32& id);
 		/*
 		* Add a new speech segment for the actor.
 		* @param[in] actorID				Unique identifier for the actor.
@@ -123,7 +137,7 @@ namespace app
 		* @returns							True if the speech segment was added to the project.
 		*									False if the actor could not be located.
 		*/
-		bool AddSpeechSegment(uint32 actorID, SpeechSegment& segment, uint32& id);
+		bool AddSpeechSegment(uint32 actorID, SpeechSegment segment, uint32& id);
 
 		/*
 		* Delete a keyframe annotation.
@@ -212,7 +226,7 @@ namespace app
 		*									False if the annotation could not be found, or if the
 		*									timestamp is the same as the old timestamp.
 		*/
-		bool AdjustKeyframeTimestamp(ObjectIdentifier identifier, uint64 timestamp);
+		bool AdjustKeyframeTimestamp(ObjectIdentifier identifier, int64 timestamp);
 		/*
 		* Adjust the timestamp for a keyframe annotation.
 		* @param[in] identifier				ObjectIdentifier for identifying the timespan annotation.
@@ -222,7 +236,7 @@ namespace app
 		*									False if the annotation could not be found, or if the
 		*									start and end were the same as the old start and end.
 		*/
-		bool AdjustTimespanStartEnd(ObjectIdentifier identifier, uint64 start, uint64 end);
+		bool AdjustTimespanStartEnd(ObjectIdentifier identifier, int64 start, int64 end);
 		/*
 		* Adjust the timestamp for a speech segment.
 		* @param[in] identifier				ObjectIdentifier for identifying the speech segment.
@@ -232,7 +246,7 @@ namespace app
 		*									False if the speech segment could not be found, or if the
 		*									start and end were the same as the old start and end.
 		*/
-		bool AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, uint64 start, uint64 end);
+		bool AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, int64 start, int64 end);
 
 		/*
 		* Set the label for an actor.

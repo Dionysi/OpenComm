@@ -45,7 +45,7 @@ namespace app
 			ImVec2 pos = ImGui::GetCursorScreenPos();
 			ImVec2 size = ImGui::GetContentRegionAvail();
 
-			ImVec2 frameSize(0.0f, 20.0f * window.m_ContentScaleY);
+			ImVec2 frameSize(0.0f, 15.0f * window.m_ContentScaleY);
 
 			ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_::ImGuiCol_FrameBg]);
 			ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse;
@@ -55,7 +55,7 @@ namespace app
 			{
 				AnnotationGuiCtxInternal& ctxi = AnnotationGuiLayer::GetInternalCtx(ctx);
 
-				ResizableScrollBarParams m_TextboxParams
+				ResizableScrollBarParams params
 				{
 					ctxi.scrollBarWidth,
 					ctxi.scrollBarOffset,
@@ -70,7 +70,7 @@ namespace app
 					}
 				};
 
-				ResizableScrollBar(m_TextboxParams, ctxi.scrollBarMaxWidth);
+				ResizableScrollBar(params, ctxi.scrollBarMaxWidth);
 			}
 			ImGui::EndChildFrame();
 
@@ -168,7 +168,7 @@ namespace app
 		bool ConstructAnnotationLayerGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx, ActorGuiData& guiData)
 		{
 			// Generate ID for actor.
-			ImGuiID id = ImGui::GetID((string("##actor_layers_") + std::to_string(guiData.controlParams.actorID)).c_str());
+			ImGuiID id = ImGui::GetID((string("##actor_layers_") + std::to_string(guiData.actorParams.actorID)).c_str());
 			// Configure window flags.
 			ImGuiWindowFlags windowFlags = ImGuiWindowFlags_::ImGuiWindowFlags_NoTitleBar;
 
@@ -214,7 +214,7 @@ namespace app
 				// Set the current channel for the drawlist.
 				splitter.SetCurrentChannel(drawlist, i--);
 
-				it->get()->DrawGui(drawlist, ctx, bb, i, guiData.controlParams.actorID);
+				it->get()->DrawGui(drawlist, ctx, bb, i, guiData.actorParams.actorID, guiData.actorParams.offset);
 			}
 
 			// Merge the channels in the drawlist.
@@ -243,7 +243,7 @@ namespace app
 
 
 			// Construct the control region.
-			if (!ConstructControlRegionGuiEx(controlRegionSize, ctx, guiData.controlParams))
+			if (!ConstructControlRegionGuiEx(controlRegionSize, ctx, guiData.actorParams))
 			{
 				return false;
 			}

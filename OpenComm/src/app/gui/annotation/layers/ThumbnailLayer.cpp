@@ -10,12 +10,12 @@ namespace app
 
 
 
-		ThumbnailLayer::ThumbnailLayer(ThumbnailLayerData data, uint64 duration, uint64 offset)
-			: data(data), offset(offset), duration(duration)
+		ThumbnailLayer::ThumbnailLayer(ThumbnailLayerData data, uint64 duration)
+			: data(data), duration(duration)
 		{
 		}
 
-		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID)
+		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 			// No user-input in ThumbnailLayer, no need to register to ImGui.
 

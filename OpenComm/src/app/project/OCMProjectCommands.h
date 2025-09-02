@@ -27,7 +27,7 @@ namespace app
 		KeyframeAnnotation annotation;
 
 
-		AddKeyframeCommand(uint32 actorID, KeyframeAnnotation& annotation);
+		AddKeyframeCommand(uint32 actorID, KeyframeAnnotation annotation);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
@@ -42,7 +42,7 @@ namespace app
 		TimespanAnnotation annotation;
 
 
-		AddTimespanCommand(uint32 actorID, TimespanAnnotation& annotation);
+		AddTimespanCommand(uint32 actorID, TimespanAnnotation annotation);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
@@ -57,7 +57,7 @@ namespace app
 		SpeechSegment segment;
 
 
-		AddSpeechSegmentCommand(uint32 actorID, SpeechSegment& segment);
+		AddSpeechSegmentCommand(uint32 actorID, SpeechSegment segment);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
@@ -187,10 +187,10 @@ namespace app
 	struct AdjustKeyframeTimestampCommand : public Command
 	{
 		ObjectIdentifier identifier;
-		uint64 timestamp;
-		uint64 oldTimestamp;
+		int64 timestamp;
+		int64 oldTimestamp;
 
-		AdjustKeyframeTimestampCommand(ObjectIdentifier identifier, uint64 timestamp);
+		AdjustKeyframeTimestampCommand(ObjectIdentifier identifier, int64 timestamp);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
@@ -201,10 +201,10 @@ namespace app
 	struct AdjustTimespanStartEndCommand : public Command
 	{
 		ObjectIdentifier identifier;
-		uint64 start, end;
-		uint64 oldStart, oldEnd;
+		int64 start, end;
+		int64 oldStart, oldEnd;
 
-		AdjustTimespanStartEndCommand(ObjectIdentifier identifier, uint64 start, uint64 end);
+		AdjustTimespanStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
@@ -215,10 +215,10 @@ namespace app
 	struct AdjustSpeechSegmentStartEndCommand : public Command
 	{
 		ObjectIdentifier identifier;
-		uint64 start, end;
-		uint64 oldStart, oldEnd;
+		int64 start, end;
+		int64 oldStart, oldEnd;
 
-		AdjustSpeechSegmentStartEndCommand(ObjectIdentifier identifier, uint64 start, uint64 end);
+		AdjustSpeechSegmentStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 

@@ -100,42 +100,54 @@ namespace app
 
 	/* Project manipulation functions. */
 
-	bool OCMProject::AddKeyframeAnnotation(uint32 actorID, KeyframeAnnotation& annotation, uint32& id)
+	bool OCMProject::AddKeyframeAnnotation(uint32 actorID, KeyframeAnnotation annotation, uint32& id)
 	{
+		// Set correct id for annotation.
+		annotation.id = m_NextAnnotationID++;
+
 		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddKeyframeCommand>(actorID, annotation)))
 		{
 			return false;
 		}
 
-		// On success retrieve te id.
-		id = dynamic_cast<AddKeyframeCommand*>(m_CommandStack.back().get())->actorID;
+		// On success retrieve the id and increment the counter.
+		id = m_NextAnnotationID++;
+
 		return true;
 	}
 
-	bool OCMProject::AddTimespanAnnotation(uint32 actorID, TimespanAnnotation& annotation, uint32& id)
+	bool OCMProject::AddTimespanAnnotation(uint32 actorID, TimespanAnnotation annotation, uint32& id)
 	{
+		// Set correct id for annotation.
+		annotation.id = m_NextAnnotationID;
+
 		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddTimespanCommand>(actorID, annotation)))
 		{
 			return false;
 		}
 
-		// On success retrieve te id.
-		id = dynamic_cast<AddTimespanCommand*>(m_CommandStack.back().get())->actorID;
+		// On success retrieve the id and increment the counter.
+		id = m_NextAnnotationID++;
+
 		return true;
 	}
 
-	bool OCMProject::AddSpeechSegment(uint32 actorID, SpeechSegment& segment, uint32& id)
+	bool OCMProject::AddSpeechSegment(uint32 actorID, SpeechSegment segment, uint32& id)
 	{
+		// Set correct id for segment.
+		segment.id = m_NextSegmentID;
+
 		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddSpeechSegmentCommand>(actorID, segment)))
 		{
 			return false;
 		}
 
-		// On success retrieve the id.
-		id = dynamic_cast<AddSpeechSegmentCommand*>(m_CommandStack.back().get())->actorID;
+		// On success retrieve the id and increment the counter.
+		id = m_NextSegmentID++;
+
 		return true;
 	}
 
@@ -205,17 +217,17 @@ namespace app
 	}
 
 
-	bool OCMProject::AdjustKeyframeTimestamp(ObjectIdentifier identifier, uint64 timestamp)
+	bool OCMProject::AdjustKeyframeTimestamp(ObjectIdentifier identifier, int64 timestamp)
 	{
 		return ApplyCommand(std::make_unique<AdjustKeyframeTimestampCommand>(identifier, timestamp));
 	}
 
-	bool OCMProject::AdjustTimespanStartEnd(ObjectIdentifier identifier, uint64 start, uint64 end)
+	bool OCMProject::AdjustTimespanStartEnd(ObjectIdentifier identifier, int64 start, int64 end)
 	{
 		return ApplyCommand(std::make_unique<AdjustTimespanStartEndCommand>(identifier, start, end));
 	}
 
-	bool OCMProject::AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, uint64 start, uint64 end)
+	bool OCMProject::AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, int64 start, int64 end)
 	{
 		return ApplyCommand(std::make_unique<AdjustSpeechSegmentStartEndCommand>(identifier, start, end));
 	}

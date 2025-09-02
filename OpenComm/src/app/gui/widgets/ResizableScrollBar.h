@@ -40,7 +40,7 @@ namespace app
 		*										other gui's depending on the scrollbar.
 		* @param[in, optional] id				Custom gui ID. Otherwise set to internal default value.
 		*/
-		void ResizableScrollBar(ResizableScrollBarParams m_TextboxParams, float32& maxwidth, string id = "");
+		void ResizableScrollBar(ResizableScrollBarParams params, float32& maxwidth, string id = "");
 
 
 

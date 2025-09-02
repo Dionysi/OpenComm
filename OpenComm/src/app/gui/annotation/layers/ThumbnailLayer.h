@@ -39,10 +39,6 @@ namespace app
 			* is determined as duration - offset;
 			*/
 			uint64 duration;
-			/*
-			* Offset of media in ms.
-			*/
-			uint64 offset;
 
 			/*
 			* Audio data used for rendering the samples to screen.
@@ -52,11 +48,9 @@ namespace app
 			ThumbnailLayerData data;
 
 			/*
-			* Initialie the ScrubberLayer with the corresponding callback functions.
-			* @param[in] onScrubbing				Callback function for when the user is scrubbing the timeline.
-			* @param[in] onSCrubbingEnd				Callback function for when the user stops scrubbing the timeline.
+			* Initialize the ScrubberLayer with the corresponding callback functions.
 			*/
-			ThumbnailLayer(ThumbnailLayerData data, uint64 duration, uint64 offset);
+			ThumbnailLayer(ThumbnailLayerData data, uint64 duration);
 
 
 		protected:
@@ -64,7 +58,7 @@ namespace app
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID) override;
+			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
 
 
 		};
