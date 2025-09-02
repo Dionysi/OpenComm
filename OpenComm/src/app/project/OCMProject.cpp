@@ -414,7 +414,12 @@ namespace app
 
 	string OCMProject::GetProjectName()
 	{
-		return string();
+		return m_ProjectData.projectName;
+	}
+
+	OCMProjectData* OCMProject::GetProjectData()
+	{
+		return &m_ProjectData;
 	}
 
 }; // End of namespace app.

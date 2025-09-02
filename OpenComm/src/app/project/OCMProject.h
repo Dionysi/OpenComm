@@ -380,6 +380,10 @@ namespace app
 		* Retrieve the project name.
 		*/
 		string GetProjectName();
+		/*
+		* Retrieve project data.
+		*/
+		OCMProjectData* GetProjectData();
 
 	}; // End of class Project.
 

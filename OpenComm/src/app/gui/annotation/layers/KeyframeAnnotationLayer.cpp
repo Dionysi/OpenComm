@@ -53,44 +53,64 @@ namespace app
 				float32 px = bb.Min.x + ((int32)annotation.timestamp - msOffset) / msPerPixel;
 
 				// Construct 
-				float32 width = 2.0f * contentScaleX;
+				float32 width = 1.0f * contentScaleX;
 				ImRect abb(ImVec2(px, bb.Min.y), ImVec2(px + width, bb.Max.y));
 
+				// Create a little bit bigger interaction bounding box for easier clickking on keyframe.
+				ImRect ibb(ImVec2(abb.Min.x - 3.0f * contentScaleX, abb.Min.y), ImVec2(abb.Max.x + 3.0f * contentScaleX, abb.Max.y));
+
+				// Compute label size and position. Also used for clicking on the keyframe.
+				ImVec2 textSize = ImGui::CalcTextSize(annotation.data.label.c_str());
+				ImVec2 textPos
+				(
+					ImClamp(abb.Max.x + style.FramePadding.x + style.ItemSpacing.x, 0.0f, bb.Max.x - textSize.x - style.FramePadding.x),
+					abb.Min.y
+				);
+
+				ImRect tbb(textPos, textPos + textSize);
+
 				// Register annotation with ImGui.
-				ImGui::ItemAdd(abb, id);
+				ImGui::ItemAdd(ibb, id);
+				ImGui::ItemAdd(tbb, id);
 
 
+				// Handle input for keyframe or label.
 				ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 				bool hovered, held;
-				bool pressed = ImGui::ButtonBehavior(abb, id, &hovered, &held, flags);
+				bool pressed = ImGui::ButtonBehavior(ibb, id, &hovered, &held, flags);
+
+				bool txtHovered, txtHeld;
+				bool txtPressed = ImGui::ButtonBehavior(tbb, id, &txtHovered, &txtHeld, flags);
+
+				// Add booleans together for handling interaction.
+				hovered = hovered || txtHovered;
+				held = held || txtHeld;
+				pressed = pressed || txtPressed;
 
 				// Overlay color.
 				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
-					hovered ? ImGui::GetColorU32(ImGuiCol_PlotHistogram) :
+					hovered ? ImGui::GetColorU32(ImGuiCol_PlotHistogramHovered) :
 					ImGui::GetColorU32(ImGuiCol_PlotHistogram);
+
+				ImU32 textColor = held ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
+					hovered ? ImGui::GetColorU32(ImGuiCol_PlotHistogramHovered) :
+					ImGui::GetColorU32(ImGuiCol_Text);
 
 				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
 
 
 				// Whenever the user hovers an annotation display the label next to the annotation.
-				if (!held && hovered && !annotation.data.description.empty())
+				if (!held && (hovered || true) && !annotation.data.label.empty())
 				{
-					ImVec2 textsize = ImGui::CalcTextSize(annotation.data.label.c_str());
-					ImVec2 pos
-					(
-						ImClamp(abb.Max.x + style.FramePadding.x + style.ItemSpacing.x, 0.0f, bb.Max.x - textsize.x - style.FramePadding.x),
-						abb.Min.y
-					);
-
-
-					drawlist->AddText(pos, ImGui::GetColorU32(ImGuiCol_Text), annotation.data.label.c_str());
+					drawlist->AddText(textPos, textColor, annotation.data.label.c_str());
 				}
 
 				// Handle moving annotation.
 				if (held)
 				{
+
 					// Determine offset in ms.
-					uint64 timestamp = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
+					int64 timestamp = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
 					// Call callback function.
 					params.onAnnotationChange({ annotation.id, actorID }, timestamp);
 
@@ -103,13 +123,12 @@ namespace app
 						ImClamp(abb.Max.x + style.FramePadding.x + style.ItemSpacing.x, 0.0f, bb.Max.x - textsize.x - style.FramePadding.x),
 						abb.Min.y
 					);
+					drawlist->AddRectFilled(pos, pos + textsize, ImGui::GetColorU32(ImGuiCol_ButtonActive), style.FrameRounding);
 					drawlist->AddText(pos, ImGui::GetColorU32(ImGuiCol_Text), timeString.c_str());
 
 					// Set id active. 
 					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 				}
-
-
 
 			} // End of iterating over annotations.
 

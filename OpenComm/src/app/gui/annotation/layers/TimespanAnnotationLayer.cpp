@@ -198,7 +198,7 @@ namespace app
 				if (held)
 				{
 					// Determine offset in ms.
-					uint64 dx = io.MouseDelta.x * msPerPixel;
+					int64 dx = io.MouseDelta.x * msPerPixel;
 
 					// Call callback function.
 					params.onAnnotationChange({ annotation.id, actorID }, annotation.start + dx, annotation.end + dx);
@@ -239,6 +239,13 @@ namespace app
 				
 				if (held || heldLeft)
 				{
+					
+					// Add background if only left was being held.
+					if (heldLeft)
+					{
+						drawlist->AddRectFilled(posLeftText, posLeftText + leftStringSize, ImGui::GetColorU32(ImGuiCol_ButtonActive), style.FrameRounding);
+					}
+
 					drawlist->AddText(posLeftText, ImGui::GetColorU32(ImGuiCol_Text), msLeftString.c_str());
 				}
 
@@ -252,6 +259,12 @@ namespace app
 						{
 							posRightText.y += leftStringSize.y + style.FramePadding.y + style.ItemSpacing.y;
 						}
+					}
+
+					// Add background if only right was being held.
+					if (heldRight)
+					{
+						drawlist->AddRectFilled(posRightText, posRightText + rightStringSize, ImGui::GetColorU32(ImGuiCol_ButtonActive), style.FrameRounding);
 					}
 
 					drawlist->AddText(posRightText, ImGui::GetColorU32(ImGuiCol_Text), msRightString.c_str());

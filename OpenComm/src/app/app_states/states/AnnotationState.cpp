@@ -135,10 +135,24 @@ namespace app
 			m_AnnotationGuiCtx.maxPts = glm::max(m_AnnotationGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
 		}
 
+		uint32 id;
+		m_Project->AddTimespanAnnotation
+		(
+			0,
+			{
+				2000,
+				10000,
+				{
+					"Label",
+					"Longer textual description"
+				}
+			},
+			id
+		);
+
 		// Add two annotations for first actor.
 		for (const auto& actor : m_Project->Actors())
 		{
-			uint32 id;
 
 			m_Project->AddTimespanAnnotation
 			(
@@ -296,7 +310,35 @@ namespace app
 			);
 		projectLayers.push_back(std::move(scrubberLayer));
 
+		projectLayers.push_back
+		(
+			std::make_unique<ImGuiEx::TimespanAnnotationLayer>
+			(
+				ImGuiEx::TimeSpanAnnotationLayerParams
+				{
+					&m_Project->GetProjectData()->timespanAnnotations,
+					[&](ObjectIdentifier id, int64 a, int64 b)
+					{
+						m_Project->AdjustTimespanStartEnd(id, a, b);
+					}
+				}
+			)
+		);
 
+		projectLayers.push_back
+		(
+			std::make_unique<ImGuiEx::KeyframeAnnotationLayer>
+			(
+				ImGuiEx::KeyframeAnnotationLayerParams
+				{
+					&m_Project->GetProjectData()->keyframeAnnotations,
+					[&](ObjectIdentifier id, int64 a)
+					{
+						m_Project->AdjustKeyframeTimestamp(id, a);
+					}
+				}
+			)
+		);
 
 		// Add actor gui for the project itself.
 		m_ActorGuiData[0] =

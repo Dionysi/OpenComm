@@ -130,7 +130,7 @@ namespace app
 				if (io.MouseWheel != 0)
 				{
 					// Compute the new offset.
-					float32 offset = ImClamp(ctxi.scrollBarOffset + io.MouseWheel * 5.0f,
+					float32 offset = ImClamp(ctxi.scrollBarOffset - io.MouseWheel * 15.0f,
 						0.0f, ctxi.scrollBarMaxWidth - ctxi.scrollBarWidth);
 
 					ctxi.scrollBarOffset = offset;
