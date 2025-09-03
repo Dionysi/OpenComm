@@ -29,6 +29,11 @@ namespace app
 			return int32(ctx.internal.scrollBarOffset * float32(ctx.maxPts - ctx.minPts) / width);
 		}
 
+		void AnnotationGuiLayer::FocusOn(int64 pts)
+		{
+
+		}
+
 
 	}; // End of namespace ImGuiEx.
 

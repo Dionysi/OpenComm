@@ -19,6 +19,11 @@ namespace app
 			* Reference to the annotations that are being rendered by the GUI.
 			*/
 			const std::vector<KeyframeAnnotation>* annotations;
+			/*
+			* Reference to the object identifiers.
+			* Expected to be sorted on ObjectIdentifier::id.
+			*/
+			const std::vector<ObjectIdentifier>* selected;
 
 			/*
 			* Callback function for when one of the annotations is being resized or moved.
@@ -34,6 +39,11 @@ namespace app
 			* @param[in]				New annotation pts in ms.
 			*/
 			std::function<void(ObjectIdentifier, int64)> onAnnotationChangeEnd;
+			/*
+			* Callback function when the user presses (down + release) an annotation
+			* while holding the left control button down.
+			*/
+			std::function<void(ObjectIdentifier)> onSelect;
 		};
 
 		struct KeyframeAnnotationLayer : public AnnotationGuiLayer

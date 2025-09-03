@@ -7,9 +7,9 @@ extern "C" {
 #include <libavcodec/avcodec.h>			// avcodec_send_packet, avcodec_receive_frame
 #include <libswresample/swresample.h>	// swr_alloc_set_opts, swr_convert
 #include <libavutil/opt.h>				// av_opt_set
-#include <core/debug/Log.h>
 }
 
+#include "core/debug/Log.h"
 #include <glew/glew.h>
 #include <glm/common.hpp>
 

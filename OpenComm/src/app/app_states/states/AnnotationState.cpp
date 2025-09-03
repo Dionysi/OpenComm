@@ -18,6 +18,7 @@
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <core/debug/Log.h>
+#include <iostream>
 
 
 namespace app
@@ -138,20 +139,21 @@ namespace app
 		}
 
 		uint32 id;
-		m_Project->AddSpeechSegment
-		(
-			0,
-			{
-				2000,
-				5000,
-				"This is a segment of speech."
-			},
-			id
-		);
+
 
 		// Add two annotations for first actor.
 		for (const auto& actor : m_Project->Actors())
 		{
+			m_Project->AddSpeechSegment
+			(
+				actor.actorID,
+				{
+					2000,
+					5000,
+					"This is a segment of speech."
+				},
+				id
+			);
 
 			m_Project->AddTimespanAnnotation
 			(
@@ -308,76 +310,6 @@ namespace app
 				}
 			);
 		projectLayers.push_back(std::move(scrubberLayer));
-
-		//projectLayers.push_back
-		//(
-		//	std::make_unique<ImGuiEx::TimespanAnnotationLayer>
-		//	(
-		//		ImGuiEx::TimeSpanAnnotationLayerParams
-		//		{
-		//			&m_Project->GetProjectData()->timespanAnnotations,
-		//			[&](ObjectIdentifier id, int64 a, int64 b)
-		//			{
-		//				// Indicate that we are only commiting "mock" changes.
-		//				m_Project->StartMock();
-		//				m_Project->AdjustTimespanStartEnd(id, a, b);
-		//			},
-		//			[&](ObjectIdentifier id, int64 a, int64 b)
-		//			{
-		//				// Commit final change.
-		//				m_Project->ClearMock();
-		//				m_Project->AdjustTimespanStartEnd(id, a, b);
-		//			}
-		//		}
-		//	)
-		//);
-
-		//projectLayers.push_back
-		//(
-		//	std::make_unique<ImGuiEx::KeyframeAnnotationLayer>
-		//	(
-		//		ImGuiEx::KeyframeAnnotationLayerParams
-		//		{
-		//			&m_Project->GetProjectData()->keyframeAnnotations,
-		//			[&](ObjectIdentifier id, int64 a)
-		//			{
-		//				// Indicate that we are only commiting "mock" changes.
-		//				m_Project->StartMock();
-		//				m_Project->AdjustKeyframeTimestamp(id, a);
-		//			},
-		//			[&](ObjectIdentifier id, int64 a)
-		//			{
-		//				// Commit final change.
-		//				m_Project->ClearMock();
-		//				m_Project->AdjustKeyframeTimestamp(id, a);
-		//			}
-		//		}
-		//	)
-		//);
-
-		projectLayers.push_back
-		(
-			std::make_unique<ImGuiEx::SpeechSegmentLayer>
-			(
-				ImGuiEx::SpeechSegmentLayerParams
-				{
-					false,
-					&m_Project->GetProjectData()->speechSegments,
-					[&](ObjectIdentifier id, int64 a, int64 b)
-					{
-						// Indicate that we are only commiting "mock" changes.
-						m_Project->StartMock();
-						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
-					},
-					[&](ObjectIdentifier id, int64 a, int64 b)
-					{
-						// Commit final change.
-						m_Project->ClearMock();
-						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
-					}
-				}
-			)
-		);
 
 		// Add actor gui for the project itself.
 		m_ActorGuiData[0] =
@@ -555,9 +487,10 @@ namespace app
 		if (videoPlayer)
 		{
 			// Extract the thumbnails from the video player.
-			uint32 width = uint32((float32)videoPlayer->videoPlayerData().frameWidth * (ImGuiEx::GetActorGuiHeight() / (float32)videoPlayer->videoPlayerData().frameHeight));
-			uint32 height = ImGuiEx::GetActorGuiHeight();
-			uint64 interval = 5000;
+			uint32 width = uint32((float32)videoPlayer->videoPlayerData().frameWidth * (ImGuiEx::GetActorTimelineGuiHeight() / (float32)videoPlayer->videoPlayerData().frameHeight));
+			uint32 height = ImGuiEx::GetActorTimelineGuiHeight();
+			constexpr uint64 maxThumbnails = 192;
+			uint64 interval = ImMin(1000llu, videoPlayer->GetMetaData().duration * 1000llu / maxThumbnails);
 
 			std::vector<Thumbnail> thumbnails = videoPlayer->ExtractThumbnails(width, height, interval);
 
@@ -588,11 +521,12 @@ namespace app
 				ImGuiEx::TimeSpanAnnotationLayerParams
 				{
 					&actor.timespanAnnotations,
+					m_Project->GetSelectedTimespanAnnotations(),
 					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChange
 					{
 						// Indicate that we are only commiting "mock" changes.
 						m_Project->StartMock();
-						
+
 						m_Project->AdjustTimespanStartEnd(id, a, b);
 					},
 					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChangeEnd
@@ -601,6 +535,10 @@ namespace app
 						m_Project->ClearMock();
 						// Commit the final adjustmentto the project.
 						m_Project->AdjustTimespanStartEnd(id, a, b);
+					},
+					[&](ObjectIdentifier id)						// onSelected
+					{
+						m_Project->ToggleSelectTimespanAnnotation(id);
 					}
 				}
 			)
@@ -613,12 +551,14 @@ namespace app
 				ImGuiEx::KeyframeAnnotationLayerParams
 				{
 					&actor.keyframeAnnotations,
+					m_Project->GetSelectedKeyframeAnnotations(),
 					[&](ObjectIdentifier id, int64 a)		// onAnnotationChange
 					{
 						// Indicate that we are only commiting "mock" changes.
 						m_Project->StartMock();
-						
+
 						m_Project->AdjustKeyframeTimestamp(id, a);
+
 					},
 					[&](ObjectIdentifier id, int64 a)		// onAnnotationChangeEnd
 					{
@@ -626,7 +566,10 @@ namespace app
 						m_Project->ClearMock();
 						// Commit the final adjustmentto the project.
 						m_Project->AdjustKeyframeTimestamp(id, a);
-
+					},
+					[&](ObjectIdentifier id)				// onSelected
+					{
+						m_Project->ToggleSelectKeyframeAnnotation(id);
 					}
 				}
 			)
@@ -640,6 +583,7 @@ namespace app
 				{
 					false,
 					&actor.speechSegments,
+					m_Project->GetSelectedSpeechSegments(),
 					[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChange
 					{
 						// Indicate that we are only commiting "mock" changes.
@@ -654,6 +598,10 @@ namespace app
 						// Commit the final adjustmentto the project.
 						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
 
+					},
+					[&](ObjectIdentifier id)						// onSelected
+					{
+						m_Project->ToggleSelectSpeechSegment(id);
 					}
 				}
 			)
@@ -783,7 +731,7 @@ namespace app
 		// Update annotation gui context.
 		m_AnnotationGuiCtx.pts = OpenComm::GetStateMachine().FindState<MediaPlayerState>()->pts();
 
-		if (BeginAnnotationGui(m_AnnotationGuiCtx))
+		if (BeginAnnotationTimelineGui(m_AnnotationGuiCtx))
 		{
 			for (auto& kv : m_ActorGuiData)
 			{
@@ -808,10 +756,10 @@ namespace app
 
 				}
 
-				ConstructActorGui(m_AnnotationGuiCtx, kv.second);
+				ConstructActorTimelineGui(m_AnnotationGuiCtx, kv.second);
 			}
 
-			EndAnnotationGui(m_AnnotationGuiCtx);
+			EndAnnotationTimelineGui(m_AnnotationGuiCtx);
 		}
 	}
 

@@ -91,6 +91,9 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
 
 OpenComm::OpenComm()
 {
+	// Initialize the logger.
+	core::Debug::Initialize();
+
 	// Initialize graphics libraries.
 	InitGL();
 	InitImGui();
@@ -116,6 +119,10 @@ OpenComm::~OpenComm()
 
 	// Terminate compute.
 	JobManager::ShutDown();
+
+
+	// Initialize the logger.
+	core::Debug::Shutdown();
 }
 
 void OpenComm::Run()

@@ -249,7 +249,7 @@ namespace app
 		}
 
 
-		void HorizontalScrollBarEx(TextBoxParams& params, float32 msgTotalHeight, ImRect bb)
+		void VerticalScrollBarEx(TextBoxParams& params, float32 msgTotalHeight, ImRect bb)
 		{
 			// Compute scrollbar size based on the content size.
 			if (msgTotalHeight < bb.GetHeight())
@@ -258,7 +258,18 @@ namespace app
 			}
 			else
 			{
+				// Check if the scrollbar was previously scrolled to the end (add small delta).
+				const float32 delta = 2.0f;
+				bool atEnd =
+					ImAbs(bb.GetHeight() - (params._barsize + params._offset)) < delta;
+
 				params._barsize = ImMax(bb.GetHeight() * (bb.GetHeight() / msgTotalHeight), 15.0f * OpenComm::GetWindow().m_ContentScaleY);
+
+				// Bar was at the end, maintain position.
+				if (atEnd)
+				{
+					params._offset = bb.GetHeight() - params._barsize;
+				}
 			}
 
 			// Clamp offset between allowed values.
@@ -370,7 +381,7 @@ namespace app
 				float32 vbboffset = 0.0f;
 				for (const string& vline : visibleLines)
 				{
-					
+
 					// Construct bounding box for the visible line.
 					float32 offset;
 					float32 width = CalcVisibleLineSize(vline, font, fontscale, 0, vline.size(), offset);
@@ -498,7 +509,7 @@ namespace app
 
 
 			// Handle user-input for deselecting the selection.
-			ImGuiButtonFlags bflags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickRelease;
+			ImGuiButtonFlags bflags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 			bool hovered, held;
 			bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, bflags);
 
@@ -507,7 +518,6 @@ namespace app
 					(ImGui::IsKeyPressed(ImGuiKey_Escape) && !ImGui::IsAnyItemActive() && ImGui::IsWindowFocused())))
 			{
 				params._selection.reset();
-				//ImGui::MarkItemEdited(id);
 				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 			}
 
@@ -517,7 +527,7 @@ namespace app
 			{
 				ImGui::BeginDisabled(!params._selection.has());
 				if (ImGui::MenuItem((string(ICON_FA_COPY) + string(" Copy")).c_str()))
-				{ 
+				{
 					CopySelectionToClipboard(lines, params);
 				}
 				ImGui::EndDisabled();
@@ -560,7 +570,7 @@ namespace app
 			ImGui::ItemSize(bbScrollbar);
 
 			// Construct scrollbar first to ensure right values for size and offset.
-			HorizontalScrollBarEx(params, msgTotalHeight, bbScrollbar);
+			VerticalScrollBarEx(params, msgTotalHeight, bbScrollbar);
 			TextBoxEx(lines, params, msgTotalHeight, bbTextBox);
 
 			// Handle scrolling with mouse wheel.
@@ -576,12 +586,21 @@ namespace app
 				}
 			}
 
-			// Copy-pase using ctrl+c.
-			if (ImGui::IsWindowFocused())
+			if (ImGui::IsWindowFocused() && !ImGui::IsAnyItemActive())
 			{
+				// Copy-pase using ctrl + c.
 				if (ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftCtrl) && ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_C))
 				{
 					CopySelectionToClipboard(lines, params);
+				}
+				// Select all using ctrl + a.
+				if (ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftCtrl) && ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_A))
+				{
+					params._selection.lineStart = 0;
+					params._selection.charStart = 0;
+
+					params._selection.lineEnd = lines.size() - 1;
+					params._selection.charEnd = lines.back().size();
 				}
 			}
 

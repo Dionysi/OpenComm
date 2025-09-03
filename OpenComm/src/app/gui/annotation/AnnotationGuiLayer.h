@@ -69,6 +69,12 @@ namespace app
 			* @returns					The presentation timestamp for the first pixel in milliseconds.
 			*/
 			int32 GetPresentatonTimeOffset(AnnotationGuiCtx& ctx, float32 width);
+
+			/*
+			* Focus annotation gui on the given presentation time.
+			* @param[in] pts			Presentation time in ms.
+			*/
+			void FocusOn(int64 pts);
 		};
 
 

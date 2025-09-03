@@ -51,6 +51,21 @@ namespace app
 		return true;
 	}
 
+	bool OCMProject::ItemExists(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids)
+	{
+		auto it = std::find_if
+		(
+			ids->begin(),
+			ids->end(),
+			[&](const ObjectIdentifier& a)
+			{
+				return a.id == identifier.id && a.actorID == identifier.actorID;
+			}
+		);
+
+		return it != ids->end();
+	}
+
 
 	std::unique_ptr<OCMProject> OCMProject::Create(ProjectCreateData createData)
 	{
@@ -294,6 +309,79 @@ namespace app
 	}
 
 
+	bool OCMProject::ToggleSelectKeyframeAnnotation(ObjectIdentifier identifier)
+	{
+		std::vector<ObjectIdentifier>* ids = &m_ProjectData.selectedKeyframeAnnotations;
+
+		// Item was selected.
+		if (ItemExists(identifier, ids))
+		{
+			if (ApplyCommand(std::make_unique<DeselectItemCommand>(identifier, ids)))
+			{
+				return false;
+			}
+			return true;
+		}
+		// Item was not selected.
+		else
+		{
+			if (ApplyCommand(std::make_unique<SelectItemCommand>(identifier, ids)))
+			{
+				return true;
+			}
+			return false;
+		}
+	}
+
+	bool OCMProject::ToggleSelectTimespanAnnotation(ObjectIdentifier identifier)
+	{
+		std::vector<ObjectIdentifier>* ids = &m_ProjectData.selectedTimespanAnnotations;
+
+		// Item was selected.
+		if (ItemExists(identifier, ids))
+		{
+			if (ApplyCommand(std::make_unique<DeselectItemCommand>(identifier, ids)))
+			{
+				return false;
+			}
+			return true;
+		}
+		// Item was not selected.
+		else
+		{
+			if (ApplyCommand(std::make_unique<SelectItemCommand>(identifier, ids)))
+			{
+				return true;
+			}
+			return false;
+		}
+	}
+
+	bool OCMProject::ToggleSelectSpeechSegment(ObjectIdentifier identifier)
+	{
+		std::vector<ObjectIdentifier>* ids = &m_ProjectData.selectedSpeechSegments;
+
+		// Item was selected.
+		if (ItemExists(identifier, ids))
+		{
+			if (ApplyCommand(std::make_unique<DeselectItemCommand>(identifier, ids)))
+			{
+				return false;
+			}
+			return true;
+		}
+		// Item was not selected.
+		else
+		{
+			if (ApplyCommand(std::make_unique<SelectItemCommand>(identifier, ids)))
+			{
+				return true;
+			}
+			return false;
+		}
+	}
+
+
 	bool OCMProject::RevertCommand()
 	{
 		// No more commands to revert.
@@ -454,6 +542,55 @@ namespace app
 	ConstVectorRange<SpeechSegment> OCMProject::SpeechSegments() const
 	{
 		return ConstVectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
+	}
+
+
+	VectorRange<ObjectIdentifier> OCMProject::SelectedKeyframes()
+	{
+		return VectorRange<ObjectIdentifier>{ &m_ProjectData.selectedKeyframeAnnotations };
+	}
+
+	ConstVectorRange<ObjectIdentifier> OCMProject::SelectedKeyframes() const
+	{
+		return ConstVectorRange<ObjectIdentifier>{ &m_ProjectData.selectedKeyframeAnnotations };
+	}
+
+
+	VectorRange<ObjectIdentifier> OCMProject::SelectedTimespans()
+	{
+		return VectorRange<ObjectIdentifier>{ &m_ProjectData.selectedTimespanAnnotations };
+	}
+
+	ConstVectorRange<ObjectIdentifier> OCMProject::SelectedTimespans() const
+	{
+		return ConstVectorRange<ObjectIdentifier>{ &m_ProjectData.selectedTimespanAnnotations };
+	}
+
+
+	VectorRange<ObjectIdentifier> OCMProject::SelectedSpeechSegments()
+	{
+		return VectorRange<ObjectIdentifier>{ &m_ProjectData.selectedSpeechSegments };
+	}
+
+	ConstVectorRange<ObjectIdentifier> OCMProject::SelectedSpeechSegments() const
+	{
+		return ConstVectorRange<ObjectIdentifier>{ &m_ProjectData.selectedSpeechSegments };
+	}
+
+
+	std::vector<ObjectIdentifier>* OCMProject::GetSelectedKeyframeAnnotations()
+	{
+		return &m_ProjectData.selectedKeyframeAnnotations;
+	}
+
+	std::vector<ObjectIdentifier>* OCMProject::GetSelectedTimespanAnnotations()
+	{
+		return &m_ProjectData.selectedTimespanAnnotations;
+	}
+
+	std::vector<ObjectIdentifier>* OCMProject::GetSelectedSpeechSegments()
+	{
+		return &m_ProjectData.selectedSpeechSegments;
 	}
 
 

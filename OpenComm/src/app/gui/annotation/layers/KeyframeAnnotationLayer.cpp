@@ -1,11 +1,14 @@
 #include "KeyframeAnnotationLayer.h"
 
+#include <algorithm>
+
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
 
 #include "OpenComm.h"
 #include "app/gui/RoundedRect.h"
 #include "app/utilities/PTSFormatUtils.h"
+
 
 
 namespace app
@@ -91,8 +94,18 @@ namespace app
 				held = held || txtHeld;
 				pressed = pressed || txtPressed;
 
+				// Handle selection highlighting and user interaction.
+				ObjectIdentifier identifier{ annotation.id, actorID };
+				auto it = std::lower_bound(
+					params.selected->begin(),
+					params.selected->end(),
+					identifier,
+					[](const ObjectIdentifier& a, const ObjectIdentifier& b) { return a.id < b.id; });
+
+				bool selected = (it != params.selected->end()) && (it->id == identifier.id);
+
 				// Overlay color.
-				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
+				ImU32 color = (held || selected) ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
 					hovered ? ImGui::GetColorU32(ImGuiCol_PlotHistogramHovered) :
 					ImGui::GetColorU32(ImGuiCol_PlotHistogram);
 
@@ -103,6 +116,20 @@ namespace app
 				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
 
 
+				bool leftCtrlDown = ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftCtrl);
+
+				// Draw outline.
+				if (selected && !held)
+				{
+					drawlist->AddRect(abb.Min - ImVec2(style.FramePadding.x, 0.0f), abb.Max + ImVec2(style.FramePadding.x, 0.0f), 0xFFFFFFFF, 0, style.FramePadding.x);
+				}
+				// User selected the annotation.
+				if (leftCtrlDown && pressed)
+				{
+					params.onSelect(identifier);
+				}
+
+
 				// Whenever the user hovers an annotation display the label next to the annotation.
 				if (!held && (hovered || true) && !annotation.data.label.empty())
 				{
@@ -110,7 +137,7 @@ namespace app
 				}
 
 				// Handle moving annotation.
-				if (held || pressed)
+				if (!leftCtrlDown && (held || pressed))
 				{
 
 					// Determine offset in ms.

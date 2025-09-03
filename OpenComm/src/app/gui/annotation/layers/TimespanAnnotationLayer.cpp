@@ -74,13 +74,48 @@ namespace app
 
 				bool hoveredLeft = false, heldLeft = false;
 				bool hoveredRight = false, heldRight = false;
+				bool pressedLeft = ImGui::ButtonBehavior(lhbb, idLeftHandle, &hoveredLeft, &heldLeft, flags);
+				bool pressedRight = ImGui::ButtonBehavior(rhbb, idRightHandle, &hoveredRight, &heldRight, flags);
 
+				bool hovered, held;
+				bool pressed = ImGui::ButtonBehavior(abb, id, &hovered, &held, flags);
+
+				bool heldAccum = held || heldLeft || heldRight;
+
+
+				// Draw overlay rectangle.
+				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f) :
+					hovered ? ImGui::GetColorU32(ImGuiCol_Button) :
+					ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f);
+
+				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
+
+				// Handle selection highlighting and user interaction.
+				ObjectIdentifier identifier{ annotation.id, actorID };
+				auto it = std::lower_bound(
+					params.selected->begin(),
+					params.selected->end(),
+					identifier,
+					[](const ObjectIdentifier& a, const ObjectIdentifier& b) { return a.id < b.id; });
+
+				bool selected = (it != params.selected->end()) && (it->id == identifier.id);
+				bool leftCtrlDown = ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftCtrl);
+
+				// Draw outline.
+				if (selected)
+				{
+					drawlist->AddRect(abb.Min, abb.Max, 0xFFFFFFFF, style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleX);
+				}
+				// User selected the annotation.
+				if (leftCtrlDown && pressed)
+				{
+					params.onSelect(identifier);
+				}
 
 				// Draw left handle.
 				if ((abb.Contains(io.MousePos) && !ImGui::IsAnyItemActive()) || ImGui::GetActiveID() == idLeftHandle)
 				{
 
-					bool pressedLeft = ImGui::ButtonBehavior(lhbb, idLeftHandle, &hoveredLeft, &heldLeft, flags);
 
 					ImU32 colLeft = heldLeft ? ImGui::GetColorU32(ImGuiCol_ResizeGripActive) :
 						hoveredLeft ? ImGui::GetColorU32(ImGuiCol_ResizeGripActive) :
@@ -90,7 +125,7 @@ namespace app
 
 
 					// Handle resizing left.
-					if (pressedLeft || heldLeft)
+					if (!leftCtrlDown && (pressedLeft || heldLeft))
 					{
 
 						// Determine new start of segment based on mouse position.
@@ -113,7 +148,6 @@ namespace app
 				// Draw right handle.
 				if ((abb.Contains(io.MousePos) && !ImGui::IsAnyItemActive()) || ImGui::GetActiveID() == idRightHandle)
 				{
-					bool pressedRight = ImGui::ButtonBehavior(rhbb, idRightHandle, &hoveredRight, &heldRight, flags);
 
 					ImU32 colRight = heldRight ? ImGui::GetColorU32(ImGuiCol_ResizeGripActive) :
 						hoveredRight ? ImGui::GetColorU32(ImGuiCol_ResizeGripActive) :
@@ -123,7 +157,7 @@ namespace app
 
 
 					// Handle resizing right.
-					if (pressedRight || heldRight)
+					if (!leftCtrlDown && (pressedRight || heldRight))
 					{
 
 						// Determine new end of segment based on mouse position.
@@ -138,21 +172,10 @@ namespace app
 
 						ImGui::SetActiveID(idRightHandle, ImGui::GetCurrentWindow());
 					}
-
 				}
 
-				bool hovered, held;
-				bool pressed = ImGui::ButtonBehavior(abb, id, &hovered, &held, flags);
-
-				// Overlay color.
-				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_ButtonHovered) :
-					hovered ? ImGui::GetColorU32(ImGuiCol_Button) :
-					ImGui::GetColorU32(ImGuiCol_Button);
-
-				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
-
 				// Whenever the user hovers an annotation, display the description in the annotation region.
-				if (!held && hovered && !annotation.data.description.empty())
+				if (!heldAccum && hovered && !annotation.data.description.empty())
 				{
 					ImVec2 minText = ImMax(abb.Min + style.FramePadding, bb.Min);
 					ImVec2 maxText = ImMin(abb.Max - style.FramePadding, bb.Max);
@@ -175,11 +198,11 @@ namespace app
 
 					drawlist->PopClipRect();
 				}
-				// Display the label.
-				else if (!held && !hovered && !annotation.data.label.empty())
+				// Display the label in top left corner.
+				else if (!heldAccum && !hovered && !annotation.data.label.empty())
 				{
-					ImVec2 minText = ImMax(abb.Min + style.FramePadding, bb.Min);
-					ImVec2 maxText = ImMin(abb.Max - style.FramePadding, bb.Max);
+					ImVec2 minText = ImMax(abb.Min + style.FramePadding * 2.0f, bb.Min);
+					ImVec2 maxText = ImMin(abb.Max - style.FramePadding * 2.0f, bb.Max);
 					ImRect textRect(minText, maxText);
 
 
@@ -188,8 +211,8 @@ namespace app
 					// Center text on screen.
 					ImVec2 textSize = ImGui::CalcTextSize(annotation.data.label.c_str(), 0, false, textRect.GetWidth());
 
-					float32 mx = minText.x + (textRect.GetWidth() - textSize.x) * 0.5f;
-					float32 my = ImMax(minText.y, minText.y + (textRect.GetHeight() - textSize.y) * 0.5f);
+					float32 mx = ImMax(minText.x, abb.Min.x + style.FramePadding.x * 2.0f);
+					float32 my = minText.y;// ImMax(minText.y, minText.y + (textRect.GetHeight() - textSize.y) * 0.5f);
 
 					ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
 					float32 fontsize = ImGui::GetFontSize();
@@ -202,8 +225,11 @@ namespace app
 
 
 				// Handle moving annotation.
-				if (pressed || held)
+				if (!leftCtrlDown && (pressed || held))
 				{
+					drawlist->AddRect(abb.Min, abb.Max, ImGui::GetColorU32(ImGuiCol_Text), style.FrameRounding);
+					
+
 					// Determine offset in ms.
 					int64 dx = io.MouseDelta.x * msPerPixel;
 

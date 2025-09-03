@@ -5,6 +5,8 @@
 
 namespace app
 {
+
+
 	/*
 	* Data structure containing the data required for adding an actor to the project.
 	*/
@@ -249,6 +251,20 @@ namespace app
 		* based on the segments' start member.
 		*/
 		std::vector<SpeechSegment> speechSegments;
+
+
+		/*
+		* Stores the identifiers of the selected keyframe annotations.
+		*/
+		std::vector<ObjectIdentifier> selectedKeyframeAnnotations;
+		/*
+		* Stores the identifiers of the selected timespan annotations.
+		*/
+		std::vector<ObjectIdentifier> selectedTimespanAnnotations;
+		/*
+		* Stores the identifiers of the selected speech segments.
+		*/
+		std::vector<ObjectIdentifier> selectedSpeechSegments;
 
 	}; // End of struct ProjectData.
 

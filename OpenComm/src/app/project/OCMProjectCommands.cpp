@@ -30,7 +30,6 @@ namespace app
 		}
 	};
 
-
 	// Helper function for insert/remove annotations/speech segments.
 	// These functions discriminate between actors and the project itself
 	// based on the passed actorID.
@@ -50,8 +49,8 @@ namespace app
 		// Retrieve the KEYFRAME annotations.
 
 		// Fetch the correct data.
-		std::vector<KeyframeAnnotation>& annotations = 
-			actorID > 0 ? 
+		std::vector<KeyframeAnnotation>& annotations =
+			actorID > 0 ?
 			projectData.actorData[actorID].keyframeAnnotations :			// Actor data.
 			projectData.keyframeAnnotations;								// Project data.
 
@@ -83,7 +82,7 @@ namespace app
 		}
 
 		// Fetch the correct data.
-		auto& annotations = identifier.actorID > 0 ? 
+		auto& annotations = identifier.actorID > 0 ?
 			projectData.actorData[identifier.actorID].keyframeAnnotations :			// Project data.
 			projectData.keyframeAnnotations;										// Actor data.
 
@@ -844,6 +843,56 @@ namespace app
 
 
 
+	// Helper functions for selecting items.
+
+	/*
+	* Insert an identifier sorted into the list of identifiers.
+	* @param[in] identfieir				ID to insert.
+	* @param[in] ids					List to insert the id in.
+	*/
+	void SelectItem(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids)
+	{
+		// Find the insertion position in the vector.
+		auto it = std::lower_bound
+		(
+			ids->begin(),
+			ids->end(),
+			identifier,
+			[](const ObjectIdentifier& a, const ObjectIdentifier& b)
+			{
+				return a.id < b.id;
+			}
+		);
+
+		// Insert at the sorted place.
+		ids->insert(it, identifier);
+	}
+	/*
+	* Remove the given id from the list of identifiers.
+	* @param[in] identifier				The id to remove from the list.
+	* @param[in] ids					The list of ids to remove the id from.
+	* @returns							True if the id was removed. False if the id could not be found.
+	*/
+	bool DeselectItem(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids)
+	{
+		// Check if id was previously selected.
+		auto it = std::find_if
+		(
+			ids->begin(),
+			ids->end(),
+			[&](const ObjectIdentifier& a)
+			{
+				return a.id == identifier.id && a.actorID == identifier.actorID;
+			}
+		);
+
+		if (it == ids->end()) return false;
+
+		ids->erase(it);
+		return true;
+	}
+
+
 	// Command implementations.
 
 	AddKeyframeCommand::AddKeyframeCommand(uint32 actorID, KeyframeAnnotation annotation)
@@ -1274,6 +1323,45 @@ namespace app
 	{
 		// TODO.
 		return false;
+	}
+
+
+
+	SelectItemCommand::SelectItemCommand(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids)
+		: identifier(identifier), ids(ids)
+	{
+
+	}
+
+	bool SelectItemCommand::Apply(OCMProjectData& projectData)
+	{
+		SelectItem(identifier, ids);
+
+		return true;
+	}
+
+	bool SelectItemCommand::Revert(OCMProjectData& projectData)
+	{
+		return DeselectItem(identifier, ids);
+	}
+
+
+
+	DeselectItemCommand::DeselectItemCommand(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids)
+		: identifier(identifier), ids(ids)
+	{
+	}
+
+	bool DeselectItemCommand::Apply(OCMProjectData& projectData)
+	{
+		return DeselectItem(identifier, ids);
+	}
+
+	bool DeselectItemCommand::Revert(OCMProjectData& projectData)
+	{
+		SelectItem(identifier, ids);
+
+		return true;
 	}
 
 }; // End of namespace app.

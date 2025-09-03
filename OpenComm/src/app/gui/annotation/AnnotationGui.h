@@ -126,12 +126,12 @@ namespace app
 		* @param[in] ctx			Annotation gui context for communication between layers and actors.
 		* @returns					True if successfully created window.
 		*/
-		bool BeginAnnotationGui(AnnotationGuiCtx& ctx);
+		bool BeginAnnotationTimelineGui(AnnotationGuiCtx& ctx);
 		/*
 		* Finalizes the annotation gui window and processes any user interactions made.
 		* @param[in] ctx			Annotation gui context for communication between layers and actors.
 		*/
-		void EndAnnotationGui(AnnotationGuiCtx& ctx);
+		void EndAnnotationTimelineGui(AnnotationGuiCtx& ctx);
 
 		/*
 		* Construct the actor gui based on the layers for the actor.
@@ -140,13 +140,13 @@ namespace app
 		* @param[in] layers				Layers that should be included in the gui.
 		* @returns						True if successfully constructed GUI.
 		*/
-		bool ConstructActorGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData);
+		bool ConstructActorTimelineGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData);
 
 
 		/*
 		* Retrieve the height for the actor gui region.
 		*/
-		float32 GetActorGuiHeight();
+		float32 GetActorTimelineGuiHeight();
 
 	}; // End of namespace ImGuiEx.
 

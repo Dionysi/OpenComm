@@ -383,4 +383,35 @@ namespace app
 	}; // End of struct RemoveActorCommand.
 
 
+	struct SelectItemCommand : public Command
+	{
+		ObjectIdentifier identifier;
+
+		std::vector<ObjectIdentifier>* ids;
+
+		SelectItemCommand(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct SelectKeyframeCommand.
+
+
+	struct DeselectItemCommand : public Command
+	{
+		ObjectIdentifier identifier;
+
+		std::vector<ObjectIdentifier>* ids;
+
+		DeselectItemCommand(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct DeselectItemCommand.
+
+
+
 }; // End of namespace app.

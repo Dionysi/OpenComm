@@ -1,5 +1,4 @@
 #include "AudioPlayer.h"
-#include "core/debug/Log.h"
 #include "OpenComm.h"
 
 extern "C" {
@@ -9,6 +8,7 @@ extern "C" {
 #include <libavutil/opt.h>				// av_opt_set
 }
 
+#include "core/debug/Log.h"
 
 #include "core/error/FatalError.h"
 #include <vector>

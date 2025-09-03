@@ -94,6 +94,11 @@ namespace app
 		*/
 		bool ApplyCommand(std::unique_ptr<Command> command);
 
+		/*
+		* Checks if the identifier exists in the list.
+		*/
+		bool ItemExists(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids);
+
 
 	public:
 
@@ -329,6 +334,28 @@ namespace app
 		*/
 		bool RenameLabel(string oldLabel, string& newLabel);
 
+		/*
+		* Toggles the selection of a keyframe annotation. Selects the annotation
+		* when not selected. Deselects if already selected.
+		* @param[in] identifier				Item identifier.
+		* @returns							True if item is now selected, false otherwise.
+		*/
+		bool ToggleSelectKeyframeAnnotation(ObjectIdentifier identifier);
+		/*
+		* Toggles the selection of a timespan annotation. Selects the annotation
+		* when not selected. Deselects if already selected.
+		* @param[in] identifier				Item identifier.
+		* @returns							True if item is now selected, false otherwise.
+		*/
+		bool ToggleSelectTimespanAnnotation(ObjectIdentifier identifier);
+		/*
+		* Toggles the selection of a speech segment. Selects the annotation
+		* when not selected. Deselects if already selected.
+		* @param[in] identifier				Item identifier.
+		* @returns							True if item is now selected, false otherwise.
+		*/
+		bool ToggleSelectSpeechSegment(ObjectIdentifier identifier);
+
 
 		/* Command history. */
 
@@ -402,6 +429,24 @@ namespace app
 		VectorRange<SpeechSegment>					SpeechSegments();
 		ConstVectorRange<SpeechSegment>				SpeechSegments() const;
 
+
+		// Iterate over the project's selected keyframes.
+		VectorRange<ObjectIdentifier>				SelectedKeyframes();
+		ConstVectorRange<ObjectIdentifier>			SelectedKeyframes() const;
+
+		// Iterate over the project's selected timespans.
+		VectorRange<ObjectIdentifier>				SelectedTimespans();
+		ConstVectorRange<ObjectIdentifier>			SelectedTimespans() const;
+
+
+		// Iterate over the project's selected speechsegments.
+		VectorRange<ObjectIdentifier>				SelectedSpeechSegments();
+		ConstVectorRange<ObjectIdentifier>			SelectedSpeechSegments() const;
+
+		
+		std::vector<ObjectIdentifier>* GetSelectedKeyframeAnnotations();
+		std::vector<ObjectIdentifier>* GetSelectedTimespanAnnotations();
+		std::vector<ObjectIdentifier>* GetSelectedSpeechSegments();
 
 		/*
 		* Retrieve the data for an actor.

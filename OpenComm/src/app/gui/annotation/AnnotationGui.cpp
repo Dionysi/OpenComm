@@ -17,7 +17,7 @@ namespace app
 		constexpr float32 c_actorHeight = 60;
 
 
-		bool BeginAnnotationGui(AnnotationGuiCtx& ctx)
+		bool BeginAnnotationTimelineGui(AnnotationGuiCtx& ctx)
 		{
 			// Fix gui context just in case.
 			AnnotationGuiCtxInternal& ctxi = AnnotationGuiLayer::GetInternalCtx(ctx);
@@ -36,7 +36,7 @@ namespace app
 			return true;
 		}
 
-		void EndAnnotationGui(AnnotationGuiCtx& ctx)
+		void EndAnnotationTimelineGui(AnnotationGuiCtx& ctx)
 		{
 			core::Window& window = OpenComm::GetWindow();
 			ImGuiStyle& style = ImGui::GetStyle();
@@ -228,7 +228,7 @@ namespace app
 		}
 
 
-		bool ConstructActorGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData)
+		bool ConstructActorTimelineGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData)
 		{
 
 			ImGuiStyle& style = ImGui::GetStyle();
@@ -260,7 +260,7 @@ namespace app
 			return true;
 		}
 
-		float32 GetActorGuiHeight()
+		float32 GetActorTimelineGuiHeight()
 		{
 			return c_actorHeight * OpenComm::GetWindow().m_ContentScaleY;
 		}

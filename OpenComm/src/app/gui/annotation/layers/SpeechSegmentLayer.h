@@ -24,6 +24,11 @@ namespace app
 			* Reference to the segments that are being rendered by the GUI.
 			*/
 			const std::vector<SpeechSegment>* segments;
+			/*
+			* Reference to the object identifiers.
+			* Expected to be sorted on ObjectIdentifier::id.
+			*/
+			const std::vector<ObjectIdentifier>* selected;
 
 			/*
 			* Callback function for when one of the segments is being resized or moved.
@@ -41,6 +46,11 @@ namespace app
 			* @param[in]				New segment end in ms.
 			*/
 			std::function<void(ObjectIdentifier, int64, int64)> onSegmentChangeEnd;
+			/*
+			* Callback function when the user presses (down + release) an annotation
+			* while holding the left control button down.
+			*/
+			std::function<void(ObjectIdentifier)> onSelect;
 		};
 
 		struct SpeechSegmentLayer : public AnnotationGuiLayer

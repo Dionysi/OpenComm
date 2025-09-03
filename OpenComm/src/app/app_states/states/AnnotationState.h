@@ -27,6 +27,7 @@ namespace app
 		*/
 		std::map<uint32, ImGuiEx::ActorGuiData> m_ActorGuiData;
 
+
 		/*
 		* Annotation project responsible for maintaining and updating the project data accordingly.
 		*/
@@ -66,8 +67,6 @@ namespace app
 		* Sets up the GUI layers for an actor.
 		*/
 		std::vector <std::unique_ptr< ImGuiEx::AnnotationGuiLayer >> SetupActorLayers(const OCMActorData& actor);
-
-
 
 	public:
 

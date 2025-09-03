@@ -74,13 +74,47 @@ namespace app
 
 				bool hoveredLeft = false, heldLeft = false;
 				bool hoveredRight = false, heldRight = false;
+				bool pressedLeft = ImGui::ButtonBehavior(lhbb, idLeftHandle, &hoveredLeft, &heldLeft, flags);
+				bool pressedRight = ImGui::ButtonBehavior(rhbb, idRightHandle, &hoveredRight, &heldRight, flags);
+
+
+				bool hovered, held;
+				bool pressed = ImGui::ButtonBehavior(abb, id, &hovered, &held, flags);
+
+				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f) :
+					hovered ? ImGui::GetColorU32(ImGuiCol_Button) :
+					ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f);
+
+				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
+
+
+				// Handle selection highlighting and user interaction.
+				ObjectIdentifier identifier{ segment.id, actorID };
+				auto it = std::lower_bound(
+					params.selected->begin(),
+					params.selected->end(),
+					identifier,
+					[](const ObjectIdentifier& a, const ObjectIdentifier& b) { return a.id < b.id; });
+
+				bool selected = (it != params.selected->end()) && (it->id == identifier.id);
+				bool leftCtrlDown = ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftCtrl);
+
+				// Draw outline.
+				if (selected)
+				{
+					drawlist->AddRect(abb.Min, abb.Max, 0xFFFFFFFF, style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleX);
+				}
+				// User selected the annotation.
+				if (leftCtrlDown && pressed)
+				{
+					params.onSelect(identifier);
+				}
 
 
 				// Draw left handle.
 				if ((abb.Contains(io.MousePos) && !ImGui::IsAnyItemActive()) || ImGui::GetActiveID() == idLeftHandle)
 				{
 
-					bool pressedLeft = ImGui::ButtonBehavior(lhbb, idLeftHandle, &hoveredLeft, &heldLeft, flags);
 
 					ImU32 colLeft = heldLeft ? ImGui::GetColorU32(ImGuiCol_ResizeGripActive) :
 						hoveredLeft ? ImGui::GetColorU32(ImGuiCol_ResizeGripActive) :
@@ -90,7 +124,7 @@ namespace app
 
 
 					// Handle resizing left.
-					if (pressedLeft || heldLeft)
+					if (!leftCtrlDown && (pressedLeft || heldLeft))
 					{
 
 						// Determine new start of segment based on mouse position.
@@ -113,7 +147,6 @@ namespace app
 				// Draw right handle.
 				if ((abb.Contains(io.MousePos) && !ImGui::IsAnyItemActive()) || ImGui::GetActiveID() == idRightHandle)
 				{
-					bool pressedRight = ImGui::ButtonBehavior(rhbb, idRightHandle, &hoveredRight, &heldRight, flags);
 
 					ImU32 colRight = heldRight ? ImGui::GetColorU32(ImGuiCol_ResizeGripActive) :
 						hoveredRight ? ImGui::GetColorU32(ImGuiCol_ResizeGripActive) :
@@ -123,7 +156,7 @@ namespace app
 
 
 					// Handle resizing right.
-					if (pressedRight || heldRight)
+					if (!leftCtrlDown && (pressedRight || heldRight))
 					{
 
 						// Determine new end of segment based on mouse position.
@@ -140,16 +173,6 @@ namespace app
 					}
 
 				}
-
-				bool hovered, held;
-				bool pressed = ImGui::ButtonBehavior(abb, id, &hovered, &held, flags);
-
-				// Overlay color.
-				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_ButtonHovered) :
-					hovered ? ImGui::GetColorU32(ImGuiCol_Button) :
-					ImGui::GetColorU32(ImGuiCol_Button);
-
-				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
 
 				// Whenever the user hovers an segment, display the text in the segment region.
 				if (!held && (params.alwaysDisplaySegmentText || hovered) && !segment.text.empty())
@@ -178,8 +201,11 @@ namespace app
 
 
 				// Handle moving segment.
-				if (pressed || held)
+				if (!leftCtrlDown &&  (pressed || held))
 				{
+
+					drawlist->AddRect(abb.Min, abb.Max, ImGui::GetColorU32(ImGuiCol_Text), style.FrameRounding);
+
 					// Determine offset in ms.
 					int64 dx = io.MouseDelta.x * msPerPixel;
 
@@ -259,7 +285,6 @@ namespace app
 			} // End of iterating over segments.
 
 		}
-
 
 	}; // End of namespace ImGuiEx.
 
