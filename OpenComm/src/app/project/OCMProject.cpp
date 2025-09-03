@@ -2,6 +2,7 @@
 #include "app/utilities/StringUtils.h"
 #include "core/error/Assert.h"
 #include "core/error/FatalError.h"
+#include <glm/common.hpp>
 
 
 namespace app
@@ -100,7 +101,7 @@ namespace app
 	bool OCMProject::AddKeyframeAnnotation(uint32 actorID, KeyframeAnnotation annotation, uint32& id)
 	{
 		// Set correct id for annotation.
-		annotation.id = m_NextAnnotationID++;
+		annotation.id = m_NextItemID;
 
 		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddKeyframeCommand>(actorID, annotation)))
@@ -109,7 +110,7 @@ namespace app
 		}
 
 		// On success retrieve the id and increment the counter.
-		id = m_NextAnnotationID++;
+		id = m_NextItemID++;
 
 		return true;
 	}
@@ -117,7 +118,10 @@ namespace app
 	bool OCMProject::AddTimespanAnnotation(uint32 actorID, TimespanAnnotation annotation, uint32& id)
 	{
 		// Set correct id for annotation.
-		annotation.id = m_NextAnnotationID;
+		annotation.id = m_NextItemID;
+
+		// Make sure that start and end are set properly.
+		if (annotation.start > annotation.end) std::swap(annotation.start, annotation.end);
 
 		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddTimespanCommand>(actorID, annotation)))
@@ -126,7 +130,7 @@ namespace app
 		}
 
 		// On success retrieve the id and increment the counter.
-		id = m_NextAnnotationID++;
+		id = m_NextItemID++;
 
 		return true;
 	}
@@ -134,7 +138,10 @@ namespace app
 	bool OCMProject::AddSpeechSegment(uint32 actorID, SpeechSegment segment, uint32& id)
 	{
 		// Set correct id for segment.
-		segment.id = m_NextSegmentID;
+		segment.id = m_NextItemID;
+
+		// Make sure that start and end are set properly.
+		if (segment.start > segment.end) std::swap(segment.start, segment.end);
 
 		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddSpeechSegmentCommand>(actorID, segment)))
@@ -143,7 +150,7 @@ namespace app
 		}
 
 		// On success retrieve the id and increment the counter.
-		id = m_NextSegmentID++;
+		id = m_NextItemID++;
 
 		return true;
 	}
@@ -221,11 +228,18 @@ namespace app
 
 	bool OCMProject::AdjustTimespanStartEnd(ObjectIdentifier identifier, int64 start, int64 end)
 	{
+		// Ensure right start and end.
+		if (start > end) std::swap(start, end);
+
+
 		return ApplyCommand(std::make_unique<AdjustTimespanStartEndCommand>(identifier, start, end));
 	}
 
 	bool OCMProject::AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, int64 start, int64 end)
 	{
+		// Ensure right start and end.
+		if (start > end) std::swap(start, end);
+
 		return ApplyCommand(std::make_unique<AdjustSpeechSegmentStartEndCommand>(identifier, start, end));
 	}
 

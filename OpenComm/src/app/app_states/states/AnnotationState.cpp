@@ -14,6 +14,7 @@
 #include "app/gui/annotation/layers/InvisibleScrubberLayer.h"
 #include "app/gui/annotation/layers/TimespanAnnotationLayer.h"
 #include "app/gui/annotation/layers/KeyframeAnnotationLayer.h"
+#include "app/gui/annotation/layers/SpeechSegmentLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <core/debug/Log.h>
@@ -137,16 +138,13 @@ namespace app
 		}
 
 		uint32 id;
-		m_Project->AddTimespanAnnotation
+		m_Project->AddSpeechSegment
 		(
 			0,
 			{
 				2000,
-				10000,
-				{
-					"Label",
-					"Longer textual description"
-				}
+				5000,
+				"This is a segment of speech."
 			},
 			id
 		);
@@ -311,31 +309,71 @@ namespace app
 			);
 		projectLayers.push_back(std::move(scrubberLayer));
 
-		projectLayers.push_back
-		(
-			std::make_unique<ImGuiEx::TimespanAnnotationLayer>
-			(
-				ImGuiEx::TimeSpanAnnotationLayerParams
-				{
-					&m_Project->GetProjectData()->timespanAnnotations,
-					[&](ObjectIdentifier id, int64 a, int64 b)
-					{
-						m_Project->AdjustTimespanStartEnd(id, a, b);
-					}
-				}
-			)
-		);
+		//projectLayers.push_back
+		//(
+		//	std::make_unique<ImGuiEx::TimespanAnnotationLayer>
+		//	(
+		//		ImGuiEx::TimeSpanAnnotationLayerParams
+		//		{
+		//			&m_Project->GetProjectData()->timespanAnnotations,
+		//			[&](ObjectIdentifier id, int64 a, int64 b)
+		//			{
+		//				// Indicate that we are only commiting "mock" changes.
+		//				m_Project->StartMock();
+		//				m_Project->AdjustTimespanStartEnd(id, a, b);
+		//			},
+		//			[&](ObjectIdentifier id, int64 a, int64 b)
+		//			{
+		//				// Commit final change.
+		//				m_Project->ClearMock();
+		//				m_Project->AdjustTimespanStartEnd(id, a, b);
+		//			}
+		//		}
+		//	)
+		//);
+
+		//projectLayers.push_back
+		//(
+		//	std::make_unique<ImGuiEx::KeyframeAnnotationLayer>
+		//	(
+		//		ImGuiEx::KeyframeAnnotationLayerParams
+		//		{
+		//			&m_Project->GetProjectData()->keyframeAnnotations,
+		//			[&](ObjectIdentifier id, int64 a)
+		//			{
+		//				// Indicate that we are only commiting "mock" changes.
+		//				m_Project->StartMock();
+		//				m_Project->AdjustKeyframeTimestamp(id, a);
+		//			},
+		//			[&](ObjectIdentifier id, int64 a)
+		//			{
+		//				// Commit final change.
+		//				m_Project->ClearMock();
+		//				m_Project->AdjustKeyframeTimestamp(id, a);
+		//			}
+		//		}
+		//	)
+		//);
 
 		projectLayers.push_back
 		(
-			std::make_unique<ImGuiEx::KeyframeAnnotationLayer>
+			std::make_unique<ImGuiEx::SpeechSegmentLayer>
 			(
-				ImGuiEx::KeyframeAnnotationLayerParams
+				ImGuiEx::SpeechSegmentLayerParams
 				{
-					&m_Project->GetProjectData()->keyframeAnnotations,
-					[&](ObjectIdentifier id, int64 a)
+					false,
+					&m_Project->GetProjectData()->speechSegments,
+					[&](ObjectIdentifier id, int64 a, int64 b)
 					{
-						m_Project->AdjustKeyframeTimestamp(id, a);
+						// Indicate that we are only commiting "mock" changes.
+						m_Project->StartMock();
+						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
+					},
+					[&](ObjectIdentifier id, int64 a, int64 b)
+					{
+						// Commit final change.
+						m_Project->ClearMock();
+						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
 					}
 				}
 			)
@@ -550,14 +588,14 @@ namespace app
 				ImGuiEx::TimeSpanAnnotationLayerParams
 				{
 					&actor.timespanAnnotations,
-					[&](ObjectIdentifier id, int64 a, int64 b)
+					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChange
 					{
 						// Indicate that we are only commiting "mock" changes.
 						m_Project->StartMock();
 						
 						m_Project->AdjustTimespanStartEnd(id, a, b);
 					},
-					[&](ObjectIdentifier id, int64 a, int64 b)
+					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChangeEnd
 					{
 						// Clear the mock stack.
 						m_Project->ClearMock();
@@ -575,20 +613,46 @@ namespace app
 				ImGuiEx::KeyframeAnnotationLayerParams
 				{
 					&actor.keyframeAnnotations,
-					[&](ObjectIdentifier id, int64 a)
+					[&](ObjectIdentifier id, int64 a)		// onAnnotationChange
 					{
 						// Indicate that we are only commiting "mock" changes.
 						m_Project->StartMock();
 						
 						m_Project->AdjustKeyframeTimestamp(id, a);
-
 					},
-					[&](ObjectIdentifier id, int64 a)
+					[&](ObjectIdentifier id, int64 a)		// onAnnotationChangeEnd
 					{
 						// Clear the mock stack.
 						m_Project->ClearMock();
 						// Commit the final adjustmentto the project.
 						m_Project->AdjustKeyframeTimestamp(id, a);
+
+					}
+				}
+			)
+		);
+
+		layers.push_back
+		(
+			std::make_unique<ImGuiEx::SpeechSegmentLayer>
+			(
+				ImGuiEx::SpeechSegmentLayerParams
+				{
+					false,
+					&actor.speechSegments,
+					[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChange
+					{
+						// Indicate that we are only commiting "mock" changes.
+						m_Project->StartMock();
+						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
+
+					},
+					[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChangeEnd
+					{
+						// Clear the mock stack.
+						m_Project->ClearMock();
+						// Commit the final adjustmentto the project.
+						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
 
 					}
 				}

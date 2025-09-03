@@ -47,14 +47,7 @@ namespace app
 		* example, please refer to the comment for m_NextActorID
 		* member.
 		*/
-		uint32 m_NextAnnotationID = 1;
-		/*
-		* Used to provide segments with their unique id's.
-		* This counter can only increase for a project. For
-		* example, please refer to the comment for m_NextActorID
-		* member.
-		*/
-		uint32 m_NextSegmentID = 1;
+		uint32 m_NextItemID = 1;
 
 		/*
 		* Stack of actions that were performed and/or undone.

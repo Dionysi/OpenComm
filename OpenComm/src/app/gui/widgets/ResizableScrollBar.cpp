@@ -152,9 +152,11 @@ namespace app
 				}
 			}
 
-			if (bgHovered && !bgHeld)
+			bool accumHover = barHovered || bgHovered || rightHovered || leftHovered;
+			bool accumHeld = barHeld || bgHeld || rightHeld || leftHeld;
+			if (accumHover && !accumHeld)
 			{
-				if (io.MouseWheel != 0)
+				if (io.MouseWheel != 0 && ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftShift))
 				{
 					// Compute the new offset.
 					float32 offset = ImClamp(params.offset - io.MouseWheel * 15.0f,
@@ -177,7 +179,7 @@ namespace app
 
 			// Draw the background.
 			dl->AddRectFilled(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBg), s.FrameRounding);
-			
+
 			ImU32 barcol = (barHeld || bgHeld) ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
 				(barHovered || bgHovered) ? ImGui::GetColorU32(ImGuiCol_ButtonHovered) :
 				ImGui::GetColorU32(ImGuiCol_Button);

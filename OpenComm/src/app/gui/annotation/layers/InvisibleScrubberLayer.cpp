@@ -54,7 +54,7 @@ namespace app
 
 			if (!held && hovered)
 			{
-				if (io.MouseWheel != 0)
+				if (io.MouseWheel != 0 && ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftShift))
 				{
 					// Compute the new offset.
 					float32 offset = ImClamp(ctxi.scrollBarOffset - io.MouseWheel * 15.0f,

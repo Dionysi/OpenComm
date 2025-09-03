@@ -57,29 +57,29 @@ namespace app
 
 	/*
 	* Represents a speech segment that was either automatically
-	* detected by the speech-to-text system or imported by the 
+	* detected by the speech-to-text system or imported by the
 	* user.
 	*/
 	struct SpeechSegment
 	{
 		/*
-		* Unique speech segment identifier.
-		*/
-		uint32 id; 
-
-		/*
 		* Start of the speech segment in ms.
 		*/
-		uint64 start;
+		int64 start;
 		/*
-		* End of the speech segment in ms.
-		*/
-		uint64 end;
+			* End of the speech segment in ms.
+			*/
+		int64 end;
 
 		/*
 		* The text that was detected by the STT system.
 		*/
 		string text;
+
+		/*
+		* Unique speech segment identifier.
+		*/
+		uint32 id;
 	};
 	/*
 	* General annotation data.
@@ -147,7 +147,7 @@ namespace app
 	{
 		/*
 		* [Serialized]
-		* Human friendly label for identifying the participant. 
+		* Human friendly label for identifying the participant.
 		*/
 		string label;
 		/*
@@ -164,27 +164,27 @@ namespace app
 		/*
 		* [Serialized]
 		* Media playback offset.
-		* 
-		* <Note> maybe we should remove this member 
+		*
+		* <Note> maybe we should remove this member
 		* from the actor data since it is only used
-		* for (de)serialization of a project. 
-		* 
+		* for (de)serialization of a project.
+		*
 		* Whenever a user saves the project to disk,
 		* the project can retrieve the playbackOffset
 		* values from the MediaPlayerState and store
-		* these in the save file. 
-		* 
+		* these in the save file.
+		*
 		* Maintaining the playback offset for an actor
-		* in the project, as well as in the media 
-		* players results in having to synchronize 
-		* between these two. This may cause problems where 
+		* in the project, as well as in the media
+		* players results in having to synchronize
+		* between these two. This may cause problems where
 		* these are not synchronized properly.
-		* 
+		*
 		* On the other hand, for the sake of clarity,
-		* leaving in the value provides the users with 
+		* leaving in the value provides the users with
 		* a full picture of what the save file stores.
 		*/
-		int64 playbackOffset; 
+		int64 playbackOffset;
 
 		/*
 		* [Not serialized]
