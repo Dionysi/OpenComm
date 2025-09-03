@@ -68,17 +68,38 @@ namespace app
 		* as long as no new actions are performed by the user.
 		*/
 		uint64 m_CommandCursor = 0;
+		/*
+		* Maintains the position to the last saved command. 
+		* Whenever this cursor == UINT64_MAX, it indicates that 
+		* changes were reverted past the saved command cursor 
+		* since the last save. A call to OCMProject::Save(As) 
+		* requires a  "clean" save, fully overwriting the save 
+		* file with the current data.
+		* 
+		* Whenever this value < m_CommandCursor, it indicates 
+		* that only the changes from the saved command cursor 
+		* up to the command cursor are untracked. We can simply 
+		* update the save file with the changes in the stack.
+		*/
+		uint64 m_SavedCommandCursor = 0;
+
+		/*
+		* Indicates that we are currently making "mock" changes to
+		* the project that are later either discarded or commited
+		* to the project.
+		*/
+		bool m_TrackMockChanges = false;
+		/*
+		* Saves the state of the command cursor from the first time that
+		* the user called the "StartMock()" function.
+		*/
+		uint64 m_MockCommandCursor = 0;
 
 		/*
 		* Adds a new command to the action stack, trims the stack accordingly,
 		* and updates the action cursor.
 		*/
 		bool ApplyCommand(std::unique_ptr<Command> command);
-
-		/*
-		* Indicates that the project contains unsaved changes.
-		*/
-		void SetDirty();
 
 
 	public:
@@ -327,8 +348,27 @@ namespace app
 		*/
 		bool RedoCommand();
 
+		/*
+		* Start tracking mock changes. Saves the command cursor state.
+		*/
+		void StartMock();
+		/*
+		* Revert all mock changes and stop tracking mock changes.
+		*/
+		void ClearMock();
+		/*
+		* Commit all mock changes to the project and stop tracking mock changes.
+		*/
+		void CommitMock();
+
 
 		/* Project save. */
+
+
+		/*
+		* Check if the project has any unsaved changes.
+		*/
+		bool IsDirty();
 
 		/*
 		* Save project to the save file. Whenever no save file

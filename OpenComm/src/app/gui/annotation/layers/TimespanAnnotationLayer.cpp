@@ -44,10 +44,10 @@ namespace app
 				ImGuiID idLeftHandle = id + ImGui::GetID("##timespan_annotation_left");
 
 
-				 // All future annotations are out of view.
+				// All future annotations are out of view.
 				if (annotation.start > (msOffset + msVisible))
 					break;
-				 // Annotation is not in view, next one might be.
+				// Annotation is not in view, next one might be.
 				if (annotation.end < msOffset)
 					continue;
 
@@ -87,7 +87,7 @@ namespace app
 
 
 					// Handle resizing left.
-					if (heldLeft)
+					if (pressedLeft || heldLeft)
 					{
 
 						// Determine new start of segment based on mouse position.
@@ -96,8 +96,10 @@ namespace app
 						// Start may never exceed end of segment.
 						start = ImMin(start, annotation.end - int64(handleWidth * msPerPixel));
 
-						// Call callback function.
-						params.onAnnotationChange({ annotation.id, actorID }, start, annotation.end);
+						// Call the appropriate callback function.
+						pressedLeft ?
+							params.onAnnotationChangeEnd({ annotation.id, actorID }, start, annotation.end) :
+							params.onAnnotationChange({ annotation.id, actorID }, start, annotation.end);
 
 
 						ImGui::SetActiveID(idLeftHandle, ImGui::GetCurrentWindow());
@@ -118,7 +120,7 @@ namespace app
 
 
 					// Handle resizing right.
-					if (heldRight)
+					if (pressedRight || heldRight)
 					{
 
 						// Determine new end of segment based on mouse position.
@@ -127,8 +129,9 @@ namespace app
 						// End may never exceed start of segment.
 						end = ImMax(end, annotation.start + int64(handleWidth * msPerPixel));
 
-						// Call callback function.
-						params.onAnnotationChange({ annotation.id, actorID }, annotation.start, end);
+						// Call the appropriate callback function.
+						pressedRight ? params.onAnnotationChangeEnd({ annotation.id, actorID }, annotation.start, end) :
+							params.onAnnotationChange({ annotation.id, actorID }, annotation.start, end);
 
 						ImGui::SetActiveID(idRightHandle, ImGui::GetCurrentWindow());
 					}
@@ -194,14 +197,17 @@ namespace app
 					drawlist->PopClipRect();
 				}
 
+
 				// Handle moving annotation.
-				if (held)
+				if (pressed || held)
 				{
 					// Determine offset in ms.
 					int64 dx = io.MouseDelta.x * msPerPixel;
 
-					// Call callback function.
-					params.onAnnotationChange({ annotation.id, actorID }, annotation.start + dx, annotation.end + dx);
+					// Call the appropriate callback function.
+					pressed ?
+						params.onAnnotationChangeEnd({ annotation.id, actorID }, annotation.start + dx, annotation.end + dx) :
+						params.onAnnotationChange({ annotation.id, actorID }, annotation.start + dx, annotation.end + dx);
 
 
 					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
@@ -211,7 +217,7 @@ namespace app
 				// Draw timings for handles.
 				string msLeftString = PTSFormatUtils::MillisecondsToString(annotation.start);
 				ImVec2 leftStringSize = ImGui::CalcTextSize(msLeftString.c_str());
-				
+
 				string msRightString = PTSFormatUtils::MillisecondsToString(annotation.end);
 				ImVec2 rightStringSize = ImGui::CalcTextSize(msRightString.c_str());
 
@@ -219,8 +225,8 @@ namespace app
 				(
 					ImClamp
 					(
-						lhbb.Max.x + style.FramePadding.x, 
-						bb.Min.x + style.FramePadding.x, 
+						lhbb.Max.x + style.FramePadding.x,
+						bb.Min.x + style.FramePadding.x,
 						bb.Max.x - style.FramePadding.x - leftStringSize.x
 					),
 					lhbb.Min.y
@@ -236,10 +242,10 @@ namespace app
 					),
 					lhbb.Min.y
 				};
-				
+
 				if (held || heldLeft)
 				{
-					
+
 					// Add background if only left was being held.
 					if (heldLeft)
 					{

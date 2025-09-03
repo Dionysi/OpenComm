@@ -1,6 +1,7 @@
 #include "OCMProject.h"
 #include "app/utilities/StringUtils.h"
 #include "core/error/Assert.h"
+#include "core/error/FatalError.h"
 
 
 namespace app
@@ -47,10 +48,6 @@ namespace app
 		m_CommandCursor++;
 
 		return true;
-	}
-
-	void OCMProject::SetDirty()
-	{
 	}
 
 
@@ -302,6 +299,13 @@ namespace app
 		}
 
 		m_CommandCursor--;
+
+		// We reset beyond the previous save state. Indicate that we require a full save.
+		if (m_CommandCursor < m_SavedCommandCursor)
+		{
+			m_SavedCommandCursor = UINT64_MAX;
+		}
+
 		return true;
 	}
 
@@ -331,6 +335,43 @@ namespace app
 		return true;
 	}
 
+
+	void OCMProject::StartMock()
+	{
+		// Already tracking mock changes, only one "save" at a time.
+		if (m_TrackMockChanges) return;
+
+		m_TrackMockChanges = true;
+		m_MockCommandCursor = m_CommandCursor;
+	}
+
+	void OCMProject::ClearMock()
+	{
+
+		while (m_CommandCursor > m_MockCommandCursor)
+		{
+			if (!RevertCommand())
+			{
+				ERROR("Failed to revert mock command.");
+			}
+		}
+
+		m_TrackMockChanges = false;
+	}
+
+	void OCMProject::CommitMock()
+	{
+	}
+
+
+	bool OCMProject::IsDirty()
+	{
+		// Select the proper command cursor.
+		uint64 cmdCursor = m_TrackMockChanges ? m_MockCommandCursor : m_CommandCursor;
+		
+		// Dirty if the command cursor and the saved command cursor are not equal.
+		return m_SavedCommandCursor != cmdCursor;
+	}
 
 	bool OCMProject::Save()
 	{

@@ -1,5 +1,6 @@
 #include "AppState.h"
 #include "OpenComm.h"
+#include <ImGui/imgui.h>
 
 namespace app
 {
@@ -8,6 +9,11 @@ namespace app
 
 	bool AppState::HandleInput(float64 dt)
 	{
+		// Do not process any user interaction 
+		// whenever the user is interacting with
+		// the GUI.
+		if (ImGui::IsAnyItemActive()) return false;
+
 		for (auto& keyval : m_MenuItems)
 		{
 			for (auto& item : keyval.second.menuItems)

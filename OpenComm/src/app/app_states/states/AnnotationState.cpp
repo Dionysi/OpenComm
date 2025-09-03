@@ -16,6 +16,7 @@
 #include "app/gui/annotation/layers/KeyframeAnnotationLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
+#include <core/debug/Log.h>
 
 
 namespace app
@@ -551,6 +552,16 @@ namespace app
 					&actor.timespanAnnotations,
 					[&](ObjectIdentifier id, int64 a, int64 b)
 					{
+						// Indicate that we are only commiting "mock" changes.
+						m_Project->StartMock();
+						
+						m_Project->AdjustTimespanStartEnd(id, a, b);
+					},
+					[&](ObjectIdentifier id, int64 a, int64 b)
+					{
+						// Clear the mock stack.
+						m_Project->ClearMock();
+						// Commit the final adjustmentto the project.
 						m_Project->AdjustTimespanStartEnd(id, a, b);
 					}
 				}
@@ -566,7 +577,19 @@ namespace app
 					&actor.keyframeAnnotations,
 					[&](ObjectIdentifier id, int64 a)
 					{
+						// Indicate that we are only commiting "mock" changes.
+						m_Project->StartMock();
+						
 						m_Project->AdjustKeyframeTimestamp(id, a);
+
+					},
+					[&](ObjectIdentifier id, int64 a)
+					{
+						// Clear the mock stack.
+						m_Project->ClearMock();
+						// Commit the final adjustmentto the project.
+						m_Project->AdjustKeyframeTimestamp(id, a);
+
 					}
 				}
 			)
@@ -653,6 +676,11 @@ namespace app
 	bool AnnotationState::HandleInput(float64 dt)
 	{
 		using namespace core;
+
+		// Do not process any user interaction 
+		// whenever the user is interacting with
+		// the GUI.
+		if (ImGui::IsAnyItemActive()) return false;
 
 		AppState::HandleInput(dt);
 

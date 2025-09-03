@@ -27,6 +27,15 @@ namespace app
 			* @param[in]				New annotation end in ms.
 			*/
 			std::function<void(ObjectIdentifier, int64, int64)> onAnnotationChange;
+			/*
+			* Callback function for whenever the user stops interacting with any of 
+			* the annotations. This callback function may be used to commit any of the
+			* changes to the OCMProject.
+			* @param[in]				Identifier for querying for the rigth annotation.
+			* @param[in]				New annotation start in ms.
+			* @param[in]				New annotation end in ms.
+			*/
+			std::function<void(ObjectIdentifier, int64, int64)> onAnnotationChangeEnd;
 		};
 
 		struct TimespanAnnotationLayer : public AnnotationGuiLayer

@@ -42,12 +42,16 @@ namespace app
 				ImGuiID id = annotation.id;
 
 
-				 // All future annotations are out of view.
-				if (annotation.timestamp > (msOffset + msVisible))
-					break;
-				 // Annotation is not in view, next one might be.
-				if (annotation.timestamp < msOffset)
-					continue;
+				// Only check to skip the keyframe if the user is not currently interacting with it.
+				if (ImGui::GetActiveID() != id)
+				{
+					// All future annotations are out of view.
+					if (annotation.timestamp > (msOffset + msVisible))
+						break;
+					// Annotation is not in view, next one might be.
+					if (annotation.timestamp < msOffset)
+						continue;
+				}
 
 				// Annotation is on screen.
 				float32 px = bb.Min.x + ((int32)annotation.timestamp - msOffset) / msPerPixel;
@@ -106,13 +110,15 @@ namespace app
 				}
 
 				// Handle moving annotation.
-				if (held)
+				if (held || pressed)
 				{
 
 					// Determine offset in ms.
 					int64 timestamp = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
-					// Call callback function.
-					params.onAnnotationChange({ annotation.id, actorID }, timestamp);
+					// Call the appropriate callback function.
+					pressed ?
+						params.onAnnotationChangeEnd({ annotation.id, actorID }, timestamp) :
+						params.onAnnotationChange({ annotation.id, actorID }, timestamp);
 
 					// Draw the timings for the handle.
 					string timeString = PTSFormatUtils::MillisecondsToString(timestamp);
