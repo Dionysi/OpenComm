@@ -22,14 +22,14 @@ namespace app
 
 		}
 
-		void KeyframeAnnotationLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void KeyframeAnnotationLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
 
 			float32 contentScaleX = OpenComm::GetWindow().m_ContentScaleX;
 
-			AnnotationGuiCtxInternal& ctxi = GetInternalCtx(ctx);
+			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
 			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
@@ -115,20 +115,11 @@ namespace app
 
 				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
 
-
-				bool leftCtrlDown = ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftCtrl);
-
 				// Draw outline.
 				if (selected && !held)
 				{
 					drawlist->AddRect(abb.Min - ImVec2(style.FramePadding.x, 0.0f), abb.Max + ImVec2(style.FramePadding.x, 0.0f), 0xFFFFFFFF, 0, style.FramePadding.x);
 				}
-				// User selected the annotation.
-				if (leftCtrlDown && pressed)
-				{
-					params.onSelect(identifier);
-				}
-
 
 				// Whenever the user hovers an annotation display the label next to the annotation.
 				if (!held && (hovered || true) && !annotation.data.label.empty())
@@ -136,16 +127,45 @@ namespace app
 					drawlist->AddText(textPos, textColor, annotation.data.label.c_str());
 				}
 
-				// Handle moving annotation.
-				if (!leftCtrlDown && (held || pressed))
+
+				// Select item on click without movement. 
+				// Finish movement if user moved while held.
+				if (pressed)
 				{
+					// Call the appropriate callback.
+					if (onHeldMoved)
+					{
+						// Determine offset in ms.
+						int64 timestamp = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
+						params.onAnnotationChangeEnd({ annotation.id, actorID }, timestamp);
+					}
+					else
+					{
+						params.onSelect({ annotation.id, actorID });
+					}
+
+					// Reset moved state.
+					onHeldMoved = false;
+					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+				}
+				// Move annotation on held down and moving.
+				else if (held)
+				{
+					drawlist->AddRect(abb.Min, abb.Max, ImGui::GetColorU32(ImGuiCol_Text), style.FrameRounding);
 
 					// Determine offset in ms.
 					int64 timestamp = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
-					// Call the appropriate callback function.
-					pressed ?
-						params.onAnnotationChangeEnd({ annotation.id, actorID }, timestamp) :
+
+					// User moved the item.
+					if (io.MouseDelta.x != 0)
+					{
+						onHeldMoved = true;
+
+
+						// Call the appropriate callback function.
 						params.onAnnotationChange({ annotation.id, actorID }, timestamp);
+						ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+					}
 
 					// Draw the timings for the handle.
 					string timeString = PTSFormatUtils::MillisecondsToString(timestamp);
@@ -159,8 +179,6 @@ namespace app
 					drawlist->AddRectFilled(pos, pos + textsize, ImGui::GetColorU32(ImGuiCol_ButtonActive), style.FrameRounding);
 					drawlist->AddText(pos, ImGui::GetColorU32(ImGuiCol_Text), timeString.c_str());
 
-					// Set id active. 
-					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 				}
 
 			} // End of iterating over annotations.

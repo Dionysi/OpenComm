@@ -5,21 +5,21 @@
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
 
-#include "AnnotationGuiContext.h"
+#include "TimelineGuiContext.h"
 
 namespace app
 {
 
 	namespace ImGuiEx
 	{
-		struct AnnotationGuiLayer
+		struct TimelineGuiLayer
 		{
 			/*
 			* Indicates if the layer should be drawn.
 			*/
 			bool active = true;
 
-			virtual ~AnnotationGuiLayer() = default;
+			virtual ~TimelineGuiLayer() = default;
 
 			/*
 			* Draw commands for drawing the GUI for this layer.
@@ -30,12 +30,18 @@ namespace app
 			* @param[in] layerIndex				Index of the layer. Used for generating unique id's.
 			* @param[in] actorID				Id for the actor for which the layer is currently being drawn.
 			*/
-			void DrawGui(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset);
+			void DrawGui(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset);
 
 			/*
 			* Retrieve the internal annotation gui context data.
 			*/
-			static AnnotationGuiCtxInternal& GetInternalCtx(AnnotationGuiCtx& ctx);
+			static TimelineGuiCtxInternal& GetInternalCtx(TimelineGuiCtx& ctx);
+
+			/*
+			* Focus annotation gui on the given presentation time.
+			* @param[in] pts			Presentation time in ms.
+			*/
+			static void FocusOn(TimelineGuiCtx& ctx, int64 pts);
 
 		protected:
 
@@ -52,7 +58,7 @@ namespace app
 			*									starts at time 'n' ms should draw their gui elements at time
 			*									n + offset.
 			*/
-			virtual void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) = 0;
+			virtual void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) = 0;
 
 			/*
 			* Calculates the total number of visible milliseconds in the annotation tool.
@@ -60,7 +66,7 @@ namespace app
 			* @param[in] width			Content area width.
 			* @returns					The number of milliseconds visible in the timeline.
 			*/
-			int32 GetVisibleMilliseconds(AnnotationGuiCtx& ctx, float32 width);
+			static int32 GetVisibleMilliseconds(TimelineGuiCtx& ctx, float32 width);
 
 			/*
 			* Compute the presentation timestamp for the first pixel in the layer.
@@ -68,13 +74,8 @@ namespace app
 			* @param[in] width			Content area width.
 			* @returns					The presentation timestamp for the first pixel in milliseconds.
 			*/
-			int32 GetPresentatonTimeOffset(AnnotationGuiCtx& ctx, float32 width);
+			static int32 GetPresentatonTimeOffset(TimelineGuiCtx& ctx, float32 width);
 
-			/*
-			* Focus annotation gui on the given presentation time.
-			* @param[in] pts			Presentation time in ms.
-			*/
-			void FocusOn(int64 pts);
 		};
 
 

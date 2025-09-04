@@ -32,13 +32,13 @@ namespace app
 		* Update the mediaplayer.
 		* @param[in] pts				Current presentation time in milliseconds.
 		*/
-		virtual void Update(uint64 pts) override;
+		virtual void Update(int64 pts) override;
 
 		/*
 		* Seek in the media file.
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
-		virtual bool Seek(uint64 pts) override;
+		virtual bool Seek(int64 pts) override;
 
 		/*
 		* Set the media to playing.

@@ -7,14 +7,14 @@
 #include "app/utilities/FileDialogUtils.h"
 #include "app/utilities/StringUtils.h"
 
-#include "app/gui/annotation/AnnotationGui.h"
-#include "app/gui/annotation/layers/ScrubberLayer.h"
-#include "app/gui/annotation/layers/AudioWaveLayer.h"
-#include "app/gui/annotation/layers/ThumbnailLayer.h"
-#include "app/gui/annotation/layers/InvisibleScrubberLayer.h"
-#include "app/gui/annotation/layers/TimespanAnnotationLayer.h"
-#include "app/gui/annotation/layers/KeyframeAnnotationLayer.h"
-#include "app/gui/annotation/layers/SpeechSegmentLayer.h"
+#include "app/gui/annotation/timeline/TimelineGui.h"
+#include "app/gui/annotation/timeline/layers/ScrubberLayer.h"
+#include "app/gui/annotation/timeline/layers/AudioWaveLayer.h"
+#include "app/gui/annotation/timeline/layers/ThumbnailLayer.h"
+#include "app/gui/annotation/timeline/layers/InvisibleScrubberLayer.h"
+#include "app/gui/annotation/timeline/layers/TimespanAnnotationLayer.h"
+#include "app/gui/annotation/timeline/layers/KeyframeAnnotationLayer.h"
+#include "app/gui/annotation/timeline/layers/SpeechSegmentLayer.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <core/debug/Log.h>
@@ -127,15 +127,15 @@ namespace app
 		SetupGuiLayers();
 
 		// Setup the gui context.
-		m_AnnotationGuiCtx.minPts = 0;
-		m_AnnotationGuiCtx.maxPts = 0;
+		m_TimelineGuiCtx.minPts = 0;
+		m_TimelineGuiCtx.maxPts = 0;
 
 		// State should always exist since the CreateXXX functions always call SetupMediaPlayerState(...). 
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
 		for (MediaPlayer& mp : state->MediaPlayers())
 		{
-			m_AnnotationGuiCtx.maxPts = glm::max(m_AnnotationGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
+			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
 		}
 
 		uint32 id;
@@ -217,36 +217,12 @@ namespace app
 
 	void AnnotationState::SetMenuItems()
 	{
-		string fileLabel = string("\xef\x85\x9b File");
-		string projectLabel = string("\xef\x8c\x84 Project");
 
-		// Exit.
-		AddMenuItem
-		(
-			fileLabel,
-			{
-				"\xef\x80\x91 Exit",
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]() { OpenComm::GetWindow().SignalClose(); },
-				core::KeyCombo
-				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::W,
-						core::KeyState::Pressed
-					}
-				}
-			}
-		);
 
 		// Add actor.
 		AddMenuItem
 		(
-			projectLabel,
+			m_ProjectGroupLabel,
 			{
 				"\xee\x95\x81 Add actor",
 				&s_MenuItemEnabled,
@@ -265,7 +241,7 @@ namespace app
 		// Remove actor.
 		AddMenuItem
 		(
-			projectLabel,
+			m_ProjectGroupLabel,
 			{
 				"\xee\x95\x80 Remove actor",
 				&s_MenuItemEnabled,
@@ -285,16 +261,13 @@ namespace app
 		);
 
 
-		// Maximum priority for the file group.
-		SetMenuItemGroupPriority(fileLabel, UINT32_MAX);
-		SetMenuItemGroupPriority(projectLabel, 16);
 	}
 
 	void AnnotationState::SetupGuiLayers()
 	{
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
-		std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> projectLayers;
+		std::vector<std::unique_ptr<ImGuiEx::TimelineGuiLayer>> projectLayers;
 		std::unique_ptr<ImGuiEx::ScrubberLayer> scrubberLayer = std::make_unique<ImGuiEx::ScrubberLayer>
 			(
 				[&](uint64 pts)
@@ -441,10 +414,10 @@ namespace app
 		}
 	}
 
-	std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> AnnotationState::SetupActorLayers(const OCMActorData& actor)
+	std::vector<std::unique_ptr<ImGuiEx::TimelineGuiLayer>> AnnotationState::SetupActorLayers(const OCMActorData& actor)
 	{
 		// Construct the layer stack.
-		std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> layers;
+		std::vector<std::unique_ptr<ImGuiEx::TimelineGuiLayer>> layers;
 
 		// Retrieve the MediaPlayerState.
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
@@ -676,7 +649,7 @@ namespace app
 
 	void AnnotationState::OnEnable(void* usrPtr)
 	{
-
+		AppState::OnEnable(nullptr);
 	}
 
 	void AnnotationState::OnDisable(void* usrPtr)
@@ -711,6 +684,11 @@ namespace app
 			}
 		}
 
+		if (handler.KeyPressed(Key::F))
+		{
+			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, OpenComm::GetStateMachine().FindState<MediaPlayerState>()->pts());
+		}
+
 		return false;
 	}
 
@@ -728,18 +706,20 @@ namespace app
 	{
 		using namespace ImGuiEx;
 
-		// Update annotation gui context.
-		m_AnnotationGuiCtx.pts = OpenComm::GetStateMachine().FindState<MediaPlayerState>()->pts();
+		AppState::Gui(dt);
 
-		if (BeginAnnotationTimelineGui(m_AnnotationGuiCtx))
+		// Update annotation gui context.
+		m_TimelineGuiCtx.pts = OpenComm::GetStateMachine().FindState<MediaPlayerState>()->pts();
+
+		if (BeginAnnotationTimelineGui(m_TimelineGuiCtx))
 		{
 			for (auto& kv : m_ActorGuiData)
 			{
 				// Enable/disable all layers according to the actor params.
 				ActorGuiParams& params = kv.second.actorParams;
-				std::vector<std::unique_ptr<AnnotationGuiLayer>>& layers = kv.second.layers;
+				std::vector<std::unique_ptr<TimelineGuiLayer>>& layers = kv.second.layers;
 
-				for (std::unique_ptr<ImGuiEx::AnnotationGuiLayer>& layer : layers)
+				for (std::unique_ptr<ImGuiEx::TimelineGuiLayer>& layer : layers)
 				{
 					ThumbnailLayer* thmbLayer = dynamic_cast<ThumbnailLayer*>(layer.get());
 					AudioWaveLayer* waveLayer = dynamic_cast<AudioWaveLayer*>(layer.get());
@@ -756,10 +736,10 @@ namespace app
 
 				}
 
-				ConstructActorTimelineGui(m_AnnotationGuiCtx, kv.second);
+				ConstructActorTimelineGui(m_TimelineGuiCtx, kv.second);
 			}
 
-			EndAnnotationTimelineGui(m_AnnotationGuiCtx);
+			EndAnnotationTimelineGui(m_TimelineGuiCtx);
 		}
 	}
 

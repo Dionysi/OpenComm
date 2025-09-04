@@ -34,11 +34,9 @@ namespace app
 	MediaPlayerState::MediaPlayerState()
 	{
 
-		string viewLabel = string("\xef\x81\xae View");
-
 		AddMenuItem
 		(
-			viewLabel,
+			m_ViewGroupLabel,
 			{
 				"\xef\x80\x91 Toggle Video",
 				&s_MenuItemEnabled,
@@ -101,6 +99,7 @@ namespace app
 
 	void MediaPlayerState::OnEnable(void* usrPtr)
 	{
+		AppState::OnEnable(nullptr);
 		Pause();
 	}
 
@@ -215,6 +214,8 @@ namespace app
 
 	void MediaPlayerState::Gui(float64 dt)
 	{
+		AppState::Gui(dt);
+
 		if (m_MediaPlayers.size() == 0) return;
 
 		// Display the video players.
@@ -289,12 +290,12 @@ namespace app
 	}
 
 
-	uint64 MediaPlayerState::pts()
+	int64 MediaPlayerState::pts()
 	{
-		return (uint64)m_fPresentationTime;
+		return (int64)m_fPresentationTime;
 	}
 
-	void MediaPlayerState::SetPtsNoSeek(uint64 pts)
+	void MediaPlayerState::SetPtsNoSeek(int64 pts)
 	{
 		Pause();
 		m_fPresentationTime = (float64)pts;
@@ -376,7 +377,7 @@ namespace app
 	}
 
 
-	void MediaPlayerState::Seek(uint64 pts)
+	void MediaPlayerState::Seek(int64 pts)
 	{
 		bool paused = m_Paused;
 		if (!paused)
@@ -401,22 +402,22 @@ namespace app
 	{
 		Pause();
 
-		uint64 frameSkip = LowestFrameOffset();
+		int64 frameSkip = LowestFrameOffset();
 
 		if (frameSkip == 0) return;
 
-		Seek((uint64)m_fPresentationTime + frameSkip);
+		Seek((int64)m_fPresentationTime + frameSkip);
 	}
 
 	void MediaPlayerState::SeekPreviousFrame()
 	{
 		Pause();
 
-		uint64 frameSkip = glm::min(LowestFrameOffset(), (uint64)m_fPresentationTime);
+		int64 frameSkip = glm::min(LowestFrameOffset(), (int64)m_fPresentationTime);
 
 		if (frameSkip == 0) return;
 
-		Seek((uint64)m_fPresentationTime - frameSkip);
+		Seek((int64)m_fPresentationTime - frameSkip);
 	}
 
 
@@ -507,7 +508,7 @@ namespace app
 	}
 
 
-	uint64 MediaPlayerState::LowestFrameOffset()
+	int64 MediaPlayerState::LowestFrameOffset()
 	{
 		// Find lowest FPS video. 
 		Rational fps{ INT32_MAX,  1 };

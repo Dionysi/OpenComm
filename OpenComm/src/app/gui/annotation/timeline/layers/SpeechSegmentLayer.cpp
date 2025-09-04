@@ -19,14 +19,14 @@ namespace app
 
 		}
 
-		void SpeechSegmentLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void SpeechSegmentLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
 
 			float32 contentScaleX = OpenComm::GetWindow().m_ContentScaleX;
 
-			AnnotationGuiCtxInternal& ctxi = GetInternalCtx(ctx);
+			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
 			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
@@ -97,19 +97,12 @@ namespace app
 					[](const ObjectIdentifier& a, const ObjectIdentifier& b) { return a.id < b.id; });
 
 				bool selected = (it != params.selected->end()) && (it->id == identifier.id);
-				bool leftCtrlDown = ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftCtrl);
 
 				// Draw outline.
 				if (selected)
 				{
 					drawlist->AddRect(abb.Min, abb.Max, 0xFFFFFFFF, style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleX);
 				}
-				// User selected the annotation.
-				if (leftCtrlDown && pressed)
-				{
-					params.onSelect(identifier);
-				}
-
 
 				// Draw left handle.
 				if ((abb.Contains(io.MousePos) && !ImGui::IsAnyItemActive()) || ImGui::GetActiveID() == idLeftHandle)
@@ -124,7 +117,8 @@ namespace app
 
 
 					// Handle resizing left.
-					if (!leftCtrlDown && (pressedLeft || heldLeft))
+					//if (leftCtrlDown && (pressedLeft || heldLeft))
+					if (pressedLeft || heldLeft)
 					{
 
 						// Determine new start of segment based on mouse position.
@@ -156,7 +150,8 @@ namespace app
 
 
 					// Handle resizing right.
-					if (!leftCtrlDown && (pressedRight || heldRight))
+					//if (leftCtrlDown && (pressedRight || heldRight))
+					if (pressedRight || heldRight)
 					{
 
 						// Determine new end of segment based on mouse position.
@@ -200,22 +195,43 @@ namespace app
 				}
 
 
-				// Handle moving segment.
-				if (!leftCtrlDown &&  (pressed || held))
+				// Select item on click without movement. 
+				// Finish movement if user moved while held.
+				if (pressed)
 				{
+					// Call the appropriate callback.
+					if (onHeldMoved)
+					{
+						// Determine offset in ms.
+						int64 dx = io.MouseDelta.x * msPerPixel;
+						params.onSegmentChangeEnd({ segment.id, actorID }, segment.start + dx, segment.end + dx);
+					}
+					else
+					{
+						params.onSelect({ segment.id, actorID });
+					}
 
+					// Reset moved state.
+					onHeldMoved = false;
+					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+				}
+				// Move annotation on held down and moving.
+				else if (held)
+				{
 					drawlist->AddRect(abb.Min, abb.Max, ImGui::GetColorU32(ImGuiCol_Text), style.FrameRounding);
 
 					// Determine offset in ms.
 					int64 dx = io.MouseDelta.x * msPerPixel;
 
-					// Call the appropriate callback function.
-					pressed ?
-						params.onSegmentChangeEnd({ segment.id, actorID }, segment.start + dx, segment.end + dx) :
+					// User moved the item.
+					if (dx != 0)
+					{
+						onHeldMoved = true;
+
+						// Call the appropriate callback function.
 						params.onSegmentChange({ segment.id, actorID }, segment.start + dx, segment.end + dx);
-
-
-					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+						ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+					}
 				}
 
 

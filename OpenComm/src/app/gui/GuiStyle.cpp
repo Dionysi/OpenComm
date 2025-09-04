@@ -7,7 +7,7 @@
 namespace app
 {
 
-
+	/* Main profile. */
 	static int hue = 140;
 	static constexpr int hue_reset = 140;
 
@@ -26,10 +26,31 @@ namespace app
 	static int val_back = 40;
 	static constexpr int val_back_reset = 40;
 
+
+	/* Dark profile. */
+
+	static constexpr int hue_dark = 140;
+
+	static constexpr int sat_main_dark = 200;
+	static constexpr int val_main_dark = 220;
+
+	static constexpr int sat_area_dark = 255;
+	static constexpr int val_area_dark = 65;
+
+	static constexpr int sat_back_dark = 59;
+	static constexpr int val_back_dark = 20;
+
+
+	/* Light profile. */
+
+
+
+
+
 	namespace ImGuiEx
 	{
 
-		bool BeginStyleFromHueWindow(bool* close)
+		bool CreateHueStyleWindow(bool* close)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 
@@ -83,6 +104,36 @@ namespace app
 			ImGui::SliderInt("##back val", &val_back, 0, 255);
 			ImGui::SameLine();
 			if (ImGui::Button("Reset##val_back")) { val_back = val_back_reset; }
+
+			if (ImGui::Button("Default"))
+			{
+				hue = hue_reset;
+
+				sat_main = sat_main_reset;
+				val_main = val_main_reset;
+
+				sat_area = sat_area_reset;
+				val_area = val_area_reset;
+
+				sat_back =sat_back_reset;
+				val_back =val_back_reset;
+			}
+
+			ImGui::SameLine();
+
+			if (ImGui::Button("Dark"))
+			{
+				hue = hue_dark;
+
+				sat_main = sat_main_dark;
+				val_main = val_main_dark;
+
+				sat_area = sat_area_dark;
+				val_area = val_area_dark;
+
+				sat_back = sat_back_dark;
+				val_back = val_back_dark;
+			}
 
 			ImGui::End();
 

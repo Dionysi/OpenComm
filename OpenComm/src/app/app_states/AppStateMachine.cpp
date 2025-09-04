@@ -94,10 +94,40 @@ namespace app
 
 		return menuItems;
 	}
+
+	bool AppStateMachine::MenuBarItemExists(const string& groupLabel, const MenuItem& item)
+	{
+		std::map<string, MenuItemGroup> groups = GetCurrentMenuBarItems();
+
+		// Check if the group exists.
+		if (groups.find(groupLabel) == groups.end())
+		{
+			// Group does not exist.
+			return false;
+		}
+		
+		// Check if item exists in group.
+		MenuItemGroup group = groups[groupLabel];
+		
+		if (std::find_if(group.menuItems.begin(), group.menuItems.end(), [&](MenuItem& other)
+			{
+				return other.label == item.label;
+			}) == group.menuItems.end())
+		{
+			// Item not found in group.
+			return false;
+		}
+
+		// Item found in group.
+		return true;
+	}
 	
 
 	void app::AppStateMachine::HandleInput(float64 dt)
 	{
+		// Reset the tick for the appstate.
+		AppState::ResetTick();
+
 		// Propagate user input from top of the stack to the end.
 		for (int32 i = 0; i < m_StateStack.size(); i++)
 		{

@@ -15,7 +15,7 @@ namespace app
 		{
 		}
 
-		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 			// No user-input in ThumbnailLayer, no need to register to ImGui.
 
@@ -23,7 +23,7 @@ namespace app
 			ImVec2 bbSize = bb.GetSize();
 
 			// Internal context information.
-			AnnotationGuiCtxInternal& ctxi = GetInternalCtx(ctx);
+			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			ImGuiStyle& style = ImGui::GetStyle();
 			core::Window& window = OpenComm::GetWindow();

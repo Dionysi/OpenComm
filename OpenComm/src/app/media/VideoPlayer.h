@@ -38,7 +38,7 @@ namespace app
 		* Update the mediaplayer.
 		* @param[in] pts				Current presentation time in milliseconds.
 		*/
-		virtual void Update(uint64 pts) override;
+		virtual void Update(int64 pts) override;
 		/*
 		* Syncs the audio and video whenever playing resumes.
 		*/
@@ -47,7 +47,7 @@ namespace app
 		* Seek in the media file.
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
-		virtual bool Seek(uint64 pts) override;
+		virtual bool Seek(int64 pts) override;
 
 
 		/*
@@ -56,7 +56,7 @@ namespace app
 		* of the next frame, call the UploadFrameToTexture() function to 
 		* pass the pixels to the render texture.
 		*/
-		bool DecodeNextFrame(uint64 pts);
+		bool DecodeNextFrame(int64 pts);
 		/*
 		* Upload the pixels from the last decode to the render texture. Only 
 		* call this function from the same thread that created the video player.
@@ -119,7 +119,7 @@ namespace app
 		* @returns						True if the next frame should have been decoded according 
 		*								to the presentation time AND if decoding was successful. 
 		*/
-		bool ExtractFrame(uint64& pts);
+		bool ExtractFrame(int64& pts);
 		/*
 		* Decodes the pixels in RGBA format for the previously extracted frame.
 		* @returns				True if pixels were successfully extracted.
@@ -132,7 +132,7 @@ namespace app
 		/*
 		* Force an update step. 
 		*/
-		void ForceUpdate(uint64 pts);
+		void ForceUpdate(int64 pts);
 
 		/*
 		* Creates a new OpenGL texture for rendering a frame to the screen.

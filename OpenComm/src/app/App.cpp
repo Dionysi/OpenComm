@@ -17,21 +17,6 @@ namespace app
 
 	App::App()
 	{
-
-		//m_AppFSM = std::make_unique<AppStateMachine>
-		//	(
-		//		std::make_unique<MediaPlayerState>
-		//		( 
-		//			window
-		//		)
-		//	);
-		m_AppFSM = std::make_unique<AppStateMachine>();
-		m_AppFSM->PushState
-		(
-			std::make_unique<DefaultState>(),
-			nullptr
-		);
-
 		m_LoggerGuiParams.open = true;
 		m_LoggerGuiParams.title = "Logger";
 	}
@@ -39,6 +24,16 @@ namespace app
 	App::~App()
 	{
 
+	}
+
+	void App::InitializeStateMachine()
+	{
+		m_AppFSM = std::make_unique<AppStateMachine>();
+		m_AppFSM->PushState
+		(
+			std::make_unique<DefaultState>(),
+			nullptr
+		);
 	}
 
 	void App::HandleInput(float64 dt)

@@ -9,7 +9,7 @@ namespace app
 		/*
 		* Media duration in ms. 
 		*/
-		uint64 duration = 0;
+		int64 duration = 0;
 		/*
 		* Optional intended playback offset. 
 		* Used for synchronizing playback between
@@ -19,7 +19,7 @@ namespace app
 		* Offset = 1500 indicates that the media
 		* should start playing at 1500 seconds.
 		*/
-		uint64 playbackOffset = 0;
+		int64 playbackOffset = 0;
 
 		/*
 		* Optional, path to the media that was loaded.
@@ -50,13 +50,13 @@ namespace app
 		* Update the mediaplayer.
 		* @param[in] pts				Current presentation time in milliseconds.
 		*/
-		virtual void Update(uint64 pts) = 0;
+		virtual void Update(int64 pts) = 0;
 
 		/*
 		* Seek in the media file.
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
-		virtual bool Seek(uint64 pts) = 0;
+		virtual bool Seek(int64 pts) = 0;
 
 		/*
 		* Resume playing.
@@ -107,7 +107,7 @@ namespace app
 		* Set the playback offset for the media.
 		* @param[in] offset			Playback offset.
 		*/
-		void SetPlaybackOffset(uint64 offset);
+		void SetPlaybackOffset(int64 offset);
 
 	protected:
 

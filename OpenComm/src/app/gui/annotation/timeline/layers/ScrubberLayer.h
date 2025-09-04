@@ -1,6 +1,6 @@
 #pragma once
 #include "types.h"
-#include "app/gui/annotation/AnnotationGuiLayer.h"
+#include "app/gui/annotation/timeline/TimelineGuiLayer.h"
 
 #include <functional>
 
@@ -10,7 +10,7 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		struct ScrubberLayer : public AnnotationGuiLayer
+		struct ScrubberLayer : public TimelineGuiLayer
 		{
 			/*
 			* Callback function for when the user is scrubbing the timeline.
@@ -34,7 +34,7 @@ namespace app
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
+			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
 
 		private:
 			

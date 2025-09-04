@@ -89,7 +89,7 @@ namespace app
 		/*
 		* Retrieve the current presentation timestamp in ms.
 		*/
-		uint64 pts();
+		int64 pts();
 		/*
 		* Set the presentation time without seeking. Automatically 
 		* pauses the media player. This function is used by GUIs
@@ -97,7 +97,7 @@ namespace app
 		* to the pts while scrubbing.
 		* @param[in] pts			New pts. 
 		*/
-		void SetPtsNoSeek(uint64 pts);
+		void SetPtsNoSeek(int64 pts);
 
 		/*
 		* Mutes all media players.
@@ -137,7 +137,7 @@ namespace app
 		/*
 		* Seek in all media players.
 		*/
-		void Seek(uint64 pts);
+		void Seek(int64 pts);
 		/*
 		* Seek the next frame.
 		*/
@@ -240,7 +240,7 @@ namespace app
 		/*
 		* Calculate the frame offset for skipping a frame from the lowest FPS video player.
 		*/
-		uint64 LowestFrameOffset();
+		int64 LowestFrameOffset();
 	};
 
 }; // End of namespace app.

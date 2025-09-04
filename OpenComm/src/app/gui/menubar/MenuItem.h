@@ -38,6 +38,12 @@ namespace app
 		*/
 		core::KeyCombo shortcut;
 
+		bool operator==(const MenuItem& a)
+		{
+			return 
+				label == a.label;
+		}
+
 	private:
 		/*
 		* Converts a key to string.

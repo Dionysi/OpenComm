@@ -1,8 +1,8 @@
 #pragma once
 #include "types.h"
 #include <vector>
-#include "app/gui/annotation/AnnotationGuiLayer.h"
 #include "app/media/Thumbnail.h"
+#include "app/gui/annotation/timeline/TimelineGuiLayer.h"
 
 
 namespace app
@@ -32,7 +32,7 @@ namespace app
 
 		};
 
-		struct ThumbnailLayer : public AnnotationGuiLayer
+		struct ThumbnailLayer : public TimelineGuiLayer
 		{
 			/*
 			* Duration of media in ms. The total duration 
@@ -58,7 +58,7 @@ namespace app
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
+			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
 
 
 		};

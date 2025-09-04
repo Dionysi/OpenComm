@@ -8,7 +8,7 @@ namespace app
 		* Display a window for selecting a style from a hue value.
 		* @returns				True if user pressed button for setting the style variable.
 		*/
-		bool BeginStyleFromHueWindow(bool* close = nullptr);
+		bool CreateHueStyleWindow(bool* close = nullptr);
 		/*
 		* Adjust the ImGui style values from the hue values set from the window.
 		*/

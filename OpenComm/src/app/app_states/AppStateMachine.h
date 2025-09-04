@@ -83,6 +83,10 @@ namespace app
 		* Merges any groups that have the same group label.
 		*/
 		std::map<string, MenuItemGroup> GetCurrentMenuBarItems();
+		/*
+		* Check if the menu bar item exists in any of the app states.
+		*/
+		bool MenuBarItemExists(const string& group, const MenuItem& item);
 
 		/*
 		* Calls the input method for the active states.
@@ -147,7 +151,10 @@ namespace app
 			{
 				// Swap the old state with the new state.
 				std::unique_ptr<AppState> oldState = std::move(m_StateStack[i]);
+				oldState->OnDisable(usrPtrOld);
+
 				m_StateStack[i] = std::move(state);
+				m_StateStack[i]->OnEnable(usrPtrNew);
 
 				// Return the old state.
 				return std::move(oldState);

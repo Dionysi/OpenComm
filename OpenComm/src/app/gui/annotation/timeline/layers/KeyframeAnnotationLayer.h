@@ -3,7 +3,7 @@
 #include <vector>
 #include <functional>
 #include "app/project/OCMProjectData.h"
-#include "app/gui/annotation/AnnotationGuiLayer.h"
+#include "app/gui/annotation/timeline/TimelineGuiLayer.h"
 
 
 namespace app
@@ -46,7 +46,7 @@ namespace app
 			std::function<void(ObjectIdentifier)> onSelect;
 		};
 
-		struct KeyframeAnnotationLayer : public AnnotationGuiLayer
+		struct KeyframeAnnotationLayer : public TimelineGuiLayer
 		{
 
 			KeyframeAnnotationLayerParams params;
@@ -60,9 +60,14 @@ namespace app
 		protected:
 
 			/*
+			* Used to determine whether the user moved while pressing down on an item.
+			*/
+			bool onHeldMoved = false;
+
+			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
+			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
 
 
 		};

@@ -1,4 +1,4 @@
-#include "AnnotationGui.h"
+#include "TimelineGui.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
@@ -17,10 +17,10 @@ namespace app
 		constexpr float32 c_actorHeight = 60;
 
 
-		bool BeginAnnotationTimelineGui(AnnotationGuiCtx& ctx)
+		bool BeginAnnotationTimelineGui(TimelineGuiCtx& ctx)
 		{
 			// Fix gui context just in case.
-			AnnotationGuiCtxInternal& ctxi = AnnotationGuiLayer::GetInternalCtx(ctx);
+			TimelineGuiCtxInternal& ctxi = TimelineGuiLayer::GetInternalCtx(ctx);
 
 			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
 			ctxi.scrollBarWidth = ImMin(ctxi.scrollBarWidth, ctxi.scrollBarMaxWidth);
@@ -36,7 +36,7 @@ namespace app
 			return true;
 		}
 
-		void EndAnnotationTimelineGui(AnnotationGuiCtx& ctx)
+		void EndAnnotationTimelineGui(TimelineGuiCtx& ctx)
 		{
 			core::Window& window = OpenComm::GetWindow();
 			ImGuiStyle& style = ImGui::GetStyle();
@@ -53,7 +53,7 @@ namespace app
 			ImGuiID id = ImGui::GetID("##scrollbar_region");
 			if (ImGui::BeginChildFrame(id, frameSize, windowFlags))
 			{
-				AnnotationGuiCtxInternal& ctxi = AnnotationGuiLayer::GetInternalCtx(ctx);
+				TimelineGuiCtxInternal& ctxi = TimelineGuiLayer::GetInternalCtx(ctx);
 
 				ResizableScrollBarParams params
 				{
@@ -83,7 +83,7 @@ namespace app
 		}
 
 
-		bool ConstructControlRegionGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx, ActorGuiParams& actorParams)
+		bool ConstructControlRegionGuiEx(ImVec2 frameSize, TimelineGuiCtx& ctx, ActorGuiParams& actorParams)
 		{
 			// Generate ID for actor.
 			ImGuiID id = ImGui::GetID((string("##actor_control_") + std::to_string(actorParams.actorID)).c_str());
@@ -165,7 +165,7 @@ namespace app
 			return true;
 		}
 
-		bool ConstructAnnotationLayerGuiEx(ImVec2 frameSize, AnnotationGuiCtx& ctx, ActorGuiData& guiData)
+		bool ConstructAnnotationLayerGuiEx(ImVec2 frameSize, TimelineGuiCtx& ctx, ActorGuiData& guiData)
 		{
 			// Generate ID for actor.
 			ImGuiID id = ImGui::GetID((string("##actor_layers_") + std::to_string(guiData.actorParams.actorID)).c_str());
@@ -228,7 +228,7 @@ namespace app
 		}
 
 
-		bool ConstructActorTimelineGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData)
+		bool ConstructActorTimelineGui(TimelineGuiCtx& ctx, ActorGuiData& guiData)
 		{
 
 			ImGuiStyle& style = ImGui::GetStyle();

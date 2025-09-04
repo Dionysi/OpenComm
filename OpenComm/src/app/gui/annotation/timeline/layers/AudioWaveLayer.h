@@ -1,8 +1,8 @@
 #pragma once
 #include "types.h"
 #include <vector>
-#include "app/gui/annotation/AnnotationGuiLayer.h"
 #include "app/media/AudioData.h"
+#include "app/gui/annotation/timeline/TimelineGuiLayer.h"
 
 
 namespace app
@@ -23,7 +23,7 @@ namespace app
 			std::vector<int64> maxPeakSamples;
 		};
 
-		struct AudioWaveLayer : public AnnotationGuiLayer
+		struct AudioWaveLayer : public TimelineGuiLayer
 		{
 			/*
 			* Duration of audio in ms. The total duration is determined as
@@ -55,7 +55,7 @@ namespace app
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
+			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
 		};
 
 

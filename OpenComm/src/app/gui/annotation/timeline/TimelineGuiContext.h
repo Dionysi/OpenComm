@@ -17,7 +17,7 @@ namespace app
 		* the scrollBarOffset), everything is stored as 32-bit floating
 		* point to prevent any rounding issues.
 		*/
-		struct AnnotationGuiCtxInternal
+		struct TimelineGuiCtxInternal
 		{
 
 			/* Scroll bar properties. */
@@ -40,31 +40,31 @@ namespace app
 
 		};
 
-		struct AnnotationGuiLayer;
+		struct TimelineGuiLayer;
 
 		/*
 		* Contains the context for drawing the annotation GUI timeline.
 		*/  
-		struct AnnotationGuiCtx
+		struct TimelineGuiCtx
 		{
 			// Befriend the annotation gui layer to access the internal data.
-			friend AnnotationGuiLayer;
+			friend TimelineGuiLayer;
 
 			/* User-defined data. */
 
 			/*
 			* Current presentation timestamp in ms.
 			*/
-			uint64 pts;
+			int64 pts;
 
 			/*
 			* Minimum presentation time (start of media).
 			*/
-			uint64 minPts;
+			int64 minPts;
 			/*
 			* Maximum presentation time (end of media).
 			*/
-			uint64 maxPts;
+			int64 maxPts;
 
 
 		private:
@@ -74,7 +74,7 @@ namespace app
 			/*
 			* Internal data, invisible for external objects except for the AnnotationGuiLayer.
 			*/
-			AnnotationGuiCtxInternal internal;
+			TimelineGuiCtxInternal internal;
 
 		};
 

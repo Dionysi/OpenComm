@@ -235,7 +235,7 @@ namespace app
 		CreateSoundAndAudioChannel();
 
 		// Compute the audio duration.
-		uint64 audioDuration =										// SampleRate is in samples per second so
+		int64 audioDuration =										// SampleRate is in samples per second so
 			(m_AudioData.samples.size() * 1000) /					// we scale to samples per millisecond by
 			(m_AudioData.nbChannels * m_AudioData.sampleRate);		// multiplying with 1000.
 
@@ -251,13 +251,13 @@ namespace app
 	}
 
 
-	void AudioPlayer::Update(uint64 pts)
+	void AudioPlayer::Update(int64 pts)
 	{
 		// Do nothing for audio players. 
 		// They are updated automatically via the FMOD audio player.
 	}
 
-	bool AudioPlayer::Seek(uint64 pts)
+	bool AudioPlayer::Seek(int64 pts)
 	{
 		// Set position for audio.
 		FMOD_RESULT result = m_AudioChannel->setPosition(glm::min(pts, m_MetaData.duration - 1), FMOD_TIMEUNIT_MS);

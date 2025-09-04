@@ -65,6 +65,11 @@ private:
 	static std::unique_ptr<app::App> s_App;
 
 	/*
+	* Target frame time in seconds, initially set at 60 fps.
+	*/
+	float64 m_TargetFrameTime = 1.0 / 60.0; 
+
+	/*
 	* Initialize the glfw with glew for OpenGL.
 	*/
 	void InitGL();

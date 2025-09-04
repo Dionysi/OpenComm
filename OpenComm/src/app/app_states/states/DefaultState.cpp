@@ -9,10 +9,10 @@
 #include "app/media/VideoPlayer.h"
 #include "AnnotationState.h"
 
-
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
 #include <core/debug/Log.h>
+
 
 namespace app
 {
@@ -20,35 +20,12 @@ namespace app
 	DefaultState::DefaultState()
 	{
 
-		string fileLabel = string("\xef\x85\x9b File");
 
-		// Exit.
-		AddMenuItem
-		(
-			fileLabel,
-			{
-				"\xef\x80\x91 Exit",
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]() { OpenComm::GetWindow().SignalClose(); },
-				core::KeyCombo
-				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::W,
-						core::KeyState::Pressed
-					}
-				}
-			}
-		);
 
 		// New project.
 		AddMenuItem
 		(
-			fileLabel,
+			m_FileGroupLabel,
 			{
 				"\xef\x83\xbe New project",
 				&s_MenuItemEnabled,
@@ -74,7 +51,7 @@ namespace app
 		// Load project.
 		AddMenuItem
 		(
-			fileLabel,
+			m_FileGroupLabel,
 			{
 				"\xef\x81\xbc Load project",
 				&s_MenuItemEnabled,
@@ -100,7 +77,7 @@ namespace app
 		// Load video.
 		AddMenuItem
 		(
-			fileLabel,
+			m_FileGroupLabel,
 			{
 				string(ICON_FA_FILE_VIDEO) + string(" Load video"),
 				&s_MenuItemEnabled,
@@ -124,6 +101,8 @@ namespace app
 		);
 
 
+
+
 		m_CreateProjectOverlayParams =
 		{
 			false,												// openPopup
@@ -136,17 +115,14 @@ namespace app
 
 				CreateNewProject(name);
 			},
-			[&]() {  }		//	OnCancel
+			[&]() {}		//	OnCancel
 		};
-
-
-		// Maximum priority for the file group.
-		SetMenuItemGroupPriority(fileLabel, UINT32_MAX);
 	}
 
 
 	void DefaultState::OnEnable(void* usrPtr)
 	{
+		AppState::OnEnable(nullptr);
 	}
 
 	void DefaultState::OnDisable(void* usrPtr)
@@ -176,6 +152,8 @@ namespace app
 
 	void DefaultState::Gui(float64 dt)
 	{
+		AppState::Gui(dt);
+
 		// Always call the GUI code for the overlay.
 		ImGuiEx::CreateProjectOverlayGui(m_CreateProjectOverlayParams);
 	}

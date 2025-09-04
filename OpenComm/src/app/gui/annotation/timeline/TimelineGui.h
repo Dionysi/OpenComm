@@ -1,8 +1,8 @@
 #pragma once
 #include "types.h"
 
-#include "AnnotationGuiContext.h"
-#include "AnnotationGuiLayer.h"
+#include "TimelineGuiContext.h"
+#include "TimelineGuiLayer.h"
 
 #include <vector>
 #include <functional>
@@ -116,7 +116,7 @@ namespace app
 			/*
 			* Different layers for building the GUI.
 			*/
-			std::vector<std::unique_ptr<ImGuiEx::AnnotationGuiLayer>> layers;
+			std::vector<std::unique_ptr<ImGuiEx::TimelineGuiLayer>> layers;
 		};
 
 		/*
@@ -126,12 +126,12 @@ namespace app
 		* @param[in] ctx			Annotation gui context for communication between layers and actors.
 		* @returns					True if successfully created window.
 		*/
-		bool BeginAnnotationTimelineGui(AnnotationGuiCtx& ctx);
+		bool BeginAnnotationTimelineGui(TimelineGuiCtx& ctx);
 		/*
 		* Finalizes the annotation gui window and processes any user interactions made.
 		* @param[in] ctx			Annotation gui context for communication between layers and actors.
 		*/
-		void EndAnnotationTimelineGui(AnnotationGuiCtx& ctx);
+		void EndAnnotationTimelineGui(TimelineGuiCtx& ctx);
 
 		/*
 		* Construct the actor gui based on the layers for the actor.
@@ -140,7 +140,7 @@ namespace app
 		* @param[in] layers				Layers that should be included in the gui.
 		* @returns						True if successfully constructed GUI.
 		*/
-		bool ConstructActorTimelineGui(AnnotationGuiCtx& ctx, ActorGuiData& guiData);
+		bool ConstructActorTimelineGui(TimelineGuiCtx& ctx, ActorGuiData& guiData);
 
 
 		/*

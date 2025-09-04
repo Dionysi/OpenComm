@@ -157,15 +157,16 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\app\gui\annotation\AnnotationGuiLayer.cpp" />
-    <ClCompile Include="src\app\gui\annotation\layers\InvisibleScrubberLayer.cpp" />
-    <ClCompile Include="src\app\gui\annotation\layers\AudioWaveLayer.cpp" />
-    <ClCompile Include="src\app\gui\annotation\layers\KeyframeAnnotationLayer.cpp" />
-    <ClCompile Include="src\app\gui\annotation\layers\SpeechSegmentLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\overview\TimelineOverviewGui.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\TimelineGuiLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\layers\InvisibleScrubberLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\layers\KeyframeAnnotationLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\layers\SpeechSegmentLayer.cpp" />
     <ClCompile Include="src\app\gui\RoundedRect.cpp" />
     <ClCompile Include="src\app\gui\widgets\ResizableScrollBar.cpp" />
-    <ClCompile Include="src\app\gui\annotation\layers\ScrubberLayer.cpp" />
-    <ClCompile Include="src\app\gui\annotation\AnnotationGui.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\TimelineGui.cpp" />
     <ClCompile Include="src\app\gui\overlays\CreateProjectOverlayGui.cpp" />
     <ClCompile Include="src\app\app_states\states\DefaultState.cpp" />
     <ClCompile Include="src\app\gui\widgets\Slider.cpp" />
@@ -197,21 +198,22 @@
     <ClCompile Include="src\OpenComm.cpp" />
     <ClCompile Include="src\app\media\VideoPlayer.cpp" />
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
-    <ClCompile Include="src\app\gui\annotation\layers\ThumbnailLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.cpp" />
     <ClCompile Include="src\app\gui\textbox\TextBox.cpp" />
-    <ClCompile Include="src\app\gui\annotation\layers\TimespanAnnotationLayer.cpp" />
+    <ClCompile Include="src\app\gui\annotation\timeline\layers\TimespanAnnotationLayer.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\app\gui\annotation\layers\KeyframeAnnotationLayer.h" />
-    <ClInclude Include="src\app\gui\annotation\layers\InvisibleScrubberLayer.h" />
-    <ClInclude Include="src\app\gui\annotation\layers\AudioWaveLayer.h" />
-    <ClInclude Include="src\app\gui\annotation\layers\SpeechSegmentLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\overview\TimelineOverviewGui.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\layers\KeyframeAnnotationLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\layers\InvisibleScrubberLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\layers\SpeechSegmentLayer.h" />
     <ClInclude Include="src\app\gui\RoundedRect.h" />
     <ClInclude Include="src\app\gui\widgets\ResizableScrollBar.h" />
-    <ClInclude Include="src\app\gui\annotation\layers\ScrubberLayer.h" />
-    <ClInclude Include="src\app\gui\annotation\AnnotationGui.h" />
-    <ClInclude Include="src\app\gui\annotation\AnnotationGuiContext.h" />
-    <ClInclude Include="src\app\gui\annotation\AnnotationGuiLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\TimelineGui.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\TimelineGuiContext.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\TimelineGuiLayer.h" />
     <ClInclude Include="src\app\gui\overlays\CreateProjectOverlayGui.h" />
     <ClInclude Include="src\app\app_states\states\DefaultState.h" />
     <ClInclude Include="src\app\gui\widgets\Slider.h" />
@@ -255,9 +257,9 @@
     <ClInclude Include="src\version.h" />
     <ClInclude Include="src\app\media\VideoPlayer.h" />
     <ClInclude Include="src\app\utilities\StringUtils.h" />
-    <ClInclude Include="src\app\gui\annotation\layers\ThumbnailLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.h" />
     <ClInclude Include="src\app\gui\textbox\TextBox.h" />
-    <ClInclude Include="src\app\gui\annotation\layers\TimespanAnnotationLayer.h" />
+    <ClInclude Include="src\app\gui\annotation\timeline\layers\TimespanAnnotationLayer.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="assets\fonts\fa-solid-900.otf">

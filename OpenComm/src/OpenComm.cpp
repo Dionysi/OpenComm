@@ -130,15 +130,27 @@ void OpenComm::Run()
 	core::HighResolutionTimer timer;
 
 #ifdef _WIN32
-	// Sleep before the first frame for 16.
+	// Sleep before the first frame for 16 ms.
 	Sleep(16);
 #endif
 	s_App = std::make_unique<app::App>();
+	s_App->InitializeStateMachine();
 
 	while (!s_Window->ShouldClose())
 	{
 		// Time since last frame.
 		float64 dt = (float)timer.ElapsedSeconds();
+
+		// Cap frame time.
+		if (dt * 1000.0f < m_TargetFrameTime)
+		{
+			// Calculate for how long the thread should sleep.
+			float deltaMS = glm::max(0.0, m_TargetFrameTime - (dt * 1000.0) - 10.0);
+			// Put the thread to sleep and continue;
+			Sleep((DWORD)deltaMS);
+			continue;
+		}
+
 		timer.Restart();
 
 		s_Window->Update();

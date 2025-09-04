@@ -66,7 +66,7 @@ namespace app
 	}
 
 
-	void MediaPlayer::SetPlaybackOffset(uint64 offset)
+	void MediaPlayer::SetPlaybackOffset(int64 offset)
 	{
 		m_MetaData.playbackOffset = offset;
 	}

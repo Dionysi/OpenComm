@@ -2,7 +2,8 @@
 #include "AppState.h"
 
 #include "app/project/OCMProject.h"
-#include "app/gui/annotation/AnnotationGui.h"
+#include "app/gui/annotation/timeline/TimelineGui.h"
+#include "app/gui/annotation/timeline/TimelineGuiContext.h"
 
 namespace app
 {
@@ -19,7 +20,7 @@ namespace app
 		/*
 		* GUI context for the annotation gui.
 		*/
-		ImGuiEx::AnnotationGuiCtx m_AnnotationGuiCtx;
+		ImGuiEx::TimelineGuiCtx m_TimelineGuiCtx;
 		/*
 		* Stores the GUI layers for each of the actors. Keys
 		* correspond to the actor id's, values to the gui
@@ -66,7 +67,7 @@ namespace app
 		/*
 		* Sets up the GUI layers for an actor.
 		*/
-		std::vector <std::unique_ptr< ImGuiEx::AnnotationGuiLayer >> SetupActorLayers(const OCMActorData& actor);
+		std::vector <std::unique_ptr< ImGuiEx::TimelineGuiLayer >> SetupActorLayers(const OCMActorData& actor);
 
 	public:
 

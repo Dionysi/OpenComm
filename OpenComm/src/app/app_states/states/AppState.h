@@ -2,6 +2,7 @@
 
 #include "app/gui/menubar/MenuItem.h"
 #include "core/window/InputHandler.h";
+#include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <map>
 
 namespace app
@@ -10,17 +11,35 @@ namespace app
 	class AppState
 	{
 
+	private:
+
+		/*
+		* Indicate that the GUI drawing function should only be executed once per tick.
+		* This value is reset through the ResetTick() function by the app state machine.
+		*/
+		static bool s_GuiOncePerTick;
+
+
 	protected:
 
 		/*
 		* Menu items associated with the app state.
 		*/
 		std::map<string, MenuItemGroup> m_MenuItems;
-
 		/*
 		* Constant value to pass as pointer to menu bar items to indicate that they are enabled.
 		*/
 		static bool s_MenuItemEnabled;
+		/*
+		* Indicates if we should display the 
+		* adjustment window for the hue gui style.
+		*/
+		static bool s_DisplayHueAdjustWindow;
+
+		// Default menu item labels
+		string m_FileGroupLabel = string(ICON_FA_FILE) + string(" File");
+		string m_ProjectGroupLabel = string(ICON_FA_PEN) + string(" Project");
+		string m_ViewGroupLabel = string(ICON_FA_EYE) + string(" View");
 
 	public:
 
@@ -28,7 +47,7 @@ namespace app
 		* Is called when the app switches to the app state.
 		* @param[in, optional] usrPtr			State-specific data.
 		*/
-		virtual void OnEnable(void* usrPtr = nullptr) = 0;
+		virtual void OnEnable(void* usrPtr = nullptr);
 		/*
 		* Is called when the app switches to a different app-state.
 		* @param[in, optional] usrPtr			State-specific data.
@@ -59,7 +78,7 @@ namespace app
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.
 		*/
-		virtual void Gui(float64 dt) = 0;
+		virtual void Gui(float64 dt);
 
 		/*
 		* Add a menu item.
@@ -79,6 +98,11 @@ namespace app
 		* Retrieve the menu items for the app state.
 		*/
 		std::map<string, MenuItemGroup> GetMenuBarItems();
+
+		/*
+		* Indicate that a new tick is starting.
+		*/
+		static void ResetTick();
 
 	}; // End of class AppState.
 

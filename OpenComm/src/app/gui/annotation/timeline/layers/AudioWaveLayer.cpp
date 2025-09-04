@@ -14,7 +14,7 @@ namespace app
 		{
 		}
 
-		void AudioWaveLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void AudioWaveLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 
 			// No user-input in AudioWaveLayer, no need to register to ImGui.
@@ -23,7 +23,7 @@ namespace app
 			ImVec2 bbSize = bb.GetSize();
 
 			// Internal context information.
-			AnnotationGuiCtxInternal& ctxi = GetInternalCtx(ctx);
+			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			ImGuiStyle& style = ImGui::GetStyle();
 			core::Window& window = OpenComm::GetWindow();

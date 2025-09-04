@@ -16,6 +16,14 @@ namespace app
 		~App();
 
 		/*
+		* Initialize the application in a separate function such that
+		* the global reference in OpenComm is actually set to the app
+		* before initialization of other objects (specifically app 
+		* states).
+		*/
+		void InitializeStateMachine();
+
+		/*
 		* Calls the input method for the FSM.
 		* @param[in] dt				Time since previous frame in seconds.
 		* @param[in] window			Window that renders the application.

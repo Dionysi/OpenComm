@@ -16,7 +16,7 @@ namespace app
 		}
 
 
-		void ScrubberLayer::DrawGuiInternal(ImDrawList* drawlist, AnnotationGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void ScrubberLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
 		{
 			// Register the bounding box for user input.
 			ImGuiID id = ImGui::GetID((string("##scrubber_layer_") + std::to_string(layerIndex)).c_str());
@@ -29,7 +29,7 @@ namespace app
 			}
 
 			// Internal context information.
-			AnnotationGuiCtxInternal& ctxi = GetInternalCtx(ctx);
+			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			ImVec2 bbSize = bb.GetSize();
 
@@ -140,9 +140,9 @@ namespace app
 			if (released || held)
 			{
 				// Compute the mouse pts.
-				uint64 mpts = ImClamp
+				int64 mpts = ImClamp
 				(
-					uint64(ptsOffset + ImClamp((io.MousePos.x - bb.Min.x), 0.0f, bb.Max.x) * msPerPixel),
+					int64(ptsOffset + ImClamp((io.MousePos.x - bb.Min.x), 0.0f, bb.Max.x) * msPerPixel),
 					ctx.minPts,
 					ctx.maxPts
 				);

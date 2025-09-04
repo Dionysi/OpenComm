@@ -187,7 +187,7 @@ namespace app
 	}
 
 
-	void VideoPlayer::Update(uint64 pts)
+	void VideoPlayer::Update(int64 pts)
 	{
 		if (DecodeNextFrame(pts))
 		{
@@ -201,12 +201,12 @@ namespace app
 		AudioPlayer::Play();
 	}
 
-	bool VideoPlayer::Seek(uint64 pts)
+	bool VideoPlayer::Seek(int64 pts)
 	{
 		// Calculate the ideal frame duration.
 		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
 		// Last frame is at:
-		uint64 finalFramePTS = uint64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
+		int64 finalFramePTS = int64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
 
 		pts = glm::min(pts, finalFramePTS);
 
@@ -223,7 +223,7 @@ namespace app
 
 		// Skip from the keyframe to the actual frame.
 		int64 fts;
-		uint64 nextFramePst = 0;
+		int64 nextFramePst = 0;
 
 		while (1)
 		{
@@ -268,7 +268,7 @@ namespace app
 	}
 
 
-	bool VideoPlayer::DecodeNextFrame(uint64 pts)
+	bool VideoPlayer::DecodeNextFrame(int64 pts)
 	{
 		// Do not update if paused.
 		if (m_Paused) return false;
@@ -278,7 +278,7 @@ namespace app
 		// Do not update the next frame if the current frame is currently still ahead of the next frame.
 		if (m_CurrentFramePresentationTime > pts) return false;
 
-		uint64 nextFramePst;
+		int64 nextFramePst;
 		// Try decode the next frame from the	 video. 
 		if (!ExtractFrame(nextFramePst))
 		{
@@ -369,7 +369,7 @@ namespace app
 
 				// Skip from the keyframe to the actual frame.
 				int64 fts;
-				uint64 nextFramePst = 0;
+				int64 nextFramePst = 0;
 
 				while (1)
 				{
@@ -482,7 +482,7 @@ namespace app
 	}
 
 
-	bool VideoPlayer::ExtractFrame(uint64& pts)
+	bool VideoPlayer::ExtractFrame(int64& pts)
 	{
 		// Indicates if we were able to extract the next frame.
 		bool success = false;
@@ -569,7 +569,7 @@ namespace app
 	}
 
 
-	void VideoPlayer::ForceUpdate(uint64 pts)
+	void VideoPlayer::ForceUpdate(int64 pts)
 	{
 		bool pausedPrev = m_Paused;
 		m_Paused = false;
