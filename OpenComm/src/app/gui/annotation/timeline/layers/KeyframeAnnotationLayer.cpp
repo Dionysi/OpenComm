@@ -71,7 +71,7 @@ namespace app
 				ImVec2 textPos
 				(
 					ImClamp(abb.Max.x + style.FramePadding.x + style.ItemSpacing.x, 0.0f, bb.Max.x - textSize.x - style.FramePadding.x),
-					abb.Min.y
+					abb.Min.y + style.FramePadding.y * 2.0f
 				);
 
 				ImRect tbb(textPos, textPos + textSize);
@@ -124,6 +124,7 @@ namespace app
 				// Whenever the user hovers an annotation display the label next to the annotation.
 				if (!held && (hovered || true) && !annotation.data.label.empty())
 				{
+					drawlist->AddRectFilled(textPos - style.FramePadding, textPos + textSize + style.FramePadding, ImGui::GetColorU32(ImGuiCol_FrameBg), style.FrameRounding);
 					drawlist->AddText(textPos, textColor, annotation.data.label.c_str());
 				}
 

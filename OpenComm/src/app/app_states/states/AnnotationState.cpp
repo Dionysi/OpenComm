@@ -144,16 +144,6 @@ namespace app
 		// Add two annotations for first actor.
 		for (const auto& actor : m_Project->Actors())
 		{
-			m_Project->AddSpeechSegment
-			(
-				actor.actorID,
-				{
-					2000,
-					5000,
-					"This is a segment of speech."
-				},
-				id
-			);
 
 			m_Project->AddTimespanAnnotation
 			(

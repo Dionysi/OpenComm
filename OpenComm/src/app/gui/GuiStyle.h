@@ -14,6 +14,8 @@ namespace app
 		*/
 		void AdjustStyleFromHue();
 
+		void SetDarkMode();
+		void SetLightMode();
 
 	}; // End of namespace ImGuiEx.
 

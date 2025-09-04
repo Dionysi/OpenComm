@@ -7,24 +7,17 @@
 namespace app
 {
 
-	/* Main profile. */
-	static int hue = 140;
-	static constexpr int hue_reset = 140;
+	/* Light profile. */
+	static constexpr int hue_light = 140;
 
-	static int sat_main = 180;
-	static constexpr int sat_main_reset = 180;
-	static int val_main = 161;
-	static constexpr int val_main_reset = 161;
+	static constexpr int sat_main_light = 180;
+	static constexpr int val_main_light = 161;
 
-	static int sat_area = 124;
-	static constexpr int sat_area_reset = 124;
-	static int val_area = 100;
-	static constexpr int val_area_reset = 100;
+	static constexpr int sat_area_light = 124;
+	static constexpr int val_area_light = 100;
 
-	static int sat_back = 59;
-	static constexpr int sat_back_reset = 59;
-	static int val_back = 40;
-	static constexpr int val_back_reset = 40;
+	static constexpr int sat_back_light = 59;
+	static constexpr int val_back_light = 40;
 
 
 	/* Dark profile. */
@@ -41,10 +34,18 @@ namespace app
 	static constexpr int val_back_dark = 20;
 
 
-	/* Light profile. */
+	/* Hue values. */
 
+	static int hue = hue_dark;
 
+	static int sat_main = sat_main_dark;
+	static int val_main = val_main_dark;
 
+	static int sat_area = sat_area_dark;
+	static int val_area = val_area_dark;
+
+	static int sat_back = sat_back_dark;
+	static int val_back = val_back_dark;
 
 
 	namespace ImGuiEx
@@ -61,67 +62,103 @@ namespace app
 				return false;
 			}
 
+			bool changed = false;
+
 			ImGui::Text("Master Hue");
 			ImGui::Text("Hue");
 			ImGui::SameLine();
-			ImGui::SliderInt("##master hue", &hue, 0, 255);
+			changed = changed || ImGui::SliderInt("##master hue", &hue, 0, 255);
 			ImGui::SameLine();
-			if (ImGui::Button("Reset##hue")) { hue = hue_reset; }
+			if (ImGui::Button("Reset##hue"))
+			{
+				hue = hue_dark;
+				changed = true;
+			}
 			ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
 
 			ImGui::Text("Main color");
 			ImGui::Text("Sat");
 			ImGui::SameLine();
-			ImGui::SliderInt("##main sat", &sat_main, 0, 255);
+			changed = changed || ImGui::SliderInt("##main sat", &sat_main, 0, 255);
 			ImGui::SameLine();
-			if (ImGui::Button("Reset##sat_main")) { sat_main = sat_main_reset; }
+			if (ImGui::Button("Reset##sat_main"))
+			{
+				sat_main = sat_main_dark;
+				changed = true;
+			}
 			ImGui::Text("Val");
 			ImGui::SameLine();
-			ImGui::SliderInt("##main val", &val_main, 0, 255);
+			changed = changed || ImGui::SliderInt("##main val", &val_main, 0, 255);
 			ImGui::SameLine();
-			if (ImGui::Button("Reset##val_main")) { val_main = val_main_reset; }
+			if (ImGui::Button("Reset##val_main"))
+			{
+				val_main = val_main_dark;
+				changed = true;
+			}
 
 			ImGui::Text("Area color");
 			ImGui::Text("Sat");
 			ImGui::SameLine();
-			ImGui::SliderInt("##area sat", &sat_area, 0, 255);
+			changed = changed || ImGui::SliderInt("##area sat", &sat_area, 0, 255);
 			ImGui::SameLine();
-			if (ImGui::Button("Reset##sat_area")) { sat_area = sat_area_reset; }
+			if (ImGui::Button("Reset##sat_area"))
+			{
+				sat_area = sat_area_dark;
+				changed = true;
+			}
 			ImGui::Text("Val");
 			ImGui::SameLine();
-			ImGui::SliderInt("##area val", &val_area, 0, 255);
+			changed = changed || ImGui::SliderInt("##area val", &val_area, 0, 255);
 			ImGui::SameLine();
-			if (ImGui::Button("Reset##val_area")) { val_area = val_area_reset; }
+			if (ImGui::Button("Reset##val_area"))
+			{
+				val_area = val_area_dark;
+				changed = true;
+			}
 
 			ImGui::Text("Background color");
 			ImGui::Text("Sat");
 			ImGui::SameLine();
-			ImGui::SliderInt("##back sat", &sat_back, 0, 255);
+			changed = changed || ImGui::SliderInt("##back sat", &sat_back, 0, 255);
 			ImGui::SameLine();
-			if (ImGui::Button("Reset##sat_back")) { sat_back = sat_back_reset; }
+			if (ImGui::Button("Reset##sat_back"))
+			{
+				sat_back = sat_back_dark;
+				changed = true;
+			}
 			ImGui::Text("Val");
 			ImGui::SameLine();
-			ImGui::SliderInt("##back val", &val_back, 0, 255);
+			changed = changed || ImGui::SliderInt("##back val", &val_back, 0, 255);
 			ImGui::SameLine();
-			if (ImGui::Button("Reset##val_back")) { val_back = val_back_reset; }
-
-			if (ImGui::Button("Default"))
+			if (ImGui::Button("Reset##val_back"))
 			{
-				hue = hue_reset;
+				val_back = val_back_dark;
+				changed = true;
+			}
 
-				sat_main = sat_main_reset;
-				val_main = val_main_reset;
+			ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y * 4.0f));
 
-				sat_area = sat_area_reset;
-				val_area = val_area_reset;
+			ImVec2 buttonSize(ImGui::GetContentRegionAvail().x * 0.5f - 3.0f * style.ItemSpacing.x, 0.0f);
 
-				sat_back =sat_back_reset;
-				val_back =val_back_reset;
+			if (ImGui::Button("Light", buttonSize))
+			{
+				hue = hue_light;
+
+				sat_main = sat_main_light;
+				val_main = val_main_light;
+
+				sat_area = sat_area_light;
+				val_area = val_area_light;
+
+				sat_back = sat_back_light;
+				val_back = val_back_light;
+
+				changed = true;
 			}
 
 			ImGui::SameLine();
 
-			if (ImGui::Button("Dark"))
+			if (ImGui::Button("Dark", buttonSize))
 			{
 				hue = hue_dark;
 
@@ -133,11 +170,16 @@ namespace app
 
 				sat_back = sat_back_dark;
 				val_back = val_back_dark;
+
+				changed = true;
 			}
 
 			ImGui::End();
 
-			AdjustStyleFromHue();
+			if (changed)
+			{
+				AdjustStyleFromHue();
+			}
 
 			return true;
 		}
@@ -203,6 +245,39 @@ namespace app
 
 			//style.Colors[ImGuiCol_FrameBg] = ImVec4(1.0f, 0.0f, 0.0f, 1.00f);
 		}
+
+		void SetDarkMode()
+		{
+			hue = hue_dark;
+
+			sat_main = sat_main_dark;
+			val_main = val_main_dark;
+
+			sat_area = sat_area_dark;
+			val_area = val_area_dark;
+
+			sat_back = sat_back_dark;
+			val_back = val_back_dark;
+
+			AdjustStyleFromHue();
+		}
+
+		void SetLightMode()
+		{
+			hue = hue_light;
+
+			sat_main = sat_main_light;
+			val_main = val_main_light;
+
+			sat_area = sat_area_light;
+			val_area = val_area_light;
+
+			sat_back = sat_back_light;
+			val_back = val_back_light;
+
+			AdjustStyleFromHue();
+		}
+
 
 	}; // End of namespace ImGuiEx.
 

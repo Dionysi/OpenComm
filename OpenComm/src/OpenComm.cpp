@@ -246,7 +246,7 @@ void OpenComm::InitImGui()
 
 	fontConfig.MergeMode = true;
 
-	app::ImGuiEx::AdjustStyleFromHue();
+	app::ImGuiEx::SetDarkMode();
 
 }
 

@@ -86,7 +86,7 @@ namespace app
 				// Draw overlay rectangle.
 				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f) :
 					hovered ? ImGui::GetColorU32(ImGuiCol_Button) :
-					ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f);
+					ImGui::GetColorU32(ImGuiCol_TextDisabled, 1.0f);
 
 				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
 
@@ -211,10 +211,13 @@ namespace app
 					float32 mx = ImMax(minText.x, abb.Min.x + style.FramePadding.x * 2.0f);
 					float32 my = minText.y;// ImMax(minText.y, minText.y + (textRect.GetHeight() - textSize.y) * 0.5f);
 
+					ImVec2 textPos(mx, my);
+
 					ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
 					float32 fontsize = ImGui::GetFontSize();
 
-					drawlist->AddText(font, fontsize, ImVec2(mx, my), ImGui::GetColorU32(ImGuiCol_Text), annotation.data.label.c_str(), 0, textRect.GetWidth());
+					drawlist->AddRectFilled(textPos - style.FramePadding, textPos + textSize + style.FramePadding, ImGui::GetColorU32(ImGuiCol_FrameBg), style.FrameRounding);
+					drawlist->AddText(font, fontsize, textPos, ImGui::GetColorU32(ImGuiCol_Text), annotation.data.label.c_str(), 0, textRect.GetWidth());
 
 
 					drawlist->PopClipRect();
