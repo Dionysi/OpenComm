@@ -181,6 +181,15 @@ namespace app
 		*/
 		bool DeleteSpeechSegment(ObjectIdentifier identifier, SpeechSegment& segment);
 
+		/*
+		* Deletes an item (either keyframe annotation, timespan annotation or speech segment) from 
+		* the project.
+		* @param[in] identifier				Identifies the object to delete.
+		* @returns							True if the item was successfully removed.
+		*									False if the item could not be found.
+		*/
+		bool DeleteItem(ObjectIdentifier identifier);
+
 
 		/*
 		* Set the label for a keyframe annotation.
@@ -202,6 +211,18 @@ namespace app
 		*									of the annotation was the same as the label pased to the call.
 		*/
 		bool SetTimespanLabel(ObjectIdentifier identifier, string label);
+
+		/*
+		* Set the label for an item in the project (either keyframe annotation or timespan annotation).
+		* @param[in] identifier				ObjectIdentifier for identifying the item.
+		* @param[in] label					The label to set for the item . If the label does not currently 
+		*									exist in the project, it is added.
+		* @returns							True if the label was successfully added for the item.
+		*									False if the item could not be found, or if the label
+		*									of the item was the same as the label pased to the call.
+		*/
+		bool SetItemLabel(ObjectIdentifier identifier, string label);
+
 
 		/*
 		* Set the description for a keyframe annotation.

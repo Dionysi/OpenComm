@@ -25,7 +25,6 @@ namespace app
 			string fmt = negative ? string("-%02lld:%02lld:%02lld:%03lld") : string("%02lld:%02lld:%02lld:%03lld");
 			ImFormatString(tstring.data(), tstring.size(), fmt.c_str(), hh, mm, ss, ms);
 
-
 			return tstring;
 		}
 	}; // End of namespace PTSFormatUtils.

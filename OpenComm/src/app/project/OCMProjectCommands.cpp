@@ -70,8 +70,9 @@ namespace app
 		return true;
 	}
 	/*
-	* Deletes a keyframe annotation from the project. On success, the deleted annotation is returned through the
-	* annotation parameter.
+	* Deletes a keyframe annotation from the project. On success, the 
+	* deleted annotation is returned through the annotation parameter.
+	* 
 	*/
 	bool DeleteKeyframeAnnotation(ObjectIdentifier identifier, OCMProjectData& projectData, KeyframeAnnotation& annotation)
 	{
@@ -87,7 +88,7 @@ namespace app
 			projectData.keyframeAnnotations;										// Actor data.
 
 		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == annotation.id; });
+		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == identifier.id; });
 
 		// Could not find annotation for actor.
 		if (it == annotations.end())
@@ -156,7 +157,7 @@ namespace app
 			projectData.timespanAnnotations;										// Project data.
 
 		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == annotation.id; });
+		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == identifier.id; });
 
 		// Could not find annotation for actor.
 		if (it == annotations.end())
@@ -227,7 +228,7 @@ namespace app
 			projectData.speechSegments;												// Project data.
 
 		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(segments.begin(), segments.end(), [&](const SpeechSegment& v) { return v.id == segment.id; });
+		auto it = std::find_if(segments.begin(), segments.end(), [&](const SpeechSegment& v) { return v.id == identifier.id; });
 
 		// Could not find annotation for actor.
 		if (it == segments.end())

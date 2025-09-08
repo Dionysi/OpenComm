@@ -102,13 +102,8 @@ FMOD_RESULT F_CALLBACK FMODAudioRebuildCallback(FMOD_SYSTEM* system, FMOD_SYSTEM
 	// Somehow a different callback type was hooked to this function.
 	if (!(type & FMOD_SYSTEM_CALLBACK_DEVICELISTCHANGED | FMOD_SYSTEM_CALLBACK_DEVICELOST)) return FMOD_OK;
 
-	core::Debug::Log("[FMOD callback] outputDeviceChangedCallback");
-
-	// Set the default driver(?).
-	//OpenComm::GetFmodSystem()->setDriver(0);
-
+	// Flag the app to recreate the audio outputs.
 	OpenComm::SetAudioOutputRecreateFlag();
-
 
 	return FMOD_OK;
 }

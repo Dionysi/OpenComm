@@ -16,6 +16,8 @@
 #include "app/gui/annotation/timeline/layers/KeyframeAnnotationLayer.h"
 #include "app/gui/annotation/timeline/layers/SpeechSegmentLayer.h"
 
+#include "app/gui/annotation/overview/TimelineOverviewGui.h"
+
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <core/debug/Log.h>
 #include <iostream>
@@ -140,6 +142,8 @@ namespace app
 
 		uint32 id;
 
+		string label("Test");
+		m_Project->AddLabel(label);
 
 		// Add two annotations for first actor.
 		for (const auto& actor : m_Project->Actors())
@@ -150,14 +154,19 @@ namespace app
 				actor.actorID,
 				{
 					0,
-					1000,
+					750,
 					{
-						"Test",
+						"test2",
 						"This is a test description for an annotation label."
 					}
 				},
 				id
 			);
+
+			//m_Project->SetItemLabel({ id, actor.actorID }, label);
+			m_Project->ToggleSelectItem({ id, actor.actorID });
+
+			
 
 			m_Project->AddTimespanAnnotation
 			(
@@ -166,25 +175,28 @@ namespace app
 					3000,
 					4500,
 					{
-						"Test",
+						"",
 						"This is a test description for an annotation label. This description is a little bit longer than the previous."
 					}
 				},
 				id
 			);
+			m_Project->SetItemLabel({ id, actor.actorID }, label);
 
 			m_Project->AddKeyframeAnnotation
 			(
 				actor.actorID,
 				{
-					2000,
+					1000,
 					{
-						"Test",
+						"",
 						"This is a long description"
 					}
 				},
 				id
 			);
+			m_Project->SetItemLabel({ id, actor.actorID }, label);
+			m_Project->ToggleSelectItem({ id, actor.actorID });
 
 			// No label
 			m_Project->AddKeyframeAnnotation
@@ -199,6 +211,8 @@ namespace app
 				},
 				id
 			);
+			m_Project->SetItemLabel({ id, actor.actorID }, label);
+			m_Project->ToggleSelectItem({ id, actor.actorID });
 
 			break;
 		}
@@ -487,22 +501,22 @@ namespace app
 					&m_Project->GetSelectedItems(),
 					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChange
 					{
-						// Indicate that we are only commiting "mock" changes.
-						m_Project->StartMock();
+					// Indicate that we are only commiting "mock" changes.
+					m_Project->StartMock();
 
-						m_Project->AdjustTimespanStartEnd(id, a, b);
-					},
-					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChangeEnd
-					{
-						// Clear the mock stack.
-						m_Project->ClearMock();
-						// Commit the final adjustmentto the project.
-						m_Project->AdjustTimespanStartEnd(id, a, b);
-					},
-					[&](ObjectIdentifier id)						// onSelected
-					{
-						m_Project->ToggleSelectItem(id);
-					}
+					m_Project->AdjustTimespanStartEnd(id, a, b);
+				},
+				[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChangeEnd
+				{
+					// Clear the mock stack.
+					m_Project->ClearMock();
+					// Commit the final adjustmentto the project.
+					m_Project->AdjustTimespanStartEnd(id, a, b);
+				},
+				[&](ObjectIdentifier id)						// onSelected
+				{
+					m_Project->ToggleSelectItem(id);
+				}
 				}
 			)
 		);
@@ -517,23 +531,23 @@ namespace app
 					&m_Project->GetSelectedItems(),
 					[&](ObjectIdentifier id, int64 a)		// onAnnotationChange
 					{
-						// Indicate that we are only commiting "mock" changes.
-						m_Project->StartMock();
+					// Indicate that we are only commiting "mock" changes.
+					m_Project->StartMock();
 
-						m_Project->AdjustKeyframeTimestamp(id, a);
+					m_Project->AdjustKeyframeTimestamp(id, a);
 
-					},
-					[&](ObjectIdentifier id, int64 a)		// onAnnotationChangeEnd
-					{
-						// Clear the mock stack.
-						m_Project->ClearMock();
-						// Commit the final adjustmentto the project.
-						m_Project->AdjustKeyframeTimestamp(id, a);
-					},
-					[&](ObjectIdentifier id)				// onSelected
-					{
-						m_Project->ToggleSelectItem(id);
-					}
+				},
+				[&](ObjectIdentifier id, int64 a)		// onAnnotationChangeEnd
+				{
+					// Clear the mock stack.
+					m_Project->ClearMock();
+					// Commit the final adjustmentto the project.
+					m_Project->AdjustKeyframeTimestamp(id, a);
+				},
+				[&](ObjectIdentifier id)				// onSelected
+				{
+					m_Project->ToggleSelectItem(id);
+				}
 				}
 			)
 		);
@@ -549,23 +563,23 @@ namespace app
 					&m_Project->GetSelectedItems(),
 					[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChange
 					{
-						// Indicate that we are only commiting "mock" changes.
-						m_Project->StartMock();
-						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
+					// Indicate that we are only commiting "mock" changes.
+					m_Project->StartMock();
+					m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
 
-					},
-					[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChangeEnd
-					{
-						// Clear the mock stack.
-						m_Project->ClearMock();
-						// Commit the final adjustmentto the project.
-						m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
+				},
+				[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChangeEnd
+				{
+					// Clear the mock stack.
+					m_Project->ClearMock();
+					// Commit the final adjustmentto the project.
+					m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
 
-					},
-					[&](ObjectIdentifier id)						// onSelected
-					{
-						m_Project->ToggleSelectItem(id);
-					}
+				},
+				[&](ObjectIdentifier id)						// onSelected
+				{
+					m_Project->ToggleSelectItem(id);
+				}
 				}
 			)
 		);
@@ -731,6 +745,20 @@ namespace app
 
 			EndAnnotationTimelineGui(m_TimelineGuiCtx);
 		}
+
+		TimelineOverviewParams params
+		{	
+			[&](ObjectIdentifier identifier, string label)
+			{
+				m_Project->SetItemLabel(identifier, label);
+			},
+			[&](ObjectIdentifier identifier)
+			{
+				m_Project->ToggleSelectItem(identifier);
+				m_Project->DeleteItem(identifier);
+			}
+		};
+		CreateTimelineOverviewGui(params, *m_Project);
 	}
 
 }; // End of namespace app.

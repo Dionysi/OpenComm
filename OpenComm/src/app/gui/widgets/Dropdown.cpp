@@ -1,19 +1,53 @@
 #include "Dropdown.h"
+#include <ImGui/imgui.h>
 
 namespace app
 {
 	namespace ImGuiEx
 	{
-		
 
-		bool Dropdown(std::vector<string> options, string current, int32 selected)
+
+		bool Dropdown(const std::vector<string> options, string current, int32& selected)
 		{
-			return true;
+
+			// Find the index of the currently selected label.
+			auto it = std::find(options.begin(), options.end(), current);
+
+			if (it == options.end()) return false;
+
+			selected = it - options.begin();
+
+			return Dropdown(options, selected);
 		}
 
-		bool Dropdown(std::vector<string> options, int32& selected)
+		bool Dropdown(const std::vector<string> options, int32& selected)
 		{
-			return Dropdown(options, options[selected], selected);
+
+			if (selected < 0 || selected >= options.size()) return false;
+
+			if (!ImGui::BeginCombo("##dropdownex_id", options[selected].c_str(), ImGuiComboFlags_NoArrowButton)) return false;
+
+			bool interacted = false;
+
+			for (int32 i = 0; i < options.size(); i++)
+			{
+				// Check if currently active.
+				bool current = i == selected;
+
+				if (ImGui::Selectable((options[i] + string("##dropdownex_item")).c_str(), current))
+				{
+					selected = i;
+					interacted = true;
+				}
+
+				// Set initial focus when opening the combo (scrolling + for keyboard navigation support).
+				if (current) ImGui::SetItemDefaultFocus();
+			}
+
+
+			ImGui::EndCombo();
+
+			return interacted;
 		}
 
 	}; // End of namespace ImGuiEx.

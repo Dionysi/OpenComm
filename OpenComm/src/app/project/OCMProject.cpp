@@ -57,6 +57,9 @@ namespace app
 		// Construct the project data.
 		OCMProjectData data{};
 
+		// Always add the "empty" label the project.
+		data.labels.push_back("None");
+
 		// Set project name.
 		data.projectName = createData.projectName;
 
@@ -103,6 +106,15 @@ namespace app
 		// Set correct id for annotation.
 		annotation.id = m_NextItemID;
 
+		// Check if the item contains a label that does not exist in the project.
+		if (std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), annotation.data.label) 
+			== m_ProjectData.labels.end())
+		{
+			// TODO: add label to project. 
+			// For testing purposes only, clear label.
+			annotation.data.label = m_ProjectData.labels[0];
+		}
+
 		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddKeyframeCommand>(actorID, annotation)))
 		{
@@ -122,6 +134,15 @@ namespace app
 
 		// Make sure that start and end are set properly.
 		if (annotation.start > annotation.end) std::swap(annotation.start, annotation.end);
+
+		// Check if the item contains a label that does not exist in the project.
+		if (std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), annotation.data.label) 
+			== m_ProjectData.labels.end())
+		{
+			// TODO: add label to project. 
+			// For testing purposes only, clear label.
+			annotation.data.label = m_ProjectData.labels[0];
+		}
 
 		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddTimespanCommand>(actorID, annotation)))
@@ -192,6 +213,36 @@ namespace app
 		return true;
 	}
 
+	bool OCMProject::DeleteItem(ObjectIdentifier identifier)
+	{
+		// Search for the item in the project.
+		std::unique_ptr<Command> cmd;
+		if (FindKeyframeAnnotation(identifier))
+		{
+			cmd = std::make_unique<DeleteKeyFrameCommand>(identifier);
+		}
+		else if (FindTimespanAnnotation(identifier))
+		{
+			cmd = std::make_unique<DeleteTimespanCommand>(identifier);
+		}
+		else if (FindSpeechSegment(identifier))
+		{
+			cmd = std::make_unique<DeleteSpeechSegmentCommand>(identifier);
+		}
+
+		// Check if the item was found in the project.
+		if (!cmd) return false;
+
+		// Try to apply the delete command.
+		if (!ApplyCommand(std::move(cmd)))
+		{
+			return false;
+		}
+
+		// Success.
+		return true;
+	}
+
 
 	bool OCMProject::SetKeyframeLabel(ObjectIdentifier identifier, string label)
 	{
@@ -201,6 +252,32 @@ namespace app
 	bool OCMProject::SetTimespanLabel(ObjectIdentifier identifier, string label)
 	{
 		return ApplyCommand(std::make_unique<SetTimespanLabelCommand>(identifier, label));
+	}
+
+	bool OCMProject::SetItemLabel(ObjectIdentifier identifier, string label)
+	{
+		// Search for the item in the project.
+		std::unique_ptr<Command> cmd;
+		if (FindKeyframeAnnotation(identifier))
+		{
+			cmd = std::make_unique<SetKeyframeLabelCommand>(identifier, label);
+		}
+		else if (FindTimespanAnnotation(identifier))
+		{
+			cmd = std::make_unique<SetTimespanLabelCommand>(identifier, label);
+		}
+
+		// Check if item was found.
+		if (!cmd) return false;
+
+		// Try to apply the label command.
+		if (!ApplyCommand(std::move(cmd)))
+		{
+			return false;
+		}
+
+		// Success.
+		return true;
 	}
 
 
@@ -267,6 +344,8 @@ namespace app
 
 	bool OCMProject::AddLabel(string& label)
 	{
+		if (label.empty()) return false;
+
 		if (!ApplyCommand(std::make_unique<AddLabelCommand>(label)))
 		{
 			return false;
@@ -279,11 +358,15 @@ namespace app
 
 	bool OCMProject::RemoveLabel(string label)
 	{
+		if (label.empty()) return false;
+
 		return ApplyCommand(std::make_unique<RemoveLabelCommand>(label));
 	}
 
 	bool OCMProject::RenameLabel(string oldLabel, string& newLabel)
 	{
+		if (oldLabel.empty() || newLabel.empty()) return false;
+
 		if (!ApplyCommand(std::make_unique<RenameLabelCommand>(oldLabel, newLabel)))
 		{
 			return false;
@@ -416,7 +499,7 @@ namespace app
 	{
 		// Select the proper command cursor.
 		uint64 cmdCursor = m_TrackMockChanges ? m_MockCommandCursor : m_CommandCursor;
-		
+
 		// Dirty if the command cursor and the saved command cursor are not equal.
 		return m_SavedCommandCursor != cmdCursor;
 	}
