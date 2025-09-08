@@ -280,7 +280,7 @@ namespace app
 			{
 				0,
 				0,
-				m_Project->GetProjectName(),															// label;
+				m_Project->ProjectName(),															// label;
 				false,																					// hasVideo;
 				false,																					// muted;
 				1.0f,																					// volume;
@@ -484,7 +484,7 @@ namespace app
 				ImGuiEx::TimeSpanAnnotationLayerParams
 				{
 					&actor.timespanAnnotations,
-					m_Project->GetSelectedTimespanAnnotations(),
+					&m_Project->GetSelectedItems(),
 					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChange
 					{
 						// Indicate that we are only commiting "mock" changes.
@@ -501,7 +501,7 @@ namespace app
 					},
 					[&](ObjectIdentifier id)						// onSelected
 					{
-						m_Project->ToggleSelectTimespanAnnotation(id);
+						m_Project->ToggleSelectItem(id);
 					}
 				}
 			)
@@ -514,7 +514,7 @@ namespace app
 				ImGuiEx::KeyframeAnnotationLayerParams
 				{
 					&actor.keyframeAnnotations,
-					m_Project->GetSelectedKeyframeAnnotations(),
+					&m_Project->GetSelectedItems(),
 					[&](ObjectIdentifier id, int64 a)		// onAnnotationChange
 					{
 						// Indicate that we are only commiting "mock" changes.
@@ -532,7 +532,7 @@ namespace app
 					},
 					[&](ObjectIdentifier id)				// onSelected
 					{
-						m_Project->ToggleSelectKeyframeAnnotation(id);
+						m_Project->ToggleSelectItem(id);
 					}
 				}
 			)
@@ -546,7 +546,7 @@ namespace app
 				{
 					false,
 					&actor.speechSegments,
-					m_Project->GetSelectedSpeechSegments(),
+					&m_Project->GetSelectedItems(),
 					[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChange
 					{
 						// Indicate that we are only commiting "mock" changes.
@@ -564,7 +564,7 @@ namespace app
 					},
 					[&](ObjectIdentifier id)						// onSelected
 					{
-						m_Project->ToggleSelectSpeechSegment(id);
+						m_Project->ToggleSelectItem(id);
 					}
 				}
 			)

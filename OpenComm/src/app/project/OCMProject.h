@@ -94,11 +94,6 @@ namespace app
 		*/
 		bool ApplyCommand(std::unique_ptr<Command> command);
 
-		/*
-		* Checks if the identifier exists in the list.
-		*/
-		bool ItemExists(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids);
-
 
 	public:
 
@@ -335,26 +330,12 @@ namespace app
 		bool RenameLabel(string oldLabel, string& newLabel);
 
 		/*
-		* Toggles the selection of a keyframe annotation. Selects the annotation
+		* Toggles the selection of an item. Selects the item
 		* when not selected. Deselects if already selected.
 		* @param[in] identifier				Item identifier.
 		* @returns							True if item is now selected, false otherwise.
 		*/
-		bool ToggleSelectKeyframeAnnotation(ObjectIdentifier identifier);
-		/*
-		* Toggles the selection of a timespan annotation. Selects the annotation
-		* when not selected. Deselects if already selected.
-		* @param[in] identifier				Item identifier.
-		* @returns							True if item is now selected, false otherwise.
-		*/
-		bool ToggleSelectTimespanAnnotation(ObjectIdentifier identifier);
-		/*
-		* Toggles the selection of a speech segment. Selects the annotation
-		* when not selected. Deselects if already selected.
-		* @param[in] identifier				Item identifier.
-		* @returns							True if item is now selected, false otherwise.
-		*/
-		bool ToggleSelectSpeechSegment(ObjectIdentifier identifier);
+		bool ToggleSelectItem(ObjectIdentifier identifier);
 
 
 		/* Command history. */
@@ -388,7 +369,7 @@ namespace app
 		/*
 		* Check if the project has any unsaved changes.
 		*/
-		bool IsDirty();
+		bool IsDirty() const;
 
 		/*
 		* Save project to the save file. Whenever no save file
@@ -430,38 +411,50 @@ namespace app
 		ConstVectorRange<SpeechSegment>				SpeechSegments() const;
 
 
-		// Iterate over the project's selected keyframes.
-		VectorRange<ObjectIdentifier>				SelectedKeyframes();
-		ConstVectorRange<ObjectIdentifier>			SelectedKeyframes() const;
-
-		// Iterate over the project's selected timespans.
-		VectorRange<ObjectIdentifier>				SelectedTimespans();
-		ConstVectorRange<ObjectIdentifier>			SelectedTimespans() const;
-
-
-		// Iterate over the project's selected speechsegments.
-		VectorRange<ObjectIdentifier>				SelectedSpeechSegments();
-		ConstVectorRange<ObjectIdentifier>			SelectedSpeechSegments() const;
-
-		
-		std::vector<ObjectIdentifier>* GetSelectedKeyframeAnnotations();
-		std::vector<ObjectIdentifier>* GetSelectedTimespanAnnotations();
-		std::vector<ObjectIdentifier>* GetSelectedSpeechSegments();
+		// Iterate over the project's selected items.
+		VectorRange<ObjectIdentifier>				SelectedItems();
+		ConstVectorRange<ObjectIdentifier>			SelectedItems() const;
 
 		/*
-		* Retrieve the data for an actor.
-		* @param[in] id			Unique actor id.
-		* @returns				Ptr to the actor data. Nullptr if actor not present.
+		* Retrieve the identifiers of the selected objects.
 		*/
-		OCMActorData* GetActor(uint32 id);
+		const std::vector<ObjectIdentifier>& GetSelectedItems() const;
+
 		/*
 		* Retrieve the project name.
 		*/
-		string GetProjectName();
+		const string& ProjectName() const;
 		/*
-		* Retrieve project data.
+		* Retrieve the data for an actor if it exists.
+		* @param[in] id				Unique actor id.
+		* @returns					A const pointer to the actor data.
+		*							Nullptr if the actor does not exist.
 		*/
-		OCMProjectData* GetProjectData();
+		const OCMActorData* GetActor(uint32 id) const;
+		/*
+		* Retrieve the project labels.
+		*/
+		const std::vector<string>& GetLabels() const;
+
+		/*
+		* Retrieves the keyframe annotation for the given identifier.
+		* @param[in] identifier				Annotation identifier.
+		* @returns							Pointer to the keyframe. Nullptr if not existing.
+		*/
+		const KeyframeAnnotation* FindKeyframeAnnotation(ObjectIdentifier identifier) const;
+		/*
+		* Retrieves the timespan annotation for the given identifier.
+		* @param[in] identifier				Annotation identifier.
+		* @returns							Pointer to the timespan. Nullptr if not existing.
+		*/
+		const TimespanAnnotation* FindTimespanAnnotation(ObjectIdentifier identifier) const;
+		/*
+		* Retrieves the speech segment for the given identifier.
+		* @param[in] identifier				Speech segment identifier.
+		* @returns							Pointer to the speech segment. Nullptr if not existing.
+		*/
+		const SpeechSegment* FindSpeechSegment(ObjectIdentifier identifier) const;
+
 
 	}; // End of class Project.
 

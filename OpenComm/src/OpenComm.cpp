@@ -15,6 +15,8 @@
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include "app/gui/GuiStyle.h"
 
+#include <fmod/fmod_errors.h>
+
 #include <glm/glm.hpp>
 
 // Compute.
@@ -22,8 +24,12 @@
 #include "core/compute/Context.h"
 #include "core/window/InputHandler.h"
 
+#include "app/media/AudioPlayer.h"
+
 using namespace core;
 
+
+bool OpenComm::s_RecreateAudioOutputFlag = false;
 
 std::unique_ptr<core::Window> OpenComm::s_Window;
 
@@ -72,6 +78,40 @@ void GLAPIENTRY GLDebugMessageCallback(GLenum source, GLenum type, GLuint id, GL
 
 }
 
+FMOD_RESULT F_CALLBACK FMODErrorCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBACK_TYPE type, void* commanddata1, void* commanddata2, void* userdata)
+{
+	// Somehow a different callback type was hooked to this function.
+	if (type != FMOD_SYSTEM_CALLBACK_ERROR) return FMOD_OK;
+
+	// Retrieve a pointer to the callback information.
+	FMOD_ERRORCALLBACK_INFO* info = reinterpret_cast<FMOD_ERRORCALLBACK_INFO*>(commanddata1);
+
+	core::Debug::Log(
+		"[FMOD ERROR] (%d)\n\
+		%s\n\
+		function: %s",
+		info->result,
+		FMOD_ErrorString(info->result),
+		info->functionname ? info->functionname : "unknown");
+
+	return FMOD_OK;
+}
+
+FMOD_RESULT F_CALLBACK FMODAudioRebuildCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBACK_TYPE type, void* commanddata1, void* commanddata2, void* userdata)
+{
+	// Somehow a different callback type was hooked to this function.
+	if (!(type & FMOD_SYSTEM_CALLBACK_DEVICELISTCHANGED | FMOD_SYSTEM_CALLBACK_DEVICELOST)) return FMOD_OK;
+
+	core::Debug::Log("[FMOD callback] outputDeviceChangedCallback");
+
+	// Set the default driver(?).
+	//OpenComm::GetFmodSystem()->setDriver(0);
+
+	OpenComm::SetAudioOutputRecreateFlag();
+
+
+	return FMOD_OK;
+}
 
 
 int32 main(int32 argc, char* argv[])
@@ -103,9 +143,7 @@ OpenComm::OpenComm()
 	JobManager::StartUp();
 	auto devices = cl::Context::EnumerateDevices();
 
-	// Initialize the sound system.
-	FMOD::System_Create(&s_FmodSystem);
-	s_FmodSystem->init(32, FMOD_INIT_NORMAL, nullptr);
+	InitFMOD();
 }
 
 OpenComm::~OpenComm()
@@ -141,6 +179,8 @@ void OpenComm::Run()
 		// Time since last frame.
 		float64 dt = (float)timer.ElapsedSeconds();
 
+		s_FmodSystem->update();
+
 		// Cap frame time.
 		if (dt * 1000.0f < m_TargetFrameTime)
 		{
@@ -155,11 +195,28 @@ void OpenComm::Run()
 
 		s_Window->Update();
 
+
+		// Flag audio players when audio outputs need to be recreated.
+		if (s_RecreateAudioOutputFlag)
+		{
+			app::AudioPlayer::s_RecreateOutputAudio = true;
+			s_FmodSystem->setDriver(0);
+		}
+
+
 		// Update app.
 		s_App->HandleInput(dt);
 		s_App->Tick(dt);
 		s_App->Draw(dt);
 		s_App->Gui(dt);
+
+
+		// Clear audio output recreation flags.
+		if (s_RecreateAudioOutputFlag && app::AudioPlayer::s_RecreateOutputAudio)
+		{
+			s_RecreateAudioOutputFlag = false;
+			app::AudioPlayer::s_RecreateOutputAudio = false;
+		}
 	}
 }
 
@@ -182,6 +239,11 @@ ImGuiContext* OpenComm::GetImGuiContext()
 app::AppStateMachine& OpenComm::GetStateMachine()
 {
 	return s_App->GetStateMachine();
+}
+
+void OpenComm::SetAudioOutputRecreateFlag()
+{
+	s_RecreateAudioOutputFlag = true;
 }
 
 
@@ -250,6 +312,17 @@ void OpenComm::InitImGui()
 
 }
 
+void OpenComm::InitFMOD()
+{
+	// Initialize the sound system.
+	FMOD::System_Create(&s_FmodSystem);
+	s_FmodSystem->init(32, FMOD_INIT_NORMAL, nullptr);
+
+	s_FmodSystem->setCallback(FMODErrorCallback, FMOD_SYSTEM_CALLBACK_ERROR);
+	s_FmodSystem->setCallback(FMODAudioRebuildCallback, FMOD_SYSTEM_CALLBACK_DEVICELISTCHANGED | FMOD_SYSTEM_CALLBACK_DEVICELOST);
+}
+
+
 void OpenComm::EnableGlDebugInfo()
 {
 	glEnable(GL_DEBUG_OUTPUT);
@@ -261,4 +334,5 @@ void OpenComm::DisablelGLDebugInfo()
 	glDisable(GL_DEBUG_OUTPUT);
 	glDebugMessageCallback(nullptr, NULL);
 }
+
 

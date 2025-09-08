@@ -64,6 +64,12 @@ namespace app
 		*/
 		template<typename T>
 		T* FindState();
+		/*
+		* Search for AppState of type T. Returns a list of pointers
+		* to all states of type t.
+		*/
+		template<typename T>
+		std::vector<T*> FindAllStates();
 
 		/*
 		* Find the state of type T and replace it in the stack with the new state.
@@ -137,6 +143,24 @@ namespace app
 		}
 
 		return nullptr;
+	}
+
+	template<typename T>
+	inline std::vector<T*> AppStateMachine::FindAllStates()
+	{
+		std::vector<T*> states;
+
+		for (std::unique_ptr<AppState>& state : m_StateStack)
+		{
+			T* ptr = dynamic_cast<T*>(state.get());
+
+			if (ptr)
+			{
+				states.push_back(ptr);
+			}
+		}
+
+		return states;
 	}
 
 	template<typename T>

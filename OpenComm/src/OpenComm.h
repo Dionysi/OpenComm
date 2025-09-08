@@ -45,6 +45,11 @@ public:
 	*/
 	static app::AppStateMachine& GetStateMachine();
 
+	/*
+	* Flags the system to recreate all audio outputs.
+	*/
+	static void SetAudioOutputRecreateFlag();
+
 private:
 
 	/*
@@ -69,6 +74,8 @@ private:
 	*/
 	float64 m_TargetFrameTime = 1.0 / 60.0; 
 
+	static bool s_RecreateAudioOutputFlag;
+
 	/*
 	* Initialize the glfw with glew for OpenGL.
 	*/
@@ -77,6 +84,10 @@ private:
 	* Initializes the ImGui context.
 	*/
 	void InitImGui();
+	/*
+	* Initialize the FMOD sound system.
+	*/
+	void InitFMOD();
 
 	/*
 	* Enable OpenGL's debug information and output it to the debug log.
@@ -86,6 +97,7 @@ private:
 	* Disable the OpenGL debug information callbacks.
 	*/
 	void DisablelGLDebugInfo();
+
 
 
 }; // End of class Nucleus.

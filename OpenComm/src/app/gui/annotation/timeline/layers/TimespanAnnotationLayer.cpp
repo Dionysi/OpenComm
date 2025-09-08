@@ -29,7 +29,7 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
-			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
+			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth) + offset;
 			int32 msVisible = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
 
 			// Compute the number of milliseconds per pixel.
@@ -85,20 +85,22 @@ namespace app
 
 				// Draw overlay rectangle.
 				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f) :
-					hovered ? ImGui::GetColorU32(ImGuiCol_Button) :
-					ImGui::GetColorU32(ImGuiCol_TextDisabled, 1.0f);
+					hovered ? ImGui::GetColorU32(ImGuiCol_Button, 0.75f) :
+					ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
 
 				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
 
 				// Handle selection highlighting and user interaction.
 				ObjectIdentifier identifier{ annotation.id, actorID };
-				auto it = std::lower_bound(
+				auto it = std::find_if(
 					params.selected->begin(),
 					params.selected->end(),
-					identifier,
-					[](const ObjectIdentifier& a, const ObjectIdentifier& b) { return a.id < b.id; });
-
-				bool selected = (it != params.selected->end()) && (it->id == identifier.id);
+					[&](const ObjectIdentifier other)
+					{
+						return other.id == identifier.id;
+					}
+				);
+				bool selected = (it != params.selected->end()) && (it->id == identifier.id) && (it->actorID == identifier.actorID);
 
 				// Draw outline.
 				if (selected)
@@ -121,7 +123,6 @@ namespace app
 
 					// Handle resizing left.
 					if (pressedLeft || heldLeft)
-						//if (leftShftDown && (pressedLeft || heldLeft))
 					{
 
 						// Determine new start of segment based on mouse position.

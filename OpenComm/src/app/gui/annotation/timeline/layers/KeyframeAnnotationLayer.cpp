@@ -32,7 +32,7 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
-			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
+			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth) + offset;
 			int32 msVisible = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
 
 			// Compute the number of milliseconds per pixel.

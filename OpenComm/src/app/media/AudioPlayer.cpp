@@ -13,8 +13,13 @@ extern "C" {
 #include "core/error/FatalError.h"
 #include <vector>
 
+
 namespace app
 {
+	// Indicates that each audio player should rebuild its output channels.
+	bool AudioPlayer::s_RecreateOutputAudio = false;
+
+
 	std::unique_ptr<AudioPlayer> AudioPlayer::Create(string path)
 	{
 		// Try decoding the audio.
@@ -248,13 +253,23 @@ namespace app
 
 		// Set paused initially to true.
 		Pause();
+
 	}
 
 
 	void AudioPlayer::Update(int64 pts)
 	{
-		// Do nothing for audio players. 
-		// They are updated automatically via the FMOD audio player.
+		// Rebuild output whenever necessary.
+		if (s_RecreateOutputAudio)
+		{
+			bool paused = m_Paused;
+
+			Pause();
+			Close();
+			CreateSoundAndAudioChannel();
+
+			paused ? Pause() : Play();
+		}
 	}
 
 	bool AudioPlayer::Seek(int64 pts)
@@ -300,11 +315,14 @@ namespace app
 	}
 
 
+
 	void AudioPlayer::Close()
 	{
 		m_Sound->release();
-	}
+		m_Sound.release();
 
+		m_AudioChannel.release();
+	}
 
 	void AudioPlayer::CreateSoundAndAudioChannel()
 	{

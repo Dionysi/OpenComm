@@ -1,11 +1,14 @@
 #include "MediaPlayerState.h"
 #include "app/gui/media/VideoPlayerGui.h"
 #include "app/utilities/PTSFormatUtils.h"
+#include "app/utilities/IteratorUtils.h"
 #include "core/threading/JobManager.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include "core/debug/Log.h"
 #include "OpenComm.h"
+
+#include <fmod/fmod.h>
 
 namespace app
 {
@@ -94,6 +97,7 @@ namespace app
 				Seek(pts);
 			}
 		};
+
 	}
 
 
@@ -430,6 +434,7 @@ namespace app
 	{
 		m_OnMediaPlayerRemovedCallbacks.erase(ptr);
 	}
+
 
 	ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>> MediaPlayerState::MediaPlayerIDs() const
 	{

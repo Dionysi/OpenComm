@@ -185,6 +185,13 @@ namespace app
 		* On the other hand, for the sake of clarity,
 		* leaving in the value provides the users with
 		* a full picture of what the save file stores.
+		* 
+		* Also, for some GUI functions (for example,
+		* in app/gui/annotation/overview/TimelineOverviewGui.h)
+		* the offset is retrieved through the OCMActorData.
+		* Removing this property from the struct requires some
+		* minor overhaul for these GUIs.
+		*
 		*/
 		int64 playbackOffset;
 
@@ -252,19 +259,10 @@ namespace app
 		*/
 		std::vector<SpeechSegment> speechSegments;
 
-
 		/*
-		* Stores the identifiers of the selected keyframe annotations.
+		* Stores the object identifiers of the selected items.
 		*/
-		std::vector<ObjectIdentifier> selectedKeyframeAnnotations;
-		/*
-		* Stores the identifiers of the selected timespan annotations.
-		*/
-		std::vector<ObjectIdentifier> selectedTimespanAnnotations;
-		/*
-		* Stores the identifiers of the selected speech segments.
-		*/
-		std::vector<ObjectIdentifier> selectedSpeechSegments;
+		std::vector<ObjectIdentifier> selectedItems;
 
 	}; // End of struct ProjectData.
 

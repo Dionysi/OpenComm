@@ -1,4 +1,6 @@
 #pragma once
+#include <functional>
+#include "app/project/OCMProject.h"
 
 namespace app
 {
@@ -8,12 +10,24 @@ namespace app
 
 		struct TimelineOverviewParams
 		{
-
-
+			/*
+			* Callback function for when the user changes the label of an item.
+			* @param[in]			Identifier for the corresponding item.
+			* @param[in]			Selected label.
+			*/
+			std::function<void(ObjectIdentifier, string)> onItemLabelChanged;
+			/*
+			* Callback function for when the user deletes an item through the GUI interface.
+			* @param[in]			Identifier for the corresponding item.
+			*/
+			std::function<void(ObjectIdentifier)> onItemDelete;
 
 		}; // End of struct TimelineOverviewParams.
 
-		void CreateTimelineOverviewGui(TimelineOverviewParams& params);
+		/*
+		* 
+		*/
+		void CreateTimelineOverviewGui(TimelineOverviewParams& params, const OCMProject& project);
 
 
 	}; // End of namespace ImGuiEx.

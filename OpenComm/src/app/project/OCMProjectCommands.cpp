@@ -1327,39 +1327,39 @@ namespace app
 
 
 
-	SelectItemCommand::SelectItemCommand(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids)
-		: identifier(identifier), ids(ids)
+	SelectItemCommand::SelectItemCommand(ObjectIdentifier identifier)
+		: identifier(identifier)
 	{
 
 	}
 
 	bool SelectItemCommand::Apply(OCMProjectData& projectData)
 	{
-		SelectItem(identifier, ids);
+		SelectItem(identifier, &projectData.selectedItems);
 
 		return true;
 	}
 
 	bool SelectItemCommand::Revert(OCMProjectData& projectData)
 	{
-		return DeselectItem(identifier, ids);
+		return DeselectItem(identifier, &projectData.selectedItems);
 	}
 
 
 
-	DeselectItemCommand::DeselectItemCommand(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids)
-		: identifier(identifier), ids(ids)
+	DeselectItemCommand::DeselectItemCommand(ObjectIdentifier identifier)
+		: identifier(identifier)
 	{
 	}
 
 	bool DeselectItemCommand::Apply(OCMProjectData& projectData)
 	{
-		return DeselectItem(identifier, ids);
+		return DeselectItem(identifier, &projectData.selectedItems);
 	}
 
 	bool DeselectItemCommand::Revert(OCMProjectData& projectData)
 	{
-		SelectItem(identifier, ids);
+		SelectItem(identifier, &projectData.selectedItems);
 
 		return true;
 	}

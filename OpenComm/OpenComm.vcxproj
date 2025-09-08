@@ -157,6 +157,7 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\gui\widgets\Dropdown.cpp" />
     <ClCompile Include="src\app\gui\annotation\overview\TimelineOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\TimelineGuiLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\InvisibleScrubberLayer.cpp" />
@@ -203,6 +204,7 @@
     <ClCompile Include="src\app\gui\annotation\timeline\layers\TimespanAnnotationLayer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\gui\widgets\Dropdown.h" />
     <ClInclude Include="src\app\gui\annotation\overview\TimelineOverviewGui.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\KeyframeAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\InvisibleScrubberLayer.h" />

@@ -14,7 +14,6 @@ namespace app
 
 		struct TimeSpanAnnotationLayerParams
 		{
-
 			/*
 			* Reference to the annotations that are being rendered by the GUI.
 			*/

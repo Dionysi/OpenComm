@@ -167,7 +167,6 @@ namespace app
 		void RemoveOnMediaPlayerRemovedCallback(void* ptr);
 
 
-
 		ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>>			MediaPlayerIDs() const;
 
 		MapUniquePtrRange<uint32, MediaPlayer>							MediaPlayers();

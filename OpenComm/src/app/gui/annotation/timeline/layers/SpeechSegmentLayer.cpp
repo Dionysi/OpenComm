@@ -29,7 +29,7 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
-			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
+			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth) + offset;
 			int32 msVisible = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
 
 			// Compute the number of milliseconds per pixel.
@@ -82,8 +82,8 @@ namespace app
 				bool pressed = ImGui::ButtonBehavior(abb, id, &hovered, &held, flags);
 
 				ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f) :
-					hovered ? ImGui::GetColorU32(ImGuiCol_Button) :
-					ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f);
+					hovered ? ImGui::GetColorU32(ImGuiCol_Button, 0.75f) :
+					ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
 
 				drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
 

@@ -2,6 +2,7 @@
 #include "MediaPlayer.h"
 #include "AudioData.h"
 #include <fmod/fmod.hpp>
+#include "OpenComm.h"
 
 namespace app
 {
@@ -9,6 +10,8 @@ namespace app
 	class AudioPlayer : public MediaPlayer
 	{
 	public:
+
+		friend class OpenComm;
 
 		/*
 		* Creates an AudioPlayer from the media file from the given path.
@@ -102,6 +105,10 @@ namespace app
 		* for playback of the audio.
 		*/
 		void CreateSoundAndAudioChannel();
+
+	private:
+
+		static bool s_RecreateOutputAudio;
 
 
 	}; // End of class AudioPlayer.

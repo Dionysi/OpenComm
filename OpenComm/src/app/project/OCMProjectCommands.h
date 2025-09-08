@@ -387,9 +387,7 @@ namespace app
 	{
 		ObjectIdentifier identifier;
 
-		std::vector<ObjectIdentifier>* ids;
-
-		SelectItemCommand(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids);
+		SelectItemCommand(ObjectIdentifier identifier);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
@@ -402,9 +400,7 @@ namespace app
 	{
 		ObjectIdentifier identifier;
 
-		std::vector<ObjectIdentifier>* ids;
-
-		DeselectItemCommand(ObjectIdentifier identifier, std::vector<ObjectIdentifier>* ids);
+		DeselectItemCommand(ObjectIdentifier identifier);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
