@@ -20,6 +20,33 @@ namespace app
 
 	}; // End of struct Command.
 
+	
+	/*
+	* Represents the start of a command chain.Add this command to
+	* the command stack to start a command chain. Then push one or
+	* multiple commands to the command stack and finish with a 
+	* CommandChainEnd to determine the end of a command. 
+	*/
+	struct CommandChainStart : public Command
+	{
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+	};
+
+	/*
+	* Represents the end of a command chain. Add this command to
+	* the command stack, after adding a CommandChainStart + one or 
+	* multiple other commands, to allow for revert/redo of multiple
+	* commands at once.
+	*/
+	struct CommandChainEnd : public Command
+	{
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+	};
+
 
 	struct AddKeyframeCommand : public Command
 	{
