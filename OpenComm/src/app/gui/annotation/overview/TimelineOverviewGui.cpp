@@ -6,6 +6,8 @@
 #include "app/utilities/PTSFormatUtils.h"
 #include "app/gui/widgets/Dropdown.h"
 #include "OpenComm.h"
+#include "app/gui/annotation/timeline/TimelineGui.h"
+#include "app/gui/widgets/InputTextBox.h"
 
 namespace app
 {
@@ -13,116 +15,226 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		void CreateKeyframeGuiEx(const KeyframeAnnotation& keyframe, const string& actorLabel, TimelineOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier)
+		void CreateTextAndButtonsGuiEx(string text, bool& deselectPressed, bool& focusPressed, bool& deletePressed)
+		{
+
+			ImGuiStyle& style = ImGui::GetStyle();
+			ImVec2 avail = ImGui::GetContentRegionAvail();
+
+			const float32 minButtonWidth = 32.0f * OpenComm::GetWindow().m_ContentScaleX;
+
+			string deselectText(ICON_FA_CIRCLE_CHECK);
+			float32 deselectWidth = ImMax(ImGui::CalcTextSize(deselectText.c_str()).x, minButtonWidth);
+
+			string delText(ICON_FA_TRASH);
+			float32 delWidth = ImMax(ImGui::CalcTextSize(delText.c_str()).x, minButtonWidth);
+
+			string focusText(ICON_FA_MAGNIFYING_GLASS);
+			float32 focusWidth = ImMax(ImGui::CalcTextSize(focusText.c_str()).x, minButtonWidth);
+
+
+			// Add text.
+
+			float32 twidth = avail.x - delWidth - focusWidth - deselectWidth - style.ItemSpacing.x * 4.0f;
+			ImVec2 tpos = ImGui::GetCursorScreenPos();
+			ImVec2 tsize = ImVec2(twidth, ImGui::GetTextLineHeight());
+			ImVec2 clipMin = tpos;
+			ImVec2 clipMax = ImVec2(tpos.x + tsize.x, tpos.y + tsize.y);
+
+			ImGui::PushClipRect(clipMin, clipMax, true);
+			ImGui::TextUnformatted(text.c_str());
+			ImGui::PopClipRect();
+
+			//Add deselect on button.
+			ImGui::SameLine(avail.x - delWidth - focusWidth - deselectWidth - style.ItemSpacing.x * 3.0f);
+			deselectPressed = ImGui::Button(deselectText.c_str(), { focusWidth, 0.0f });
+
+			//Add focus on button.
+			ImGui::SameLine(avail.x - delWidth - focusWidth - style.ItemSpacing.x * 2.0f);
+			focusPressed = ImGui::Button(focusText.c_str(), { focusWidth, 0.0f });
+
+			// Add delete button.
+			ImGui::SameLine(avail.x - delWidth - style.ItemSpacing.x);
+			deletePressed = ImGui::Button(delText.c_str(), { delWidth, 0.0f });
+		}
+
+
+		void CreateKeyframeGuiEx(const KeyframeAnnotation& keyframe, const string& actorLabel, TimelineOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
 		{
 
 			ImGui::PushID(keyframe.id);
 
+			string collapsingHeaderLabel = actorLabel.c_str() + string("##keyframe_") + std::to_string(keyframe.id);
 
-			ImGuiStyle& style = ImGui::GetStyle();
-			ImVec2 avail = ImGui::GetContentRegionAvail();
-
-			string delText(ICON_FA_TRASH);
-			float32 delWidth = ImMax(ImGui::CalcTextSize(delText.c_str()).x, 40.0f * OpenComm::GetWindow().m_ContentScaleX);
-
-			// Add actor label.
-			float32 twidth = avail.x - delWidth - style.ItemSpacing.x * 2.0f;
-			ImVec2 tpos = ImGui::GetCursorScreenPos();
-			ImVec2 tsize = ImVec2(twidth, ImGui::GetTextLineHeight());
-			ImVec2 clipMin = tpos;
-			ImVec2 clipMax = ImVec2(tpos.x + tsize.x, tpos.y + tsize.y);
-			ImGui::PushClipRect(clipMin, clipMax, true);
-			ImGui::TextUnformatted(actorLabel.c_str());
-			ImGui::PopClipRect();
-
-			// Add delete button.
-			ImGui::SameLine(avail.x - delWidth - style.ItemSpacing.x);
-			if (ImGui::Button(delText.c_str(), { delWidth, 0.0f }))
+			if (ImGui::CollapsingHeader(collapsingHeaderLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
 			{
-				params.onItemDelete(identifier);
+				ImGuiStyle& style = ImGui::GetStyle();
+				ImVec2 avail = ImGui::GetContentRegionAvail();
+
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+
+				// Add timings.
+				string start = PTSFormatUtils::MillisecondsToString(keyframe.timestamp - offset);
+
+				// Render timings and buttons.
+				bool deselectPressed, focusPressed, deletePressed;
+				CreateTextAndButtonsGuiEx(start, deselectPressed, focusPressed, deletePressed);
+
+				// Handle button interactions.
+				if (deselectPressed)
+				{
+					params.onItemDeselect(identifier);
+				}
+				if (focusPressed)
+				{
+					// Focus the timeline on the keyframe.
+					TimelineGuiLayer::FocusOn(ctx, keyframe.timestamp);
+				}
+				if (deletePressed)
+				{
+					params.onItemDelete(identifier);
+				}
+
+				// Add spacing before next row of gui elements.
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+				// Create dropdown for selecting the proper actor label.
+				string labelText("Label ");
+				string descriptionText("Description ");
+
+				float32 labelTextWidth = ImGui::CalcTextSize(labelText.c_str()).x;
+				float32 descriptionTextWidth = ImGui::CalcTextSize(descriptionText.c_str()).x;
+
+				float32 maxTextWidth = ImMax(labelTextWidth, descriptionTextWidth);
+				float32 width = avail.x - 2.0f * style.ItemSpacing.x - maxTextWidth;
+
+
+				ImGui::Text(labelText.c_str());
+				ImGui::SameLine(0.0f, (maxTextWidth - labelTextWidth) + style.ItemSpacing.x);
+
+				ImGui::PushItemWidth(width);
+				int32 labelIndex;
+				if (Dropdown(labels, keyframe.data.label, labelIndex))
+				{
+					params.onItemLabelChanged(identifier, labels[labelIndex]);
+				}
+				ImGui::PopItemWidth();
+
+				// Add spacing before next row of gui elements.
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+				// Create the text-description field.
+				ImGui::Text(descriptionText.c_str());
+				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
+
+				ImGui::PushItemWidth(width);
+				//if (ImGui::InputTextMultiline(
+				//	"##description_editor", 
+				//	(char*)keyframe.data.description.c_str(), 
+				//	keyframe.data.description.size(),
+				//	ImVec2(),
+				//	ImGuiInputTextFlags_NoHorizontalScroll))
+				//{
+
+				//}
+				InputTextBox(keyframe.data.description, ImVec2(width, 100.0f));
+				ImGui::PopItemWidth();
+
+
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
 			}
 
-			// Add timings.
-			string start = PTSFormatUtils::MillisecondsToString(keyframe.timestamp - offset);
-			ImGui::Text(start.c_str());
-
-			// Create dropdown for selecting the proper actor label.
-			string labelText("Label: ");
-			ImGui::Text(labelText.c_str());
-			ImGui::SameLine(0.0f, style.ItemSpacing.x);
-
-			float32 width = avail.x - 2.0f * style.ItemSpacing.x - ImGui::CalcTextSize(labelText.c_str()).x;
-			ImGui::PushItemWidth(width);
-			int32 labelIndex;
-			if (Dropdown(labels, keyframe.data.label, labelIndex))
-			{
-				params.onItemLabelChanged(identifier, labels[labelIndex]);
-			}
-			ImGui::PopItemWidth();
-
-
-			ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
 			ImGui::PopID();
 
 		}
 
-		void CreateTimespanGuiEx(const TimespanAnnotation& timespan, const string& actorLabel, TimelineOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier)
+		void CreateTimespanGuiEx(const TimespanAnnotation& timespan, const string& actorLabel, TimelineOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
 		{
+
 			ImGui::PushID(timespan.id);
 
+			string collapsingHeaderLabel = actorLabel.c_str() + string("##timespan_") + std::to_string(timespan.id);
 
-			ImGuiStyle& style = ImGui::GetStyle();
-			ImVec2 avail = ImGui::GetContentRegionAvail();
-
-			string delText(ICON_FA_TRASH);
-			float32 delWidth = ImMax(ImGui::CalcTextSize(delText.c_str()).x, 40.0f * OpenComm::GetWindow().m_ContentScaleX);
-
-			// Add actor label.
-			float32 twidth = avail.x - delWidth - style.ItemSpacing.x * 2.0f;
-			ImVec2 tpos = ImGui::GetCursorScreenPos();
-			ImVec2 tsize = ImVec2(twidth, ImGui::GetTextLineHeight());
-			ImVec2 clipMin = tpos;
-			ImVec2 clipMax = ImVec2(tpos.x + tsize.x, tpos.y + tsize.y);
-			ImGui::PushClipRect(clipMin, clipMax, true);
-			ImGui::TextUnformatted(actorLabel.c_str());
-			ImGui::PopClipRect();
-
-			// Add delete button.
-			ImGui::SameLine(avail.x - delWidth - style.ItemSpacing.x);
-			if (ImGui::Button(delText.c_str(), { delWidth, 0.0f }))
+			if (ImGui::CollapsingHeader(collapsingHeaderLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
 			{
-				params.onItemDelete(identifier);
+
+				ImGuiStyle& style = ImGui::GetStyle();
+				ImVec2 avail = ImGui::GetContentRegionAvail();
+
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+				string start = PTSFormatUtils::MillisecondsToString(timespan.start - offset);
+				if (start.back() == '\0') start.pop_back();
+				string end = PTSFormatUtils::MillisecondsToString(timespan.end - offset);
+				if (end.back() == '\0') end.pop_back();
+
+				// Render timings and buttons.
+				bool deselectPressed, focusPressed, deletePressed;
+				CreateTextAndButtonsGuiEx(start + string(" - ") + end, deselectPressed, focusPressed, deletePressed);
+
+				// Handle button interactions.
+				if (deselectPressed)
+				{
+					params.onItemDeselect(identifier);
+				}
+				if (focusPressed)
+				{
+					// Focus the timeline on the keyframe.
+					TimelineGuiLayer::FocusOn(ctx, timespan.start + (timespan.end - timespan.start) / 2);
+				}
+				if (deletePressed)
+				{
+					params.onItemDelete(identifier);
+				}
+				// Add spacing before next row of gui elements.
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+				// Create dropdown for selecting the proper actor label.
+				string labelText("Label ");
+				string descriptionText("Description ");
+
+				float32 labelTextWidth = ImGui::CalcTextSize(labelText.c_str()).x;
+				float32 descriptionTextWidth = ImGui::CalcTextSize(descriptionText.c_str()).x;
+
+				float32 maxTextWidth = ImMax(labelTextWidth, descriptionTextWidth);
+				float32 width = avail.x - 2.0f * style.ItemSpacing.x - maxTextWidth;
+
+
+				ImGui::Text(labelText.c_str());
+				ImGui::SameLine(0.0f, (maxTextWidth - labelTextWidth) + style.ItemSpacing.x);
+
+				ImGui::PushItemWidth(width);
+				int32 labelIndex;
+				if (Dropdown(labels, timespan.data.label, labelIndex))
+				{
+					params.onItemLabelChanged(identifier, labels[labelIndex]);
+				}
+				ImGui::PopItemWidth();
+
+				// Add spacing before next row of gui elements.
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+				// Create the text-description field.
+				ImGui::Text(descriptionText.c_str());
+				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
+
+				ImGui::PushItemWidth(width);
+				if (ImGui::InputTextMultiline("##description_editor", (char*)timespan.data.description.c_str(), timespan.data.description.size()))
+				{
+
+				}
+				ImGui::PopItemWidth();
+
+
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
 			}
 
-			// Add timings.
-			string start = PTSFormatUtils::MillisecondsToString(timespan.start - offset);
-			ImGui::Text(start.c_str());
-			ImGui::SameLine();
-			ImGui::Text(" - ");
-			ImGui::SameLine();
-			string end = PTSFormatUtils::MillisecondsToString(timespan.end - offset);
-			ImGui::Text(end.c_str());
-
-			// Create dropdown for selecting the proper actor label.
-			string labelText("Label: ");
-			ImGui::Text(labelText.c_str());
-			ImGui::SameLine(0.0f, style.ItemSpacing.x);
-
-			float32 width = avail.x - 2.0f * style.ItemSpacing.x - ImGui::CalcTextSize(labelText.c_str()).x;
-			ImGui::PushItemWidth(width);
-			int32 labelIndex;
-			if (Dropdown(labels, timespan.data.label, labelIndex))
-			{
-				params.onItemLabelChanged(identifier, labels[labelIndex]);
-			}
-			ImGui::PopItemWidth();
-
-
-			ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
 			ImGui::PopID();
 		}
 
-		void CreateSegmentGuiEx(const SpeechSegment& segment, const string& actorLabel, TimelineOverviewParams& params, int64 offset, ObjectIdentifier identifier)
+		void CreateSegmentGuiEx(const SpeechSegment& segment, const string& actorLabel, TimelineOverviewParams& params, int64 offset, ObjectIdentifier identifier, TimelineGuiCtx& ctx)
 		{
 
 		}
@@ -201,7 +313,7 @@ namespace app
 		}
 
 
-		void CreateTimelineOverviewGui(TimelineOverviewParams& params, const OCMProject& project)
+		void CreateTimelineOverviewGui(TimelineOverviewParams& params, TimelineGuiCtx& ctx, const OCMProject& project)
 		{
 			// Display dirty-dot in window name.
 			ImGuiWindowFlags flags = project.IsDirty() ? ImGuiWindowFlags_UnsavedDocument : ImGuiWindowFlags_None;
@@ -292,15 +404,15 @@ namespace app
 				// Search for the right item.
 				if (const KeyframeAnnotation* keyframe = project.FindKeyframeAnnotation(identifier.identifier))
 				{
-					CreateKeyframeGuiEx(*keyframe, actor->label, params, actor->playbackOffset, project.GetLabels(), identifier.identifier);
+					CreateKeyframeGuiEx(*keyframe, actor->label, params, actor->playbackOffset, project.GetLabels(), identifier.identifier, ctx);
 				}
 				else if (const TimespanAnnotation* timespan = project.FindTimespanAnnotation(identifier.identifier))
 				{
-					CreateTimespanGuiEx(*timespan, actor->label, params, actor->playbackOffset, project.GetLabels(), identifier.identifier);
+					CreateTimespanGuiEx(*timespan, actor->label, params, actor->playbackOffset, project.GetLabels(), identifier.identifier, ctx);
 				}
 				else if (const SpeechSegment* segment = project.FindSpeechSegment(identifier.identifier))
 				{
-					CreateSegmentGuiEx(*segment, actor->label, params, actor->playbackOffset, identifier.identifier);
+					CreateSegmentGuiEx(*segment, actor->label, params, actor->playbackOffset, identifier.identifier, ctx);
 				}
 				else
 				{

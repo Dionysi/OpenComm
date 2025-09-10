@@ -14,7 +14,7 @@ namespace app
 	{
 		// Media/button control region.
 		constexpr float32 c_controlWidth = 120;
-		constexpr float32 c_actorHeight = 60;
+		constexpr float32 c_actorHeight = 50;
 
 
 		bool BeginAnnotationTimelineGui(TimelineGuiCtx& ctx)

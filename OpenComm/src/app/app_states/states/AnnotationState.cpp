@@ -757,13 +757,15 @@ namespace app
 			},
 			[&](ObjectIdentifier identifier)
 			{
-				m_Project->StartCommandChain();
-				m_Project->ToggleSelectItem(identifier);
+				// Deleting item automatically deselects and chains commands as well.
 				m_Project->DeleteItem(identifier);
-				m_Project->EndCommandChain();
+			},
+			[&](ObjectIdentifier identifier)
+			{
+				m_Project->ToggleSelectItem(identifier);
 			}
 		};
-		CreateTimelineOverviewGui(params, *m_Project);
+		CreateTimelineOverviewGui(params, m_TimelineGuiCtx, *m_Project);
 	}
 
 }; // End of namespace app.

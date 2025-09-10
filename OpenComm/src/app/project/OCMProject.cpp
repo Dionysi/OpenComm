@@ -178,6 +178,22 @@ namespace app
 	}
 
 
+	bool OCMProject::IsItemSelected(ObjectIdentifier identifier)
+	{
+		auto it = std::find_if
+		(
+			m_ProjectData.selectedItems.begin(),
+			m_ProjectData.selectedItems.end(),
+			[&](const ObjectIdentifier& a)
+			{
+				return a.id == identifier.id && a.actorID == identifier.actorID;
+			}
+		);
+
+		return it != m_ProjectData.selectedItems.end();
+	}
+
+
 	std::unique_ptr<OCMProject> OCMProject::Create(ProjectCreateData createData)
 	{
 		// Construct the project data.
@@ -341,6 +357,17 @@ namespace app
 
 	bool OCMProject::DeleteItem(ObjectIdentifier identifier)
 	{
+		// Check if item is selected.
+		bool itemSelected = IsItemSelected(identifier);
+
+		if (itemSelected)
+		{
+			// Start command chain to chain select/deselect + delete together.
+			StartCommandChain();
+			// Deselect the item.
+			ToggleSelectItem(identifier);
+		}
+
 		// Search for the item in the project.
 		std::unique_ptr<Command> cmd;
 		if (FindKeyframeAnnotation(identifier))
@@ -363,6 +390,12 @@ namespace app
 		if (!ApplyCommand(std::move(cmd)))
 		{
 			return false;
+		}
+
+		// End the command chain.
+		if (itemSelected)
+		{
+			EndCommandChain();
 		}
 
 		// Success.
@@ -505,34 +538,23 @@ namespace app
 
 	bool OCMProject::ToggleSelectItem(ObjectIdentifier identifier)
 	{
-		// Search for the identifier in the selected items list.
-		auto it = std::find_if
-		(
-			m_ProjectData.selectedItems.begin(),
-			m_ProjectData.selectedItems.end(),
-			[&](const ObjectIdentifier& a)
-			{
-				return a.id == identifier.id && a.actorID == identifier.actorID;
-			}
-		);
-
-		// Item not selected: select item.
-		if (it == m_ProjectData.selectedItems.end())
-		{
-			if (ApplyCommand(std::make_unique<SelectItemCommand>(identifier)))
-			{
-				return true;
-			}
-			return false;
-		}
 		// Item currently selected: deselect item.
-		else
+		if (IsItemSelected(identifier))
 		{
 			if (ApplyCommand(std::make_unique<DeselectItemCommand>(identifier)))
 			{
 				return false;
 			}
 			return true;
+		}
+		// Item not selected: select item.
+		else
+		{
+			if (ApplyCommand(std::make_unique<SelectItemCommand>(identifier)))
+			{
+				return true;
+			}
+			return false;
 		}
 	}
 

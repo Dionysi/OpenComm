@@ -1,6 +1,7 @@
 #pragma once
 #include <functional>
 #include "app/project/OCMProject.h"
+#include "app/gui/annotation/timeline/TimelineGuiContext.h"
 
 namespace app
 {
@@ -21,13 +22,15 @@ namespace app
 			* @param[in]			Identifier for the corresponding item.
 			*/
 			std::function<void(ObjectIdentifier)> onItemDelete;
+			/*
+			* Callback function for when the user deselects an item.
+			*/
+			std::function<void(ObjectIdentifier)> onItemDeselect;
 
 		}; // End of struct TimelineOverviewParams.
 
-		/*
-		* 
-		*/
-		void CreateTimelineOverviewGui(TimelineOverviewParams& params, const OCMProject& project);
+
+		void CreateTimelineOverviewGui(TimelineOverviewParams& params, TimelineGuiCtx& ctx, const OCMProject& project);
 
 
 	}; // End of namespace ImGuiEx.

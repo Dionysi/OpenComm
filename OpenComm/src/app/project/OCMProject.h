@@ -112,6 +112,10 @@ namespace app
 		*/
 		bool RedoCommandChain();
 
+		/*
+		* Retrieve if the item is selected.
+		*/
+		bool IsItemSelected(ObjectIdentifier identifier);
 
 	public:
 

@@ -42,7 +42,7 @@ namespace app
 			// Compute the size of a timestamp string.
 			std::string ptsString("00:00:00:000");
 			// Scale the string size by the actual space in the timeline scrubber.
-			float32 ptsFontSize = bbSize.y * 0.225f;
+			float32 ptsFontSize = bbSize.y * 0.275f;
 			ImVec2 ptsStringSize = ImGuiEx::ScaleTextSize(ptsString, { 0.0f, ptsFontSize });
 
 			// Calculate the minimum and maximum horizontal distance between two timestamps.
@@ -66,7 +66,7 @@ namespace app
 				int32 lineIndex = lineIndexOffset + i;
 
 				float32 lineHeight =
-					(lineIndex % 10 == 0) ? bbSize.y * 0.6f :
+					(lineIndex % 10 == 0) ? bbSize.y * 0.60f :
 					(lineIndex % 5 == 0) ? bbSize.y * 0.425f :
 					bbSize.y * 0.25f;
 

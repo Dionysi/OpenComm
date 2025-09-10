@@ -106,11 +106,14 @@ namespace app
 				uint32 imgIndex = thumbnailIndex(pts);
 
 				drawlist->AddImage((ImTextureID)data.thumbnails[imgIndex].textureHandle, regionMin, regionMax, ImVec2(uvstart, 0.0f), ImVec2(uvend, 1.0f));
-				drawlist->AddRect(regionMin, regionMax, colors[alternate], style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleX);
+				//drawlist->AddRect(regionMin, regionMax, colors[alternate], style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleX);
 
 				pts += nbMilliseconds;
 				alternate = (alternate + 1) % 2;
 			}
+
+			// Overlay with a transparent grey box to make any item overlays better visible.
+			drawlist->AddRectFilled(bb.Min, bb.Max, IM_COL32(0, 0, 0, 68), style.FrameRounding);
 
 			// Draw a vertical line to indicate the current pts.
 			if (ctx.pts >= ptsOffset && ctx.pts <= ptsOffset + nbVisibleMilliseconds)

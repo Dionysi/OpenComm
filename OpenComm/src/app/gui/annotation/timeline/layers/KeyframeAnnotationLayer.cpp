@@ -60,7 +60,7 @@ namespace app
 				float32 px = bb.Min.x + ((int32)annotation.timestamp - msOffset) / msPerPixel;
 
 				// Construct 
-				float32 width = 1.0f * contentScaleX;
+				float32 width = 3.0f * contentScaleX;
 				ImRect abb(ImVec2(px, bb.Min.y), ImVec2(px + width, bb.Max.y));
 
 				// Create a little bit bigger interaction bounding box for easier clickking on keyframe.
@@ -106,8 +106,8 @@ namespace app
 
 				// Overlay color.
 				ImU32 color = (held || selected) ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
-					hovered ? ImGui::GetColorU32(ImGuiCol_PlotHistogramHovered) :
-					ImGui::GetColorU32(ImGuiCol_PlotHistogram);
+					hovered ? ImGui::GetColorU32(ImGuiCol_PlotLinesHovered) :
+					ImGui::GetColorU32(ImGuiCol_PlotLines);
 
 				ImU32 textColor = held ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
 					hovered ? ImGui::GetColorU32(ImGuiCol_PlotHistogramHovered) :

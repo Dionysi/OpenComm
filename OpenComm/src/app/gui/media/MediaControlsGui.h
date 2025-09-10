@@ -72,7 +72,7 @@ namespace app
 		* @param[in] contentScaleY			Window's vertical content scaling.
 		* @param[in] params					Parameters for drawing the GUI and handling callbacks correctly.
 		*/
-		void MediaControlsGui(core::InputHandler& input, float32 contentScaleY, MediaControlsParams& m_TextboxParams);
+		void MediaControlsGui(core::InputHandler& input, float32 contentScaleY, MediaControlsParams& params);
 
 	}; // End of namespace ImGuiEx.
 
