@@ -94,6 +94,24 @@ namespace app
 		*/
 		bool ApplyCommand(std::unique_ptr<Command> command);
 
+		/*
+		* Revert a single command on the command stack.
+		*/
+		bool RevertSingleCommand();
+		/*
+		* Redo a single command on the command stack.
+		*/
+		bool RedoSingleCommand();
+
+		/*
+		* Revert the commands in a command chain. 
+		*/
+		bool RevertCommandChain();
+		/*
+		* Redo the commands in a command chain.
+		*/
+		bool RedoCommandChain();
+
 
 	public:
 
@@ -358,6 +376,22 @@ namespace app
 		*/
 		bool ToggleSelectItem(ObjectIdentifier identifier);
 
+		/*
+		* Start a command chain to revert/redo multiple commands through
+		* one RevertCommand/RedoCommand function call. Follow this 
+		* function call with one or multiple actions. Finally call 
+		* EndCommandChain() to finish the command chain.
+		* @returns				True if the command chain start was 
+		*						successfully pushed to the command stack.
+		*/
+		bool StartCommandChain();
+		/*
+		* Indicate the end of a command chain. Each EndCommandChain 
+		* should be accompanied by one StartCommandChain call. 
+		* @returns				True if the command chain end was 
+		*						successfully pushed to the command stack.
+		*/
+		bool EndCommandChain();
 
 		/* Command history. */
 

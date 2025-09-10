@@ -3,6 +3,7 @@
 #include "core/error/Assert.h"
 #include "core/error/FatalError.h"
 #include <glm/common.hpp>
+#include "core/debug/Log.h"
 
 
 namespace app
@@ -49,6 +50,131 @@ namespace app
 		m_CommandCursor++;
 
 		return true;
+	}
+
+
+	bool OCMProject::RevertSingleCommand()
+	{
+		// Revert the command. On faillure we do not decrement the command cursor.
+		if (!m_CommandStack[m_CommandCursor - 1]->Revert(m_ProjectData))
+		{
+			return false;
+		}
+
+		m_CommandCursor--;
+
+		// We reset beyond the previous save state. Indicate that we require a full save.
+		if (m_CommandCursor < m_SavedCommandCursor)
+		{
+			m_SavedCommandCursor = UINT64_MAX;
+		}
+
+		return true;
+	}
+
+	bool OCMProject::RedoSingleCommand()
+	{
+		// Try redoing the command at the command cursor. On failure, 
+		// command cursor does not get updated.
+		if (!m_CommandStack[m_CommandCursor]->Apply(m_ProjectData))
+		{
+			// Command failed.
+			return false;
+		}
+
+		// Update the command cursor.
+		m_CommandCursor++;
+
+		return true;
+	}
+
+
+	bool OCMProject::RevertCommandChain()
+	{
+		while (m_CommandCursor > 0)
+		{
+			// Check if at the start of the command chain.
+			CommandChainStart* ccs = dynamic_cast<CommandChainStart*>(m_CommandStack[m_CommandCursor - 1].get());
+
+			if (ccs)
+			{
+				// Start of chain found. Revert CommandChainStart and return.
+				RevertSingleCommand();
+				return true;
+			}
+
+			// Check if we found a commmand chain within the command chain. 
+			CommandChainEnd* cce = dynamic_cast<CommandChainEnd*>(m_CommandStack[m_CommandCursor - 1].get());
+
+			// Command chain found within command chain. Revert chain.
+			if (cce)
+			{
+				// Revert the CommandChainEnd.
+				RevertSingleCommand();
+				// Revert remainder of chain.
+				if (!RevertCommandChain())
+				{
+					core::Debug::Log("Failed to revert command chain within command chain.");
+					return false;
+				}
+			}
+			// Revert the next command.
+			else
+			{
+				if (!RevertSingleCommand())
+				{
+					core::Debug::Log("Failed to revert command in command chain.");
+					return false;
+				}
+			}
+
+		}
+
+		// Exhausted command stack.
+		return false;
+	}
+
+	bool OCMProject::RedoCommandChain()
+	{
+		while (m_CommandCursor < m_CommandStack.size())
+		{
+			// Check if at the end of the command chain.
+			CommandChainEnd* cce = dynamic_cast<CommandChainEnd*>(m_CommandStack[m_CommandCursor].get());
+
+			if (cce)
+			{
+				// End of chain found. Revert CommandChainEnd and return.
+				RedoSingleCommand();
+				return true;
+			}
+
+			// Check if we found a commmand chain within the command chain. 			
+			CommandChainStart* ccs = dynamic_cast<CommandChainStart*>(m_CommandStack[m_CommandCursor].get());
+
+			if (ccs)
+			{
+				// Redo the CommandChainStart command.
+				RedoSingleCommand();
+				// Redo the remainder of the stack.
+				if (!RedoCommandChain())
+				{
+					core::Debug::Log("Failed to redo command chain within command chain.");
+					return false;
+				}
+			}
+			// Redo the next command.
+			else
+			{
+				if (!RedoSingleCommand())
+				{
+					core::Debug::Log("Failed to redo command in command chain.");
+					return false;
+				}
+			}
+		}
+
+		// Exhausted command stack.
+		return false;
 	}
 
 
@@ -107,7 +233,7 @@ namespace app
 		annotation.id = m_NextItemID;
 
 		// Check if the item contains a label that does not exist in the project.
-		if (std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), annotation.data.label) 
+		if (std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), annotation.data.label)
 			== m_ProjectData.labels.end())
 		{
 			// TODO: add label to project. 
@@ -136,7 +262,7 @@ namespace app
 		if (annotation.start > annotation.end) std::swap(annotation.start, annotation.end);
 
 		// Check if the item contains a label that does not exist in the project.
-		if (std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), annotation.data.label) 
+		if (std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), annotation.data.label)
 			== m_ProjectData.labels.end())
 		{
 			// TODO: add label to project. 
@@ -411,6 +537,27 @@ namespace app
 	}
 
 
+	bool OCMProject::StartCommandChain()
+	{
+		if (!ApplyCommand(std::make_unique<CommandChainStart>()))
+		{
+			return false;
+		}
+
+		return true;
+	}
+
+	bool OCMProject::EndCommandChain()
+	{
+		if (!ApplyCommand(std::make_unique<CommandChainEnd>()))
+		{
+			return false;
+		}
+
+		return true;
+	}
+
+
 	bool OCMProject::RevertCommand()
 	{
 		// No more commands to revert.
@@ -423,21 +570,20 @@ namespace app
 		// outside of the command stack.
 		ASSERT_DEBUG(m_CommandCursor <= m_CommandStack.size());
 
-		// Revert the command. On faillure we do not decrement the command cursor.
-		if (!m_CommandStack[m_CommandCursor - 1]->Revert(m_ProjectData))
+		// Check to see if we require to revert the end of a command stack.
+		CommandChainEnd* cce = dynamic_cast<CommandChainEnd*>(m_CommandStack[m_CommandCursor - 1].get());
+
+		// Revert command chain.
+		if (cce)
 		{
-			return false;
+			// Revert the CommandChainEnd command.
+			RevertSingleCommand();
+
+			// Revert the remainder of the command chain.
+			return RevertCommandChain();
 		}
-
-		m_CommandCursor--;
-
-		// We reset beyond the previous save state. Indicate that we require a full save.
-		if (m_CommandCursor < m_SavedCommandCursor)
-		{
-			m_SavedCommandCursor = UINT64_MAX;
-		}
-
-		return true;
+		// Revert single command.
+		else return RevertSingleCommand();
 	}
 
 	bool OCMProject::RedoCommand()
@@ -452,18 +598,20 @@ namespace app
 		// outside of the command stack.
 		ASSERT_DEBUG(m_CommandCursor <= m_CommandStack.size());
 
-		// Try redoing the command at the command cursor. On faillure, 
-		// command cursor does not get updated.
-		if (!m_CommandStack[m_CommandCursor]->Apply(m_ProjectData))
+		// Check to see if we require to revert the end of a command stack.
+		CommandChainStart* ccs = dynamic_cast<CommandChainStart*>(m_CommandStack[m_CommandCursor].get());
+
+		// Redo the actions in the command chain.
+		if (ccs)
 		{
-			// Command failed.
-			return false;
+			// Redo the CommandChainStart command.
+			RedoSingleCommand();
+
+			// Redo the remainder of the comand chain.
+			return RedoCommandChain();
 		}
-
-		// Update the command cursor.
-		m_CommandCursor++;
-
-		return true;
+		// Redo single command.
+		else return RedoSingleCommand();
 	}
 
 

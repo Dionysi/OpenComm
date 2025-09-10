@@ -896,6 +896,28 @@ namespace app
 
 	// Command implementations.
 
+	bool CommandChainStart::Apply(OCMProjectData& projectData)
+	{
+		return true;
+	}
+
+	bool CommandChainStart::Revert(OCMProjectData& projectData)
+	{
+		return true;
+	}
+
+
+	bool CommandChainEnd::Apply(OCMProjectData& projectData)
+	{
+		return true;
+	}
+
+	bool CommandChainEnd::Revert(OCMProjectData& projectData)
+	{
+		return true;
+	}
+
+
 	AddKeyframeCommand::AddKeyframeCommand(uint32 actorID, KeyframeAnnotation annotation)
 		: actorID(actorID), annotation(annotation)
 	{

@@ -1,7 +1,7 @@
 #pragma once
 
 #include "app/gui/menubar/MenuItem.h"
-#include "core/window/InputHandler.h";
+#include "core/window/InputHandler.h"
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <map>
 

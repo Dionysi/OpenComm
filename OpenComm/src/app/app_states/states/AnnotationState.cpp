@@ -167,7 +167,6 @@ namespace app
 			m_Project->ToggleSelectItem({ id, actor.actorID });
 
 			
-
 			m_Project->AddTimespanAnnotation
 			(
 				actor.actorID,
@@ -183,6 +182,8 @@ namespace app
 			);
 			m_Project->SetItemLabel({ id, actor.actorID }, label);
 
+			// Chain within a chain.
+			m_Project->StartCommandChain();
 			m_Project->AddKeyframeAnnotation
 			(
 				actor.actorID,
@@ -213,6 +214,8 @@ namespace app
 			);
 			m_Project->SetItemLabel({ id, actor.actorID }, label);
 			m_Project->ToggleSelectItem({ id, actor.actorID });
+
+
 
 			break;
 		}
@@ -754,8 +757,10 @@ namespace app
 			},
 			[&](ObjectIdentifier identifier)
 			{
+				m_Project->StartCommandChain();
 				m_Project->ToggleSelectItem(identifier);
 				m_Project->DeleteItem(identifier);
+				m_Project->EndCommandChain();
 			}
 		};
 		CreateTimelineOverviewGui(params, *m_Project);
