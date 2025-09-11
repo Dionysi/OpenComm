@@ -450,6 +450,32 @@ namespace app
 		return ApplyCommand(std::make_unique<SetTimespanDescriptionCommand>(identifier, description));
 	}
 
+	bool OCMProject::SetItemDescription(ObjectIdentifier identifier, string description)
+	{
+		// Search for the item in the project.
+		std::unique_ptr<Command> cmd;
+		if (FindKeyframeAnnotation(identifier))
+		{
+			cmd = std::make_unique<SetKeyframeDescriptionCommand>(identifier, description);
+		}
+		else if (FindTimespanAnnotation(identifier))
+		{
+			cmd = std::make_unique<SetTimespanDescriptionCommand>(identifier, description);
+		}
+
+		// Check if item was found.
+		if (!cmd) return false;
+
+		// Try to apply the label command.
+		if (!ApplyCommand(std::move(cmd)))
+		{
+			return false;
+		}
+
+		// Success.
+		return true;
+	}
+
 
 	bool OCMProject::SetSpeechSegmentText(ObjectIdentifier identifier, string text)
 	{

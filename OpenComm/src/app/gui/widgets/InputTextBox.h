@@ -8,7 +8,23 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		bool InputTextBox(string text, ImVec2 size = ImVec2(0, 0));
+		/*
+		* Creates a multi-line input text box for simple text editing 
+		* of a string. The textbox automatically applies basic word-
+		* wrapping whenever a text line exceeds the widget boundaries.
+		* 
+		* Only when the user finishes editing the text, does the widget
+		* return true. The edited text is then passed through the text 
+		* parameter.
+		* @param[in, out] text				Text to be (initially) displayed
+		*									in the widget. When the user edited
+		*									the text, the container is updated
+		*									with the edited text.
+		* @param[in, optional] size			Size for the widget.
+		* @returns							True if the text was edited. False 
+		*									otherwise.
+		*/
+		bool InputTextBox(string& text, ImVec2 size = ImVec2(0, 0));
 
 
 	}; // End of namespace ImGuiEx.

@@ -26,6 +26,12 @@ namespace app
 			* Callback function for when the user deselects an item.
 			*/
 			std::function<void(ObjectIdentifier)> onItemDeselect;
+			/*
+			* Callback function for when the user changes the description of an item.
+			* @param[in]			Identifier for the corresponding item.
+			* @param[in]			New description text.
+			*/
+			std::function<void(ObjectIdentifier, string)> onItemDescriptionChanged;
 
 		}; // End of struct TimelineOverviewParams.
 

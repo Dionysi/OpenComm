@@ -40,12 +40,23 @@ namespace app
 			*/
 			string text;
 
+			/*
+			* Blinking timer for the carret.
+			*/
+			float32 cursorBlinkTimer;
+
+			/*
+			* Stores the currently active widget id.
+			*/
+			ImGuiID currentActive = 0;
+
 			void Reset()
 			{
 				selecting = false;
 				charStart = -1;
 				charEnd = -1;
 				cursorPos = -1;
+				cursorBlinkTimer = 0.0f;
 			}
 
 			bool hasSelection() const
@@ -55,6 +66,46 @@ namespace app
 
 		} params;
 
+
+		void ClearSelection(string& container)
+		{
+			if (params.hasSelection())
+			{
+				// Retrieve the text from the string.
+				int32 cstart = ImMin(params.charStart, params.charEnd);
+				int32 cend = ImMax(params.charStart, params.charEnd);
+
+				// Update string.
+				container.erase(cstart, (cend - cstart));
+
+				// Update cursor position.
+				params.cursorPos = cstart;
+
+				// Clear selection.
+				params.charStart = params.charEnd = -1;
+			}
+
+		}
+
+		/*
+		* Inserts text into the container string at the cursor position.
+		* If the user has currently selected text, the selected text is
+		* first deleted.
+		*/
+		void InsertText(string& container, const string& text)
+		{
+			// Clear selection first.
+			ClearSelection(container);
+
+			// Do not insert empty text.
+			if (text.empty()) return;
+			if (text[0] == '\0') return;
+
+			// Insert text.
+			container.insert(params.cursorPos, text);
+			params.cursorPos += text.size();
+
+		}
 
 		bool HandleTyping(string& container)
 		{
@@ -85,9 +136,7 @@ namespace app
 				string utf8c = string(ImTextCharToUtf8(buffer, c));
 
 				// Insert in string.
-				container.insert(params.cursorPos, utf8c);
-				// Update cursor position.
-				params.cursorPos += utf8c.size();
+				InsertText(container, utf8c);
 
 				input = true;
 			}
@@ -107,23 +156,38 @@ namespace app
 			// Handle newline.
 			if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter, true))
 			{
-				container.insert(params.cursorPos, string("\n"));
-				params.cursorPos++;
+
+				InsertText(container, string("\n"));
 				input = true;
 			}
 
 			// Handle backspace.
 			if (ImGui::IsKeyPressed(ImGuiKey_Backspace, true) && params.cursorPos > 0)
 			{
-				container.erase(params.cursorPos - 1, 1);
-				params.cursorPos--;
+				if (params.hasSelection())
+				{
+
+					ClearSelection(container);
+				}
+				else
+				{
+					container.erase(params.cursorPos - 1, 1);
+					params.cursorPos--;
+				}
 				input = true;
 			}
 
 			// Handle delete.
 			if (ImGui::IsKeyPressed(ImGuiKey_Delete, true) && params.cursorPos < container.size())
 			{
-				container.erase(params.cursorPos, 1);
+				if (params.hasSelection())
+				{
+					ClearSelection(container);
+				}
+				else
+				{
+					container.erase(params.cursorPos, 1);
+				}
 				input = true;
 			}
 
@@ -140,8 +204,12 @@ namespace app
 					string substr = container.substr(cstart, (cend - cstart) + 1);
 					ImGui::SetClipboardText(substr.c_str());
 
-					// Update string.
-					container.erase(cstart, (cend - cstart));
+					// Clear the selection.
+					ClearSelection(container);
+
+					// Clear selection.
+					params.charStart = params.charEnd = -1;
+
 					input = true;
 				}
 			}
@@ -151,10 +219,8 @@ namespace app
 			{
 				if (const char* clip = ImGui::GetClipboardText())
 				{
-					string sclip(clip);
-					container.insert(params.cursorPos, sclip);
-					params.cursorPos += sclip.size();
-					input = true;
+
+					InsertText(container, string(clip));
 				}
 			}
 
@@ -377,7 +443,7 @@ namespace app
 		}
 
 
-		bool InputTextBox(string _text, ImVec2 size)
+		bool InputTextBox(string& _text, ImVec2 size)
 		{
 
 			ImGuiID wid = ImGui::GetID("##input_text_box_child_window");
@@ -398,12 +464,27 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
 
-			// TODO: check if window is appearing.
-			ImRect bb(wpos, wpos + avail);
-			if (bb.Contains(io.MousePos) && io.MouseClicked[0] && !ImGui::IsAnyItemActive())
+			bool edited = false;
+
+			// Check if window just dissappeared.
+			if (!ImGui::IsWindowFocused() && params.currentActive == wid)
 			{
+				//if (params.text != _text)
+				//{
+				//	edited = true;
+				//	_text = params.text;
+				//	params.text.clear();
+				//}
+				params.currentActive = 0;
+			}
+
+			// Check if window is appearing.
+			ImRect bb(wpos, wpos + avail);
+			if (ImGui::IsWindowFocused() && params.currentActive == 0)// (bb.Contains(io.MousePos) && io.MouseClicked[0] && !ImGui::IsAnyItemActive())
+			{
+				params.currentActive = wid;
 				params.Reset();
-				params.text = string(_text);
+				params.text = _text;
 			}
 
 			// Claim input.
@@ -450,7 +531,7 @@ namespace app
 				{
 
 					// Check if has selection.
-					if (params.hasSelection())
+					if (params.hasSelection() && (params.charEnd - params.charStart) != 0)
 					{
 						int32 cstart = params.charStart < params.charEnd ? params.charStart : params.charEnd;
 						int32 cend = params.charStart < params.charEnd ? params.charEnd : params.charStart;
@@ -484,7 +565,13 @@ namespace app
 						float32 hoffset;
 						float32 width = CalcVisibleLineSize(line, font, fontscale, params.cursorPos - current, params.cursorPos - current, hoffset);
 
-						drawlist->AddLine(ImVec2(tbb.Min.x + hoffset, tbb.Min.y), ImVec2(tbb.Min.x + hoffset, tbb.Max.y), ImGui::GetColorU32(ImGuiCol_Text), 1.0f * OpenComm::GetWindow().m_ContentScaleX);
+						// Add cursor blinking.
+						params.cursorBlinkTimer += io.DeltaTime;
+						params.cursorBlinkTimer = fmod(params.cursorBlinkTimer, 1.00f);
+
+						// Only draw cursor half the time.
+						if (params.cursorBlinkTimer < 0.500f)
+							drawlist->AddLine(ImVec2(tbb.Min.x + hoffset, tbb.Min.y), ImVec2(tbb.Min.x + hoffset, tbb.Max.y), ImGui::GetColorU32(ImGuiCol_Text), 1.0f * OpenComm::GetWindow().m_ContentScaleX);
 					}
 
 				} // End of if ImGui::IsWindowFocused().
@@ -520,7 +607,6 @@ namespace app
 					params.cursorPos =
 					GetCharacterPosition(text, font, lineheight, fontscale, tbb.Min, io.MousePos, wrapwidth);
 
-
 				ImGui::MarkItemEdited(lineID);
 			}
 			else if (held && tbb.Contains(io.MousePos))
@@ -547,7 +633,6 @@ namespace app
 				return false;
 			}
 
-
 			// Handle text selection via arrow keys.
 			HandleTextSelection(text, visibleLines);
 
@@ -559,13 +644,17 @@ namespace app
 				ImGui::MarkItemEdited(wid);
 			}
 
-			
+			if (!io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter) && params.text != _text)
+			{
+				edited = true;
+				_text = params.text;
+			}
 
 
 			ImGui::PopStyleColor();
 			ImGui::EndChild();
 
-			return false;
+			return edited;
 		}
 
 	}; // End of namespace ImGuiEx.

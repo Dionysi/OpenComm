@@ -763,6 +763,10 @@ namespace app
 			[&](ObjectIdentifier identifier)
 			{
 				m_Project->ToggleSelectItem(identifier);
+			},
+			[&](ObjectIdentifier identifier, string desc)
+			{
+				m_Project->SetItemDescription(identifier, desc);
 			}
 		};
 		CreateTimelineOverviewGui(params, m_TimelineGuiCtx, *m_Project);

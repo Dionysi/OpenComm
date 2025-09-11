@@ -266,6 +266,17 @@ namespace app
 		bool SetTimespanDescription(ObjectIdentifier identifier, string description);
 
 		/*
+		* Set the description for an item
+		* @param[in] identifier				ObjectIdentifier for identifying the item.
+		* @param[in] description			The description to set for the item.
+		* @returns							True if the description was successfully added for the item.
+		*									False if the item could not be found, or if the description
+		*									of the item was the same as the description pased to the call.
+		*/
+		bool SetItemDescription(ObjectIdentifier identifier, string description);
+
+
+		/*
 		* Set the text for a speech segment.
 		* @param[in] text					The text to set for the speech segment.
 		* @returns							True if the text was successfully added for the speech segment.

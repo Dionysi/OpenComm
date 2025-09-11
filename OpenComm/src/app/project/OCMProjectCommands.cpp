@@ -1082,12 +1082,12 @@ namespace app
 
 	bool SetTimespanDescriptionCommand::Apply(OCMProjectData& projectData)
 	{
-		return SetKeyframeDescription(identifier, description, projectData, oldDescription);
+		return SetTimespanDescription(identifier, description, projectData, oldDescription);
 	}
 
 	bool SetTimespanDescriptionCommand::Revert(OCMProjectData& projectData)
 	{
-		return SetKeyframeDescription(identifier, oldDescription, projectData, description);
+		return SetTimespanDescription(identifier, oldDescription, projectData, description);
 	}
 
 

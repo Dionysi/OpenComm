@@ -127,7 +127,11 @@ namespace app
 				ImGui::Text(descriptionText.c_str());
 				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
 
-				InputTextBox(keyframe.data.description, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f));
+				string desc = keyframe.data.description;
+				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f)))
+				{
+					params.onItemDescriptionChanged(identifier, desc);
+				}
 
 
 				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
@@ -207,9 +211,11 @@ namespace app
 				ImGui::Text(descriptionText.c_str());
 				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
 
-
-				InputTextBox(timespan.data.description, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f));
-
+				string desc = timespan.data.description;
+				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f)))
+				{
+					params.onItemDescriptionChanged(identifier, desc);
+				}
 
 				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
 
