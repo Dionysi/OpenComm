@@ -32,6 +32,14 @@ namespace app
 			*/
 			int32 cursorPos;
 
+			/*
+			* Stores the text for the InputTextBox whenever it becomes active.
+			* This container is then used for editing the text. When the widget
+			* is not active, the container from the parameters is used for
+			* displaying the text.
+			*/
+			string text;
+
 			void Reset()
 			{
 				selecting = false;
@@ -42,19 +50,339 @@ namespace app
 
 			bool hasSelection() const
 			{
-				return charStart >= 0 && charEnd >= 0;//&& charStart != charEnd;
+				return charStart >= 0 && charEnd >= 0;
 			}
 
 		} params;
 
 
+		bool HandleTyping(string& container)
+		{
+			ImGuiIO& io = ImGui::GetIO();
+
+			if (io.InputQueueCharacters.size() == 0)
+			{
+				return false;
+			}
+
+			bool input = false;
+
+			// Text input for unicode codepoints.
+			for (int32 n = 0; n < io.InputQueueCharacters.size(); n++)
+			{
+				ImWchar c = io.InputQueueCharacters[n];
+				if (c == 0) continue;
+
+				// Ignore control characters (handle newline separately).
+				if (c < 32)
+				{
+					core::Debug::Log("Control character detected: %c", c);
+					continue;
+				}
+
+				// Convert code point to character. 
+				char buffer[5];
+				string utf8c = string(ImTextCharToUtf8(buffer, c));
+
+				// Insert in string.
+				container.insert(params.cursorPos, utf8c);
+				// Update cursor position.
+				params.cursorPos += utf8c.size();
+
+				input = true;
+			}
+
+			// Consume input.
+			io.InputQueueCharacters.resize(0);
+
+			return input;
+		}
+
+		bool HandleTextEditing(string& container)
+		{
+			ImGuiIO& io = ImGui::GetIO();
+
+			bool input = false;
+
+			// Handle newline.
+			if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter, true))
+			{
+				container.insert(params.cursorPos, string("\n"));
+				params.cursorPos++;
+				input = true;
+			}
+
+			// Handle backspace.
+			if (ImGui::IsKeyPressed(ImGuiKey_Backspace, true) && params.cursorPos > 0)
+			{
+				container.erase(params.cursorPos - 1, 1);
+				params.cursorPos--;
+				input = true;
+			}
+
+			// Handle delete.
+			if (ImGui::IsKeyPressed(ImGuiKey_Delete, true) && params.cursorPos < container.size())
+			{
+				container.erase(params.cursorPos, 1);
+				input = true;
+			}
+
+			// Handle text cutting.
+			if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_X))
+			{
+				if (params.hasSelection())
+				{
+					// Retrieve the text from the string.
+					int32 cstart = ImMin(params.charStart, params.charEnd);
+					int32 cend = ImMax(params.charStart, params.charEnd);
+
+					// Copy selection to clipboard. 
+					string substr = container.substr(cstart, (cend - cstart) + 1);
+					ImGui::SetClipboardText(substr.c_str());
+
+					// Update string.
+					container.erase(cstart, (cend - cstart));
+					input = true;
+				}
+			}
+
+			// Handle text pasting.
+			if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_V))
+			{
+				if (const char* clip = ImGui::GetClipboardText())
+				{
+					string sclip(clip);
+					container.insert(params.cursorPos, sclip);
+					params.cursorPos += sclip.size();
+					input = true;
+				}
+			}
+
+			input = input || HandleTyping(container);
 
 
-		bool InputTextBox(string text, ImVec2 size)
+
+
+
+			return input;
+		}
+
+
+		void HandleTextSelection(const string& text, const std::vector<string>& visibleLines)
+		{
+			ImGuiIO& io = ImGui::GetIO();
+
+			bool left = ImGui::IsKeyPressed(ImGuiKey_LeftArrow, true);
+			bool right = ImGui::IsKeyPressed(ImGuiKey_RightArrow, true);
+			bool up = ImGui::IsKeyPressed(ImGuiKey_UpArrow, true);
+			bool down = ImGui::IsKeyPressed(ImGuiKey_DownArrow, true);
+
+			bool home = ImGui::IsKeyPressed(ImGuiKey_Home);
+			bool end = ImGui::IsKeyPressed(ImGuiKey_End);
+
+			// Store old cursor pos. 
+			int32 cposOld = params.cursorPos;
+			bool arrowInteraction = left || right || up || down || home || end;
+
+
+			if (ImGui::IsKeyPressed(ImGuiKey_C) && io.KeyCtrl)
+			{
+				// Retrieve the text from the string.
+				int32 cstart = ImMin(params.charStart, params.charEnd);
+				int32 cend = ImMax(params.charStart, params.charEnd);
+
+				// Copy selection to clipboard. 
+				string substr = text.substr(cstart, (cend - cstart) + 1);
+				ImGui::SetClipboardText(substr.c_str());
+			}
+
+			if (ImGui::IsKeyPressed(ImGuiKey_A) && io.KeyCtrl)
+			{
+				params.charStart = 0;
+				params.charEnd = text.size();
+				params.cursorPos = text.size();
+			}
+
+			// Update cursor pos.
+			if (left)
+			{
+				params.cursorPos = ImMax(params.cursorPos - 1, 0);
+			}
+			if (right)
+			{
+				params.cursorPos = ImMin(params.cursorPos + 1, (int32)text.size());
+			}
+			if (up)
+			{
+				// Check in which visible line we currently are.
+				int32 current = 0;
+				int32 lineIndex = 0;
+				for (const string& line : visibleLines)
+				{
+					// We found the current line. 
+					if ((cposOld > current && cposOld <= current + line.size()) ||
+						cposOld == 0 && lineIndex == 0)
+					{
+						// Adjust the cursor position according to the current line.
+						// We are already at the top of the text, go to the start 
+						// of the line.
+						if (lineIndex == 0)
+						{
+							params.cursorPos = 0;
+						}
+						else
+						{
+							// Character offset in current line.
+							int32 cOffset = params.cursorPos - current;
+
+							// Check for the character offset in the previous line. 
+							const string& linePrev = visibleLines[lineIndex - 1];
+
+							// Calc the line offset in the previous line.
+							int32 cOffsetPrev = ImMin(cOffset, (int32)linePrev.size() - 1);
+
+							// Calculate the new cursor position in the previous line. 
+							params.cursorPos = current - linePrev.size() + cOffsetPrev;
+						}
+
+						break;
+
+					} // End of check if cursor pos is in current line.
+
+					lineIndex++;
+					current += line.size();
+				}
+
+			} // End of up-arrow key handling.
+			if (down)
+			{
+				// Check in which visible line we currently are.
+				int32 current = 0;
+				int32 lineIndex = 0;
+				for (const string& line : visibleLines)
+				{
+					// We found the current line. 
+					if ((cposOld > current && cposOld <= current + line.size()) ||
+						cposOld == 0 && lineIndex == 0)
+					{
+						// Adjust the cursor position according to the current line.
+						// We are already at the last visible line. Set cursor to end
+						// of the text.
+						if (lineIndex == visibleLines.size() - 1)
+						{
+							params.cursorPos = text.size();
+						}
+						// Find the character position in the next line.
+						else
+						{
+							// Character offset in current line.
+							int32 cOffset = params.cursorPos - current;
+
+							// Check for the character offset in the previous line. 
+							const string& lineNext = visibleLines[lineIndex + 1];
+
+							// Calc the line offset in the previous line.
+							int32 cOffsetNext = ImMin(cOffset, (int32)lineNext.size() - 1);
+
+							if (lineIndex + 1 == visibleLines.size() - 1)
+							{
+								cOffsetNext += 1;
+							}
+
+							// Calculate the new cursor position in the previous line. 
+							params.cursorPos = current + line.size() + cOffsetNext;
+						}
+
+						break;
+
+					} // End of check if cursor pos is in current line.
+
+					lineIndex++;
+					current += line.size();
+				}
+
+			} // End of down-arrow key handling.
+			if (home)
+			{
+				// Check in which visible line we currently are.
+				int32 current = 0;
+				int32 lineIndex = 0;
+				for (const string& line : visibleLines)
+				{
+					// We found the current line. 
+					if ((cposOld > current && cposOld <= current + line.size()) ||
+						cposOld == 0 && lineIndex == 0)
+					{
+						// Adjust the cursor position to the start of the current line.
+						params.cursorPos = current;
+						break;
+
+					} // End of check if cursor pos is in current line.
+
+					lineIndex++;
+					current += line.size();
+				}
+			}
+			if (end)
+			{
+				// Check in which visible line we currently are.
+				int32 current = 0;
+				int32 lineIndex = 0;
+				for (const string& line : visibleLines)
+				{
+					// We found the current line. 
+					if ((cposOld > current && cposOld <= current + line.size()) ||
+						cposOld == 0 && lineIndex == 0)
+					{
+						// Adjust the cursor position to the start of the current line.
+						if (lineIndex == visibleLines.size() - 1)
+						{
+							params.cursorPos = current + line.size();
+						}
+						else
+						{
+							params.cursorPos = current + line.size() - 1;
+						}
+						break;
+
+					} // End of check if cursor pos is in current line.
+
+					lineIndex++;
+					current += line.size();
+				}
+			}
+
+			// Whenever the user interacted with the arrow keys, update the selection.
+			if (arrowInteraction)
+			{
+				// User holds shift, update selection.
+				if (io.KeyShift)
+				{
+					// Always update end of selection to cursor pos.
+					params.charEnd = params.cursorPos;
+
+					// If no initial selection, set start to previous cursor position.
+					if (!params.hasSelection())
+					{
+						params.charStart = cposOld;
+					}
+				}
+				// User does not hold shift, clear selection.
+				else
+				{
+					params.charStart = params.charEnd = -1;
+				}
+			}
+
+		}
+
+
+		bool InputTextBox(string _text, ImVec2 size)
 		{
 
+			ImGuiID wid = ImGui::GetID("##input_text_box_child_window");
 			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
-			if (!ImGui::BeginChild("##input_text_box_child_window", size))
+			if (!ImGui::BeginChild(wid, size))
 			{
 				ImGui::EndChild();
 				ImGui::PopStyleColor();
@@ -72,16 +400,20 @@ namespace app
 
 			// TODO: check if window is appearing.
 			ImRect bb(wpos, wpos + avail);
-			if (bb.Contains(io.MousePos) && io.MouseClicked[0] && !ImGui::IsAnyItemActive() && !ImGui::IsAnyItemHovered())
+			if (bb.Contains(io.MousePos) && io.MouseClicked[0] && !ImGui::IsAnyItemActive())
 			{
 				params.Reset();
+				params.text = string(_text);
 			}
 
-			//drawlist->PushClipRect(wpos, wpos + avail);
+			// Claim input.
+			if (ImGui::IsWindowFocused())
+			{
+				io.WantCaptureKeyboard = true;
+			}
 
-			// Add background.
-			//drawlist->AddRectFilled(wpos, wpos + avail, ImGui::GetColorU32(ImGuiCol_FrameBg), style.FrameRounding);
-
+			// Use the correct container.
+			string& text = ImGui::IsWindowFocused() ? params.text : _text;
 
 			// Line height. 
 			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
@@ -207,146 +539,29 @@ namespace app
 
 
 			// Handle user keyboard input.
-			if (ImGui::IsWindowFocused())
+			if (!ImGui::IsWindowFocused())
 			{
-				bool left = ImGui::IsKeyPressed(ImGuiKey_LeftArrow, true);
-				bool right = ImGui::IsKeyPressed(ImGuiKey_RightArrow, true);
-				bool up = ImGui::IsKeyPressed(ImGuiKey_UpArrow, true);
-				bool down = ImGui::IsKeyPressed(ImGuiKey_DownArrow, true);
+				ImGui::PopStyleColor();
+				ImGui::EndChild();
 
-				if (ImGui::IsKeyPressed(ImGuiKey_A) && io.KeyCtrl)
-				{
-					params.charStart = 0;
-					params.charEnd = text.size();
-					params.cursorPos = text.size();
-				}
-
-
-				// Store old cursor pos. 
-				int32 cposOld = params.cursorPos;
-				bool interacted = left || right || up || down;
-
-				// Update cursor pos.
-				if (left)
-				{
-					params.cursorPos = ImMax(params.cursorPos - 1, 0);
-				}
-				if (right)
-				{
-					params.cursorPos = ImMin(params.cursorPos + 1, (int32)text.size());
-				}
-				if (up)
-				{
-					// Check in which visible line we currently are.
-					int32 current = 0;
-					int32 lineIndex = 0;
-					for (const string& line : visibleLines)
-					{
-						// We found the current line. 
-						if ((cposOld > current && cposOld <= current + line.size()) ||
-							cposOld == 0 && lineIndex == 0)
-						{
-							// Adjust the cursor position according to the current line.
-							// We are already at the top of the text, go to the start 
-							// of the line.
-							if (lineIndex == 0)
-							{
-								params.cursorPos = 0;
-							} 
-							else
-							{
-								// Character offset in current line.
-								int32 cOffset = params.cursorPos - current;
-
-								// Check for the character offset in the previous line. 
-								const string& linePrev = visibleLines[lineIndex - 1];
-
-								// Calc the line offset in the previous line.
-								int32 cOffsetPrev = ImMin(cOffset, (int32)linePrev.size());
-
-								// Calculate the new cursor position in the previous line. 
-								params.cursorPos = current - linePrev.size() + cOffsetPrev;
-							}
-
-							break;
-
-						} // End of check if cursor pos is in current line.
-
-						lineIndex++;
-						current += line.size();
-					}
-
-				} // End of up-arrow key handling.
-				if (down)
-				{
-					// Check in which visible line we currently are.
-					int32 current = 0;
-					int32 lineIndex = 0;
-					for (const string& line : visibleLines)
-					{
-						// We found the current line. 
-						if ((cposOld > current && cposOld <= current + line.size()) ||
-							cposOld == 0 && lineIndex == 0)
-						{
-							// Adjust the cursor position according to the current line.
-							// We are already at the last visible line. Set cursor to end
-							// of the text.
-							if (lineIndex == visibleLines.size() - 1)
-							{
-								params.cursorPos = text.size();
-							}
-							// Find the character position in the next line.
-							else
-							{
-								// Character offset in current line.
-								int32 cOffset = params.cursorPos - current;
-
-								// Check for the character offset in the previous line. 
-								const string& lineNext = visibleLines[lineIndex + 1];
-
-								// Calc the line offset in the previous line.
-								int32 cOffsetNext = ImMin(cOffset, (int32)lineNext.size());
-
-								// Calculate the new cursor position in the previous line. 
-								params.cursorPos = current + line.size() + cOffsetNext;
-							}
-
-							break;
-
-						} // End of check if cursor pos is in current line.
-
-						lineIndex++;
-						current += line.size();
-					}
-
-				} // End of down-arrow key handling.
-
-				// Whenever the user interacted with the arrow keys, update the selection.
-				if (interacted)
-				{
-					// User holds shift, update selection.
-					if (io.KeyShift)
-					{
-						// Always update end of selection to cursor pos.
-						params.charEnd = params.cursorPos;
-						
-						// If no initial selection, set start to previous cursor position.
-						if (!params.hasSelection())
-						{
-							params.charStart = cposOld;
-						}
-					}
-					// User does not hold shift, clear selection.
-					else
-					{
-						params.charStart = params.charEnd = -1;
-					}
-				}
+				return false;
 			}
 
 
+			// Handle text selection via arrow keys.
+			HandleTextSelection(text, visibleLines);
 
-			//drawlist->PopClipRect();
+			// Handle text editing.
+			if (HandleTextEditing(text))
+			{
+				// Clear selection.
+				params.charStart = params.charEnd = -1;
+				ImGui::MarkItemEdited(wid);
+			}
+
+			
+
+
 			ImGui::PopStyleColor();
 			ImGui::EndChild();
 
