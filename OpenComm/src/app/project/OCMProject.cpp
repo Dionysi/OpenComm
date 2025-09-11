@@ -462,6 +462,10 @@ namespace app
 		{
 			cmd = std::make_unique<SetTimespanDescriptionCommand>(identifier, description);
 		}
+		else if (FindSpeechSegment(identifier))
+		{
+			cmd = std::make_unique<SetSpeechSegmentTextCommand>(identifier, description);
+		}
 
 		// Check if item was found.
 		if (!cmd) return false;

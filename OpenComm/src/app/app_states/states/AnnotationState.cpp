@@ -164,9 +164,9 @@ namespace app
 			);
 
 			//m_Project->SetItemLabel({ id, actor.actorID }, label);
-			m_Project->ToggleSelectItem({ id, actor.actorID });
+			//m_Project->ToggleSelectItem({ id, actor.actorID });
 
-			
+
 			m_Project->AddTimespanAnnotation
 			(
 				actor.actorID,
@@ -197,7 +197,7 @@ namespace app
 				id
 			);
 			m_Project->SetItemLabel({ id, actor.actorID }, label);
-			m_Project->ToggleSelectItem({ id, actor.actorID });
+			//m_Project->ToggleSelectItem({ id, actor.actorID });
 
 			// No label
 			m_Project->AddKeyframeAnnotation
@@ -213,9 +213,19 @@ namespace app
 				id
 			);
 			m_Project->SetItemLabel({ id, actor.actorID }, label);
+			//m_Project->ToggleSelectItem({ id, actor.actorID });
+
+			m_Project->AddSpeechSegment
+			(
+				actor.actorID,
+				{
+					1150,
+					1400,
+					"*yawns*"
+				},
+				id
+			);
 			m_Project->ToggleSelectItem({ id, actor.actorID });
-
-
 
 			break;
 		}
@@ -750,7 +760,7 @@ namespace app
 		}
 
 		TimelineOverviewParams params
-		{	
+		{
 			[&](ObjectIdentifier identifier, string label)
 			{
 				m_Project->SetItemLabel(identifier, label);

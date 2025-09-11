@@ -63,7 +63,7 @@ namespace app
 
 			ImGui::PushID(keyframe.id);
 
-			string collapsingHeaderLabel = actorLabel.c_str() + string("##keyframe_") + std::to_string(keyframe.id);
+			string collapsingHeaderLabel = actorLabel.c_str() + string(" (keyframe ") + std::to_string(keyframe.id) + string(")");
 
 			if (ImGui::CollapsingHeader(collapsingHeaderLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
 			{
@@ -146,7 +146,7 @@ namespace app
 
 			ImGui::PushID(timespan.id);
 
-			string collapsingHeaderLabel = actorLabel.c_str() + string("##timespan_") + std::to_string(timespan.id);
+			string collapsingHeaderLabel = actorLabel.c_str() + string(" (timespan ") + std::to_string(timespan.id) + string(")");
 
 			if (ImGui::CollapsingHeader(collapsingHeaderLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
 			{
@@ -226,7 +226,68 @@ namespace app
 
 		void CreateSegmentGuiEx(const SpeechSegment& segment, const string& actorLabel, TimelineOverviewParams& params, int64 offset, ObjectIdentifier identifier, TimelineGuiCtx& ctx)
 		{
+			ImGui::PushID(segment.id);
 
+			string collapsingHeaderLabel = actorLabel.c_str() + string(" (segment ") + std::to_string(segment.id) + string(")");
+
+			if (ImGui::CollapsingHeader(collapsingHeaderLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
+			{
+
+				ImGuiStyle& style = ImGui::GetStyle();
+				ImVec2 avail = ImGui::GetContentRegionAvail();
+
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+				string start = PTSFormatUtils::MillisecondsToString(segment.start - offset);
+				if (start.back() == '\0') start.pop_back();
+				string end = PTSFormatUtils::MillisecondsToString(segment.end - offset);
+				if (end.back() == '\0') end.pop_back();
+
+				// Render timings and buttons.
+				bool deselectPressed, focusPressed, deletePressed;
+				CreateTextAndButtonsGuiEx(start + string(" - ") + end, deselectPressed, focusPressed, deletePressed);
+
+				// Handle button interactions.
+				if (deselectPressed)
+				{
+					params.onItemDeselect(identifier);
+				}
+				if (focusPressed)
+				{
+					// Focus the timeline on the keyframe.
+					TimelineGuiLayer::FocusOn(ctx, segment.start + (segment.end - segment.start) / 2);
+				}
+				if (deletePressed)
+				{
+					params.onItemDelete(identifier);
+				}
+				// Add spacing before next row of gui elements.
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+				// Create dropdown for selecting the proper actor label.
+				string descriptionText("Text ");
+				float32 maxTextWidth = ImGui::CalcTextSize(descriptionText.c_str()).x;
+				float32 width = avail.x - 2.0f * style.ItemSpacing.x - maxTextWidth;
+
+
+				// Add spacing before next row of gui elements.
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+				// Create the text-description field.
+				ImGui::Text(descriptionText.c_str());
+				ImGui::SameLine(0.0f, (maxTextWidth - maxTextWidth) + style.ItemSpacing.x);
+
+				string desc = segment.text;
+				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f)))
+				{
+					params.onItemDescriptionChanged(identifier, desc);
+				}
+
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+			}
+
+			ImGui::PopID();
 		}
 
 		/*

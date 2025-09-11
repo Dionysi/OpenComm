@@ -443,7 +443,7 @@ namespace app
 		}
 
 
-		bool InputTextBox(string& _text, ImVec2 size)
+		bool InputTextBox(string& _text, ImVec2 size, bool readOnly)
 		{
 
 			ImGuiID wid = ImGui::GetID("##input_text_box_child_window");
@@ -559,19 +559,22 @@ namespace app
 					}
 
 					// Draw cursor pos.
-					if ((current <= params.cursorPos && current + line.size() > params.cursorPos) ||
-						current + line.size() == text.size() && params.cursorPos == text.size())
+					if (!readOnly)
 					{
-						float32 hoffset;
-						float32 width = CalcVisibleLineSize(line, font, fontscale, params.cursorPos - current, params.cursorPos - current, hoffset);
+						if ((current <= params.cursorPos && current + line.size() > params.cursorPos) ||
+							current + line.size() == text.size() && params.cursorPos == text.size())
+						{
+							float32 hoffset;
+							float32 width = CalcVisibleLineSize(line, font, fontscale, params.cursorPos - current, params.cursorPos - current, hoffset);
 
-						// Add cursor blinking.
-						params.cursorBlinkTimer += io.DeltaTime;
-						params.cursorBlinkTimer = fmod(params.cursorBlinkTimer, 1.00f);
+							// Add cursor blinking.
+							params.cursorBlinkTimer += io.DeltaTime;
+							params.cursorBlinkTimer = fmod(params.cursorBlinkTimer, 1.00f);
 
-						// Only draw cursor half the time.
-						if (params.cursorBlinkTimer < 0.500f)
-							drawlist->AddLine(ImVec2(tbb.Min.x + hoffset, tbb.Min.y), ImVec2(tbb.Min.x + hoffset, tbb.Max.y), ImGui::GetColorU32(ImGuiCol_Text), 1.0f * OpenComm::GetWindow().m_ContentScaleX);
+							// Only draw cursor half the time.
+							if (params.cursorBlinkTimer < 0.500f)
+								drawlist->AddLine(ImVec2(tbb.Min.x + hoffset, tbb.Min.y), ImVec2(tbb.Min.x + hoffset, tbb.Max.y), ImGui::GetColorU32(ImGuiCol_Text), 1.0f * OpenComm::GetWindow().m_ContentScaleX);
+						}
 					}
 
 				} // End of if ImGui::IsWindowFocused().
@@ -636,18 +639,22 @@ namespace app
 			// Handle text selection via arrow keys.
 			HandleTextSelection(text, visibleLines);
 
-			// Handle text editing.
-			if (HandleTextEditing(text))
+			// Only handle text editing when not read only.
+			if (!readOnly)
 			{
-				// Clear selection.
-				params.charStart = params.charEnd = -1;
-				ImGui::MarkItemEdited(wid);
-			}
+				// Handle text editing.
+				if (HandleTextEditing(text))
+				{
+					// Clear selection.
+					params.charStart = params.charEnd = -1;
+					ImGui::MarkItemEdited(wid);
+				}
 
-			if (!io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter) && params.text != _text)
-			{
-				edited = true;
-				_text = params.text;
+				if (!io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter) && params.text != _text)
+				{
+					edited = true;
+					_text = params.text;
+				}
 			}
 
 

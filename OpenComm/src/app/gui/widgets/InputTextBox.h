@@ -21,10 +21,11 @@ namespace app
 		*									the text, the container is updated
 		*									with the edited text.
 		* @param[in, optional] size			Size for the widget.
+		* @param[in, optional] readOnly		Creates a read-only textbox when true.
 		* @returns							True if the text was edited. False 
 		*									otherwise.
 		*/
-		bool InputTextBox(string& text, ImVec2 size = ImVec2(0, 0));
+		bool InputTextBox(string& text, ImVec2 size = ImVec2(0, 0), bool readOnly = false);
 
 
 	}; // End of namespace ImGuiEx.

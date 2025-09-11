@@ -236,6 +236,12 @@ namespace app
 			return false;
 		}
 
+		// Set annotation out.
+		segment.id = it->id;
+		segment.start = it->start;
+		segment.end = it->end;
+		segment.text = it->text;
+
 		// Erase the value from the project.
 		segments.erase(it);
 
