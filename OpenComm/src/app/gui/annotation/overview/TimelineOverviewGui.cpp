@@ -58,7 +58,6 @@ namespace app
 			deletePressed = ImGui::Button(delText.c_str(), { delWidth, 0.0f });
 		}
 
-
 		void CreateKeyframeGuiEx(const KeyframeAnnotation& keyframe, const string& actorLabel, TimelineOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
 		{
 
@@ -128,18 +127,7 @@ namespace app
 				ImGui::Text(descriptionText.c_str());
 				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
 
-				ImGui::PushItemWidth(width);
-				//if (ImGui::InputTextMultiline(
-				//	"##description_editor", 
-				//	(char*)keyframe.data.description.c_str(), 
-				//	keyframe.data.description.size(),
-				//	ImVec2(),
-				//	ImGuiInputTextFlags_NoHorizontalScroll))
-				//{
-
-				//}
-				InputTextBox(keyframe.data.description, ImVec2(width, 100.0f));
-				ImGui::PopItemWidth();
+				InputTextBox(keyframe.data.description, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f));
 
 
 				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
@@ -219,12 +207,8 @@ namespace app
 				ImGui::Text(descriptionText.c_str());
 				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
 
-				ImGui::PushItemWidth(width);
-				if (ImGui::InputTextMultiline("##description_editor", (char*)timespan.data.description.c_str(), timespan.data.description.size()))
-				{
 
-				}
-				ImGui::PopItemWidth();
+				InputTextBox(timespan.data.description, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f));
 
 
 				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
@@ -316,13 +300,16 @@ namespace app
 		void CreateTimelineOverviewGui(TimelineOverviewParams& params, TimelineGuiCtx& ctx, const OCMProject& project)
 		{
 			// Display dirty-dot in window name.
-			ImGuiWindowFlags flags = project.IsDirty() ? ImGuiWindowFlags_UnsavedDocument : ImGuiWindowFlags_None;
+			ImGuiWindowFlags flags =
+				(project.IsDirty() ? ImGuiWindowFlags_UnsavedDocument : ImGuiWindowFlags_None);
 
 			if (!ImGui::Begin((project.ProjectName() + string("##timeline_overview_gui")).c_str(), 0, flags))
 			{
 				ImGui::End();
 				return;
 			}
+
+			ImGui::SetScrollX(0);
 
 
 			// Struct used to sort the identifiers based on the start of 
