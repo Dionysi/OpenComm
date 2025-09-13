@@ -1,4 +1,6 @@
 #include "OCMProjectCommands.h"
+#include <algorithm>
+
 
 namespace app
 {
@@ -1409,6 +1411,45 @@ namespace app
 		SelectItem(identifier, &projectData.selectedItems);
 
 		return true;
+	}
+
+
+
+	SwapLabelPositionsCommand::SwapLabelPositionsCommand(string a, string b)
+		: a(a), b(b)
+	{
+	}
+
+	bool SwapLabelPositionsCommand::Apply(OCMProjectData& projectData)
+	{
+		// Find labels in project.
+		auto ita = std::find(projectData.labels.begin(), projectData.labels.end(), a);
+		auto itb = std::find(projectData.labels.begin(), projectData.labels.end(), b);
+
+		// Either of the labels were not found.
+		if (ita == projectData.labels.end() || itb == projectData.labels.end())
+		{
+			return false;
+		}
+
+		// Check if either label is the first label in the project.
+		// It is not allowed to move the default label position in the project.
+		if (ita == projectData.labels.begin() || itb == projectData.labels.begin())
+		{
+			return false;
+		}
+
+		// Swap labels in the vector.
+		std::iter_swap(ita, itb);
+
+		return true;
+	}
+
+	bool SwapLabelPositionsCommand::Revert(OCMProjectData& projectData)
+	{
+		// Revert is same functionality as apply, we search based on labels passed
+		// through the constructor and swap indices if both labels are present.
+		return Apply(projectData);
 	}
 
 }; // End of namespace app.

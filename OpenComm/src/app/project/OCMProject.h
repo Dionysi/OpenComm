@@ -384,6 +384,27 @@ namespace app
 		bool RenameLabel(string oldLabel, string& newLabel);
 
 		/*
+		* Swap two label positions in the project with one another.
+		* A user may want to perform this operation because it 
+		* determines the hotkey for setting a label to any of the 
+		* items in the timeline.
+		* @param[in] a			
+		* @param[in] b			
+		* @returns				True on successfully swapping label a and b.
+		*/
+		bool SwapLabels(string a, string b);
+		/*
+		* Swap two label positions in the project with one another.
+		* A user may want to perform this operation because it
+		* determines the hotkey for setting a label to any of the
+		* items in the timeline.
+		* @param[in] a			Index of label a.
+		* @param[in] b			Index of label b.
+		* @returns				True on successfully swapping label a and b.
+		*/
+		bool SwapLabels(int32 a, int32 b);
+
+		/*
 		* Toggles the selection of an item. Selects the item
 		* when not selected. Deselects if already selected.
 		* @param[in] identifier				Item identifier.
@@ -391,24 +412,27 @@ namespace app
 		*/
 		bool ToggleSelectItem(ObjectIdentifier identifier);
 
+
+
+
+		/* Command history. */
+
 		/*
 		* Start a command chain to revert/redo multiple commands through
-		* one RevertCommand/RedoCommand function call. Follow this 
-		* function call with one or multiple actions. Finally call 
+		* one RevertCommand/RedoCommand function call. Follow this
+		* function call with one or multiple actions. Finally call
 		* EndCommandChain() to finish the command chain.
-		* @returns				True if the command chain start was 
+		* @returns				True if the command chain start was
 		*						successfully pushed to the command stack.
 		*/
 		bool StartCommandChain();
 		/*
-		* Indicate the end of a command chain. Each EndCommandChain 
-		* should be accompanied by one StartCommandChain call. 
-		* @returns				True if the command chain end was 
+		* Indicate the end of a command chain. Each EndCommandChain
+		* should be accompanied by one StartCommandChain call.
+		* @returns				True if the command chain end was
 		*						successfully pushed to the command stack.
 		*/
 		bool EndCommandChain();
-
-		/* Command history. */
 
 		/*
 		* Revert the previous command on the command stack.

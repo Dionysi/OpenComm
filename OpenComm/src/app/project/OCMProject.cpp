@@ -574,6 +574,27 @@ namespace app
 		return true;
 	}
 
+	bool OCMProject::SwapLabels(string a, string b)
+	{
+		// Can't swap label with itself.
+		if (a == b) return false;
+
+		if (!ApplyCommand(std::make_unique<SwapLabelPositionsCommand>(a, b)))
+		{
+			return false;
+		}
+
+		return true;
+	}
+
+
+	bool OCMProject::SwapLabels(int32 a, int32 b)
+	{
+		if (a < 0 || a >= m_ProjectData.labels.size()) return false;
+		if (b < 0 || b >= m_ProjectData.labels.size()) return false;
+
+		return SwapLabels(m_ProjectData.labels[a], m_ProjectData.labels[b]);
+	}
 
 	bool OCMProject::ToggleSelectItem(ObjectIdentifier identifier)
 	{

@@ -21,29 +21,13 @@ namespace app
 			*/
 			std::function<void(int32, int32)> onItemSwap;
 			/*
-			* Callback function for when the location of an item in the list 
-			* is changed.
-			*/
-			std::function<void(int32, int32)> onItemPosChange;
-			/*
-			* Callback function for when the user selects a position to insert
-			* a new item.
-			*/
-			std::function<void(int32)> onItemInsert;
-			/*
 			* Callback fuction for when an item is deleted.
 			*/
 			std::function<void(int32)> onItemDelete;
 			/*
 			* Callback fuction for when an item's modify button is clicked.
 			*/
-			std::function<void(int32)> onItemChange;
-			/*
-			* Callback function for when the user pressed an item.
-			* @returns			True if the item should receive the selected state.
-			*					False if the selection should be ignored by the widget.
-			*/
-			std::function<bool(int32)> onItemSelect;
+			std::function<void(int32)> onItemModify;
 		};
 
 		/*

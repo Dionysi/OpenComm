@@ -441,5 +441,21 @@ namespace app
 	}; // End of struct DeselectItemCommand.
 
 
+	struct SwapLabelPositionsCommand : public Command
+	{
+		/*
+		* Labels to be swapped.
+		*/
+		string a, b;
+
+		/*
+		* Labels to swap positions.
+		*/
+		SwapLabelPositionsCommand(string a, string b);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+	};
 
 }; // End of namespace app.

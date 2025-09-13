@@ -24,60 +24,27 @@ namespace app
 			*/
 			int32 activeItemIndex = -1;
 			/*
+			* The item index that is being hovered by the active item.
+			*/
+			int32 hoveredItemIndex = -1;
+
+			/*
 			* Offset where the user started dragging the item.
 			* Prevents ugly "jumps" in drawing the item while
 			* starting to drag.
 			*/
 			ImVec2 clickStartOffset = ImVec2();
 
-			/*
-			* Stores the indices of all selected items.
-			*/
-			std::vector<int32> selectedItems;
-
-			// Check if index is selected.
-			inline bool isSelected(int32 i)
-			{
-				return std::find(selectedItems.begin(),
-					selectedItems.end(),
-					i) != selectedItems.end();
-			}
-
-			// Remove index from selection.
-			inline void eraseIndex(int32 i)
-			{
-				// Find index of selected item.
-				auto it = std::find(selectedItems.begin(), selectedItems.end(), i);
-				// Do nothing if not in the selection list.
-				if (it == selectedItems.end()) return;
-
-				// Erase from selection.
-				selectedItems.erase(it);
-			}
-
-			// Add index to selection.
-			inline void addIndex(int32 i)
-			{
-				// Find index of selected item.
-				auto it = std::find(selectedItems.begin(), selectedItems.end(), i);
-				// Do nothing if already in the selection list.
-				if (it != selectedItems.end()) return;
-
-				selectedItems.push_back(i);
-			}
-
 			// Reset widget state.
 			inline void Reset()
 			{
 				dragging = false;
 				activeItemIndex = -1;
+				hoveredItemIndex = -1;
 				clickStartOffset = ImVec2();
-
-				selectedItems.clear();
 			}
 
 		} internal;
-
 
 		/*
 		* Draws an item label.
@@ -85,7 +52,6 @@ namespace app
 		* @param[in] width				Item width.
 		* @param[in] index				Item index in the reorder list.
 		* @param[in] params				Parameters for handling user interaction.
-		* @returns						True if the user interacted with the label. False otherwise.
 		*/
 		void ItemLabelEx(const string& label, float32 width, int32 index, const ReorderListParams& params, const ImGuiID& wid,
 			ImDrawList* drawlist, ImDrawListSplitter& splitter, int32 bgCh, int32 fgCh)
@@ -95,8 +61,8 @@ namespace app
 			ImGuiIO& io = ImGui::GetIO();
 
 			ImVec2 pos = ImGui::GetCursorScreenPos();
-			ImVec2 size(width, ImGui::GetTextLineHeight());
-			ImRect bb(pos, pos + size + style.FramePadding * 2.0f);
+			ImVec2 size = ImVec2(width, ImGui::GetTextLineHeight()) + style.FramePadding * 2.0f;
+			ImRect bb(pos, pos + size);
 
 			string gripIcon(ICON_FA_GRIP_LINES);
 			float32 gripIconWidth = ImGui::CalcTextSize(gripIcon.c_str()).x;
@@ -121,7 +87,7 @@ namespace app
 
 			// Draw background.
 			ImU32 colBg =
-				(internal.isSelected(index) || internal.activeItemIndex == index) ? ImGui::GetColorU32(ImGuiCol_FrameBgActive) :
+				internal.activeItemIndex == index ? ImGui::GetColorU32(ImGuiCol_FrameBgActive, 0.3f) :
 				(bb.Contains(io.MousePos) && (!ImGui::IsAnyItemActive() || ImGui::GetActiveID() == id)) ? ImGui::GetColorU32(ImGuiCol_FrameBgHovered) :
 				ImGui::GetColorU32(ImGuiCol_FrameBg);
 
@@ -159,31 +125,56 @@ namespace app
 					internal.activeItemIndex = index;
 					internal.clickStartOffset = io.MousePos - pos;
 				}
+
+				ImGui::SetKeyOwner(ImGuiKey_Escape, id);
+			}
+
+
+			// Handle releasing of click.
+			// Do this before resetting the hovered item index.
+			if (pressed)
+			{
+				// Swap with other item.
+				if (internal.hoveredItemIndex >= 0)
+				{
+					params.onItemSwap(internal.activeItemIndex, internal.hoveredItemIndex);
+				}
+
+				// Reset the internal state.
+				internal.Reset();
 			}
 
 			// Check if this is the currently active item.
 			if (internal.activeItemIndex == index)
 			{
-				if (ImAbs(io.MouseDelta.x) > io.MouseDoubleClickMaxDist || ImAbs(io.MouseDelta.y) > io.MouseDoubleClickMaxDist)
+
+				// Reset the hovered item index.
+				internal.hoveredItemIndex = -1;
+
+				if (ImAbs(io.MouseDelta.x) > (2.0f * OpenComm::GetWindow().m_ContentScaleX) || 
+					ImAbs(io.MouseDelta.y) > (2.0f * OpenComm::GetWindow().m_ContentScaleY))
 				{
 					internal.dragging = true;
 				}
-			}
 
-			// Handle releasing of click.
-			if (pressed)
-			{
-
-				// Select/deselect item.
-				if (params.onItemSelect(index) && !internal.dragging)
+				// Exit interaction on escape pressed.
+				if (ImGui::IsKeyPressed(ImGuiKey_Escape, id))
 				{
-					internal.isSelected(index) ? internal.eraseIndex(index) : internal.addIndex(index);
+					internal.Reset();
+					ImGui::SetActiveID(0, ImGui::GetCurrentWindow());
 				}
-
-				internal.dragging = false;
-				internal.activeItemIndex = -1;
 			}
-
+			// Another item is actively dragged.
+			else if (internal.activeItemIndex >= 0 && internal.dragging)
+			{
+				// Check if active item is dragged over current.
+				if (bb.Contains(io.MousePos))
+				{
+					// Draw outline.
+					drawlist->AddRect(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleY);
+					internal.hoveredItemIndex = index;
+				}
+			}
 
 		}
 
@@ -259,6 +250,7 @@ namespace app
 			ImDrawListSplitter splitter;
 			splitter.Split(drawlist, 2);
 
+
 			for (int i = 0; i < list.size(); i++)
 			{
 				const string& item = list[i];
@@ -269,9 +261,9 @@ namespace app
 				ImGui::SameLine(0.0f, style.ItemSpacing.x);
 				if (ImGui::Button((modifyIcon + string("##_") + std::to_string(i)).c_str(), ImVec2(modifyIconWidth, 0.0f)))
 				{
-					params.onItemChange(i);
+					params.onItemModify(i);
 				}
-
+				
 				ImGui::SameLine(0.0f, style.ItemSpacing.x);
 				if (ImGui::Button((deleteIcon + string("##_") + std::to_string(i)).c_str(), ImVec2(deleteIconWidth, 0.0f)))
 				{

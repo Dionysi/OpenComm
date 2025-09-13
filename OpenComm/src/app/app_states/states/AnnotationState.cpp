@@ -797,27 +797,15 @@ namespace app
 			{
 				[&](int32 a, int32 b)			// onItemSwap
 				{
-
-				},
-				[&](int32 a, int32 b)			// onItemPosChange
-				{
-
-				},
-				[&](int32 a)					// onItemInsert
-				{
-
+					m_Project->SwapLabels(a, b);
 				},
 				[&](int32 a)					// onItemDelete
 				{
 					m_Project->RemoveLabel(m_Project->GetLabels()[a]);
 				},
-				[&](int32 a)					// onItemChange
+				[&](int32 a)					// onItemModify
 				{
 
-				},
-				[&](int32 a)					// onItemDelete
-				{
-					return true;
 				}
 			};
 
