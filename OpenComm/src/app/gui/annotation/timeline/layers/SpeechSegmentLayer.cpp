@@ -114,28 +114,25 @@ namespace app
 						ImGui::GetColorU32(ImGuiCol_ResizeGripHovered);
 
 					DrawRoundedRectEdges(abb.Min, abb.Max, style.FrameRounding, colLeft, handleWidth, DrawRoundedRectFlags::Left, drawlist);
+				}
+
+				// Handle resizing left.
+				if (pressedLeft || heldLeft)
+				{
+
+					// Determine new start of segment based on mouse position.
+					int64 start = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
+
+					// Start may never exceed end of segment.
+					start = ImMin(start, segment.end - int64(handleWidth * msPerPixel));
+
+					// Call the appropriate callback function.
+					pressedLeft ?
+						params.onSegmentChangeEnd({ segment.id, actorID }, start, segment.end) :
+						params.onSegmentChange({ segment.id, actorID }, start, segment.end);
 
 
-					// Handle resizing left.
-					//if (leftCtrlDown && (pressedLeft || heldLeft))
-					if (pressedLeft || heldLeft)
-					{
-
-						// Determine new start of segment based on mouse position.
-						int64 start = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
-
-						// Start may never exceed end of segment.
-						start = ImMin(start, segment.end - int64(handleWidth * msPerPixel));
-
-						// Call the appropriate callback function.
-						pressedLeft ?
-							params.onSegmentChangeEnd({ segment.id, actorID }, start, segment.end) :
-							params.onSegmentChange({ segment.id, actorID }, start, segment.end);
-
-
-						ImGui::SetActiveID(idLeftHandle, ImGui::GetCurrentWindow());
-					}
-
+					ImGui::SetActiveID(idLeftHandle, ImGui::GetCurrentWindow());
 				}
 
 				// Draw right handle.
@@ -148,26 +145,25 @@ namespace app
 
 					DrawRoundedRectEdges(abb.Min, abb.Max, style.FrameRounding, colRight, handleWidth, DrawRoundedRectFlags::Right, drawlist);
 
-
-					// Handle resizing right.
-					//if (leftCtrlDown && (pressedRight || heldRight))
-					if (pressedRight || heldRight)
-					{
-
-						// Determine new end of segment based on mouse position.
-						int64 end = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
-
-						// End may never exceed start of segment.
-						end = ImMax(end, segment.start + int64(handleWidth * msPerPixel));
-
-						// Call the appropriate callback function.
-						pressedRight ? params.onSegmentChangeEnd({ segment.id, actorID }, segment.start, end) :
-							params.onSegmentChange({ segment.id, actorID }, segment.start, end);
-
-						ImGui::SetActiveID(idRightHandle, ImGui::GetCurrentWindow());
-					}
-
 				}
+
+				// Handle resizing right.
+				if (pressedRight || heldRight)
+				{
+
+					// Determine new end of segment based on mouse position.
+					int64 end = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
+
+					// End may never exceed start of segment.
+					end = ImMax(end, segment.start + int64(handleWidth * msPerPixel));
+
+					// Call the appropriate callback function.
+					pressedRight ? params.onSegmentChangeEnd({ segment.id, actorID }, segment.start, end) :
+						params.onSegmentChange({ segment.id, actorID }, segment.start, end);
+
+					ImGui::SetActiveID(idRightHandle, ImGui::GetCurrentWindow());
+				}
+
 
 				// Whenever the user hovers an segment, display the text in the segment region.
 				if (!held && (params.alwaysDisplaySegmentText || hovered) && !segment.text.empty())
@@ -224,7 +220,7 @@ namespace app
 					int64 dx = io.MouseDelta.x * msPerPixel;
 
 					// User moved the item.
-					if (dx != 0)
+					if (onHeldMoved || ImAbs(io.MouseDelta.x) > io.MouseDoubleClickMaxDist)
 					{
 						onHeldMoved = true;
 

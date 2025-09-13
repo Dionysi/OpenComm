@@ -119,27 +119,6 @@ namespace app
 						ImGui::GetColorU32(ImGuiCol_ResizeGripHovered);
 
 					DrawRoundedRectEdges(abb.Min, abb.Max, style.FrameRounding, colLeft, handleWidth, DrawRoundedRectFlags::Left, drawlist);
-
-
-					// Handle resizing left.
-					if (pressedLeft || heldLeft)
-					{
-
-						// Determine new start of segment based on mouse position.
-						int64 start = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
-
-						// Start may never exceed end of segment.
-						start = ImMin(start, annotation.end - int64(handleWidth * msPerPixel));
-
-						// Call the appropriate callback function.
-						pressedLeft ?
-							params.onAnnotationChangeEnd({ annotation.id, actorID }, start, annotation.end) :
-							params.onAnnotationChange({ annotation.id, actorID }, start, annotation.end);
-
-
-						ImGui::SetActiveID(idLeftHandle, ImGui::GetCurrentWindow());
-					}
-
 				}
 
 				// Draw right handle.
@@ -151,25 +130,43 @@ namespace app
 						ImGui::GetColorU32(ImGuiCol_ResizeGripHovered);
 
 					DrawRoundedRectEdges(abb.Min, abb.Max, style.FrameRounding, colRight, handleWidth, DrawRoundedRectFlags::Right, drawlist);
+				}
 
 
-					// Handle resizing right.
-					if (pressedRight || heldRight)
-						//if (leftShftDown && (pressedRight || heldRight))
-					{
+				// Handle resizing left.
+				if (pressedLeft || heldLeft)
+				{
 
-						// Determine new end of segment based on mouse position.
-						int64 end = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
+					// Determine new start of segment based on mouse position.
+					int64 start = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
 
-						// End may never exceed start of segment.
-						end = ImMax(end, annotation.start + int64(handleWidth * msPerPixel));
+					// Start may never exceed end of segment.
+					start = ImMin(start, annotation.end - int64(handleWidth * msPerPixel));
 
-						// Call the appropriate callback function.
-						pressedRight ? params.onAnnotationChangeEnd({ annotation.id, actorID }, annotation.start, end) :
-							params.onAnnotationChange({ annotation.id, actorID }, annotation.start, end);
+					// Call the appropriate callback function.
+					pressedLeft ?
+						params.onAnnotationChangeEnd({ annotation.id, actorID }, start, annotation.end) :
+						params.onAnnotationChange({ annotation.id, actorID }, start, annotation.end);
 
-						ImGui::SetActiveID(idRightHandle, ImGui::GetCurrentWindow());
-					}
+
+					ImGui::SetActiveID(idLeftHandle, ImGui::GetCurrentWindow());
+				}
+				
+				// Handle resizing right.
+				if (pressedRight || heldRight)
+				{
+
+					// Determine new end of segment based on mouse position.
+					int64 end = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
+
+					// End may never exceed start of segment.
+					end = ImMax(end, annotation.start + int64(handleWidth * msPerPixel));
+
+					// Call the appropriate callback function.
+					pressedRight ? params.onAnnotationChangeEnd({ annotation.id, actorID }, annotation.start, end) :
+						params.onAnnotationChange({ annotation.id, actorID }, annotation.start, end);
+
+					ImGui::SetActiveID(idRightHandle, ImGui::GetCurrentWindow());
 				}
 
 				// Whenever the user hovers an annotation, display the description in the annotation region.
@@ -254,7 +251,7 @@ namespace app
 					int64 dx = io.MouseDelta.x * msPerPixel;
 
 					// User moved the item.
-					if (dx != 0)
+					if (onHeldMoved || ImAbs(io.MouseDelta.x) > io.MouseDoubleClickMaxDist)
 					{
 						onHeldMoved = true;
 

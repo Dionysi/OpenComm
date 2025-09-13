@@ -157,11 +157,10 @@ namespace app
 					// Determine offset in ms.
 					int64 timestamp = msOffset + (io.MousePos.x - bb.Min.x) * msPerPixel;
 
-					// User moved the item.
-					if (io.MouseDelta.x != 0)
+					// User moved the item.					
+					if (onHeldMoved || ImAbs(io.MouseDelta.x) > io.MouseDoubleClickMaxDist)
 					{
 						onHeldMoved = true;
-
 
 						// Call the appropriate callback function.
 						params.onAnnotationChange({ annotation.id, actorID }, timestamp);

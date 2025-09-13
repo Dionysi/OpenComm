@@ -658,8 +658,10 @@ namespace app
 	* with a number. For example, if newLabel is set to "new" and this label already
 	* exists, the label "new-0" is added. If "new-0" also existed, "new-1" is added, etc.
 	* In this case, the new label name is returned through the parameters.
+	* @param[in] index					Index of the position to insert the label. If set to -1, 
+	*									the label is inserted at the end of the list.
 	*/
-	bool AddProjectLabel(string& label, OCMProjectData& projectData)
+	bool AddProjectLabel(string& label, OCMProjectData& projectData, int32 index = -1)
 	{
 		// Try to add the label to the project. Whenever the label exist in
 		// the project we add a postfix and try again until a valid label is
@@ -681,8 +683,18 @@ namespace app
 			// Label does not exist, add to the project.
 			if (it == projectData.labels.end())
 			{
+				// Check the position where the label should be inserted.
+				if (index < 0 || index >= projectData.labels.size())
+				{
+					projectData.labels.push_back(_label);
+				}
+				// Insert at position.
+				else
+				{
+					projectData.labels.insert(projectData.labels.begin() + index, _label);
+				}
+
 				label = _label;
-				projectData.labels.push_back(_label);
 				return true;
 			}
 
@@ -695,8 +707,9 @@ namespace app
 	}
 	/*
 	* Remove a label from the project.
+	* @param[out] index					Position of the label in the list on removal.
 	*/
-	bool RemoveProjectLabel(string label, OCMProjectData& projectData)
+	bool RemoveProjectLabel(string label, OCMProjectData& projectData, int32& index)
 	{
 		// Search for the project label in the project data.
 		auto it = std::find(projectData.labels.begin(), projectData.labels.end(), label);
@@ -706,6 +719,9 @@ namespace app
 		{
 			return false;
 		}
+
+		// Store index (before removing!)
+		index = it - projectData.labels.begin();
 
 		// Remove label.
 		projectData.labels.erase(it);
@@ -1252,7 +1268,8 @@ namespace app
 		// of the AddLabelCommand, we may assume that none of the actors 
 		// was assigned the new label previously to adding the label to the
 		// project. 
-		return RemoveProjectLabel(label, projectData);
+		int32 dummy;
+		return RemoveProjectLabel(label, projectData, dummy);
 	}
 
 
@@ -1260,12 +1277,13 @@ namespace app
 	RemoveLabelCommand::RemoveLabelCommand(string label)
 		: label(label)
 	{
+
 	}
 
 	bool RemoveLabelCommand::Apply(OCMProjectData& projectData)
 	{
 		// Try to remove the label from the project.
-		if (!RemoveProjectLabel(label, projectData))
+		if (!RemoveProjectLabel(label, projectData, index))
 		{
 			return false;
 		}
@@ -1280,7 +1298,7 @@ namespace app
 	bool RemoveLabelCommand::Revert(OCMProjectData& projectData)
 	{
 		// Try to add the label to the project.
-		if (!AddProjectLabel(label, projectData))
+		if (!AddProjectLabel(label, projectData, index))
 		{
 			return false;
 		}

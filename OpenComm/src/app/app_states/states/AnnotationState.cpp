@@ -16,7 +16,8 @@
 #include "app/gui/annotation/timeline/layers/KeyframeAnnotationLayer.h"
 #include "app/gui/annotation/timeline/layers/SpeechSegmentLayer.h"
 
-#include "app/gui/annotation/overview/TimelineOverviewGui.h"
+#include "app/gui/annotation/overview/AnnotationOverviewGui.h"
+#include "app/gui/widgets/ReorderList.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <core/debug/Log.h>
@@ -140,10 +141,16 @@ namespace app
 			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
 		}
 
+		// TODO: remove code below after testing is finished.
+
 		uint32 id;
 
 		string label("Test");
+		string label2("Test");
+		string label3("Test123");
 		m_Project->AddLabel(label);
+		m_Project->AddLabel(label2);
+		m_Project->AddLabel(label3);
 
 		// Add two annotations for first actor.
 		for (const auto& actor : m_Project->Actors())
@@ -759,7 +766,8 @@ namespace app
 			EndAnnotationTimelineGui(m_TimelineGuiCtx);
 		}
 
-		TimelineOverviewParams params
+		// Display the overview window for the annotations.
+		AnnotationOverviewParams params
 		{
 			[&](ObjectIdentifier identifier, string label)
 			{
@@ -779,7 +787,46 @@ namespace app
 				m_Project->SetItemDescription(identifier, desc);
 			}
 		};
-		CreateTimelineOverviewGui(params, m_TimelineGuiCtx, *m_Project);
+		CreateAnnotationOverviewGui(params, m_TimelineGuiCtx, *m_Project);
+
+
+		if (ImGui::Begin("Labels (test)"))
+		{
+
+			ImGuiEx::ReorderListParams params
+			{
+				[&](int32 a, int32 b)			// onItemSwap
+				{
+
+				},
+				[&](int32 a, int32 b)			// onItemPosChange
+				{
+
+				},
+				[&](int32 a)					// onItemInsert
+				{
+
+				},
+				[&](int32 a)					// onItemDelete
+				{
+					m_Project->RemoveLabel(m_Project->GetLabels()[a]);
+				},
+				[&](int32 a)					// onItemChange
+				{
+
+				},
+				[&](int32 a)					// onItemDelete
+				{
+					return true;
+				}
+			};
+
+			ImGuiEx::ReorderList(m_Project->GetLabels(), params);
+
+		}
+
+		ImGui::End();
+
 	}
 
 }; // End of namespace app.

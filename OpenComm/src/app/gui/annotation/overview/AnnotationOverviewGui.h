@@ -9,7 +9,7 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		struct TimelineOverviewParams
+		struct AnnotationOverviewParams
 		{
 			/*
 			* Callback function for when the user changes the label of an item.
@@ -36,7 +36,7 @@ namespace app
 		}; // End of struct TimelineOverviewParams.
 
 
-		void CreateTimelineOverviewGui(TimelineOverviewParams& params, TimelineGuiCtx& ctx, const OCMProject& project);
+		void CreateAnnotationOverviewGui(AnnotationOverviewParams& params, TimelineGuiCtx& ctx, const OCMProject& project);
 
 
 	}; // End of namespace ImGuiEx.

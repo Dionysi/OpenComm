@@ -333,6 +333,11 @@ namespace app
 	{
 		string label;
 
+		/*
+		* Index of the label at time of deletion.
+		*/
+		int32 index;
+
 		RemoveLabelCommand(string label);
 
 		virtual bool Apply(OCMProjectData& projectData) override;

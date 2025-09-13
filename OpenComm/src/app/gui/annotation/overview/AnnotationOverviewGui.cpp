@@ -1,4 +1,4 @@
-#include "TimelineOverviewGui.h"
+#include "AnnotationOverviewGui.h"
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
@@ -58,7 +58,7 @@ namespace app
 			deletePressed = ImGui::Button(delText.c_str(), { delWidth, 0.0f });
 		}
 
-		void CreateKeyframeGuiEx(const KeyframeAnnotation& keyframe, const string& actorLabel, TimelineOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
+		void CreateKeyframeGuiEx(const KeyframeAnnotation& keyframe, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
 		{
 
 			ImGui::PushID(keyframe.id);
@@ -141,7 +141,7 @@ namespace app
 
 		}
 
-		void CreateTimespanGuiEx(const TimespanAnnotation& timespan, const string& actorLabel, TimelineOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
+		void CreateTimespanGuiEx(const TimespanAnnotation& timespan, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
 		{
 
 			ImGui::PushID(timespan.id);
@@ -224,7 +224,7 @@ namespace app
 			ImGui::PopID();
 		}
 
-		void CreateSegmentGuiEx(const SpeechSegment& segment, const string& actorLabel, TimelineOverviewParams& params, int64 offset, ObjectIdentifier identifier, TimelineGuiCtx& ctx)
+		void CreateSegmentGuiEx(const SpeechSegment& segment, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, ObjectIdentifier identifier, TimelineGuiCtx& ctx)
 		{
 			ImGui::PushID(segment.id);
 
@@ -364,7 +364,7 @@ namespace app
 		}
 
 
-		void CreateTimelineOverviewGui(TimelineOverviewParams& params, TimelineGuiCtx& ctx, const OCMProject& project)
+		void CreateAnnotationOverviewGui(AnnotationOverviewParams& params, TimelineGuiCtx& ctx, const OCMProject& project)
 		{
 			// Display dirty-dot in window name.
 			ImGuiWindowFlags flags =

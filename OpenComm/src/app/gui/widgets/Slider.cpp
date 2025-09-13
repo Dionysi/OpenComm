@@ -53,24 +53,6 @@ namespace app
 
 			}
 
-			// Keyboard nudging (when hovered or active)
-			if (hovered && range > 0.0f)
-			{
-				float32 step = range * 0.01f;
-				if (ImGui::IsKeyDown(ImGuiKey_ModShift)) step *= 10.0f;
-				if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow, true)) v = v - step < lo ? lo : v - step;
-				if (ImGui::IsKeyPressed(ImGuiKey_RightArrow, true)) v = v + step > hi ? hi : v + step;
-				t = (range > 0.0f) ? (v - lo) / range : 0.0f;
-				t = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
-
-
-				// Mark edited for end-user "AfterEdit" detection
-				if (v != old)
-				{
-					ImGui::MarkItemEdited(id);
-				}
-			}
-
 			// Rendering
 			ImDrawList* dl = window->DrawList;
 			const ImGuiStyle& s = ImGui::GetStyle();

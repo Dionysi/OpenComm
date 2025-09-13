@@ -48,7 +48,7 @@ namespace app
 			/*
 			* Stores the currently active widget id.
 			*/
-			ImGuiID currentActive = 0;
+			ImGuiID activeWidgetID = 0;
 
 			void Reset()
 			{
@@ -446,7 +446,11 @@ namespace app
 		bool InputTextBox(string& _text, ImVec2 size, bool readOnly)
 		{
 
+			ImGuiWindow* window = ImGui::GetCurrentWindow();
+			if (window->SkipItems) return false;
+
 			ImGuiID wid = ImGui::GetID("##input_text_box_child_window");
+
 			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
 			if (!ImGui::BeginChild(wid, size))
 			{
@@ -458,7 +462,7 @@ namespace app
 
 			ImVec2 wpos = ImGui::GetCursorScreenPos();
 			ImVec2 avail = ImGui::GetContentRegionAvail();
-
+			ImRect bb(wpos, wpos + avail);
 
 			ImGuiIO& io = ImGui::GetIO();
 			ImGuiStyle& style = ImGui::GetStyle();
@@ -467,22 +471,16 @@ namespace app
 			bool edited = false;
 
 			// Check if window just dissappeared.
-			if (!ImGui::IsWindowFocused() && params.currentActive == wid)
+			if (!ImGui::IsWindowFocused() && params.activeWidgetID == wid)
 			{
-				//if (params.text != _text)
-				//{
-				//	edited = true;
-				//	_text = params.text;
-				//	params.text.clear();
-				//}
-				params.currentActive = 0;
+				params.activeWidgetID = 0;
+				params.Reset();
 			}
 
 			// Check if window is appearing.
-			ImRect bb(wpos, wpos + avail);
-			if (ImGui::IsWindowFocused() && params.currentActive == 0)// (bb.Contains(io.MousePos) && io.MouseClicked[0] && !ImGui::IsAnyItemActive())
+			if ((ImGui::IsWindowFocused() || ImGui::IsWindowAppearing()) && params.activeWidgetID == 0)
 			{
-				params.currentActive = wid;
+				params.activeWidgetID = wid;
 				params.Reset();
 				params.text = _text;
 			}
@@ -591,7 +589,7 @@ namespace app
 
 			// Handle user text selection using the mouse.
 			//ImRect tbb(wpos, wpos + ImVec2(wrapwidth, visibleLines.size() * lineheight));				// This line only uses text bb.
-			ImRect tbb = bb;// (wpos, wpos + ImVec2(wrapwidth, visibleLines.size() * lineheight));		// This line uses window bb.
+			ImRect tbb = ImRect(wpos, wpos + ImVec2(avail.x, visibleLines.size() * lineheight));		// This line uses window bb.
 			ImGui::ItemAdd(tbb, lineID);
 
 			// Handle user-interaction for selecting text.
@@ -612,7 +610,7 @@ namespace app
 
 				ImGui::MarkItemEdited(lineID);
 			}
-			else if (held && tbb.Contains(io.MousePos))
+			else if (held)// && tbb.Contains(io.MousePos))
 			{
 				params.charEnd = params.cursorPos =
 					GetCharacterPosition(text, font, lineheight, fontscale, tbb.Min, io.MousePos, wrapwidth);
@@ -654,6 +652,7 @@ namespace app
 				{
 					edited = true;
 					_text = params.text;
+					ImGui::FocusWindow(nullptr);
 				}
 			}
 

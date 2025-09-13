@@ -28,7 +28,6 @@ namespace app
 		*/
 		std::map<uint32, ImGuiEx::ActorGuiData> m_ActorGuiData;
 
-
 		/*
 		* Annotation project responsible for maintaining and updating the project data accordingly.
 		*/

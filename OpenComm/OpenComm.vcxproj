@@ -158,7 +158,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\app\gui\widgets\Dropdown.cpp" />
-    <ClCompile Include="src\app\gui\annotation\overview\TimelineOverviewGui.cpp" />
+    <ClCompile Include="src\app\gui\annotation\overview\AnnotationOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\TimelineGuiLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\InvisibleScrubberLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.cpp" />
@@ -166,6 +166,7 @@
     <ClCompile Include="src\app\gui\annotation\timeline\layers\SpeechSegmentLayer.cpp" />
     <ClCompile Include="src\app\gui\RoundedRect.cpp" />
     <ClCompile Include="src\app\gui\widgets\InputTextBox.cpp" />
+    <ClCompile Include="src\app\gui\widgets\ReorderList.cpp" />
     <ClCompile Include="src\app\gui\widgets\ResizableScrollBar.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\TimelineGui.cpp" />
@@ -207,13 +208,14 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\gui\widgets\Dropdown.h" />
-    <ClInclude Include="src\app\gui\annotation\overview\TimelineOverviewGui.h" />
+    <ClInclude Include="src\app\gui\annotation\overview\AnnotationOverviewGui.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\KeyframeAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\InvisibleScrubberLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\SpeechSegmentLayer.h" />
     <ClInclude Include="src\app\gui\RoundedRect.h" />
     <ClInclude Include="src\app\gui\widgets\InputTextBox.h" />
+    <ClInclude Include="src\app\gui\widgets\ReorderList.h" />
     <ClInclude Include="src\app\gui\widgets\ResizableScrollBar.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\TimelineGui.h" />

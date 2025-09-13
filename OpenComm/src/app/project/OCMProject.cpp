@@ -547,6 +547,15 @@ namespace app
 
 	bool OCMProject::RemoveLabel(string label)
 	{
+		if (m_ProjectData.labels.size() > 0)
+		{
+			// Default label.
+			if (m_ProjectData.labels[0] == label)
+			{
+				return false;
+			}
+		}
+
 		if (label.empty()) return false;
 
 		return ApplyCommand(std::make_unique<RemoveLabelCommand>(label));
