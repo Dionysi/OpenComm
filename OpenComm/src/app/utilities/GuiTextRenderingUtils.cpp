@@ -1,12 +1,30 @@
 #include "GuiTextRenderingUtils.h"
 #include "StringUtils.h"
 #include <ImGui/imgui_internal.h>
+#include <ImGui/imstb_truetype.h>
 
 namespace app
 {
 
 	namespace ImGuiEx
 	{
+
+		// per-codepoint advance without ImFont internals
+		static float GetCharAdvanceCompat(ImWchar c)
+		{
+			// make a tiny UTF-8 string for the codepoint and measure it
+			char buf[5];
+			int n = ImTextCharToUtf8(buf, c);
+			ImVec2 sz = ImGui::CalcTextSize(buf, buf + n, false); // no wrap
+			return sz.x;
+		}
+
+		// word-wrapping boundary (soft wrap) using public API
+		static const char* WrapPosCompat(float font_scale, const char* text, const char* end, float wrap_width)
+		{
+			ImFont* f = ImGui::GetFont();
+			return f->CalcWordWrapPositionA(font_scale, text, end, wrap_width);
+		}
 
 
 
@@ -42,6 +60,7 @@ namespace app
 
 				// Retrieve the corresponding glyph for the font. 
 				const ImFontGlyph* g = font->FindGlyph(cp);
+				ImFont::IsGlyphInFont
 				float32 a = (g ? g->AdvanceX : font->GetCharAdvance('?')) * fontscale;
 
 				// Increment offset or width based on whether we passed the starting character.

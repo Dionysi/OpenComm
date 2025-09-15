@@ -118,7 +118,7 @@ namespace app
 
 			ImGuiID lineID = ImGui::GetID("##text_box_line_id");
 
-			for (uint32 i = 0; i < lines.size(); i++)
+			for (int32 i = ImMax(0, (int32)lines.size() - 1000); i < lines.size(); i++)
 			{
 				const string& line = lines[i];
 
@@ -327,8 +327,11 @@ namespace app
 			// Compute the total size of the messages that were passed to the logger.
 			float32 msgTotalHeight = 0;
 
-			for (const string& line : lines)
+			
+			//for (const string& line : lines)
+			for (int32 i = ImMax(0, (int32)lines.size() - 1000); i < lines.size(); i++)
 			{
+				const string& line = lines[i];
 				msgTotalHeight += ImGui::CalcTextSize(line.c_str(), 0, false, bbTextBox.GetWidth() - style.FramePadding.x * 2.0f).y;
 			}
 

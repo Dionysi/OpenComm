@@ -49,7 +49,7 @@ namespace app
 
 			// ButtonBehavior drives hover/held/pressed and active ID
 			bool hovered = false, held = false;
-			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere | ImGuiButtonFlags_AllowItemOverlap;
+			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 			const bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
 			if (!held && hovered)

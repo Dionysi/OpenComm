@@ -918,6 +918,29 @@ namespace app
 	}
 
 
+	// Helper function for inserting label at position.
+
+	/*
+	* Move an existing label from its current position to the new position.
+	*/
+	bool MoveLabel(std::vector<string>& labels, int32 labelIndex, int32 newLabelIndex)
+	{
+		// Check for valid label indices.
+		if (labelIndex <= 0 || labelIndex >= labels.size()) return false;
+		if (newLabelIndex <= 0 || newLabelIndex > labels.size()) return false;
+		if (labelIndex == newLabelIndex) return false;
+
+		// Remove the label from the list.
+		string label = labels[labelIndex];
+		labels.erase(labels.begin() + labelIndex);
+
+		// Insert the label in the right position.
+		labels.insert(labels.begin() + newLabelIndex, label);
+
+		return true;
+	}
+
+
 	// Command implementations.
 
 	bool CommandChainStart::Apply(OCMProjectData& projectData)
@@ -1450,6 +1473,22 @@ namespace app
 		// Revert is same functionality as apply, we search based on labels passed
 		// through the constructor and swap indices if both labels are present.
 		return Apply(projectData);
+	}
+
+
+	MoveLabelPositionCommand::MoveLabelPositionCommand(int32 labelIndex, int32 newLabelIndex)
+		: labelIndex(labelIndex), newLabelIndex(newLabelIndex)
+	{
+	}
+
+	bool MoveLabelPositionCommand::Apply(OCMProjectData& projectData)
+	{
+		return MoveLabel(projectData.labels, labelIndex, newLabelIndex);
+	}
+
+	bool MoveLabelPositionCommand::Revert(OCMProjectData& projectData)
+	{
+		return MoveLabel(projectData.labels, newLabelIndex, labelIndex);
 	}
 
 }; // End of namespace app.

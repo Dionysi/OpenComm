@@ -412,7 +412,10 @@ namespace app
 		*/
 		bool ToggleSelectItem(ObjectIdentifier identifier);
 
-
+		/*
+		* Move label from position a to position b in the project data.
+		*/
+		bool MoveLabel(int32 a, int32 b);
 
 
 		/* Command history. */

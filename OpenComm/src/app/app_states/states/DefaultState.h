@@ -3,7 +3,7 @@
 #include "AppState.h"
 #include "MediaPlayerState.h"
 #include "core/window/Window.h"
-#include "app/gui/overlays/CreateProjectOverlayGui.h"
+#include "app/gui/overlays/TextInputOverlay.h"
 
 #include "app/project/OCMProject.h"
 
@@ -79,7 +79,7 @@ namespace app
 		* Parameters required for displaying the popup for setting the 
 		* required data for creating a new project.
 		*/
-		ImGuiEx::CreateProjectOverlayParams m_CreateProjectOverlayParams;
+		bool m_DisplayCreateProjectOverlay = false;
 
 
 		/*

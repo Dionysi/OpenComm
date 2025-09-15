@@ -18,6 +18,24 @@ namespace app
 	private:
 
 		/*
+		* Display the overview window for project labels.
+		*/
+		bool m_DisplayLabelOverviewGui = true;
+
+		/*
+		* Display the overlay for adding a label to the project.
+		*/
+		bool m_DisplayLabelAddOverlay = false;
+		/*
+		* Display the label for modifying a label.
+		*/
+		bool m_DisplayLabelModifyOverlay = false;
+		/*
+		* Index of the label to modify.
+		*/
+		int32 m_LabelModifyIndex = -1;
+
+		/*
 		* GUI context for the annotation gui.
 		*/
 		ImGuiEx::TimelineGuiCtx m_TimelineGuiCtx;

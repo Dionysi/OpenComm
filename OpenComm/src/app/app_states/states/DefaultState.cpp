@@ -32,7 +32,7 @@ namespace app
 				nullptr,
 				[&]()
 				{
-					m_CreateProjectOverlayParams.openPopup = true;
+					m_DisplayCreateProjectOverlay = true;
 				},
 				core::KeyCombo
 				{
@@ -100,23 +100,6 @@ namespace app
 			}
 		);
 
-
-
-
-		m_CreateProjectOverlayParams =
-		{
-			false,												// openPopup
-			32,													// maxNameLength
-			[&](string name)									// OnCreate
-			{
-				// A name is required. 
-				// TODO: add popup displaying this to the user.
-				if (name.empty()) return;
-
-				CreateNewProject(name);
-			},
-			[&]() {}		//	OnCancel
-		};
 	}
 
 
@@ -154,8 +137,25 @@ namespace app
 	{
 		AppState::Gui(dt);
 
-		// Always call the GUI code for the overlay.
-		ImGuiEx::CreateProjectOverlayGui(m_CreateProjectOverlayParams);
+		if (m_DisplayCreateProjectOverlay)
+		{
+
+			ImGuiEx::InputTextOverlayParams params
+			{
+				string(""),
+				32,
+				string("Project name"),
+				[&](string name) 
+				{
+					m_DisplayCreateProjectOverlay = false;
+					if (name.empty()) return;
+
+					CreateNewProject(name);
+				},
+				[&]() {m_DisplayCreateProjectOverlay = false; }
+			};
+			ImGuiEx::InputTextOverlay("Create Project", params);
+		}
 	}
 
 

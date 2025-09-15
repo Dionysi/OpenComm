@@ -133,7 +133,8 @@ namespace app
 
 				// Convert code point to character. 
 				char buffer[5];
-				string utf8c = string(ImTextCharToUtf8(buffer, c));
+				int32 len = ImTextCharToUtf8(buffer, c);
+				string utf8c = string(buffer, len);
 
 				// Insert in string.
 				InsertText(container, utf8c);

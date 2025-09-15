@@ -17,7 +17,7 @@
 #include "app/gui/annotation/timeline/layers/SpeechSegmentLayer.h"
 
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
-#include "app/gui/widgets/ReorderList.h"
+#include "app/gui/annotation/overview/LabelOverviewGui.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <core/debug/Log.h>
@@ -276,12 +276,31 @@ namespace app
 				// TODO: show warning:	Are you sure that you want to delete the actor from the project.
 				//						this action cannot be undone. 
 				// TODO: final screen:	Delete actor.
-			},
-			core::KeyCombo
-			{
+				},
+				core::KeyCombo
+				{
 				// No key-combo for this action.
 			}
 			}
+		);
+
+		AddMenuItem
+		(
+			m_ViewGroupLabel,
+			{
+				(string(ICON_FA_TAG) + string(" Labels overview")).c_str(),
+				&s_MenuItemEnabled,
+				&m_DisplayLabelOverviewGui,
+				[&]()
+				{
+					//m_DisplayLabelOverviewGui = !m_DisplayLabelOverviewGui;
+				},
+				core::KeyCombo
+				{
+
+				}
+			}
+
 		);
 
 
@@ -767,7 +786,7 @@ namespace app
 		}
 
 		// Display the overview window for the annotations.
-		AnnotationOverviewParams params
+		AnnotationOverviewParams annotationOverviewParams
 		{
 			[&](ObjectIdentifier identifier, string label)
 			{
@@ -787,34 +806,25 @@ namespace app
 				m_Project->SetItemDescription(identifier, desc);
 			}
 		};
-		CreateAnnotationOverviewGui(params, m_TimelineGuiCtx, *m_Project);
+		CreateAnnotationOverviewGui(annotationOverviewParams, m_TimelineGuiCtx, *m_Project);
 
 
-		if (ImGui::Begin("Labels (test)"))
+		// Display the overview window for the labels.
+		if (m_DisplayLabelOverviewGui)
 		{
-
-			ImGuiEx::ReorderListParams params
+			LabelOverviewGuiParams labelOverviewParams
 			{
-				[&](int32 a, int32 b)			// onItemSwap
+				&m_DisplayLabelOverviewGui,
+				[&](int32 a, int32 b)													// onItemMove.
 				{
-					m_Project->SwapLabels(a, b);
+					m_Project->MoveLabel(a, b);
 				},
-				[&](int32 a)					// onItemDelete
-				{
-					m_Project->RemoveLabel(m_Project->GetLabels()[a]);
-				},
-				[&](int32 a)					// onItemModify
-				{
-
-				}
+				[&](int32 a) { m_Project->RemoveLabel(m_Project->GetLabels()[a]); },	// onItemDelete.
+				[&](int32 a) { m_DisplayLabelModifyOverlay = true; },					// onItemModify.
+				[&]() { m_DisplayLabelAddOverlay = true; }								// onItemAdd.
 			};
-
-			ImGuiEx::ReorderList(m_Project->GetLabels(), params);
-
+			ImGuiEx::CreateLabelOverviewGui(m_Project->GetLabels(), labelOverviewParams);
 		}
-
-		ImGui::End();
-
 	}
 
 }; // End of namespace app.

@@ -137,7 +137,7 @@ namespace app
 				// Swap with other item.
 				if (internal.hoveredItemIndex >= 0)
 				{
-					params.onItemSwap(internal.activeItemIndex, internal.hoveredItemIndex);
+					params.onItemMove(internal.activeItemIndex, internal.hoveredItemIndex);
 				}
 
 				// Reset the internal state.
@@ -158,7 +158,7 @@ namespace app
 				}
 
 				// Exit interaction on escape pressed.
-				if (ImGui::IsKeyPressed(ImGuiKey_Escape, id))
+				if (ImGui::IsKeyPressed(ImGuiKey_Escape, ImGuiInputFlags_None, id))
 				{
 					internal.Reset();
 					ImGui::SetActiveID(0, ImGui::GetCurrentWindow());
@@ -185,9 +185,9 @@ namespace app
 
 
 			ImGuiID wid = ImGui::GetID(_id.empty() ? "##reorder_list" : _id.c_str());
-
+			
 			// Construct child-window for internal scrolling.
-			if (!ImGui::BeginChild(wid, size))
+			if (!ImGui::BeginChild(wid, size, false, ImGuiChildFlags_AutoResizeY))
 			{
 				ImGui::EndChild();
 				return;
@@ -195,6 +195,7 @@ namespace app
 
 			ImVec2 wpos = ImGui::GetCursorScreenPos();
 			ImVec2 avail = ImGui::GetContentRegionAvail();
+			core::Debug::Log("List   (%f, %f) (%f, %f)", wpos.x, wpos.y, avail.x, avail.y);
 			ImRect bb(wpos, wpos + avail);
 
 			ImGui::PushClipRect(bb.Min, bb.Max, false);

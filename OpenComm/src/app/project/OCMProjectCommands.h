@@ -458,4 +458,20 @@ namespace app
 		virtual bool Revert(OCMProjectData& projectData) override;
 	};
 
+
+	struct MoveLabelPositionCommand : public Command
+	{
+
+		int32 labelIndex, newLabelIndex;
+
+		/*
+		* Labels to swap positions.
+		*/
+		MoveLabelPositionCommand(int32 labelIndex, int32 newLabelIndex);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+	};
+
 }; // End of namespace app.

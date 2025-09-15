@@ -17,9 +17,16 @@ namespace app
 		{
 			/*
 			* Callback function that is called whenever two items in the list
-			* should swap position.
+			* should swap position. The first parameter is the index of the 
+			* item that moved. The second parameter is the index of the location
+			* where the item should go. The indices are always according to the
+			* full list location (e.g.).
+			* 
+			* Whenever we swap the label with an item that has a greater index 
+			* it will be placed after that item. Whenever we swap the label with 
+			* an item that has a smaller index, it is placed before that item.
 			*/
-			std::function<void(int32, int32)> onItemSwap;
+			std::function<void(int32, int32)> onItemMove;
 			/*
 			* Callback fuction for when an item is deleted.
 			*/

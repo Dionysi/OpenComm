@@ -618,6 +618,21 @@ namespace app
 		}
 	}
 
+	bool OCMProject::MoveLabel(int32 a, int32 b)
+	{
+		// Check if out of bounds.
+		if (a <= 0 || a > m_ProjectData.labels.size()) return false;
+		if (b <= 0 || b > m_ProjectData.labels.size()) return false;
+		if (a == b) return false;
+
+		if (!ApplyCommand(std::make_unique<MoveLabelPositionCommand>(a, b)))
+		{
+			return false;
+		}
+
+		return true;
+	}
+
 
 	bool OCMProject::StartCommandChain()
 	{
