@@ -14,7 +14,6 @@
 #include "app/gui/annotation/timeline/layers/InvisibleScrubberLayer.h"
 #include "app/gui/annotation/timeline/layers/TimespanAnnotationLayer.h"
 #include "app/gui/annotation/timeline/layers/KeyframeAnnotationLayer.h"
-#include "app/gui/annotation/timeline/layers/SpeechSegmentLayer.h"
 
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
@@ -141,102 +140,6 @@ namespace app
 		for (MediaPlayer& mp : state->MediaPlayers())
 		{
 			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
-		}
-
-		// TODO: remove code below after testing is finished.
-
-		uint32 id;
-
-		string label("Test");
-		string label2("Test");
-		string label3("Test123");
-		m_Project->AddLabel(label);
-		m_Project->AddLabel(label2);
-		m_Project->AddLabel(label3);
-
-		// Add two annotations for first actor.
-		for (const auto& actor : m_Project->Actors())
-		{
-
-			m_Project->AddTimespanAnnotation
-			(
-				actor.actorID,
-				{
-					0,
-					750,
-					{
-						"test2",
-						"This is a test description for an annotation label."
-					}
-				},
-				id
-			);
-
-			//m_Project->SetItemLabel({ id, actor.actorID }, label);
-			//m_Project->ToggleSelectItem({ id, actor.actorID });
-
-
-			m_Project->AddTimespanAnnotation
-			(
-				actor.actorID,
-				{
-					3000,
-					4500,
-					{
-						"",
-						"This is a test description for an annotation label. This description is a little bit longer than the previous."
-					}
-				},
-				id
-			);
-			m_Project->SetItemLabel({ id, actor.actorID }, label);
-
-			// Chain within a chain.
-			m_Project->StartCommandChain();
-			m_Project->AddKeyframeAnnotation
-			(
-				actor.actorID,
-				{
-					1000,
-					{
-						"",
-						"This is a long description"
-					}
-				},
-				id
-			);
-			m_Project->SetItemLabel({ id, actor.actorID }, label);
-			//m_Project->ToggleSelectItem({ id, actor.actorID });
-
-			// No label
-			m_Project->AddKeyframeAnnotation
-			(
-				actor.actorID,
-				{
-					2300,
-					{
-						"",
-						"This is a long description"
-					}
-				},
-				id
-			);
-			m_Project->SetItemLabel({ id, actor.actorID }, label);
-			//m_Project->ToggleSelectItem({ id, actor.actorID });
-
-			m_Project->AddSpeechSegment
-			(
-				actor.actorID,
-				{
-					1150,
-					1400,
-					"*yawns*"
-				},
-				id
-			);
-			m_Project->ToggleSelectItem({ id, actor.actorID });
-
-			break;
 		}
 	}
 
@@ -586,38 +489,6 @@ namespace app
 					m_Project->AdjustKeyframeTimestamp(id, a);
 				},
 				[&](ObjectIdentifier id)				// onSelected
-				{
-					m_Project->ToggleSelectItem(id);
-				}
-				}
-			)
-		);
-
-		layers.push_back
-		(
-			std::make_unique<ImGuiEx::SpeechSegmentLayer>
-			(
-				ImGuiEx::SpeechSegmentLayerParams
-				{
-					false,
-					&actor.speechSegments,
-					&m_Project->GetSelectedItems(),
-					[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChange
-					{
-					// Indicate that we are only commiting "mock" changes.
-					m_Project->StartMock();
-					m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
-
-				},
-				[&](ObjectIdentifier id, int64 a, int64 b)		// onSegmentChangeEnd
-				{
-					// Clear the mock stack.
-					m_Project->ClearMock();
-					// Commit the final adjustmentto the project.
-					m_Project->AdjustSpeechSegmentStartEnd(id, a, b);
-
-				},
-				[&](ObjectIdentifier id)						// onSelected
 				{
 					m_Project->ToggleSelectItem(id);
 				}

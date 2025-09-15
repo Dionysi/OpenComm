@@ -298,26 +298,6 @@ namespace app
 		return true;
 	}
 
-	bool OCMProject::AddSpeechSegment(uint32 actorID, SpeechSegment segment, uint32& id)
-	{
-		// Set correct id for segment.
-		segment.id = m_NextItemID;
-
-		// Make sure that start and end are set properly.
-		if (segment.start > segment.end) std::swap(segment.start, segment.end);
-
-		// Create command and apply.
-		if (!ApplyCommand(std::make_unique<AddSpeechSegmentCommand>(actorID, segment)))
-		{
-			return false;
-		}
-
-		// On success retrieve the id and increment the counter.
-		id = m_NextItemID++;
-
-		return true;
-	}
-
 
 	bool OCMProject::DeleteKeyframeAnnotation(ObjectIdentifier identifier, KeyframeAnnotation& annotation)
 	{
@@ -343,18 +323,6 @@ namespace app
 		return true;
 	}
 
-	bool OCMProject::DeleteSpeechSegment(ObjectIdentifier identifier, SpeechSegment& segment)
-	{
-		if (!ApplyCommand(std::make_unique<DeleteSpeechSegmentCommand>(identifier)))
-		{
-			return false;
-		}
-
-		// On success retrieve the segment.
-		segment = dynamic_cast<DeleteSpeechSegmentCommand*>(m_CommandStack.back().get())->segment;
-		return true;
-	}
-
 	bool OCMProject::DeleteItem(ObjectIdentifier identifier)
 	{
 		// Check if item is selected.
@@ -377,10 +345,6 @@ namespace app
 		else if (FindTimespanAnnotation(identifier))
 		{
 			cmd = std::make_unique<DeleteTimespanCommand>(identifier);
-		}
-		else if (FindSpeechSegment(identifier))
-		{
-			cmd = std::make_unique<DeleteSpeechSegmentCommand>(identifier);
 		}
 
 		// Check if the item was found in the project.
@@ -462,10 +426,6 @@ namespace app
 		{
 			cmd = std::make_unique<SetTimespanDescriptionCommand>(identifier, description);
 		}
-		else if (FindSpeechSegment(identifier))
-		{
-			cmd = std::make_unique<SetSpeechSegmentTextCommand>(identifier, description);
-		}
 
 		// Check if item was found.
 		if (!cmd) return false;
@@ -481,12 +441,6 @@ namespace app
 	}
 
 
-	bool OCMProject::SetSpeechSegmentText(ObjectIdentifier identifier, string text)
-	{
-		return ApplyCommand(std::make_unique<SetSpeechSegmentTextCommand>(identifier, text));
-	}
-
-
 	bool OCMProject::AdjustKeyframeTimestamp(ObjectIdentifier identifier, int64 timestamp)
 	{
 		return ApplyCommand(std::make_unique<AdjustKeyframeTimestampCommand>(identifier, timestamp));
@@ -499,14 +453,6 @@ namespace app
 
 
 		return ApplyCommand(std::make_unique<AdjustTimespanStartEndCommand>(identifier, start, end));
-	}
-
-	bool OCMProject::AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, int64 start, int64 end)
-	{
-		// Ensure right start and end.
-		if (start > end) std::swap(start, end);
-
-		return ApplyCommand(std::make_unique<AdjustSpeechSegmentStartEndCommand>(identifier, start, end));
 	}
 
 
@@ -816,17 +762,6 @@ namespace app
 	}
 
 
-	VectorRange<SpeechSegment> OCMProject::SpeechSegments()
-	{
-		return VectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
-	}
-
-	ConstVectorRange<SpeechSegment> OCMProject::SpeechSegments() const
-	{
-		return ConstVectorRange<SpeechSegment>{ &m_ProjectData.speechSegments };
-	}
-
-
 	VectorRange<ObjectIdentifier> OCMProject::SelectedItems()
 	{
 		return VectorRange<ObjectIdentifier>{ &m_ProjectData.selectedItems };
@@ -910,26 +845,6 @@ namespace app
 		return &it[0];
 	}
 
-	const SpeechSegment* OCMProject::FindSpeechSegment(ObjectIdentifier identifier) const
-	{
-		// Retrieve the actor.
-		const OCMActorData* actor = GetActor(identifier.actorID);
-		if (!actor) return nullptr;
-
-		// Find speech segment for actor.
-		auto it = std::find_if(
-			actor->speechSegments.begin(),
-			actor->speechSegments.end(),
-			[&](const SpeechSegment& a)
-			{
-				return a.id == identifier.id;
-			}
-		);
-
-		if (it == actor->speechSegments.end()) return nullptr;
-
-		return &it[0];
-	}
 
 
 }; // End of namespace app.

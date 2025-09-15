@@ -96,7 +96,7 @@ namespace app
 			// Draw label text.
 			ImU32 colText = ImGui::GetColorU32(ImGuiCol_Text);
 			drawlist->PushClipRect(pos, pos + size - ImVec2(gripIconWidth + style.FramePadding.x * 2.0f, 0.0f), true);
-			drawlist->AddText(pos, colText, label.c_str());
+			drawlist->AddText(pos + style.FramePadding, colText, label.c_str());
 			drawlist->PopClipRect();
 
 			// Draw grip-icon.

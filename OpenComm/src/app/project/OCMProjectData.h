@@ -58,32 +58,6 @@ namespace app
 	};
 
 	/*
-	* Represents a speech segment that was either automatically
-	* detected by the speech-to-text system or imported by the
-	* user.
-	*/
-	struct SpeechSegment
-	{
-		/*
-		* Start of the speech segment in ms.
-		*/
-		int64 start;
-		/*
-			* End of the speech segment in ms.
-			*/
-		int64 end;
-
-		/*
-		* The text that was detected by the STT system.
-		*/
-		string text;
-
-		/*
-		* Unique speech segment identifier.
-		*/
-		uint32 id;
-	};
-	/*
 	* General annotation data.
 	*/
 	struct AnnotationData
@@ -98,6 +72,7 @@ namespace app
 		*/
 		string description;
 	};
+
 	/*
 	* Annotation that represents a period of time.
 	*/
@@ -123,6 +98,7 @@ namespace app
 		*/
 		uint32 id;
 	};
+
 	/*
 	* Annotation that represents to a single point in time.
 	*/
@@ -213,12 +189,6 @@ namespace app
 		* sorted based on the annotations' "start" member.
 		*/
 		std::vector<TimespanAnnotation> timespanAnnotations;
-		/*
-		* Stores the speech segments for the actor.
-		* The project always stores speech segments sorted
-		* based on the segments' start member.
-		*/
-		std::vector<SpeechSegment> speechSegments;
 	};
 
 	struct OCMProjectData
@@ -252,12 +222,6 @@ namespace app
 		* sorted based on the annotations' "start" member.
 		*/
 		std::vector<TimespanAnnotation> timespanAnnotations;
-		/*
-		* Stores the speech segments for the project.
-		* The project always stores speech segments sorted
-		* based on the segments' start member.
-		*/
-		std::vector<SpeechSegment> speechSegments;
 
 		/*
 		* Stores the object identifiers of the selected items.

@@ -138,9 +138,6 @@
     <ClCompile Include="src\app\gui\annotation\timeline\layers\KeyframeAnnotationLayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\gui\annotation\timeline\layers\SpeechSegmentLayer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\app\gui\annotation\overview\AnnotationOverviewGui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -324,9 +321,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\annotation\timeline\layers\KeyframeAnnotationLayer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\gui\annotation\timeline\layers\SpeechSegmentLayer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\annotation\overview\AnnotationOverviewGui.h">

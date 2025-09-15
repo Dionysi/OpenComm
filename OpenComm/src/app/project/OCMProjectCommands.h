@@ -78,20 +78,6 @@ namespace app
 	}; // End of struct AddTimespanCommand.
 
 
-	struct AddSpeechSegmentCommand : public Command
-	{
-		uint32 actorID;
-		SpeechSegment segment;
-
-
-		AddSpeechSegmentCommand(uint32 actorID, SpeechSegment segment);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct AddSpeechSegmentCommand.
-
 
 	struct DeleteKeyFrameCommand : public Command
 	{
@@ -119,20 +105,6 @@ namespace app
 		virtual bool Revert(OCMProjectData& projectData) override;
 
 	}; // End of struct DeleteTimespanCommand.
-
-
-	struct DeleteSpeechSegmentCommand : public Command
-	{
-		ObjectIdentifier identifier;
-		SpeechSegment segment;
-
-		DeleteSpeechSegmentCommand(ObjectIdentifier identifier);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct DeleteSpeechSegmentCommand.
 
 
 	struct SetKeyframeLabelCommand : public Command
@@ -196,20 +168,6 @@ namespace app
 
 	}; // End of struct SetKeyframeDescriptionCommand.
 
-	struct SetSpeechSegmentTextCommand : public Command
-	{
-
-		ObjectIdentifier identifier;
-		string text;
-		string oldText;
-
-		SetSpeechSegmentTextCommand(ObjectIdentifier identifier, string text);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct SetSpeechSegmentTextCommand.
 
 	struct AdjustKeyframeTimestampCommand : public Command
 	{
@@ -238,20 +196,6 @@ namespace app
 		virtual bool Revert(OCMProjectData& projectData) override;
 
 	}; // End of struct AdjustTimestampStartEndCommand.
-
-	struct AdjustSpeechSegmentStartEndCommand : public Command
-	{
-		ObjectIdentifier identifier;
-		int64 start, end;
-		int64 oldStart, oldEnd;
-
-		AdjustSpeechSegmentStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct AdjustSpeechSegmentStartEndCommand.
 
 
 	struct SetActorLabelCommand : public Command

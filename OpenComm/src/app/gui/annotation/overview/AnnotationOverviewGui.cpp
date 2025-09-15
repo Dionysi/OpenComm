@@ -224,72 +224,6 @@ namespace app
 			ImGui::PopID();
 		}
 
-		void CreateSegmentGuiEx(const SpeechSegment& segment, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, ObjectIdentifier identifier, TimelineGuiCtx& ctx)
-		{
-			ImGui::PushID(segment.id);
-
-			string collapsingHeaderLabel = actorLabel.c_str() + string(" (segment ") + std::to_string(segment.id) + string(")");
-
-			if (ImGui::CollapsingHeader(collapsingHeaderLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
-			{
-
-				ImGuiStyle& style = ImGui::GetStyle();
-				ImVec2 avail = ImGui::GetContentRegionAvail();
-
-				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
-
-				string start = PTSFormatUtils::MillisecondsToString(segment.start - offset);
-				if (start.back() == '\0') start.pop_back();
-				string end = PTSFormatUtils::MillisecondsToString(segment.end - offset);
-				if (end.back() == '\0') end.pop_back();
-
-				// Render timings and buttons.
-				bool deselectPressed, focusPressed, deletePressed;
-				CreateTextAndButtonsGuiEx(start + string(" - ") + end, deselectPressed, focusPressed, deletePressed);
-
-				// Handle button interactions.
-				if (deselectPressed)
-				{
-					params.onItemDeselect(identifier);
-				}
-				if (focusPressed)
-				{
-					// Focus the timeline on the keyframe.
-					TimelineGuiLayer::FocusOn(ctx, segment.start + (segment.end - segment.start) / 2);
-				}
-				if (deletePressed)
-				{
-					params.onItemDelete(identifier);
-				}
-				// Add spacing before next row of gui elements.
-				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
-
-				// Create dropdown for selecting the proper actor label.
-				string descriptionText("Text ");
-				float32 maxTextWidth = ImGui::CalcTextSize(descriptionText.c_str()).x;
-				float32 width = avail.x - 2.0f * style.ItemSpacing.x - maxTextWidth;
-
-
-				// Add spacing before next row of gui elements.
-				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
-
-				// Create the text-description field.
-				ImGui::Text(descriptionText.c_str());
-				ImGui::SameLine(0.0f, (maxTextWidth - maxTextWidth) + style.ItemSpacing.x);
-
-				string desc = segment.text;
-				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f)))
-				{
-					params.onItemDescriptionChanged(identifier, desc);
-				}
-
-				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
-
-			}
-
-			ImGui::PopID();
-		}
-
 		/*
 		* Find the keyframe corresponding to the identifier id.
 		* @param[in] items					Items to search in.
@@ -325,30 +259,6 @@ namespace app
 		{
 			// Search for the item. 
 			auto it = std::find_if(items.begin(), items.end(), [&](const TimespanAnnotation other)
-				{
-					return other.id == identifier.id;
-				});
-
-			// Check if found.
-			if (it == items.end())
-			{
-				return false;
-			}
-
-			item = *it;
-			return true;
-		}
-		/*
-		* Find the segment corresponding to the identifier id.
-		* @param[in] items					Items to search in.
-		* @param[in] identifier				Identifier corresponding to the item we are looking for.
-		* @paran[out] item					The item that was found.
-		* @returns							True if the item was found, false otherwise.
-		*/
-		bool FindSegmentItem(const std::vector<SpeechSegment> items, ObjectIdentifier identifier, SpeechSegment& item)
-		{
-			// Search for the item. 
-			auto it = std::find_if(items.begin(), items.end(), [&](const SpeechSegment other)
 				{
 					return other.id == identifier.id;
 				});
@@ -422,11 +332,6 @@ namespace app
 					insert({ timespan->start, identifier });
 					continue;
 				}
-				if (const SpeechSegment* segment = project.FindSpeechSegment(identifier))
-				{
-					insert({ segment->start, identifier });
-					continue;
-				}
 
 				core::Debug::Log("CreateTimelineOverviewGui: failed to find item { %lld, %lld }", identifier.id, identifier.actorID);
 			}
@@ -463,10 +368,6 @@ namespace app
 				else if (const TimespanAnnotation* timespan = project.FindTimespanAnnotation(identifier.identifier))
 				{
 					CreateTimespanGuiEx(*timespan, actor->label, params, actor->playbackOffset, project.GetLabels(), identifier.identifier, ctx);
-				}
-				else if (const SpeechSegment* segment = project.FindSpeechSegment(identifier.identifier))
-				{
-					CreateSegmentGuiEx(*segment, actor->label, params, actor->playbackOffset, identifier.identifier, ctx);
 				}
 				else
 				{

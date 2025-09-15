@@ -165,15 +165,6 @@ namespace app
 		*									False if the actor could not be located.
 		*/
 		bool AddTimespanAnnotation(uint32 actorID, TimespanAnnotation annotation, uint32& id);
-		/*
-		* Add a new speech segment for the actor.
-		* @param[in] actorID				Unique identifier for the actor.
-		* @param[in] segment				The speech segment that should be added to the project.
-		* @param[out] id					The speech segment identifier.
-		* @returns							True if the speech segment was added to the project.
-		*									False if the actor could not be located.
-		*/
-		bool AddSpeechSegment(uint32 actorID, SpeechSegment segment, uint32& id);
 
 		/*
 		* Delete a keyframe annotation.
@@ -193,15 +184,6 @@ namespace app
 		*									False if the annotation could not be found.
 		*/
 		bool DeleteTimespanAnnotation(ObjectIdentifier identifier, TimespanAnnotation& annotation);
-		/*
-		* Delete a speech segment.
-		* @param[in] identifier				ObjectIdentifier for identifying the speech segment.
-		* @param[out] segment				The speech segment that was deleted from the project.
-		* @returns							True if the speech segment was successfully removed
-		*									from the project.
-		*									False if the speech segment could not be found.
-		*/
-		bool DeleteSpeechSegment(ObjectIdentifier identifier, SpeechSegment& segment);
 
 		/*
 		* Deletes an item (either keyframe annotation, timespan annotation or speech segment) from 
@@ -277,16 +259,6 @@ namespace app
 
 
 		/*
-		* Set the text for a speech segment.
-		* @param[in] text					The text to set for the speech segment.
-		* @returns							True if the text was successfully added for the speech segment.
-		*									False if the speech segment could not be found, or if the text
-		*									of the speech segment was the same as the text pased to the call.
-		*/
-		bool SetSpeechSegmentText(ObjectIdentifier identifier, string text);
-
-
-		/*
 		* Adjust the timestamp for a keyframe annotation.
 		* @param[in] identifier				ObjectIdentifier for identifying the keyframe annotation.
 		* @param[in] timestamp				The new timestamp in ms for the keyframe annotation.
@@ -305,16 +277,6 @@ namespace app
 		*									start and end were the same as the old start and end.
 		*/
 		bool AdjustTimespanStartEnd(ObjectIdentifier identifier, int64 start, int64 end);
-		/*
-		* Adjust the timestamp for a speech segment.
-		* @param[in] identifier				ObjectIdentifier for identifying the speech segment.
-		* @param[in] start					The new start in ms for the speech segment.
-		* @param[in] end					The new end in ms for the speech segment.
-		* @returns							True if the start and/or end was successfully adjusted.
-		*									False if the speech segment could not be found, or if the
-		*									start and end were the same as the old start and end.
-		*/
-		bool AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, int64 start, int64 end);
 
 		/*
 		* Set the label for an actor.
@@ -503,11 +465,6 @@ namespace app
 		VectorRange<TimespanAnnotation>				TimespanAnnotations();
 		ConstVectorRange<TimespanAnnotation>		TimespanAnnotations() const;
 
-		// Iterate over the project's speech segments.
-		VectorRange<SpeechSegment>					SpeechSegments();
-		ConstVectorRange<SpeechSegment>				SpeechSegments() const;
-
-
 		// Iterate over the project's selected items.
 		VectorRange<ObjectIdentifier>				SelectedItems();
 		ConstVectorRange<ObjectIdentifier>			SelectedItems() const;
@@ -545,12 +502,6 @@ namespace app
 		* @returns							Pointer to the timespan. Nullptr if not existing.
 		*/
 		const TimespanAnnotation* FindTimespanAnnotation(ObjectIdentifier identifier) const;
-		/*
-		* Retrieves the speech segment for the given identifier.
-		* @param[in] identifier				Speech segment identifier.
-		* @returns							Pointer to the speech segment. Nullptr if not existing.
-		*/
-		const SpeechSegment* FindSpeechSegment(ObjectIdentifier identifier) const;
 
 
 	}; // End of class Project.

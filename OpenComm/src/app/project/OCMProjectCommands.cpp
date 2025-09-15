@@ -24,15 +24,6 @@ namespace app
 		}
 	};
 
-	struct ByTimeThenIdSpeechSegment
-	{
-		bool operator()(const SpeechSegment& a, const SpeechSegment& b) const {
-			return (a.start < b.start) ||
-				(a.start == b.start && a.end < b.end) ||
-				(a.start == b.start && a.end == b.end && a.id < b.id);
-		}
-	};
-
 	// Helper function for insert/remove annotations/speech segments.
 	// These functions discriminate between actors and the project itself
 	// based on the passed actorID.
@@ -181,77 +172,6 @@ namespace app
 
 		return true;
 	}
-
-
-	/*
-	* Insert a speech segment into the project.
-	*/
-	bool InsertSpeechSegment(uint32 actorID, SpeechSegment segment, OCMProjectData& projectData)
-	{
-		// Check if actor exists for the project.
-		if (actorID > 0 && projectData.actorData.find(actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Retrieve the correct data.
-		auto& segments = actorID > 0 ?
-			projectData.actorData[actorID].speechSegments :				// Actor data.
-			projectData.speechSegments;									// Project data.
-
-		// Add the segment to the project.
-		auto it = std::lower_bound
-		(
-			segments.begin(),
-			segments.end(),
-			segment,
-			ByTimeThenIdSpeechSegment{}
-		);
-
-		// Insert at the sorted place.
-		segments.insert(it, segment);
-
-		return true;
-	}
-	/*
-	* Deletes a speech segment from the project. On success, the deleted segment is returned through the
-	* segment parameter.
-	*/
-	bool DeleteSpeechSegment(ObjectIdentifier identifier, OCMProjectData& projectData, SpeechSegment& segment)
-	{
-		// Check if actor exists for the project.
-		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Retrieve the correct data.
-		auto& segments = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].speechSegments :				// Actor data.
-			projectData.speechSegments;												// Project data.
-
-		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(segments.begin(), segments.end(), [&](const SpeechSegment& v) { return v.id == identifier.id; });
-
-		// Could not find annotation for actor.
-		if (it == segments.end())
-		{
-			return false;
-		}
-
-		// Set annotation out.
-		segment.id = it->id;
-		segment.start = it->start;
-		segment.end = it->end;
-		segment.text = it->text;
-
-		// Erase the value from the project.
-		segments.erase(it);
-
-
-		return true;
-	}
-
 
 	// Helper functions for setting properties. These functions 
 	// discriminate between actors and the project itself based 
@@ -413,46 +333,6 @@ namespace app
 	}
 
 
-	/*
-	* Set the text for a speech segment. On successfully changing the text, the old text is returned through
-	* the oldText parameter.
-	*/
-	bool SetSpeechSegmentText(ObjectIdentifier identifier, string text, OCMProjectData& projectData, string& oldText)
-	{
-		// Check if actor exists for the project.
-		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Search for the speech segment.
-		auto& segments = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].speechSegments :
-			projectData.speechSegments;
-
-		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(segments.begin(), segments.end(), [&](const SpeechSegment& v) { return v.id == identifier.id; });
-
-		// Could not find annotation for actor.
-		if (it == segments.end())
-		{
-			return false;
-		}
-
-		// Check if text is the same.
-		if (it->text == text)
-		{
-			return false;
-		}
-
-		// Adjust the description.
-		oldText = it->text;
-		it->text = text;
-
-		return true;
-	}
-
-
 	// Helper functions for adjusting timestamps.
 
 	/*
@@ -524,46 +404,6 @@ namespace app
 		}
 
 		// Adjust the start and end.
-		oldStart = it->start;
-		oldEnd = it->end;
-
-		it->start = start;
-		it->end = end;
-
-		return true;
-	}
-	/*
-	* Adjust the start and end for a speech segment. On success, the old start and end are returned through oldStart and oldEnd, accordingly.
-	*/
-	bool AdjustSpeechSegmentStartEnd(ObjectIdentifier identifier, int64 start, int64 end, OCMProjectData& projectData, int64& oldStart, int64& oldEnd)
-	{
-		// Check if actor exists for the project.
-		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Search for the speech segment.
-		auto& segments = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].speechSegments :
-			projectData.speechSegments;
-
-		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(segments.begin(), segments.end(), [&](const SpeechSegment& v) { return v.id == identifier.id; });
-
-		// Could not find annotation for actor.
-		if (it == segments.end())
-		{
-			return false;
-		}
-
-		// Check if start and end are the same.
-		if (it->start == start && it->end == end)
-		{
-			return false;
-		}
-
-		// Adjust the description.
 		oldStart = it->start;
 		oldEnd = it->end;
 
@@ -1018,25 +858,6 @@ namespace app
 	}
 
 
-
-	AddSpeechSegmentCommand::AddSpeechSegmentCommand(uint32 actorID, SpeechSegment segment)
-		: actorID(actorID), segment(segment)
-	{
-	}
-
-	bool AddSpeechSegmentCommand::Apply(OCMProjectData& projectData)
-	{
-		return InsertSpeechSegment(actorID, segment, projectData);
-	}
-
-	bool AddSpeechSegmentCommand::Revert(OCMProjectData& projectData)
-	{
-		SpeechSegment _segment;
-		return DeleteSpeechSegment({ segment.id, actorID }, projectData, _segment);
-	}
-
-
-
 	DeleteKeyFrameCommand::DeleteKeyFrameCommand(ObjectIdentifier identifier)
 		: identifier(identifier)
 	{
@@ -1068,24 +889,6 @@ namespace app
 	{
 		return InsertTimespanAnnotation(identifier.actorID, annotation, projectData);
 	}
-
-
-
-	DeleteSpeechSegmentCommand::DeleteSpeechSegmentCommand(ObjectIdentifier identifier)
-		: identifier(identifier)
-	{
-	}
-
-	bool DeleteSpeechSegmentCommand::Apply(OCMProjectData& projectData)
-	{
-		return DeleteSpeechSegment(identifier, projectData, segment);
-	}
-
-	bool DeleteSpeechSegmentCommand::Revert(OCMProjectData& projectData)
-	{
-		return InsertSpeechSegment(identifier.actorID, segment, projectData);
-	}
-
 
 
 	SetKeyframeLabelCommand::SetKeyframeLabelCommand(ObjectIdentifier identifier, string label)
@@ -1156,23 +959,6 @@ namespace app
 
 
 
-	SetSpeechSegmentTextCommand::SetSpeechSegmentTextCommand(ObjectIdentifier identifier, string text)
-		: identifier(identifier), text(text)
-	{
-	}
-
-	bool SetSpeechSegmentTextCommand::Apply(OCMProjectData& projectData)
-	{
-		return SetSpeechSegmentText(identifier, text, projectData, oldText);
-	}
-
-	bool SetSpeechSegmentTextCommand::Revert(OCMProjectData& projectData)
-	{
-		return SetSpeechSegmentText(identifier, oldText, projectData, text);
-	}
-
-
-
 	AdjustKeyframeTimestampCommand::AdjustKeyframeTimestampCommand(ObjectIdentifier identifier, int64 timestamp)
 		: identifier(identifier), timestamp(timestamp)
 	{
@@ -1204,24 +990,6 @@ namespace app
 	{
 		return AdjustTimespanStartEnd(identifier, oldStart, oldEnd, projectData, start, end);
 	}
-
-
-
-	AdjustSpeechSegmentStartEndCommand::AdjustSpeechSegmentStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end)
-		: identifier(identifier), start(start), end(end)
-	{
-	}
-
-	bool AdjustSpeechSegmentStartEndCommand::Apply(OCMProjectData& projectData)
-	{
-		return AdjustSpeechSegmentStartEnd(identifier, start, end, projectData, oldStart, oldEnd);
-	}
-
-	bool AdjustSpeechSegmentStartEndCommand::Revert(OCMProjectData& projectData)
-	{
-		return AdjustSpeechSegmentStartEnd(identifier, oldStart, oldEnd, projectData, start, end);
-	}
-
 
 
 	SetActorLabelCommand::SetActorLabelCommand(uint32 actorID, string label)
