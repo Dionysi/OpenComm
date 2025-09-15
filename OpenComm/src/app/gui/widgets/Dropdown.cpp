@@ -13,9 +13,15 @@ namespace app
 			// Find the index of the currently selected label.
 			auto it = std::find(options.begin(), options.end(), current);
 
-			if (it == options.end()) return false;
-
-			selected = it - options.begin();
+			if (it == options.end())
+			{
+				selected = 0;
+				//return false;
+			}
+			else
+			{
+				selected = it - options.begin();
+			}
 
 			return Dropdown(options, selected);
 		}

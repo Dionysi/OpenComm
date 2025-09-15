@@ -565,6 +565,14 @@ namespace app
 	{
 		if (oldLabel.empty() || newLabel.empty()) return false;
 
+		if (m_ProjectData.labels.size() > 0)
+		{
+			if (m_ProjectData.labels[0] == oldLabel)
+			{
+				return false;
+			}
+		}
+
 		if (!ApplyCommand(std::make_unique<RenameLabelCommand>(oldLabel, newLabel)))
 		{
 			return false;

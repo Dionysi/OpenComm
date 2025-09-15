@@ -12,15 +12,20 @@ namespace app
 
 	namespace ImGuiEx
 	{
-		// Media/button control region.
-		constexpr float32 c_controlWidth = 120;
-		constexpr float32 c_actorHeight = 50;
+		struct AnnotationTimelineGuiInternal
+		{
+			// Media/button control region.
+			const float32 controlRegionWidth = 120;
+			const float32 actorRegionHeight = 50;
+
+		} timelineGuiInternal;
 
 
 		bool BeginAnnotationTimelineGui(TimelineGuiCtx& ctx)
 		{
 			// Fix gui context just in case.
 			TimelineGuiCtxInternal& ctxi = TimelineGuiLayer::GetInternalCtx(ctx);
+
 
 			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
 			ctxi.scrollBarWidth = ImMin(ctxi.scrollBarWidth, ctxi.scrollBarMaxWidth);
@@ -31,7 +36,7 @@ namespace app
 				return false;
 			}
 
-			
+
 
 			return true;
 		}
@@ -114,7 +119,7 @@ namespace app
 				actorParams.onVolumeChange(actorParams.actorID, volume);
 			}
 
-			
+
 
 			/* Construct the media and gui control buttons. */
 
@@ -238,8 +243,8 @@ namespace app
 
 
 			core::Window& window = OpenComm::GetWindow();
-			ImVec2 controlRegionSize{ window.m_ContentScaleX * c_controlWidth, window.m_ContentScaleY * c_actorHeight };
-			ImVec2 layerRegionSize{ 0.0f, window.m_ContentScaleY * c_actorHeight };
+			ImVec2 controlRegionSize{ window.m_ContentScaleX * timelineGuiInternal.controlRegionWidth, window.m_ContentScaleY * timelineGuiInternal.actorRegionHeight };
+			ImVec2 layerRegionSize{ 0.0f, window.m_ContentScaleY * timelineGuiInternal.actorRegionHeight };
 
 
 			// Construct the control region.
@@ -256,13 +261,12 @@ namespace app
 				return false;
 			}
 
-
 			return true;
 		}
 
 		float32 GetActorTimelineGuiHeight()
 		{
-			return c_actorHeight * OpenComm::GetWindow().m_ContentScaleY;
+			return timelineGuiInternal.actorRegionHeight * OpenComm::GetWindow().m_ContentScaleY;
 		}
 
 	}; // End of namespace ImGuiEx.

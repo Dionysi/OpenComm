@@ -19,6 +19,8 @@
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
 
+#include "app/gui/overlays/TextInputOverlay.h"
+
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <core/debug/Log.h>
 #include <iostream>
@@ -293,12 +295,12 @@ namespace app
 				&m_DisplayLabelOverviewGui,
 				[&]()
 				{
-					//m_DisplayLabelOverviewGui = !m_DisplayLabelOverviewGui;
-				},
-				core::KeyCombo
-				{
+				//m_DisplayLabelOverviewGui = !m_DisplayLabelOverviewGui;
+			},
+			core::KeyCombo
+			{
 
-				}
+			}
 			}
 
 		);
@@ -785,6 +787,8 @@ namespace app
 			EndAnnotationTimelineGui(m_TimelineGuiCtx);
 		}
 
+
+
 		// Display the overview window for the annotations.
 		AnnotationOverviewParams annotationOverviewParams
 		{
@@ -820,11 +824,65 @@ namespace app
 					m_Project->MoveLabel(a, b);
 				},
 				[&](int32 a) { m_Project->RemoveLabel(m_Project->GetLabels()[a]); },	// onItemDelete.
-				[&](int32 a) { m_DisplayLabelModifyOverlay = true; },					// onItemModify.
+				[&](int32 a)															// onItemModify.
+				{ 
+					m_DisplayLabelModifyOverlay = true; 
+					m_LabelModifyIndex = a;
+				},
 				[&]() { m_DisplayLabelAddOverlay = true; }								// onItemAdd.
 			};
 			ImGuiEx::CreateLabelOverviewGui(m_Project->GetLabels(), labelOverviewParams);
 		}
+
+
+		// Display the pop-up for modifying a label.
+		if (m_DisplayLabelModifyOverlay)
+		{
+			ImGuiEx::InputTextOverlayParams params
+			{
+
+				m_Project->GetLabels()[m_LabelModifyIndex],
+				24,
+				"Label ",
+				[&](string newLabel)
+				{
+					m_Project->RenameLabel(m_Project->GetLabels()[m_LabelModifyIndex], newLabel);
+					m_DisplayLabelModifyOverlay = false;
+					m_LabelModifyIndex = -1;
+				},
+				[&]()
+				{
+					m_DisplayLabelModifyOverlay = false;
+					m_LabelModifyIndex = -1;
+				}
+			};
+			ImGuiEx::InputTextOverlay("Change label", params);
+
+		}
+
+
+		// Display the pop-up for adding a label.
+		if (m_DisplayLabelAddOverlay)
+		{
+			ImGuiEx::InputTextOverlayParams params
+			{
+
+				string(""),
+				24,
+				"Label ",
+				[&](string label)
+				{
+					m_Project->AddLabel(label);
+					m_DisplayLabelAddOverlay = false;
+				},
+				[&]()
+				{
+					m_DisplayLabelAddOverlay = false;
+				}
+			};
+			ImGuiEx::InputTextOverlay("Add label", params);
+		}
+
 	}
 
 }; // End of namespace app.

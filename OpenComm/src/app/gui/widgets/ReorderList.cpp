@@ -187,19 +187,11 @@ namespace app
 			ImGuiID wid = ImGui::GetID(_id.empty() ? "##reorder_list" : _id.c_str());
 			
 			// Construct child-window for internal scrolling.
-			if (!ImGui::BeginChild(wid, size, false, ImGuiChildFlags_AutoResizeY))
+			if (!ImGui::BeginChild(wid, size, ImGuiChildFlags_AutoResizeY))
 			{
 				ImGui::EndChild();
 				return;
 			}
-
-			ImVec2 wpos = ImGui::GetCursorScreenPos();
-			ImVec2 avail = ImGui::GetContentRegionAvail();
-			core::Debug::Log("List   (%f, %f) (%f, %f)", wpos.x, wpos.y, avail.x, avail.y);
-			ImRect bb(wpos, wpos + avail);
-
-			ImGui::PushClipRect(bb.Min, bb.Max, false);
-
 
 			ImGuiStyle& style = ImGui::GetStyle();
 
@@ -217,7 +209,7 @@ namespace app
 				internal.activeWidgetID = wid;
 			}
 
-			float32 width = bb.GetWidth();
+			float32 width = ImGui::GetContentRegionAvail().x;
 
 			// Calculate maximum item width.
 			if (width <= 0.0f)
@@ -274,7 +266,6 @@ namespace app
 
 			splitter.Merge(drawlist);
 
-			ImGui::PopClipRect();
 			ImGui::EndChild();
 		}
 

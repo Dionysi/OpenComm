@@ -1,5 +1,6 @@
 #include "OCMProjectCommands.h"
 #include <algorithm>
+#include "app/utilities/StringUtils.h"
 
 
 namespace app
@@ -665,11 +666,13 @@ namespace app
 	*/
 	bool AddProjectLabel(string& label, OCMProjectData& projectData, int32 index = -1)
 	{
+
 		// Try to add the label to the project. Whenever the label exist in
 		// the project we add a postfix and try again until a valid label is
 		// found.
 
 		uint32 i = 0;
+		StringUtils::StripZeroTermination(label);
 		string _label = label;
 
 		while (true)
@@ -713,6 +716,7 @@ namespace app
 	*/
 	bool RemoveProjectLabel(string label, OCMProjectData& projectData, int32& index)
 	{
+		StringUtils::StripZeroTermination(label);
 		// Search for the project label in the project data.
 		auto it = std::find(projectData.labels.begin(), projectData.labels.end(), label);
 
@@ -738,6 +742,11 @@ namespace app
 	*/
 	bool RenameProjectLabel(string oldLabel, string& newLabel, OCMProjectData& projectData)
 	{
+		StringUtils::StripZeroTermination(oldLabel);
+		StringUtils::StripZeroTermination(newLabel);
+
+		if (oldLabel == newLabel) return false;
+
 		// Check if the old label exists in the project.
 		auto it = std::find(projectData.labels.begin(), projectData.labels.end(), oldLabel);
 
@@ -781,6 +790,14 @@ namespace app
 		for (auto& kv : projectData.actorData)
 		{
 			for (auto& annotation : kv.second.keyframeAnnotations)
+			{
+				if (annotation.data.label == oldLabel)
+				{
+					annotation.data.label = newLabel;
+				}
+			}
+
+			for (auto& annotation : kv.second.timespanAnnotations)
 			{
 				if (annotation.data.label == oldLabel)
 				{
@@ -1344,7 +1361,7 @@ namespace app
 
 
 
-	RenameLabelCommand::RenameLabelCommand(string oldLabel, string newlabel)
+	RenameLabelCommand::RenameLabelCommand(string oldLabel, string newLabel)
 		: oldLabel(oldLabel), newLabel(newLabel)
 	{
 	}

@@ -115,11 +115,11 @@ namespace app
 			float32 offset = 0.0f;
 			float32 wrapWidth = bb.GetWidth();// -style.FramePadding.x * 2.0f;
 
-
 			ImGuiID lineID = ImGui::GetID("##text_box_line_id");
 
 			for (int32 i = ImMax(0, (int32)lines.size() - 1000); i < lines.size(); i++)
 			{
+
 				const string& line = lines[i];
 
 				// Out of visible range, future lines also not visible. 
@@ -147,43 +147,40 @@ namespace app
 				float32 vbboffset = 0.0f;
 				for (const string& vline : visibleLines)
 				{
-
+				 
 					// Construct bounding box for the visible line.
 					float32 offset;
 					float32 width = CalcVisibleLineSize(vline, font, fontscale, 0, vline.size(), offset);
 					ImRect vlinebb(pos, pos + ImVec2(width, vbboffset + lineheight));
 					vbboffset += lineheight;
-
-					ImGui::ItemAdd(vlinebb, lineID);
-
-
+				
 					// Handle user-interaction for selecting text.
 					ImGuiButtonFlags bflags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 					bool hovered, held;
 					bool released = ImGui::ButtonBehavior(vlinebb, lineID, &hovered, &held, bflags);
-
+				
 					if (held && !params._selection.selecting)
 					{
 						params._selection.reset();
-
+				
 						params._selection.selecting = true;
-
+				
 						params._selection.lineStart = i;
 						params._selection.lineEnd = i;
-
+				
 						params._selection.charStart =
 							params._selection.charEnd =
 							GetCharacterPosition(line, font, lineheight, fontscale, vlinebb.Min, io.MousePos, wrapWidth);
-
-
+				
+				
 						ImGui::MarkItemEdited(lineID);
 					}
 					else if (held && linebb.Contains(io.MousePos))
 					{
 						params._selection.lineEnd = i;
 						params._selection.charEnd = GetCharacterPosition(line, font, lineheight, fontscale, vlinebb.Min, io.MousePos, wrapWidth);
-
-
+				
+				
 						ImGui::MarkItemEdited(lineID);
 					}
 					else if (released)
@@ -191,8 +188,6 @@ namespace app
 						params._selection.selecting = false;
 						ImGui::MarkItemEdited(lineID);
 					}
-
-
 				}
 
 

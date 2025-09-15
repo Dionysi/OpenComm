@@ -41,7 +41,9 @@ namespace app
 				inputOverlayInternal[id].buffer.clear();
 				inputOverlayInternal[id].buffer.reserve(params.maxInputLength + 1);
 
-				std::copy(params.text.begin(), params.text.end(), inputOverlayInternal[id].buffer.begin());
+				inputOverlayInternal[id].buffer = params.text;
+				inputOverlayInternal[id].buffer.reserve(params.maxInputLength + 1);
+				//std::copy(params.text.begin(), params.text.end(), inputOverlayInternal[id].buffer.begin());
 
 				ImGui::OpenPopup(title.c_str());
 			}

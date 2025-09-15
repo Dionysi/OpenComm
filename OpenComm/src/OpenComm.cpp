@@ -144,6 +144,7 @@ OpenComm::OpenComm()
 OpenComm::~OpenComm()
 {
 	// Destroy the ImGui context. 
+	ImGui_ImplOpenGL3_Shutdown();
 	ImGui_ImplGlfw_Shutdown();
 	ImGui::DestroyContext(s_ImGuiContext);
 
@@ -272,6 +273,8 @@ void OpenComm::InitImGui()
 	ImGui_ImplOpenGL3_Init("#version 330");
 	// Setup Dear ImGui style
 	ImGui::StyleColorsDark();
+
+	ImGui::GetIO().ConfigDebugHighlightIdConflicts = false;
 
 	// Enable the docking space for the tool.
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;

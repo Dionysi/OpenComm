@@ -67,6 +67,15 @@ namespace app
 			return SplitString(file, string("."))[0];
 		}
 
+		void StripZeroTermination(string& str)
+		{
+			auto it = std::find(str.begin(), str.end(), '\0');
+			if (it != str.end())
+			{
+				str.erase(it);
+			}
+		}
+
 	}; // End of namespace StringUtils.
 
 }; // End of namespace app.

@@ -16,8 +16,6 @@ namespace app
 			// Construct a new window for creating the project overview.
 			if (ImGui::Begin("Project labels overview", params.displayWindow))
 			{
-				ImGuiIO& io = ImGui::GetIO();
-				core::Debug::Log("mouse  (%f, %f)", io.MousePos.x, io.MousePos.y);
 
 				ImGuiEx::ReorderListParams reorderListParams
 				{
@@ -41,7 +39,6 @@ namespace app
 				ImVec2 wpos = ImGui::GetCursorScreenPos();
 				ImVec2 avail = ImGui::GetContentRegionAvail();
 
-				core::Debug::Log("button (%f, %f)\n\n", wpos.x, wpos.y);
 
 				if (ImGui::Button("New Label", ImVec2(avail.x, 0.0f)))
 				{

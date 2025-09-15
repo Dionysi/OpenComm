@@ -28,6 +28,11 @@ namespace app
 		*/
 		string ExtractFileNameFromUrl(string path);
 
+		/*
+		* Strip the zero termination from the end of string if it exists.
+		*/
+		void StripZeroTermination(string& str);
+
 	}; // End of namespace StringUtils.
 
 }; // End of namespace app.
