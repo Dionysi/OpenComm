@@ -14,7 +14,7 @@ namespace app
 		{
 		}
 
-		void AudioWaveLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void AudioWaveLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
 		{
 
 			// No user-input in AudioWaveLayer, no need to register to ImGui.

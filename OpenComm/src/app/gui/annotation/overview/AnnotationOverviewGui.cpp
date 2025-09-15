@@ -8,6 +8,7 @@
 #include "OpenComm.h"
 #include "app/gui/annotation/timeline/TimelineGui.h"
 #include "app/gui/widgets/InputTextBox.h"
+#include <map>
 
 namespace app
 {
@@ -58,95 +59,12 @@ namespace app
 			deletePressed = ImGui::Button(delText.c_str(), { delWidth, 0.0f });
 		}
 
-		void CreateKeyframeGuiEx(const KeyframeAnnotation& keyframe, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
+		void CreateAnnotationGuiEx(const Annotation& annotation, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
 		{
 
-			ImGui::PushID(keyframe.id);
+			ImGui::PushID(annotation.id);
 
-			string collapsingHeaderLabel = actorLabel.c_str() + string(" (keyframe ") + std::to_string(keyframe.id) + string(")");
-
-			if (ImGui::CollapsingHeader(collapsingHeaderLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
-			{
-				ImGuiStyle& style = ImGui::GetStyle();
-				ImVec2 avail = ImGui::GetContentRegionAvail();
-
-				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
-
-
-				// Add timings.
-				string start = PTSFormatUtils::MillisecondsToString(keyframe.timestamp - offset);
-
-				// Render timings and buttons.
-				bool deselectPressed, focusPressed, deletePressed;
-				CreateTextAndButtonsGuiEx(start, deselectPressed, focusPressed, deletePressed);
-
-				// Handle button interactions.
-				if (deselectPressed)
-				{
-					params.onItemDeselect(identifier);
-				}
-				if (focusPressed)
-				{
-					// Focus the timeline on the keyframe.
-					TimelineGuiLayer::FocusOn(ctx, keyframe.timestamp);
-				}
-				if (deletePressed)
-				{
-					params.onItemDelete(identifier);
-				}
-
-				// Add spacing before next row of gui elements.
-				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
-
-				// Create dropdown for selecting the proper actor label.
-				string labelText("Label ");
-				string descriptionText("Description ");
-
-				float32 labelTextWidth = ImGui::CalcTextSize(labelText.c_str()).x;
-				float32 descriptionTextWidth = ImGui::CalcTextSize(descriptionText.c_str()).x;
-
-				float32 maxTextWidth = ImMax(labelTextWidth, descriptionTextWidth);
-				float32 width = avail.x - 2.0f * style.ItemSpacing.x - maxTextWidth;
-
-
-				ImGui::Text(labelText.c_str());
-				ImGui::SameLine(0.0f, (maxTextWidth - labelTextWidth) + style.ItemSpacing.x);
-
-				ImGui::PushItemWidth(width);
-				int32 labelIndex;
-				if (Dropdown(labels, keyframe.data.label, labelIndex))
-				{
-					params.onItemLabelChanged(identifier, labels[labelIndex]);
-				}
-				ImGui::PopItemWidth();
-
-				// Add spacing before next row of gui elements.
-				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
-
-				// Create the text-description field.
-				ImGui::Text(descriptionText.c_str());
-				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
-
-				string desc = keyframe.data.description;
-				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f)))
-				{
-					params.onItemDescriptionChanged(identifier, desc);
-				}
-
-
-				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
-			}
-
-			ImGui::PopID();
-
-		}
-
-		void CreateTimespanGuiEx(const TimespanAnnotation& timespan, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
-		{
-
-			ImGui::PushID(timespan.id);
-
-			string collapsingHeaderLabel = actorLabel.c_str() + string(" (timespan ") + std::to_string(timespan.id) + string(")");
+			string collapsingHeaderLabel = actorLabel.c_str() + string(" (") + std::to_string(annotation.id) + string(")");
 
 			if (ImGui::CollapsingHeader(collapsingHeaderLabel.c_str(), ImGuiTreeNodeFlags_DefaultOpen))
 			{
@@ -156,24 +74,34 @@ namespace app
 
 				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
 
-				string start = PTSFormatUtils::MillisecondsToString(timespan.start - offset);
-				if (start.back() == '\0') start.pop_back();
-				string end = PTSFormatUtils::MillisecondsToString(timespan.end - offset);
-				if (end.back() == '\0') end.pop_back();
+				string timing;
+				if (annotation.start == annotation.end)
+				{
+					timing = PTSFormatUtils::MillisecondsToString(annotation.start - offset);;
+				}
+				else
+				{
+					string start = PTSFormatUtils::MillisecondsToString(annotation.start - offset);
+					if (start.back() == '\0') start.pop_back();
+					string end = PTSFormatUtils::MillisecondsToString(annotation.end - offset);
+					if (end.back() == '\0') end.pop_back();
+
+					timing = start + string(" - ") + end;
+				}
 
 				// Render timings and buttons.
 				bool deselectPressed, focusPressed, deletePressed;
-				CreateTextAndButtonsGuiEx(start + string(" - ") + end, deselectPressed, focusPressed, deletePressed);
+				CreateTextAndButtonsGuiEx(timing, deselectPressed, focusPressed, deletePressed);
 
 				// Handle button interactions.
 				if (deselectPressed)
 				{
 					params.onItemDeselect(identifier);
 				}
+				// Focus timeline on annotation.
 				if (focusPressed)
 				{
-					// Focus the timeline on the keyframe.
-					TimelineGuiLayer::FocusOn(ctx, timespan.start + (timespan.end - timespan.start) / 2);
+					TimelineGuiLayer::FocusOn(ctx, annotation.start + (annotation.end - annotation.start) / 2);
 				}
 				if (deletePressed)
 				{
@@ -198,7 +126,7 @@ namespace app
 
 				ImGui::PushItemWidth(width);
 				int32 labelIndex;
-				if (Dropdown(labels, timespan.data.label, labelIndex))
+				if (Dropdown(labels, annotation.label, labelIndex))
 				{
 					params.onItemLabelChanged(identifier, labels[labelIndex]);
 				}
@@ -211,7 +139,7 @@ namespace app
 				ImGui::Text(descriptionText.c_str());
 				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
 
-				string desc = timespan.data.description;
+				string desc = annotation.description;
 				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f)))
 				{
 					params.onItemDescriptionChanged(identifier, desc);
@@ -223,56 +151,6 @@ namespace app
 
 			ImGui::PopID();
 		}
-
-		/*
-		* Find the keyframe corresponding to the identifier id.
-		* @param[in] items					Items to search in.
-		* @param[in] identifier				Identifier corresponding to the item we are looking for.
-		* @paran[out] item					The item that was found.
-		* @returns							True if the item was found, false otherwise.
-		*/
-		bool FindKeyframeItem(const std::vector<KeyframeAnnotation> items, ObjectIdentifier identifier, KeyframeAnnotation& item)
-		{
-			// Search for the item. 
-			auto it = std::find_if(items.begin(), items.end(), [&](const KeyframeAnnotation other)
-				{
-					return other.id == identifier.id;
-				});
-
-			// Check if found.
-			if (it == items.end())
-			{
-				return false;
-			}
-
-			item = *it;
-			return true;
-		}
-		/*
-		* Find the timespan corresponding to the identifier id.
-		* @param[in] items					Items to search in.
-		* @param[in] identifier				Identifier corresponding to the item we are looking for.
-		* @paran[out] item					The item that was found.
-		* @returns							True if the item was found, false otherwise.
-		*/
-		bool FindTimespanItem(const std::vector<TimespanAnnotation> items, ObjectIdentifier identifier, TimespanAnnotation& item)
-		{
-			// Search for the item. 
-			auto it = std::find_if(items.begin(), items.end(), [&](const TimespanAnnotation other)
-				{
-					return other.id == identifier.id;
-				});
-
-			// Check if found.
-			if (it == items.end())
-			{
-				return false;
-			}
-
-			item = *it;
-			return true;
-		}
-
 
 		void CreateAnnotationOverviewGui(AnnotationOverviewParams& params, TimelineGuiCtx& ctx, const OCMProject& project)
 		{
@@ -288,52 +166,43 @@ namespace app
 
 			ImGui::SetScrollX(0);
 
-
-			// Struct used to sort the identifiers based on the start of 
-			// their corresponding items.
-			struct _identifier
-			{
-				int64 start;
-				ObjectIdentifier identifier;
-			};
-
-			std::vector<_identifier> sorted;
+			// Store the annotations.
+			std::vector<std::pair<uint32, Annotation>> annotations;
 
 			// Insertion function for sorted insert of custom identifiers.
-			auto insert = [&](_identifier _id)
+			auto insert = [&](const std::pair<uint32, Annotation> annotation)
 				{
 					auto it = std::lower_bound
 					(
-						sorted.begin(),
-						sorted.end(),
-						_id,
-						[](const _identifier& a, const _identifier& b)
+						annotations.begin(),
+						annotations.end(),
+						annotation,
+						[](const std::pair<uint32, Annotation>& a, const std::pair<uint32, Annotation>& b)
 						{
-							return a.start < b.start;
+							return
+								(a.second.start < b.second.start) ||
+								(a.second.start == b.second.start && a.second.end < b.second.end) ||
+								(a.second.start == b.second.start && a.second.end == b.second.end && a.second.id < b.second.id);
 						}
 					);
 
 					// Insert.
-					sorted.insert(it, _id);
+					annotations.insert(it, annotation);
 				};
 
 
 			// Sort identifiers based on their corresponding item's start values.
 			for (const ObjectIdentifier& identifier : project.GetSelectedItems())
 			{
-				// Search for the right item.
-				if (const KeyframeAnnotation* keyframe = project.FindKeyframeAnnotation(identifier))
+				const Annotation* annotation = project.FindAnnotation(identifier);
+				if (annotation)
 				{
-					insert({ keyframe->timestamp, identifier });
-					continue;
+					insert({ identifier.actorID, *annotation });
 				}
-				if (const TimespanAnnotation* timespan = project.FindTimespanAnnotation(identifier))
+				else
 				{
-					insert({ timespan->start, identifier });
-					continue;
+					core::Debug::Log("CreateTimelineOverviewGui: failed to find selected item { %lld, %lld }", identifier.id, identifier.actorID);
 				}
-
-				core::Debug::Log("CreateTimelineOverviewGui: failed to find item { %lld, %lld }", identifier.id, identifier.actorID);
 			}
 
 			// Split the drawlist in a background and foreground layer.
@@ -345,13 +214,13 @@ namespace app
 			int32 current = 0;
 
 			// Display each of the items in sorted order.
-			for (const _identifier& identifier : sorted)
+			for (const std::pair<uint32, Annotation>& annotation : annotations)
 			{
-				const OCMActorData* actor = project.GetActor(identifier.identifier.actorID);
+				const OCMActorData* actor = project.GetActor(annotation.first);
 
 				if (!actor)
 				{
-					core::Debug::Log("CreateTimelineOverviewGui: faild to find ACTOR in second loop: %lld", identifier.identifier.actorID);
+					core::Debug::Log("CreateTimelineOverviewGui: faild to find actor in second loop: %lld", annotation.first);
 					continue;
 				}
 
@@ -360,19 +229,8 @@ namespace app
 
 				ImGui::BeginGroup();
 
-				// Search for the right item.
-				if (const KeyframeAnnotation* keyframe = project.FindKeyframeAnnotation(identifier.identifier))
-				{
-					CreateKeyframeGuiEx(*keyframe, actor->label, params, actor->playbackOffset, project.GetLabels(), identifier.identifier, ctx);
-				}
-				else if (const TimespanAnnotation* timespan = project.FindTimespanAnnotation(identifier.identifier))
-				{
-					CreateTimespanGuiEx(*timespan, actor->label, params, actor->playbackOffset, project.GetLabels(), identifier.identifier, ctx);
-				}
-				else
-				{
-					core::Debug::Log("CreateTimelineOverviewGui: faild to find ITEM in second loop, very strange... { %lld, %lld }", identifier.identifier.id, identifier.identifier.actorID);
-				}
+				// Construct the gui.
+				CreateAnnotationGuiEx(annotation.second, actor->label, params, actor->playbackOffset, project.GetLabels(), { annotation.second.id, annotation.first}, ctx);
 
 				ImGui::EndGroup();
 				split.SetCurrentChannel(dl, 0); // Draw background second.

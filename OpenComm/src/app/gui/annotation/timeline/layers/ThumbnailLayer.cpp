@@ -10,12 +10,12 @@ namespace app
 
 
 
-		ThumbnailLayer::ThumbnailLayer(ThumbnailLayerData data, uint64 duration)
+		ThumbnailLayer::ThumbnailLayer(ThumbnailLayerData data, int64 duration)
 			: data(data), duration(duration)
 		{
 		}
 
-		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
 		{
 			// No user-input in ThumbnailLayer, no need to register to ImGui.
 
@@ -68,7 +68,7 @@ namespace app
 			// large in the timeline, we cannot distinguish any more thumbnails. For 
 			// this reason, we limit the interval to a minimum of one full thumbnail 
 			// displayed in the timeline.
-			uint64 interval = ImMax(data.interval, uint64(msPerPixel * (float32)fwidth));
+			int64 interval = ImMax(data.interval, int64(msPerPixel * (float32)fwidth));
 
 			int32 pts = ptsOffset;
 

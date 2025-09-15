@@ -27,7 +27,7 @@ namespace app
 		* @param[in] text				The text to split into visible lines.
 		* @param[in] wrapwidth			Text wrapping width. Ignored if 0.
 		*/
-		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 lineheight, float32 fontscale, float32 wrapwidth);
+		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 lineheight, float32 fontsize, float32 wrapwidth);
 
 		/*
 		* Calculate the position of the selected character in the string.
@@ -38,7 +38,7 @@ namespace app
 		* @returns						The index of the character that the user is currently hovering over.
 		*								Returns text.size() whenever out of bounds.
 		*/
-		int32 GetCharacterPosition(const string& text, ImFont* font, float32 lineheight, float32 fontscale, ImVec2 pos, ImVec2 mouse, float32 wrapwidth);
+		int32 GetCharacterPosition(const string& text, ImFont* font, float32 lineheight, float32 fontsize, float32 fontscale, ImVec2 pos, ImVec2 mouse, float32 wrapwidth);
 
 		/*
 		* Copies the selected lines to the device clipboard.

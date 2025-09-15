@@ -194,6 +194,14 @@ namespace app
 	}
 
 
+	bool OCMProject::LabelExists(string label)
+	{
+		StringUtils::StripZeroTermination(label);
+
+		return std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), label) != m_ProjectData.labels.end();
+	}
+
+
 	std::unique_ptr<OCMProject> OCMProject::Create(ProjectCreateData createData)
 	{
 		// Construct the project data.
@@ -243,216 +251,146 @@ namespace app
 
 	/* Project manipulation functions. */
 
-	bool OCMProject::AddKeyframeAnnotation(uint32 actorID, KeyframeAnnotation annotation, uint32& id)
+
+	bool OCMProject::AddAnnotation(uint32 actorID, Annotation annotation, uint32& annotationID)
 	{
-		// Set correct id for annotation.
-		annotation.id = m_NextItemID;
-
-		// Check if the item contains a label that does not exist in the project.
-		if (std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), annotation.data.label)
-			== m_ProjectData.labels.end())
-		{
-			// TODO: add label to project. 
-			// For testing purposes only, clear label.
-			annotation.data.label = m_ProjectData.labels[0];
-		}
-
-		// Create command and apply.
-		if (!ApplyCommand(std::make_unique<AddKeyframeCommand>(actorID, annotation)))
-		{
-			return false;
-		}
-
-		// On success retrieve the id and increment the counter.
-		id = m_NextItemID++;
-
-		return true;
-	}
-
-	bool OCMProject::AddTimespanAnnotation(uint32 actorID, TimespanAnnotation annotation, uint32& id)
-	{
-		// Set correct id for annotation.
 		annotation.id = m_NextItemID;
 
 		// Make sure that start and end are set properly.
 		if (annotation.start > annotation.end) std::swap(annotation.start, annotation.end);
 
 		// Check if the item contains a label that does not exist in the project.
-		if (std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), annotation.data.label)
-			== m_ProjectData.labels.end())
+		bool addLabel = !LabelExists(annotation.label);
+
+		if (addLabel)
 		{
-			// TODO: add label to project. 
-			// For testing purposes only, clear label.
-			annotation.data.label = m_ProjectData.labels[0];
+			// Start mock commands.
+			StartMock();
+			// Start a command chain for adding the label as well as adding the annotation.
+			StartCommandChain();
+
+			// Try to add the label.
+			if (!AddLabel(annotation.label))
+			{
+				// On faillure, undo any of the mock commands and return false.
+				ClearMock();
+				return false;
+			}
 		}
 
-		// Create command and apply.
-		if (!ApplyCommand(std::make_unique<AddTimespanCommand>(actorID, annotation)))
+		// TODO: Create command and apply.
+		if (!ApplyCommand(std::make_unique<AddAnnotationCommand>(actorID, annotation)))
 		{
+			// Clear the mock commands.
+			if (addLabel) ClearMock();
+
 			return false;
+		}
+		
+		// Finish the command chain and commit the mock commands.
+		if (addLabel)
+		{
+			EndCommandChain();
+			CommitMock();
 		}
 
 		// On success retrieve the id and increment the counter.
-		id = m_NextItemID++;
+		annotationID = m_NextItemID++;
 
 		return true;
 	}
 
-
-	bool OCMProject::DeleteKeyframeAnnotation(ObjectIdentifier identifier, KeyframeAnnotation& annotation)
-	{
-		if (!ApplyCommand(std::make_unique<DeleteKeyFrameCommand>(identifier)))
-		{
-			return false;
-		}
-
-		// On success retrieve the annotation.
-		annotation = dynamic_cast<DeleteKeyFrameCommand*>(m_CommandStack.back().get())->annotation;
-		return true;
-	}
-
-	bool OCMProject::DeleteTimespanAnnotation(ObjectIdentifier identifier, TimespanAnnotation& annotation)
-	{
-		if (!ApplyCommand(std::make_unique<DeleteTimespanCommand>(identifier)))
-		{
-			return false;
-		}
-
-		// On success retrieve the annotation.
-		annotation = dynamic_cast<DeleteTimespanCommand*>(m_CommandStack.back().get())->annotation;
-		return true;
-	}
-
-	bool OCMProject::DeleteItem(ObjectIdentifier identifier)
+	bool OCMProject::DeleteAnnotation(ObjectIdentifier identifier, Annotation& annotation)
 	{
 		// Check if item is selected.
 		bool itemSelected = IsItemSelected(identifier);
 
 		if (itemSelected)
 		{
+			// Start tracking mock commands because we perform multiple commands at once.
+			StartMock();
 			// Start command chain to chain select/deselect + delete together.
 			StartCommandChain();
+
 			// Deselect the item.
 			ToggleSelectItem(identifier);
 		}
 
-		// Search for the item in the project.
-		std::unique_ptr<Command> cmd;
-		if (FindKeyframeAnnotation(identifier))
+		// Apply the delete command.
+		if (!ApplyCommand(std::make_unique<DeleteAnnotationCommand>(identifier)))
 		{
-			cmd = std::make_unique<DeleteKeyFrameCommand>(identifier);
-		}
-		else if (FindTimespanAnnotation(identifier))
-		{
-			cmd = std::make_unique<DeleteTimespanCommand>(identifier);
-		}
-
-		// Check if the item was found in the project.
-		if (!cmd) return false;
-
-		// Try to apply the delete command.
-		if (!ApplyCommand(std::move(cmd)))
-		{
+			// On faillure clear the mock command.
+			if (itemSelected) ClearMock();
+			
 			return false;
 		}
 
-		// End the command chain.
 		if (itemSelected)
 		{
 			EndCommandChain();
+			CommitMock();
 		}
 
-		// Success.
+		// On success retrieve the annotation.
+		DeleteAnnotationCommand* command = dynamic_cast<DeleteAnnotationCommand*>(
+			itemSelected ? m_CommandStack[m_CommandStack.size() - 2].get() :
+			m_CommandStack[m_CommandStack.size() - 1].get());
+
+		annotation = command->annotation;
 		return true;
+
 	}
 
-
-	bool OCMProject::SetKeyframeLabel(ObjectIdentifier identifier, string label)
+	bool OCMProject::SetAnnotationLabel(ObjectIdentifier identifier, string label)
 	{
-		return ApplyCommand(std::make_unique<SetKeyframeLabelCommand>(identifier, label));
-	}
+		// Check if the item contains a label that does not exist in the project.
+		bool addLabel = !LabelExists(label);
 
-	bool OCMProject::SetTimespanLabel(ObjectIdentifier identifier, string label)
-	{
-		return ApplyCommand(std::make_unique<SetTimespanLabelCommand>(identifier, label));
-	}
-
-	bool OCMProject::SetItemLabel(ObjectIdentifier identifier, string label)
-	{
-		// Search for the item in the project.
-		std::unique_ptr<Command> cmd;
-		if (FindKeyframeAnnotation(identifier))
+		// Label needs to be added to the project.
+		if (addLabel)
 		{
-			cmd = std::make_unique<SetKeyframeLabelCommand>(identifier, label);
+			// Start mock commands.
+			StartMock();
+			// Start a command chain for adding the label as well as adding the annotation.
+			StartCommandChain();
+
+			// Try to add the label.
+			if (!AddLabel(label))
+			{
+				// On faillure, undo any of the mock commands and return false.
+				ClearMock();
+				return false;
+			}
 		}
-		else if (FindTimespanAnnotation(identifier))
-		{
-			cmd = std::make_unique<SetTimespanLabelCommand>(identifier, label);
-		}
 
-		// Check if item was found.
-		if (!cmd) return false;
-
-		// Try to apply the label command.
-		if (!ApplyCommand(std::move(cmd)))
+		// Apply the command.
+		if (!ApplyCommand(std::make_unique<SetAnnotationLabelCommand>(identifier, label)))
 		{
+			// Clear the mock stack if performing multiple actions.
+			if (addLabel) ClearMock();
+
 			return false;
 		}
 
-		// Success.
+		// Commit mock stack and end command chain.
+		if (addLabel)
+		{
+			EndCommandChain();
+			CommitMock();
+		}
+
+
 		return true;
 	}
 
-
-	bool OCMProject::SetKeyframeDescription(ObjectIdentifier identifier, string description)
+	bool OCMProject::SetAnnotationDescription(ObjectIdentifier identifier, string description)
 	{
-		return ApplyCommand(std::make_unique<SetKeyframeDescriptionCommand>(identifier, description));
+		return ApplyCommand(std::make_unique<SetAnnotationDescriptionCommand>(identifier, description));
 	}
 
-	bool OCMProject::SetTimespanDescription(ObjectIdentifier identifier, string description)
+	bool OCMProject::AdjustAnnotationStartEnd(ObjectIdentifier identifier, int64 start, int64 end)
 	{
-		return ApplyCommand(std::make_unique<SetTimespanDescriptionCommand>(identifier, description));
-	}
-
-	bool OCMProject::SetItemDescription(ObjectIdentifier identifier, string description)
-	{
-		// Search for the item in the project.
-		std::unique_ptr<Command> cmd;
-		if (FindKeyframeAnnotation(identifier))
-		{
-			cmd = std::make_unique<SetKeyframeDescriptionCommand>(identifier, description);
-		}
-		else if (FindTimespanAnnotation(identifier))
-		{
-			cmd = std::make_unique<SetTimespanDescriptionCommand>(identifier, description);
-		}
-
-		// Check if item was found.
-		if (!cmd) return false;
-
-		// Try to apply the label command.
-		if (!ApplyCommand(std::move(cmd)))
-		{
-			return false;
-		}
-
-		// Success.
-		return true;
-	}
-
-
-	bool OCMProject::AdjustKeyframeTimestamp(ObjectIdentifier identifier, int64 timestamp)
-	{
-		return ApplyCommand(std::make_unique<AdjustKeyframeTimestampCommand>(identifier, timestamp));
-	}
-
-	bool OCMProject::AdjustTimespanStartEnd(ObjectIdentifier identifier, int64 start, int64 end)
-	{
-		// Ensure right start and end.
-		if (start > end) std::swap(start, end);
-
-
-		return ApplyCommand(std::make_unique<AdjustTimespanStartEndCommand>(identifier, start, end));
+		return ApplyCommand(std::make_unique<SetAnnotationStartEndCommand>(identifier, start, end));
 	}
 
 
@@ -691,6 +629,8 @@ namespace app
 
 	void OCMProject::CommitMock()
 	{
+		m_MockCommandCursor = 0;
+		m_TrackMockChanges = false;
 	}
 
 
@@ -739,26 +679,14 @@ namespace app
 		return ConstVectorRange<string>{ &m_ProjectData.labels };
 	}
 
-
-	VectorRange<KeyframeAnnotation> OCMProject::KeyframeAnnotations()
+	VectorRange<Annotation> OCMProject::Annotations()
 	{
-		return VectorRange<KeyframeAnnotation>{ &m_ProjectData.keyframeAnnotations };
+		return VectorRange<Annotation>{ &m_ProjectData.annotations };
 	}
 
-	ConstVectorRange<KeyframeAnnotation> OCMProject::KeyframeAnnotations() const
+	ConstVectorRange<Annotation> OCMProject::Annotations() const
 	{
-		return ConstVectorRange<KeyframeAnnotation>{ &m_ProjectData.keyframeAnnotations };
-	}
-
-
-	VectorRange<TimespanAnnotation> OCMProject::TimespanAnnotations()
-	{
-		return VectorRange<TimespanAnnotation>{ &m_ProjectData.timespanAnnotations };
-	}
-
-	ConstVectorRange<TimespanAnnotation> OCMProject::TimespanAnnotations() const
-	{
-		return ConstVectorRange<TimespanAnnotation>{ &m_ProjectData.timespanAnnotations };
+		return ConstVectorRange<Annotation>{ &m_ProjectData.annotations };
 	}
 
 
@@ -802,49 +730,45 @@ namespace app
 		return m_ProjectData.labels;
 	}
 
-
-	const KeyframeAnnotation* OCMProject::FindKeyframeAnnotation(ObjectIdentifier identifier) const
+	const Annotation* OCMProject::FindAnnotation(ObjectIdentifier identifier) const
 	{
-		// Retrieve the actor.
-		const OCMActorData* actor = GetActor(identifier.actorID);
-		if (!actor) return nullptr;
+		std::vector<app::Annotation>::const_iterator it;
 
-		// Find keyframe annotation for actor.
-		auto it = std::find_if(
-			actor->keyframeAnnotations.begin(),
-			actor->keyframeAnnotations.end(),
-			[&](const KeyframeAnnotation& a)
-			{
-				return a.id == identifier.id;
-			}
-		);
+		if (identifier.actorID == 0)
+		{
+			it = std::find_if(
+				m_ProjectData.annotations.begin(),
+				m_ProjectData.annotations.end(),
+				[&](const Annotation& a)
+				{
+					return a.id == identifier.id;
+				}
+			);
 
-		if (it == actor->keyframeAnnotations.end()) return nullptr;
+			if (it == m_ProjectData.annotations.end()) return nullptr;
+			return &it[0];
+		}
+		else
+		{
+			// Retrieve the actor.
+			const OCMActorData* actor = GetActor(identifier.actorID);
+			if (!actor) return nullptr;
 
-		return &it[0];
+			// Find keyframe annotation for actor.
+			auto it = std::find_if(
+				actor->annotations.begin(),
+				actor->annotations.end(),
+				[&](const Annotation& a)
+				{
+					return a.id == identifier.id;
+				}
+			);
+
+			if (it == actor->annotations.end()) return nullptr;
+
+			return &it[0];
+		}
 	}
-
-	const TimespanAnnotation* OCMProject::FindTimespanAnnotation(ObjectIdentifier identifier) const
-	{
-		// Retrieve the actor.
-		const OCMActorData* actor = GetActor(identifier.actorID);
-		if (!actor) return nullptr;
-
-		// Find timespan annotation for actor.
-		auto it = std::find_if(
-			actor->timespanAnnotations.begin(),
-			actor->timespanAnnotations.end(),
-			[&](const TimespanAnnotation& a)
-			{
-				return a.id == identifier.id;
-			}
-		);
-
-		if (it == actor->timespanAnnotations.end()) return nullptr;
-
-		return &it[0];
-	}
-
 
 
 }; // End of namespace app.

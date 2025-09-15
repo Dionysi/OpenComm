@@ -19,12 +19,6 @@ namespace app
 			return sz.x;
 		}
 
-		// word-wrapping boundary (soft wrap) using public API
-		static const char* WrapPosCompat(ImFont* font, float32 fontscale, string text, float wrapwidth)
-		{
-			return font->CalcWordWrapPositionA(fontscale, text.data(), text.data() + text.size(), wrapwidth);
-		}
-
 
 
 		float32 CalcVisibleLineSize(const string& line, ImFont* font, float32 fontscale, int32 cstart, int32 cend, float32& offset)
@@ -73,7 +67,7 @@ namespace app
 			return width;
 		}
 
-		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 lineheight, float32 fontscale, float32 wrapwidth)
+		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 lineheight, float32 fontsize, float32 wrapwidth)
 		{
 			std::vector<string> splits = StringUtils::SplitString(text, string("\n"), true);
 
@@ -96,7 +90,7 @@ namespace app
 				while (current < end)
 				{
 					// Find wrapping position.
-					const char* lend = font->CalcWordWrapPositionA(fontscale, current, end, wrapwidth);
+					const char* lend = ImFontCalcWordWrapPositionEx(font, fontsize, current, end, wrapwidth);
 
 					// For very small lines.
 					if (lend == current)
@@ -121,10 +115,10 @@ namespace app
 			return lines;
 		}
 
-		int32 GetCharacterPosition(const string& text, ImFont* font, float32 lineheight, float32 fontscale, ImVec2 pos, ImVec2 mouse, float32 wrapwidth)
+		int32 GetCharacterPosition(const string& text, ImFont* font, float32 lineheight, float32 fontsize, float32 fontscale, ImVec2 pos, ImVec2 mouse, float32 wrapwidth)
 		{
 			// Split the text into visible lines.
-			std::vector<string> lines = SplitTextInVisibleLines(text, font, lineheight, fontscale, wrapwidth);
+			std::vector<string> lines = SplitTextInVisibleLines(text, font, lineheight, fontsize, wrapwidth);
 
 			// Calculate the - visible - line that the cursor is currently on.
 			int32 lineIndex = int32((mouse.y - pos.y) / lineheight);

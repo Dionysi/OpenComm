@@ -47,155 +47,72 @@ namespace app
 		virtual bool Revert(OCMProjectData& projectData) override;
 	};
 
-
-	struct AddKeyframeCommand : public Command
+	struct AddAnnotationCommand : public Command
 	{
 		uint32 actorID;
-		KeyframeAnnotation annotation;
+		Annotation annotation;
 
-
-		AddKeyframeCommand(uint32 actorID, KeyframeAnnotation annotation);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct AddKeyframeCommand.
-
-
-	struct AddTimespanCommand : public Command
-	{
-		uint32 actorID;
-		TimespanAnnotation annotation;
-
-
-		AddTimespanCommand(uint32 actorID, TimespanAnnotation annotation);
+		AddAnnotationCommand(uint32 actorID, Annotation annotation);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
 		virtual bool Revert(OCMProjectData& projectData) override;
 
-	}; // End of struct AddTimespanCommand.
+	}; // End of struct AddAnnotationCommand.
 
 
-
-	struct DeleteKeyFrameCommand : public Command
+	struct DeleteAnnotationCommand : public Command
 	{
 		ObjectIdentifier identifier;
-		KeyframeAnnotation annotation;
+		Annotation annotation;
 
-		DeleteKeyFrameCommand(ObjectIdentifier identifier);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct DeleteKeyFrameCommand.
-
-
-	struct DeleteTimespanCommand : public Command
-	{
-		ObjectIdentifier identifier;
-		TimespanAnnotation annotation;
-
-		DeleteTimespanCommand(ObjectIdentifier identifier);
+		DeleteAnnotationCommand(ObjectIdentifier identifier);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
 		virtual bool Revert(OCMProjectData& projectData) override;
 
-	}; // End of struct DeleteTimespanCommand.
+	}; // End of struct DeleteAnnotationCommand.
 
-
-	struct SetKeyframeLabelCommand : public Command
+	struct SetAnnotationLabelCommand : public Command
 	{
-
 		ObjectIdentifier identifier;
 		string label;
 		string oldLabel;
 
-		SetKeyframeLabelCommand(ObjectIdentifier identifier, string label);
+		SetAnnotationLabelCommand(ObjectIdentifier identifier, string label);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
 		virtual bool Revert(OCMProjectData& projectData) override;
+	};
 
-	}; // End of struct SetKeyframeLabelCommand.
-
-	struct SetTimespanLabelCommand : public Command
+	struct SetAnnotationDescriptionCommand : public Command
 	{
-
-		ObjectIdentifier identifier;
-		string label;
-		string oldLabel;
-
-		SetTimespanLabelCommand(ObjectIdentifier identifier, string label);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct SetKeyframeLabelCommand.
-
-
-	struct SetKeyframeDescriptionCommand : public Command
-	{
-
 		ObjectIdentifier identifier;
 		string description;
 		string oldDescription;
 
-		SetKeyframeDescriptionCommand(ObjectIdentifier identifier, string description);
+		SetAnnotationDescriptionCommand(ObjectIdentifier identifier, string description);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
 		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct SetKeyframeDescriptionCommand.
-
-	struct SetTimespanDescriptionCommand : public Command
-	{
-
-		ObjectIdentifier identifier;
-		string description;
-		string oldDescription;
-
-		SetTimespanDescriptionCommand(ObjectIdentifier identifier, string description);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct SetKeyframeDescriptionCommand.
+	};
 
 
-	struct AdjustKeyframeTimestampCommand : public Command
-	{
-		ObjectIdentifier identifier;
-		int64 timestamp;
-		int64 oldTimestamp;
-
-		AdjustKeyframeTimestampCommand(ObjectIdentifier identifier, int64 timestamp);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct AdjustKeyframeTimestampCommand.
-
-	struct AdjustTimespanStartEndCommand : public Command
+	struct SetAnnotationStartEndCommand : public Command
 	{
 		ObjectIdentifier identifier;
 		int64 start, end;
 		int64 oldStart, oldEnd;
 
-		AdjustTimespanStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end);
+		SetAnnotationStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end);
 
 		virtual bool Apply(OCMProjectData& projectData) override;
 
 		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct AdjustTimestampStartEndCommand.
+	};
 
 
 	struct SetActorLabelCommand : public Command
@@ -295,14 +212,7 @@ namespace app
 		* by this command are stored in this list. In the revert actions,
 		* each of the labels are restored to the annotations in the list.
 		*/
-		std::vector<ObjectIdentifier> removedKeyframeLabels;
-		/*
-		* After calling Apply(), the given label is removed from any
-		* annotation in the project. The annotations that were affected
-		* by this command are stored in this list. In the revert actions,
-		* each of the labels are restored to the annotations in the list.
-		*/
-		std::vector<ObjectIdentifier> removedTimespanLabels;
+		std::vector<ObjectIdentifier> removedLabels;
 
 	}; // End of struct RemoveLabelCommand.
 
@@ -369,7 +279,7 @@ namespace app
 
 		virtual bool Revert(OCMProjectData& projectData) override;
 
-	}; // End of struct SelectKeyframeCommand.
+	}; // End of struct SelectItemCommand.
 
 
 	struct DeselectItemCommand : public Command

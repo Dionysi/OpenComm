@@ -99,7 +99,7 @@ namespace app
 			// Line height. 
 			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
 			float32 lineheight = ImGui::GetTextLineHeight();
-			float32 fontscale = 1.0f;
+			float32 fontscale = lineheight / ImGui::GetFontSize(); // font->FontSize;
 			float32 fontsize = ImGui::GetFontSize();
 
 			ImGuiID id = ImGui::GetID("##text_box_content");
@@ -141,7 +141,7 @@ namespace app
 				ImRect linebb(pos, pos + ImVec2(bb.GetWidth(), textheight));
 
 				// Split line into visible lines.
-				std::vector<string> visibleLines = SplitTextInVisibleLines(line, font, lineheight, fontscale, wrapWidth);
+				std::vector<string> visibleLines = SplitTextInVisibleLines(line, font, lineheight, fontsize, wrapWidth);
 
 				// Create a bounding box for each visible line and handle text selection.
 				float32 vbboffset = 0.0f;
@@ -170,7 +170,7 @@ namespace app
 				
 						params._selection.charStart =
 							params._selection.charEnd =
-							GetCharacterPosition(line, font, lineheight, fontscale, vlinebb.Min, io.MousePos, wrapWidth);
+							GetCharacterPosition(line, font, lineheight, fontsize, fontscale, vlinebb.Min, io.MousePos, wrapWidth);
 				
 				
 						ImGui::MarkItemEdited(lineID);
@@ -178,7 +178,7 @@ namespace app
 					else if (held && linebb.Contains(io.MousePos))
 					{
 						params._selection.lineEnd = i;
-						params._selection.charEnd = GetCharacterPosition(line, font, lineheight, fontscale, vlinebb.Min, io.MousePos, wrapWidth);
+						params._selection.charEnd = GetCharacterPosition(line, font, lineheight, fontsize, fontscale, vlinebb.Min, io.MousePos, wrapWidth);
 				
 				
 						ImGui::MarkItemEdited(lineID);

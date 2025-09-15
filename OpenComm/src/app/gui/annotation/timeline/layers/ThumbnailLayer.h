@@ -23,7 +23,7 @@ namespace app
 			/*
 			* Interval between thumbnails in ms.
 			*/
-			uint64 interval;
+			int64 interval;
 
 			/*
 			* Thumbnails.
@@ -38,7 +38,7 @@ namespace app
 			* Duration of media in ms. The total duration 
 			* is determined as duration - offset;
 			*/
-			uint64 duration;
+			int64 duration;
 
 			/*
 			* Audio data used for rendering the samples to screen.
@@ -50,7 +50,7 @@ namespace app
 			/*
 			* Initialize the ScrubberLayer with the corresponding callback functions.
 			*/
-			ThumbnailLayer(ThumbnailLayerData data, uint64 duration);
+			ThumbnailLayer(ThumbnailLayerData data, int64 duration);
 
 
 		protected:
@@ -58,7 +58,7 @@ namespace app
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
+			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset) override;
 
 
 		};

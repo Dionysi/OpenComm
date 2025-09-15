@@ -18,7 +18,7 @@ namespace app
 			);
 		}
 
-		void TimelineGuiLayer::DrawGui(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void TimelineGuiLayer::DrawGui(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
 		{
 			// Only draw the gui when active.
 			if (!active) return;

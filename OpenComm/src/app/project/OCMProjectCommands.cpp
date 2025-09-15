@@ -7,17 +7,9 @@ namespace app
 {
 	// Helpers for sorted insert.
 
-	struct ByTimeThenIdKeyframeAnnotation
+	struct ByTimeThenIdAnnotation
 	{
-		bool operator()(const KeyframeAnnotation& a, const KeyframeAnnotation& b) const {
-			return (a.timestamp < b.timestamp) ||
-				(a.timestamp == b.timestamp && a.id < b.id);
-		}
-	};
-
-	struct ByTimeThenIdTimespanAnnotation
-	{
-		bool operator()(const TimespanAnnotation& a, const TimespanAnnotation& b) const {
+		bool operator()(const Annotation& a, const Annotation& b) const {
 			return (a.start < b.start) ||
 				(a.start == b.start && a.end < b.end) ||
 				(a.start == b.start && a.end == b.end && a.id < b.id);
@@ -29,25 +21,21 @@ namespace app
 	// based on the passed actorID.
 
 	/*
-	* Insert a keyframe annotation into the project.
+	* Insert an annotation in the project, sorted.
 	*/
-	bool InsertKeyframeAnnotation(uint32 actorID, KeyframeAnnotation annotation, OCMProjectData& projectData)
+	bool InsertAnnotation(uint32 actorID, Annotation annotation, OCMProjectData& projectData)
 	{
-
 		// Check if actor exists for the project.
 		if (actorID > 0 && projectData.actorData.find(actorID) == projectData.actorData.end())
 		{
 			return false;
 		}
 
-		// Retrieve the KEYFRAME annotations.
-
 		// Fetch the correct data.
-		std::vector<KeyframeAnnotation>& annotations =
+		std::vector<Annotation>& annotations =
 			actorID > 0 ?
-			projectData.actorData[actorID].keyframeAnnotations :			// Actor data.
-			projectData.keyframeAnnotations;								// Project data.
-
+			projectData.actorData[actorID].annotations :			// Actor data.
+			projectData.annotations;								// Project data.
 
 		// Add the annotation to the project.
 		auto it = std::lower_bound
@@ -55,7 +43,7 @@ namespace app
 			annotations.begin(),
 			annotations.end(),
 			annotation,
-			ByTimeThenIdKeyframeAnnotation{}
+			ByTimeThenIdAnnotation{}
 		);
 
 		// Insert at the sorted place.
@@ -64,11 +52,9 @@ namespace app
 		return true;
 	}
 	/*
-	* Deletes a keyframe annotation from the project. On success, the 
-	* deleted annotation is returned through the annotation parameter.
-	* 
+	* Deletes an annotation from the project. On success, the deleted annotation is returned through the annotation parameter.
 	*/
-	bool DeleteKeyframeAnnotation(ObjectIdentifier identifier, OCMProjectData& projectData, KeyframeAnnotation& annotation)
+	bool DeleteAnnotation(ObjectIdentifier identifier, OCMProjectData& projectData, Annotation& annotation)
 	{
 		// Check if actor exists for the project.
 		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
@@ -78,80 +64,11 @@ namespace app
 
 		// Fetch the correct data.
 		auto& annotations = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].keyframeAnnotations :			// Project data.
-			projectData.keyframeAnnotations;										// Actor data.
+			projectData.actorData[identifier.actorID].annotations :			// Project data.
+			projectData.annotations;										// Actor data.
 
 		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == identifier.id; });
-
-		// Could not find annotation for actor.
-		if (it == annotations.end())
-		{
-			return false;
-		}
-
-		// Set annotation out.
-		annotation.id = it->id;
-		annotation.timestamp = it->timestamp;
-		annotation.data.description = it->data.description;
-		annotation.data.label = it->data.label;
-
-		// Erase the value from the project.
-		annotations.erase(it);
-
-
-		return true;
-	}
-
-	/*
-	* Insert a timespan annotation into the project.
-	*/
-	bool InsertTimespanAnnotation(uint32 actorID, TimespanAnnotation annotation, OCMProjectData& projectData)
-	{
-		// Check if actor exists for the project.
-		if (actorID > 0 && projectData.actorData.find(actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Retrieve the correct data.
-		auto& annotations = actorID > 0 ?
-			projectData.actorData[actorID].timespanAnnotations :			// Actor data.
-			projectData.timespanAnnotations;								// Project data.
-
-		// Add the annotation to the project.
-		auto it = std::lower_bound
-		(
-			annotations.begin(),
-			annotations.end(),
-			annotation,
-			ByTimeThenIdTimespanAnnotation{}
-		);
-
-		// Insert at the sorted place.
-		annotations.insert(it, annotation);
-
-		return true;
-	}
-	/*
-	* Deletes a timespan annotation from the project. On success, the deleted annotation is returned through the
-	* annotation parameter.
-	*/
-	bool DeleteTimespanAnnotation(ObjectIdentifier identifier, OCMProjectData& projectData, TimespanAnnotation& annotation)
-	{
-		// Check if actor exists for the project.
-		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Retrieve the correct data.
-		auto& annotations = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].timespanAnnotations :			// Actor data.
-			projectData.timespanAnnotations;										// Project data.
-
-		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == identifier.id; });
+		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const Annotation& v) { return v.id == identifier.id; });
 
 		// Could not find annotation for actor.
 		if (it == annotations.end())
@@ -163,8 +80,8 @@ namespace app
 		annotation.id = it->id;
 		annotation.start = it->start;
 		annotation.end = it->end;
-		annotation.data.description = it->data.description;
-		annotation.data.label = it->data.label;
+		annotation.description = it->description;
+		annotation.label = it->label;
 
 		// Erase the value from the project.
 		annotations.erase(it);
@@ -178,10 +95,10 @@ namespace app
 	// on the passed actorID.
 
 	/*
-	* Set the label for a keyframe annotation. On successfully changing the label, the old label is returned through
+	* Set the label for an annotation. On successfully changing the label, the old label is returned through
 	* the oldLabel parameter.
 	*/
-	bool SetKeyframeLabel(ObjectIdentifier identifier, string label, OCMProjectData& projectData, string& oldLabel)
+	bool SetAnnotationLabel(ObjectIdentifier identifier, string label, OCMProjectData& projectData, string& oldLabel)
 	{
 		// Check if actor exists for the project.
 		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
@@ -191,11 +108,11 @@ namespace app
 
 		// Search for the annotation.
 		auto& annotations = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].keyframeAnnotations :
-			projectData.keyframeAnnotations;
+			projectData.actorData[identifier.actorID].annotations :
+			projectData.annotations;
 
 		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == identifier.id; });
+		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const Annotation& v) { return v.id == identifier.id; });
 
 		// Could not find annotation for actor.
 		if (it == annotations.end())
@@ -204,62 +121,22 @@ namespace app
 		}
 
 		// Check if label is the same.
-		if (it->data.label == label)
+		if (it->label == label)
 		{
 			return false;
 		}
 
 		// Adjust the label.
-		oldLabel = it->data.label;
-		it->data.label = label;
+		oldLabel = it->label;
+		it->label = label;
 
 		return true;
 	}
 	/*
-	* Set the label for a timespan annotation. On successfully changing the label, the old label is returned through
-	* the oldLabel parameter.
-	*/
-	bool SetTimespanLabel(ObjectIdentifier identifier, string label, OCMProjectData& projectData, string& oldLabel)
-	{
-		// Check if actor exists for the project.
-		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Search for the annotation.
-		auto& annotations = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].timespanAnnotations :
-			projectData.timespanAnnotations;
-
-		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == identifier.id; });
-
-		// Could not find annotation for actor.
-		if (it == annotations.end())
-		{
-			return false;
-		}
-
-		// Check if label is the same.
-		if (it->data.label == label)
-		{
-			return false;
-		}
-
-		// Adjust the label.
-		oldLabel = it->data.label;
-		it->data.label = label;
-
-		return true;
-	}
-
-
-	/*
-	* Set the description for a keyframe annotation. On successfully changing the description, the old description is returned through
+	* Set the description for an annotation. On successfully changing the description, the old description is returned through
 	* the oldDescription parameter.
 	*/
-	bool SetKeyframeDescription(ObjectIdentifier identifier, string description, OCMProjectData& projectData, string& oldDescription)
+	bool SetAnnotationDescription(ObjectIdentifier identifier, string description, OCMProjectData& projectData, string& oldDescription)
 	{
 		// Check if actor exists for the project.
 		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
@@ -269,11 +146,11 @@ namespace app
 
 		// Search for the annotation.
 		auto& annotations = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].keyframeAnnotations :
-			projectData.keyframeAnnotations;
+			projectData.actorData[identifier.actorID].annotations :
+			projectData.annotations;
 
 		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == identifier.id; });
+		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const Annotation& v) { return v.id == identifier.id; });
 
 		// Could not find annotation for actor.
 		if (it == annotations.end())
@@ -282,22 +159,22 @@ namespace app
 		}
 
 		// Check if description is the same.
-		if (it->data.description == description)
+		if (it->description == description)
 		{
 			return false;
 		}
 
 		// Adjust the description.
-		oldDescription = it->data.description;
-		it->data.description = description;
+		oldDescription = it->description;
+		it->description = description;
 
 		return true;
 	}
+
 	/*
-	* Set the description for a timespan annotation. On successfully changing the description, the old description is returned through
-	* the oldDescription parameter.
+	* Adjust the timestamp for an annotation. On success, the old start and end are returned through oldStart and oldEnd.
 	*/
-	bool SetTimespanDescription(ObjectIdentifier identifier, string description, OCMProjectData& projectData, string& oldDescription)
+	bool AdjustAnnotationStartEnd(ObjectIdentifier identifier, int64 start, int64 end, OCMProjectData& projectData, int64& oldStart, int64& oldEnd)
 	{
 		// Check if actor exists for the project.
 		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
@@ -307,89 +184,11 @@ namespace app
 
 		// Search for the annotation.
 		auto& annotations = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].timespanAnnotations :
-			projectData.timespanAnnotations;
+			projectData.actorData[identifier.actorID].annotations :
+			projectData.annotations;
 
 		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == identifier.id; });
-
-		// Could not find annotation for actor.
-		if (it == annotations.end())
-		{
-			return false;
-		}
-
-		// Check if description is the same.
-		if (it->data.description == description)
-		{
-			return false;
-		}
-
-		// Adjust the description.
-		oldDescription = it->data.description;
-		it->data.description = description;
-
-		return true;
-	}
-
-
-	// Helper functions for adjusting timestamps.
-
-	/*
-	* Adjust the timestamp for a keyframe annotation. On success, the old timestamp is returned through oldTimestamp.
-	*/
-	bool AdjustKeyframeTimestamp(ObjectIdentifier identifier, int64 timestamp, OCMProjectData& projectData, int64& oldTimestamp)
-	{
-		// Check if actor exists for the project.
-		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Search for the annotation.
-		auto& annotations = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].keyframeAnnotations :
-			projectData.keyframeAnnotations;
-
-		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const KeyframeAnnotation& v) { return v.id == identifier.id; });
-
-		// Could not find annotation for actor.
-		if (it == annotations.end())
-		{
-			return false;
-		}
-
-		// Check if description is the same.
-		if (it->timestamp == timestamp)
-		{
-			return false;
-		}
-
-		// Adjust the description.
-		oldTimestamp = it->timestamp;
-		it->timestamp = timestamp;
-
-		return true;
-	}
-	/*
-	* Adjust the start and end for a timespan annotation. On success, the old start and end are returned through oldStart and oldEnd, accordingly.
-	*/
-	bool AdjustTimespanStartEnd(ObjectIdentifier identifier, int64 start, int64 end, OCMProjectData& projectData, int64& oldStart, int64& oldEnd)
-	{
-		// Check if actor exists for the project.
-		if (identifier.actorID > 0 && projectData.actorData.find(identifier.actorID) == projectData.actorData.end())
-		{
-			return false;
-		}
-
-		// Search for the annotation.
-		auto& annotations = identifier.actorID > 0 ?
-			projectData.actorData[identifier.actorID].timespanAnnotations :
-			projectData.timespanAnnotations;
-
-		// Check if we can find an annotation with the same id for the actor.
-		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const TimespanAnnotation& v) { return v.id == identifier.id; });
+		auto it = std::find_if(annotations.begin(), annotations.end(), [&](const Annotation& v) { return v.id == identifier.id; });
 
 		// Could not find annotation for actor.
 		if (it == annotations.end())
@@ -501,7 +300,7 @@ namespace app
 	* with a number. For example, if newLabel is set to "new" and this label already
 	* exists, the label "new-0" is added. If "new-0" also existed, "new-1" is added, etc.
 	* In this case, the new label name is returned through the parameters.
-	* @param[in] index					Index of the position to insert the label. If set to -1, 
+	* @param[in] index					Index of the position to insert the label. If set to -1,
 	*									the label is inserted at the end of the list.
 	*/
 	bool AddProjectLabel(string& label, OCMProjectData& projectData, int32 index = -1)
@@ -629,22 +428,24 @@ namespace app
 		// Update the labels for each of the annotations for each of the actors in the project.
 		for (auto& kv : projectData.actorData)
 		{
-			for (auto& annotation : kv.second.keyframeAnnotations)
+			for (auto& annotation : kv.second.annotations)
 			{
-				if (annotation.data.label == oldLabel)
+				if (annotation.label == oldLabel)
 				{
-					annotation.data.label = newLabel;
-				}
-			}
-
-			for (auto& annotation : kv.second.timespanAnnotations)
-			{
-				if (annotation.data.label == oldLabel)
-				{
-					annotation.data.label = newLabel;
+					annotation.label = newLabel;
 				}
 			}
 		}
+
+		// Update the label for each of the annotations for the project.
+		for (auto& annotation : projectData.annotations)
+		{
+			if (annotation.label == oldLabel)
+			{
+				annotation.label = newLabel;
+			}
+		}
+
 
 		return true;
 	}
@@ -652,22 +453,18 @@ namespace app
 
 	// Helper functions for removing a label from annotations.
 
-	/*
-	* Removes the given label from each actor. For each removed label, an object identifier is returned
-	* for undo/redo purposes.
-	*/
-	std::vector<ObjectIdentifier> RemoveLabelFromKeyframeAnnotations(string label, OCMProjectData& projectData)
+	std::vector<ObjectIdentifier> RemoveLabelFromAnnotations(string label, OCMProjectData& projectData)
 	{
 		std::vector<ObjectIdentifier> identifiers;
 
 		// Update the labels for each of the annotations for each of the actors in the project.
 		for (auto& kv : projectData.actorData)
 		{
-			for (auto& annotation : kv.second.keyframeAnnotations)
+			for (auto& annotation : kv.second.annotations)
 			{
-				if (annotation.data.label == label)
+				if (annotation.label == label)
 				{
-					annotation.data.label.clear();
+					annotation.label.clear();
 
 					identifiers.push_back({ annotation.id, kv.first });
 				}
@@ -675,11 +472,11 @@ namespace app
 		}
 
 		// Update the labels for the project.
-		for (auto& annotation : projectData.keyframeAnnotations)
+		for (auto& annotation : projectData.annotations)
 		{
-			if (annotation.data.label == label)
+			if (annotation.label == label)
 			{
-				annotation.data.label.clear();
+				annotation.label.clear();
 				identifiers.push_back({ annotation.id, 0 });
 			}
 		}
@@ -687,42 +484,6 @@ namespace app
 
 		return identifiers;
 	}
-	/*
-	* Removes the given label from each actor. For each removed label, an object identifier is returned
-	* for undo/redo purposes.
-	*/
-	std::vector<ObjectIdentifier> RemoveLabelFromTimespanAnnotations(string label, OCMProjectData& projectData)
-	{
-		std::vector<ObjectIdentifier> identifiers;
-
-		// Update the labels for each of the annotations for each of the actors in the project.
-		for (auto& kv : projectData.actorData)
-		{
-
-			for (auto& annotation : kv.second.timespanAnnotations)
-			{
-				if (annotation.data.label == label)
-				{
-					annotation.data.label.clear();
-
-					identifiers.push_back({ annotation.id, kv.first });
-				}
-			}
-		}
-
-		// Update the labels for the project.
-		for (auto& annotation : projectData.timespanAnnotations)
-		{
-			if (annotation.data.label == label)
-			{
-				annotation.data.label.clear();
-				identifiers.push_back({ annotation.id, 0 });
-			}
-		}
-
-		return identifiers;
-	}
-
 
 
 	// Helper functions for selecting items.
@@ -822,173 +583,84 @@ namespace app
 	}
 
 
-	AddKeyframeCommand::AddKeyframeCommand(uint32 actorID, KeyframeAnnotation annotation)
-		: actorID(actorID), annotation(annotation)
-	{
-
-	}
-
-	bool AddKeyframeCommand::Apply(OCMProjectData& projectData)
-	{
-		return InsertKeyframeAnnotation(actorID, annotation, projectData);
-	}
-
-	bool AddKeyframeCommand::Revert(OCMProjectData& projectData)
-	{
-		KeyframeAnnotation _annotation;
-		return DeleteKeyframeAnnotation({ annotation.id, actorID }, projectData, _annotation);
-	}
-
-
-
-	AddTimespanCommand::AddTimespanCommand(uint32 actorID, TimespanAnnotation annotation)
+	AddAnnotationCommand::AddAnnotationCommand(uint32 actorID, Annotation annotation)
 		: actorID(actorID), annotation(annotation)
 	{
 	}
 
-	bool AddTimespanCommand::Apply(OCMProjectData& projectData)
+	bool AddAnnotationCommand::Apply(OCMProjectData& projectData)
 	{
-		return InsertTimespanAnnotation(actorID, annotation, projectData);
+		return InsertAnnotation(actorID, annotation, projectData);
 	}
 
-	bool AddTimespanCommand::Revert(OCMProjectData& projectData)
+	bool AddAnnotationCommand::Revert(OCMProjectData& projectData)
 	{
-		TimespanAnnotation _annotation;
-		return DeleteTimespanAnnotation({ annotation.id, actorID }, projectData, _annotation);
+		Annotation _annotation;
+		return DeleteAnnotation({ annotation.id, actorID }, projectData, _annotation);
 	}
 
 
-	DeleteKeyFrameCommand::DeleteKeyFrameCommand(ObjectIdentifier identifier)
+	DeleteAnnotationCommand::DeleteAnnotationCommand(ObjectIdentifier identifier)
 		: identifier(identifier)
 	{
 	}
 
-	bool DeleteKeyFrameCommand::Apply(OCMProjectData& projectData)
+	bool DeleteAnnotationCommand::Apply(OCMProjectData& projectData)
 	{
-		return DeleteKeyframeAnnotation(identifier, projectData, annotation);
+		return DeleteAnnotation(identifier, projectData, annotation);
 	}
 
-	bool DeleteKeyFrameCommand::Revert(OCMProjectData& projectData)
+	bool DeleteAnnotationCommand::Revert(OCMProjectData& projectData)
 	{
-		return InsertKeyframeAnnotation(identifier.actorID, annotation, projectData);
-	}
-
-
-
-	DeleteTimespanCommand::DeleteTimespanCommand(ObjectIdentifier identifier)
-		: identifier(identifier)
-	{
-	}
-
-	bool DeleteTimespanCommand::Apply(OCMProjectData& projectData)
-	{
-		return DeleteTimespanAnnotation(identifier, projectData, annotation);
-	}
-
-	bool DeleteTimespanCommand::Revert(OCMProjectData& projectData)
-	{
-		return InsertTimespanAnnotation(identifier.actorID, annotation, projectData);
+		return InsertAnnotation(identifier.actorID, annotation, projectData);
 	}
 
 
-	SetKeyframeLabelCommand::SetKeyframeLabelCommand(ObjectIdentifier identifier, string label)
+	SetAnnotationLabelCommand::SetAnnotationLabelCommand(ObjectIdentifier identifier, string label)
 		: identifier(identifier), label(label)
 	{
 	}
 
-	bool SetKeyframeLabelCommand::Apply(OCMProjectData& projectData)
+	bool SetAnnotationLabelCommand::Apply(OCMProjectData& projectData)
 	{
-		return SetKeyframeLabel(identifier, label, projectData, oldLabel);
+		return SetAnnotationLabel(identifier, label, projectData, oldLabel);
 	}
 
-	bool SetKeyframeLabelCommand::Revert(OCMProjectData& projectData)
+	bool SetAnnotationLabelCommand::Revert(OCMProjectData& projectData)
 	{
-		return SetKeyframeLabel(identifier, oldLabel, projectData, label);
-	}
-
-
-
-	SetTimespanLabelCommand::SetTimespanLabelCommand(ObjectIdentifier identifier, string label)
-		: identifier(identifier), label(label)
-	{
-	}
-
-	bool SetTimespanLabelCommand::Apply(OCMProjectData& projectData)
-	{
-		return SetTimespanLabel(identifier, label, projectData, oldLabel);
-	}
-
-	bool SetTimespanLabelCommand::Revert(OCMProjectData& projectData)
-	{
-		return SetTimespanLabel(identifier, oldLabel, projectData, label);
+		return SetAnnotationLabel(identifier, oldLabel, projectData, label);
 	}
 
 
-
-	SetKeyframeDescriptionCommand::SetKeyframeDescriptionCommand(ObjectIdentifier identifier, string description)
+	SetAnnotationDescriptionCommand::SetAnnotationDescriptionCommand(ObjectIdentifier identifier, string description)
 		: identifier(identifier), description(description)
 	{
 	}
 
-	bool SetKeyframeDescriptionCommand::Apply(OCMProjectData& projectData)
+	bool SetAnnotationDescriptionCommand::Apply(OCMProjectData& projectData)
 	{
-		return SetKeyframeDescription(identifier, description, projectData, oldDescription);
+		return SetAnnotationDescription(identifier, description, projectData, oldDescription);
 	}
 
-	bool SetKeyframeDescriptionCommand::Revert(OCMProjectData& projectData)
+	bool SetAnnotationDescriptionCommand::Revert(OCMProjectData& projectData)
 	{
-		return SetKeyframeDescription(identifier, oldDescription, projectData, description);
-	}
-
-
-
-	SetTimespanDescriptionCommand::SetTimespanDescriptionCommand(ObjectIdentifier identifier, string description)
-		: identifier(identifier), description(description)
-	{
-	}
-
-	bool SetTimespanDescriptionCommand::Apply(OCMProjectData& projectData)
-	{
-		return SetTimespanDescription(identifier, description, projectData, oldDescription);
-	}
-
-	bool SetTimespanDescriptionCommand::Revert(OCMProjectData& projectData)
-	{
-		return SetTimespanDescription(identifier, oldDescription, projectData, description);
+		return SetAnnotationDescription(identifier, oldDescription, projectData, description);
 	}
 
 
-
-	AdjustKeyframeTimestampCommand::AdjustKeyframeTimestampCommand(ObjectIdentifier identifier, int64 timestamp)
-		: identifier(identifier), timestamp(timestamp)
-	{
-	}
-
-	bool AdjustKeyframeTimestampCommand::Apply(OCMProjectData& projectData)
-	{
-		return AdjustKeyframeTimestamp(identifier, timestamp, projectData, oldTimestamp);
-	}
-
-	bool AdjustKeyframeTimestampCommand::Revert(OCMProjectData& projectData)
-	{
-		return AdjustKeyframeTimestamp(identifier, oldTimestamp, projectData, timestamp);
-	}
-
-
-
-	AdjustTimespanStartEndCommand::AdjustTimespanStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end)
+	SetAnnotationStartEndCommand::SetAnnotationStartEndCommand(ObjectIdentifier identifier, int64 start, int64 end)
 		: identifier(identifier), start(start), end(end)
 	{
 	}
 
-	bool AdjustTimespanStartEndCommand::Apply(OCMProjectData& projectData)
+	bool SetAnnotationStartEndCommand::Apply(OCMProjectData& projectData)
 	{
-		return AdjustTimespanStartEnd(identifier, start, end, projectData, oldStart, oldEnd);
+		return AdjustAnnotationStartEnd(identifier, start, end, projectData, oldStart, oldEnd);
 	}
 
-	bool AdjustTimespanStartEndCommand::Revert(OCMProjectData& projectData)
+	bool SetAnnotationStartEndCommand::Revert(OCMProjectData& projectData)
 	{
-		return AdjustTimespanStartEnd(identifier, oldStart, oldEnd, projectData, start, end);
+		return AdjustAnnotationStartEnd(identifier, oldStart, oldEnd, projectData, start, end);
 	}
 
 
@@ -1099,8 +771,7 @@ namespace app
 		}
 
 		// Remove the deleted label from any annotation in the project.
-		removedKeyframeLabels = RemoveLabelFromKeyframeAnnotations(label, projectData);
-		removedTimespanLabels = RemoveLabelFromTimespanAnnotations(label, projectData);
+		removedLabels = RemoveLabelFromAnnotations(label, projectData);
 
 		return true;
 	}
@@ -1115,13 +786,9 @@ namespace app
 
 		// Restore the labels from the annotations in the project.
 		string dummy;
-		for (ObjectIdentifier& identifier : removedKeyframeLabels)
+		for (ObjectIdentifier& identifier : removedLabels)
 		{
-			SetKeyframeLabel(identifier, label, projectData, dummy);
-		}
-		for (ObjectIdentifier& identifier : removedTimespanLabels)
-		{
-			SetTimespanLabel(identifier, label, projectData, dummy);
+			SetAnnotationLabel(identifier, label, projectData, dummy);
 		}
 
 		return true;
@@ -1275,5 +942,8 @@ namespace app
 	{
 		return MoveLabel(projectData.labels, newLabelIndex, labelIndex);
 	}
+
+
+
 
 }; // End of namespace app.

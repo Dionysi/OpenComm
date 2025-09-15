@@ -12,13 +12,13 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		struct KeyframeAnnotationLayerParams
+		struct AnnotationOverlayLayerParams
 		{
 
 			/*
 			* Reference to the annotations that are being rendered by the GUI.
 			*/
-			const std::vector<KeyframeAnnotation>* annotations;
+			const std::vector<Annotation>* annotations;
 			/*
 			* Reference to the object identifiers.
 			* Expected to be sorted on ObjectIdentifier::id.
@@ -30,7 +30,7 @@ namespace app
 			* @param[in]				Identifier for querying for the rigth annotation.
 			* @param[in]				New annotation pts in ms.
 			*/
-			std::function<void(ObjectIdentifier, int64)> onAnnotationChange;
+			std::function<void(ObjectIdentifier, int64, int64)> onAnnotationChange;
 			/*
 			* Callback function for whenever the user stops interacting with any of
 			* the annotations. This callback function may be used to commit any of the
@@ -38,7 +38,7 @@ namespace app
 			* @param[in]				Identifier for querying for the rigth annotation.
 			* @param[in]				New annotation pts in ms.
 			*/
-			std::function<void(ObjectIdentifier, int64)> onAnnotationChangeEnd;
+			std::function<void(ObjectIdentifier, int64, int64)> onAnnotationChangeEnd;
 			/*
 			* Callback function when the user presses (down + release) an annotation
 			* while holding the left control button down.
@@ -46,15 +46,15 @@ namespace app
 			std::function<void(ObjectIdentifier)> onSelect;
 		};
 
-		struct KeyframeAnnotationLayer : public TimelineGuiLayer
+		struct AnnotationOverlayLayer : public TimelineGuiLayer
 		{
 
-			KeyframeAnnotationLayerParams params;
+			AnnotationOverlayLayerParams params;
 
 			/*
 			* Initializes the struct with the required parameters.
 			*/
-			KeyframeAnnotationLayer(KeyframeAnnotationLayerParams params);
+			AnnotationOverlayLayer(AnnotationOverlayLayerParams params);
 
 
 		protected:
@@ -67,10 +67,18 @@ namespace app
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
-			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset) override;
+			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset) override;
 
+			/*
+			* Draw the GUI for an annotation that represents a period in time.
+			*/
+			void DrawTimespanAnnotation(const Annotation& annotation, ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset);
+			/*
+			* Draw the GUI for an annotation that represents a single point in time..
+			*/
+			void DrawKeyframeAnnotation(const Annotation& annotation, ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset);
 
-		};
+		}; // End of struct AnnotationOverlayLayer.
 
 
 

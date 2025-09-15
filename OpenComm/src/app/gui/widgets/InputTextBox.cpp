@@ -498,13 +498,13 @@ namespace app
 			// Line height. 
 			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
 			float32 lineheight = ImGui::GetTextLineHeight();
-			float32 fontscale = 1.0f; // lineheight / font->FontSize;
+			float32 fontscale = lineheight / ImGui::GetFontSize(); // font->FontSize;
 			float32 fontsize = ImGui::GetFontSize();
 			float32 wrapwidth = avail.x - style.FramePadding.x * 2.0f;
 
 			// Split text into visible lines.
 			std::vector<string> visibleLines =
-				SplitTextInVisibleLines(text, font, lineheight, fontscale, wrapwidth);
+				SplitTextInVisibleLines(text, font, lineheight, fontsize, wrapwidth);
 
 			ImGuiID lineID = ImGui::GetID("##text_box_input_line_id");
 
@@ -607,14 +607,14 @@ namespace app
 				params.charStart =
 					params.charEnd =
 					params.cursorPos =
-					GetCharacterPosition(text, font, lineheight, fontscale, tbb.Min, io.MousePos, wrapwidth);
+					GetCharacterPosition(text, font, lineheight, fontsize, fontscale, tbb.Min, io.MousePos, wrapwidth);
 
 				ImGui::MarkItemEdited(lineID);
 			}
 			else if (held)// && tbb.Contains(io.MousePos))
 			{
 				params.charEnd = params.cursorPos =
-					GetCharacterPosition(text, font, lineheight, fontscale, tbb.Min, io.MousePos, wrapwidth);
+					GetCharacterPosition(text, font, lineheight, fontsize, fontscale, tbb.Min, io.MousePos, wrapwidth);
 
 
 				ImGui::MarkItemEdited(lineID);

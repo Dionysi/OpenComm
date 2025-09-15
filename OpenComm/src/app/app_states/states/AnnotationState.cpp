@@ -12,8 +12,7 @@
 #include "app/gui/annotation/timeline/layers/AudioWaveLayer.h"
 #include "app/gui/annotation/timeline/layers/ThumbnailLayer.h"
 #include "app/gui/annotation/timeline/layers/InvisibleScrubberLayer.h"
-#include "app/gui/annotation/timeline/layers/TimespanAnnotationLayer.h"
-#include "app/gui/annotation/timeline/layers/KeyframeAnnotationLayer.h"
+#include "app/gui/annotation/timeline/layers/AnnotationOverlayLayer.h"
 
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
@@ -140,6 +139,52 @@ namespace app
 		for (MediaPlayer& mp : state->MediaPlayers())
 		{
 			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
+		}
+
+		// TODO: remove after testing.
+		uint32 dummy;
+		for (const auto& actor : m_Project->Actors())
+		{
+
+			m_Project->AddAnnotation
+			(
+				actor.actorID,
+				{
+					0,
+					850,
+					1324,
+					"Test",
+					"This should be displayed as a timespan annotation."
+				},
+				dummy
+			);
+
+			m_Project->AddAnnotation
+			(
+				actor.actorID,
+				{
+					0,
+					400,
+					400,
+					"Test",
+					"This should be displayed as a keyframe annotation."
+				},
+				dummy
+			);
+
+			m_Project->AddAnnotation
+			(
+				actor.actorID,
+				{
+					0,
+					2000,
+					2189,
+					"Test",
+					"This should be displayed as a timespan annotation."
+				},
+				dummy
+			);
+			break;
 		}
 	}
 
@@ -437,58 +482,27 @@ namespace app
 
 		layers.push_back
 		(
-			std::make_unique<ImGuiEx::TimespanAnnotationLayer>
+			std::make_unique<ImGuiEx::AnnotationOverlayLayer>
 			(
-				ImGuiEx::TimeSpanAnnotationLayerParams
+				ImGuiEx::AnnotationOverlayLayerParams
 				{
-					&actor.timespanAnnotations,
+					&actor.annotations,
 					&m_Project->GetSelectedItems(),
 					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChange
 					{
 					// Indicate that we are only commiting "mock" changes.
 					m_Project->StartMock();
 
-					m_Project->AdjustTimespanStartEnd(id, a, b);
+					m_Project->AdjustAnnotationStartEnd(id, a, b);
 				},
 				[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChangeEnd
 				{
 					// Clear the mock stack.
 					m_Project->ClearMock();
 					// Commit the final adjustmentto the project.
-					m_Project->AdjustTimespanStartEnd(id, a, b);
+					m_Project->AdjustAnnotationStartEnd(id, a, b);
 				},
 				[&](ObjectIdentifier id)						// onSelected
-				{
-					m_Project->ToggleSelectItem(id);
-				}
-				}
-			)
-		);
-
-		layers.push_back
-		(
-			std::make_unique<ImGuiEx::KeyframeAnnotationLayer>
-			(
-				ImGuiEx::KeyframeAnnotationLayerParams
-				{
-					&actor.keyframeAnnotations,
-					&m_Project->GetSelectedItems(),
-					[&](ObjectIdentifier id, int64 a)		// onAnnotationChange
-					{
-					// Indicate that we are only commiting "mock" changes.
-					m_Project->StartMock();
-
-					m_Project->AdjustKeyframeTimestamp(id, a);
-
-				},
-				[&](ObjectIdentifier id, int64 a)		// onAnnotationChangeEnd
-				{
-					// Clear the mock stack.
-					m_Project->ClearMock();
-					// Commit the final adjustmentto the project.
-					m_Project->AdjustKeyframeTimestamp(id, a);
-				},
-				[&](ObjectIdentifier id)				// onSelected
 				{
 					m_Project->ToggleSelectItem(id);
 				}
@@ -665,12 +679,13 @@ namespace app
 		{
 			[&](ObjectIdentifier identifier, string label)
 			{
-				m_Project->SetItemLabel(identifier, label);
+				m_Project->SetAnnotationLabel(identifier, label);
 			},
 			[&](ObjectIdentifier identifier)
 			{
 				// Deleting item automatically deselects and chains commands as well.
-				m_Project->DeleteItem(identifier);
+				Annotation dummy;
+				m_Project->DeleteAnnotation(identifier, dummy);
 			},
 			[&](ObjectIdentifier identifier)
 			{
@@ -678,7 +693,7 @@ namespace app
 			},
 			[&](ObjectIdentifier identifier, string desc)
 			{
-				m_Project->SetItemDescription(identifier, desc);
+				m_Project->SetAnnotationDescription(identifier, desc);
 			}
 		};
 		CreateAnnotationOverviewGui(annotationOverviewParams, m_TimelineGuiCtx, *m_Project);
@@ -696,8 +711,8 @@ namespace app
 				},
 				[&](int32 a) { m_Project->RemoveLabel(m_Project->GetLabels()[a]); },	// onItemDelete.
 				[&](int32 a)															// onItemModify.
-				{ 
-					m_DisplayLabelModifyOverlay = true; 
+				{
+					m_DisplayLabelModifyOverlay = true;
 					m_LabelModifyIndex = a;
 				},
 				[&]() { m_DisplayLabelAddOverlay = true; }								// onItemAdd.

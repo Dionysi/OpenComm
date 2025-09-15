@@ -9,13 +9,13 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		InvisibleScrubberLayer::InvisibleScrubberLayer(std::function<void(uint64)> onScrubbing, std::function<void(uint64)> onScrubbingEnd)
+		InvisibleScrubberLayer::InvisibleScrubberLayer(std::function<void(int64)> onScrubbing, std::function<void(int64)> onScrubbingEnd)
 			: onScrubbing(onScrubbing), onScrubbingEnd(onScrubbingEnd)
 		{
 		}
 
 
-		void InvisibleScrubberLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, uint64 offset)
+		void InvisibleScrubberLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
 		{
 			// Register the bounding box for user input.
 			ImGuiID id = ImGui::GetID((string("##invisible_scrubber_layer_") + std::to_string(layerIndex)).c_str());

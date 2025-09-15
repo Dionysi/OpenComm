@@ -117,6 +117,11 @@ namespace app
 		*/
 		bool IsItemSelected(ObjectIdentifier identifier);
 
+		/*
+		* Checks if the label exists in the project.
+		*/
+		bool LabelExists(string label);
+
 	public:
 
 		/* Project creation functions. */
@@ -144,139 +149,64 @@ namespace app
 		/* Project manipulation functions. */
 
 		/*
-		* Add a new keyframe annotation for the actor.
-		* @param[in] actorID				Unique identifier for the actor.
+		* Add a new annotation to the project. Whenever the label of the annotation does not yet exist
+		* in the project, it is added to the project as well. 
+		* 
+		* @param[in] actorID				Unique identifier for the actor. Pass 0 to add the annotation
+		*									for the project instead.
 		* @param[in] annotation				The annotation that should be added to the project.
-		*									If the label set for the annotation does not currently
-		*									exist in the project, it is added to the project.
-		* @param[out] id					The keyframe annotation identifier.
-		* @returns							True if the keyframe annotation was added to the project.
-		*									False if the actor could not be located.
+		* @param[out] annotationID			The unique identifier that is assigned to the annotation.
+		* @returns							True if the annotation was added to the project.
 		*/
-		bool AddKeyframeAnnotation(uint32 actorID, KeyframeAnnotation annotation, uint32& id);
+		bool AddAnnotation(uint32 actorID, Annotation annotation, uint32& annotationID);
 		/*
-		* Add a new timespan annotation for the actor.
-		* @param[in] actorID				Unique identifier for the actor.
-		* @param[in] annotation				The annotation that should be added to the project.
-		*									If the label set for the annotation does not currently
-		*									exist in the project, it is added to the project.
-		* @param[out] id					The timespan annotation identifier.
-		* @returns							True if the timespan annotation was added to the project.
-		*									False if the actor could not be located.
-		*/
-		bool AddTimespanAnnotation(uint32 actorID, TimespanAnnotation annotation, uint32& id);
-
-		/*
-		* Delete a keyframe annotation.
+		* Delete an annotation from the project.
 		* @param[in] identifier				ObjectIdentifier for identifying the keyframe annotation.
-		* @param[out] annotation			The keyframe annotation that was deleted from the project.
-		* @returns							True if the keyframe annotation was successfully removed
-		*									from the project.
+		*									Pass 0 as the actorID to remove an item from the project's
+		*									annotations.
+		* @param[out] annotation			The annotation that was deleted from the project.
+		* @returns							True if the annotation was successfully removed from the 
+		*									project.
 		*									False if the annotation could not be found.
 		*/
-		bool DeleteKeyframeAnnotation(ObjectIdentifier identifier, KeyframeAnnotation& annotation);
-		/*
-		* Delete a timespan annotation.
-		* @param[in] identifier				ObjectIdentifier for identifying the timespan annotation.
-		* @param[out] annotation			The timespan annotation that was deleted from the project.
-		* @returns							True if the timespan annotation was successfully removed
-		*									from the project.
-		*									False if the annotation could not be found.
-		*/
-		bool DeleteTimespanAnnotation(ObjectIdentifier identifier, TimespanAnnotation& annotation);
+		bool DeleteAnnotation(ObjectIdentifier identifier, Annotation& annotation);
 
 		/*
-		* Deletes an item (either keyframe annotation, timespan annotation or speech segment) from 
-		* the project.
-		* @param[in] identifier				Identifies the object to delete.
-		* @returns							True if the item was successfully removed.
-		*									False if the item could not be found.
-		*/
-		bool DeleteItem(ObjectIdentifier identifier);
-
-
-		/*
-		* Set the label for a keyframe annotation.
+		* Set the label for an annotation. Whenever the label does not yet exist in the project
+		* it is automatically added.
 		* @param[in] identifier				ObjectIdentifier for identifying the keyframe annotation.
-		* @param[in] label					The label to set for the keyframe annotation. If the label
-		*									does not currently exist in the project, it is added.
+		*									Pass 0 for the actorID to search in the project's annotations.
+		* @param[in] label					The label to set for the annotation. 
 		* @returns							True if the label was successfully added for the annotation.
 		*									False if the annotation could not be found, or if the label
 		*									of the annotation was the same as the label pased to the call.
 		*/
-		bool SetKeyframeLabel(ObjectIdentifier identifier, string label);
+		bool SetAnnotationLabel(ObjectIdentifier identfieir, string label);
 		/*
-		* Set the label for a timespan annotation.
-		* @param[in] identifier				ObjectIdentifier for identifying the timespan annotation.
-		* @param[in] label					The label to set for the timespan annotation. If the label
-		*									does not currently exist in the project, it is added.
-		* @returns							True if the label was successfully added for the annotation.
-		*									False if the annotation could not be found, or if the label
-		*									of the annotation was the same as the label pased to the call.
-		*/
-		bool SetTimespanLabel(ObjectIdentifier identifier, string label);
-
-		/*
-		* Set the label for an item in the project (either keyframe annotation or timespan annotation).
-		* @param[in] identifier				ObjectIdentifier for identifying the item.
-		* @param[in] label					The label to set for the item . If the label does not currently 
-		*									exist in the project, it is added.
-		* @returns							True if the label was successfully added for the item.
-		*									False if the item could not be found, or if the label
-		*									of the item was the same as the label pased to the call.
-		*/
-		bool SetItemLabel(ObjectIdentifier identifier, string label);
-
-
-		/*
-		* Set the description for a keyframe annotation.
-		* @param[in] identifier				ObjectIdentifier for identifying the keyframe annotation.
-		* @param[in] description			The description to set for the keyframe annotation.
+		* Set the description for an annotation.
+		* @param[in] identifier				ObjectIdentifier for identifying the annotation.
+		*									Pass 0 for the actorID to search in the project's annotations.
+		* @param[in] description			The description to set for the annotation.
 		* @returns							True if the description was successfully added for the annotation.
 		*									False if the annotation could not be found, or if the description
 		*									of the annotation was the same as the description pased to the call.
 		*/
-		bool SetKeyframeDescription(ObjectIdentifier identifier, string description);
-		/*
-		* Set the description for a timespan annotation.
-		* @param[in] identifier				ObjectIdentifier for identifying the timespan annotation.
-		* @param[in] description			The description to set for the timespan annotation.
-		* @returns							True if the description was successfully added for the annotation.
-		*									False if the annotation could not be found, or if the description
-		*									of the annotation was the same as the description pased to the call.
-		*/
-		bool SetTimespanDescription(ObjectIdentifier identifier, string description);
+		bool SetAnnotationDescription(ObjectIdentifier identifier, string description);
 
 		/*
-		* Set the description for an item
-		* @param[in] identifier				ObjectIdentifier for identifying the item.
-		* @param[in] description			The description to set for the item.
-		* @returns							True if the description was successfully added for the item.
-		*									False if the item could not be found, or if the description
-		*									of the item was the same as the description pased to the call.
+		* Adjust the timings for an annotation.
+		* @param[in] identifier				ObjectIdentifier for identifying the annotation.
+		*									Pass 0 for the actorID to search in the project's annotations.
+		* @param[in] start					New start in ms for the annotation in "local" time (ignoring 
+		*									the actor's playback offset).
+		* @param[in] end					New end in ms for the annotation in "local" time (ignoring 
+		*									the actor's playback offset).
+		* @returns							True if the timings were successfully adjusted.
+		*									False if the annotation could not be found, or the timings
+		*									were the same as the original timings.
 		*/
-		bool SetItemDescription(ObjectIdentifier identifier, string description);
+		bool AdjustAnnotationStartEnd(ObjectIdentifier identifier, int64 start, int64 end);
 
-
-		/*
-		* Adjust the timestamp for a keyframe annotation.
-		* @param[in] identifier				ObjectIdentifier for identifying the keyframe annotation.
-		* @param[in] timestamp				The new timestamp in ms for the keyframe annotation.
-		* @returns							True if the timestamp was successfully adjusted.
-		*									False if the annotation could not be found, or if the
-		*									timestamp is the same as the old timestamp.
-		*/
-		bool AdjustKeyframeTimestamp(ObjectIdentifier identifier, int64 timestamp);
-		/*
-		* Adjust the timestamp for a keyframe annotation.
-		* @param[in] identifier				ObjectIdentifier for identifying the timespan annotation.
-		* @param[in] start					The new start in ms for the timespan annotation.
-		* @param[in] end					The new end in ms for the timespan annotation.
-		* @returns							True if the start and/or end was successfully adjusted.
-		*									False if the annotation could not be found, or if the
-		*									start and end were the same as the old start and end.
-		*/
-		bool AdjustTimespanStartEnd(ObjectIdentifier identifier, int64 start, int64 end);
 
 		/*
 		* Set the label for an actor.
@@ -457,13 +387,9 @@ namespace app
 		VectorRange<string>							Labels();
 		ConstVectorRange<string>					Labels() const;
 
-		// Iterate over the project's keyframe annotations.
-		VectorRange<KeyframeAnnotation>				KeyframeAnnotations();
-		ConstVectorRange<KeyframeAnnotation>		KeyframeAnnotations() const;
-
-		// Iterate over the project's timespan annotations.
-		VectorRange<TimespanAnnotation>				TimespanAnnotations();
-		ConstVectorRange<TimespanAnnotation>		TimespanAnnotations() const;
+		// Iterate over the project's annotations.
+		VectorRange<Annotation>						Annotations();
+		ConstVectorRange<Annotation>				Annotations() const;
 
 		// Iterate over the project's selected items.
 		VectorRange<ObjectIdentifier>				SelectedItems();
@@ -491,18 +417,11 @@ namespace app
 		const std::vector<string>& GetLabels() const;
 
 		/*
-		* Retrieves the keyframe annotation for the given identifier.
+		* Retrieves the  annotation for the given identifier.
 		* @param[in] identifier				Annotation identifier.
-		* @returns							Pointer to the keyframe. Nullptr if not existing.
+		* @returns							Pointer to the annotation. Nullptr if not existing.
 		*/
-		const KeyframeAnnotation* FindKeyframeAnnotation(ObjectIdentifier identifier) const;
-		/*
-		* Retrieves the timespan annotation for the given identifier.
-		* @param[in] identifier				Annotation identifier.
-		* @returns							Pointer to the timespan. Nullptr if not existing.
-		*/
-		const TimespanAnnotation* FindTimespanAnnotation(ObjectIdentifier identifier) const;
-
+		const Annotation* FindAnnotation(ObjectIdentifier identifier) const;
 
 	}; // End of class Project.
 

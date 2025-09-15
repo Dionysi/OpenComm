@@ -57,67 +57,35 @@ namespace app
 		uint32 actorID;
 	};
 
-	/*
-	* General annotation data.
-	*/
-	struct AnnotationData
+	struct Annotation
 	{
 		/*
-		* Label distinguishing between different types of annotations.
-		* This is always set to one of the labels in the project.
+		* Unique annotation identifier.
 		*/
-		string label;
-		/*
-		* Annotation description. Can contain any type of user data.
-		*/
-		string description;
-	};
+		uint32 id;
 
-	/*
-	* Annotation that represents a period of time.
-	*/
-	struct TimespanAnnotation
-	{
 		/*
-		* Start of the annotation in ms.
+		* Start of annotation in "local" time (i.e., ignoring the actor playback offset).
 		*/
 		int64 start;
 		/*
-		* End of the annotation in ms.
+		* End of annotation in "local" time (i.e., ignoring the actor playback offset).
+		* Whenever the annotation should represent a single point in time - that is a 
+		* keyframe - the end should equal the start value.
 		*/
 		int64 end;
 
 		/*
-		* Annotation-type unspecific data.
+		* Labels distinguish between different types of annotations.
+		* The values that a label can receive is determined by the
+		* available labels in the project data.
 		*/
-		AnnotationData data;
-
+		string label;
 		/*
-		* Unique timespan annotation identifier.
-		* Overriden by the project internally.
+		* A longer piece of text that may represent any type of data
+		* set by the user.
 		*/
-		uint32 id;
-	};
-
-	/*
-	* Annotation that represents to a single point in time.
-	*/
-	struct KeyframeAnnotation
-	{
-		/*
-		* Annotation timestamp.
-		*/
-		int64 timestamp;
-		/*
-		* Annotation-type unspecific data.
-		*/
-		AnnotationData data;
-
-		/*
-		* Unique keyframe annotation identifier.
-		* Overriden by the project internally.
-		*/
-		uint32 id;
+		string description;
 	};
 
 
@@ -178,17 +146,11 @@ namespace app
 		uint32 mediaPlayerID;
 
 		/*
-		* Stores the keyframe annotations for the actor.
+		* Stores annotations for the actor.
 		* The project always stores these annotations sorted
-		* based on the annotations' timestamp member.
+		* based on the annotations' start member.
 		*/
-		std::vector<KeyframeAnnotation> keyframeAnnotations;
-		/*
-		* Stores the timespan annotations for the actor.
-		* The project always stores these annotations
-		* sorted based on the annotations' "start" member.
-		*/
-		std::vector<TimespanAnnotation> timespanAnnotations;
+		std::vector<Annotation> annotations;
 	};
 
 	struct OCMProjectData
@@ -211,17 +173,11 @@ namespace app
 		std::vector<string> labels;
 
 		/*
-		* Stores the keyframe annotations for the project.
+		* Stores annotations for the project.
 		* The project always stores these annotations sorted
-		* based on the annotations' timestamp member.
+		* based on the annotations' start member.
 		*/
-		std::vector<KeyframeAnnotation> keyframeAnnotations;
-		/*
-		* Stores the timespan annotations for the project.
-		* The project always stores these annotations
-		* sorted based on the annotations' "start" member.
-		*/
-		std::vector<TimespanAnnotation> timespanAnnotations;
+		std::vector<Annotation> annotations;
 
 		/*
 		* Stores the object identifiers of the selected items.
