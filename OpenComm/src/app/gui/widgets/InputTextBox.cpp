@@ -498,7 +498,7 @@ namespace app
 			// Line height. 
 			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
 			float32 lineheight = ImGui::GetTextLineHeight();
-			float32 fontscale = lineheight / font->FontSize;
+			float32 fontscale = 1.0f; // lineheight / font->FontSize;
 			float32 fontsize = ImGui::GetFontSize();
 			float32 wrapwidth = avail.x - style.FramePadding.x * 2.0f;
 

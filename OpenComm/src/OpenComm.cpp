@@ -279,7 +279,14 @@ void OpenComm::InitImGui()
 	// Set the global font-scale based on GLFW's dpi.
 	float xscale, yscale;
 	glfwGetWindowContentScale(windowHandle, &xscale, &yscale);
-	io.FontGlobalScale = glm::max(xscale, yscale);
+	
+	
+	// Should not be required anymore as of version 1.92 according to the changelog.
+	// However, the fonts are not properly scaled without this. As such we keep the
+	// line in for now.
+	io.FontGlobalScale = glm::max(xscale, yscale); 
+
+
 	// Set the global content scale values.
 	s_Window->m_ContentScaleX = xscale, s_Window->m_ContentScaleY = yscale;
 	// Update the imgui rounding values.

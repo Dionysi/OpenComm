@@ -99,7 +99,7 @@ namespace app
 			// Line height. 
 			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
 			float32 lineheight = ImGui::GetTextLineHeight();
-			float32 fontscale = lineheight / font->FontSize;
+			float32 fontscale = 1.0f;
 			float32 fontsize = ImGui::GetFontSize();
 
 			ImGuiID id = ImGui::GetID("##text_box_content");

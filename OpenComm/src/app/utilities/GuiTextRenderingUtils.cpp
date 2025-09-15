@@ -10,20 +10,19 @@ namespace app
 	{
 
 		// per-codepoint advance without ImFont internals
-		static float GetCharAdvanceCompat(ImWchar c)
+		static float32 GetCharAdvanceCompat(ImWchar c)
 		{
 			// make a tiny UTF-8 string for the codepoint and measure it
 			char buf[5];
-			int n = ImTextCharToUtf8(buf, c);
+			int32 n = ImTextCharToUtf8(buf, c);
 			ImVec2 sz = ImGui::CalcTextSize(buf, buf + n, false); // no wrap
 			return sz.x;
 		}
 
 		// word-wrapping boundary (soft wrap) using public API
-		static const char* WrapPosCompat(float font_scale, const char* text, const char* end, float wrap_width)
+		static const char* WrapPosCompat(ImFont* font, float32 fontscale, string text, float wrapwidth)
 		{
-			ImFont* f = ImGui::GetFont();
-			return f->CalcWordWrapPositionA(font_scale, text, end, wrap_width);
+			return font->CalcWordWrapPositionA(fontscale, text.data(), text.data() + text.size(), wrapwidth);
 		}
 
 
@@ -59,9 +58,9 @@ namespace app
 				}
 
 				// Retrieve the corresponding glyph for the font. 
-				const ImFontGlyph* g = font->FindGlyph(cp);
-				ImFont::IsGlyphInFont
-				float32 a = (g ? g->AdvanceX : font->GetCharAdvance('?')) * fontscale;
+				//const ImFontGlyph* g = font->FindGlyph(cp);
+				//float32 a = (g ? g->AdvanceX : font->GetCharAdvance('?')) * fontscale;
+				float32 a = font->IsGlyphInFont((ImWchar)cp) ? GetCharAdvanceCompat((ImWchar)cp) * fontscale : GetCharAdvanceCompat((ImWchar)'?') * fontscale;
 
 				// Increment offset or width based on whether we passed the starting character.
 				int32(current - begin) < cstart ? offset += a : width += a;
@@ -172,8 +171,10 @@ namespace app
 				}
 
 				// Retrieve the corresponding glyph for the font. 
-				const ImFontGlyph* g = font->FindGlyph(cp);
-				float32 a = (g ? g->AdvanceX : font->GetCharAdvance('?')) * fontscale;
+				//const ImFontGlyph* g = font->FindGlyph(cp);
+				//float32 a = (g ? g->AdvanceX : font->GetCharAdvance('?')) * fontscale;
+				float32 a = font->IsGlyphInFont((ImWchar)cp) ? GetCharAdvanceCompat((ImWchar)cp) * fontscale : GetCharAdvanceCompat((ImWchar)'?') * fontscale;
+
 
 				// Check if we found the correct character.
 				if (pos.x + dx + a * 0.5f >= mouse.x)
