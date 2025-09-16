@@ -156,6 +156,9 @@
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\profiling\HighResolutionTimer.h">
@@ -336,6 +339,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -297,17 +297,23 @@ namespace app
 		bool SwapLabels(int32 a, int32 b);
 
 		/*
+		* Move label from position a to position b in the project data.
+		*/
+		bool MoveLabel(int32 a, int32 b);
+
+
+		/*
 		* Toggles the selection of an item. Selects the item
 		* when not selected. Deselects if already selected.
 		* @param[in] identifier				Item identifier.
 		* @returns							True if item is now selected, false otherwise.
 		*/
 		bool ToggleSelectItem(ObjectIdentifier identifier);
-
 		/*
-		* Move label from position a to position b in the project data.
+		* Deselects all currently selected items. 
 		*/
-		bool MoveLabel(int32 a, int32 b);
+		void DeselectAllItems();
+
 
 
 		/* Command history. */

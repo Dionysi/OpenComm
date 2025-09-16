@@ -196,6 +196,7 @@ namespace app
 
 	bool OCMProject::LabelExists(string label)
 	{
+
 		StringUtils::StripZeroTermination(label);
 
 		return std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), label) != m_ProjectData.labels.end();
@@ -260,7 +261,7 @@ namespace app
 		if (annotation.start > annotation.end) std::swap(annotation.start, annotation.end);
 
 		// Check if the item contains a label that does not exist in the project.
-		bool addLabel = !LabelExists(annotation.label);
+		bool addLabel = !LabelExists(annotation.label) && !annotation.label.empty();
 
 		if (addLabel)
 		{
@@ -415,6 +416,7 @@ namespace app
 		return ApplyCommand(std::make_unique<SetProjectNameCommand>(projectName));
 	}
 
+
 	bool OCMProject::AddLabel(string& label)
 	{
 		if (label.empty()) return false;
@@ -466,6 +468,7 @@ namespace app
 		return true;
 	}
 
+
 	bool OCMProject::SwapLabels(string a, string b)
 	{
 		// Can't swap label with itself.
@@ -479,7 +482,6 @@ namespace app
 		return true;
 	}
 
-
 	bool OCMProject::SwapLabels(int32 a, int32 b)
 	{
 		if (a < 0 || a >= m_ProjectData.labels.size()) return false;
@@ -487,6 +489,23 @@ namespace app
 
 		return SwapLabels(m_ProjectData.labels[a], m_ProjectData.labels[b]);
 	}
+
+
+	bool OCMProject::MoveLabel(int32 a, int32 b)
+	{
+		// Check if out of bounds.
+		if (a <= 0 || a > m_ProjectData.labels.size()) return false;
+		if (b <= 0 || b > m_ProjectData.labels.size()) return false;
+		if (a == b) return false;
+
+		if (!ApplyCommand(std::make_unique<MoveLabelPositionCommand>(a, b)))
+		{
+			return false;
+		}
+
+		return true;
+	}
+
 
 	bool OCMProject::ToggleSelectItem(ObjectIdentifier identifier)
 	{
@@ -510,20 +529,23 @@ namespace app
 		}
 	}
 
-	bool OCMProject::MoveLabel(int32 a, int32 b)
+	void OCMProject::DeselectAllItems()
 	{
-		// Check if out of bounds.
-		if (a <= 0 || a > m_ProjectData.labels.size()) return false;
-		if (b <= 0 || b > m_ProjectData.labels.size()) return false;
-		if (a == b) return false;
+		// Check if any items to deselect.
+		if (m_ProjectData.selectedItems.size() == 0) return;
 
-		if (!ApplyCommand(std::make_unique<MoveLabelPositionCommand>(a, b)))
+		// Deselect all items.
+		StartCommandChain();
+
+		for (uint64 i = m_ProjectData.selectedItems.size() - 1; i >= 0; i--)
 		{
-			return false;
+			ToggleSelectItem(m_ProjectData.selectedItems[i]);
 		}
 
-		return true;
+		EndCommandChain();
+		
 	}
+
 
 
 	bool OCMProject::StartCommandChain()

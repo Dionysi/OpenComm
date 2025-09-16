@@ -213,13 +213,23 @@ namespace app
 			// order to ensure proper input handling. However, the drawlist are passed
 			// in reversed order as well to ensure right overlapped rendering.
 			int32 i = guiData.layers.size() - 1;
+			string layerID("##layer_index_");
 
+
+			//for (int32 i = guiData.layers.size() - 1; i >= 0; i--)
 			for (auto it = guiData.layers.rbegin(); it < guiData.layers.rend(); it++)
 			{
+				TimelineGuiLayer* layer = guiData.layers[i].get();
+				// Push unique id for the layer.
+				ImGui::PushID((layerID + std::to_string(i)).c_str());
+
 				// Set the current channel for the drawlist.
 				splitter.SetCurrentChannel(drawlist, i--);
 
+				//layer->DrawGui(drawlist, ctx, bb, i, guiData.actorParams.actorID, guiData.actorParams.offset);
 				it->get()->DrawGui(drawlist, ctx, bb, i, guiData.actorParams.actorID, guiData.actorParams.offset);
+
+				ImGui::PopID();
 			}
 
 			// Merge the channels in the drawlist.

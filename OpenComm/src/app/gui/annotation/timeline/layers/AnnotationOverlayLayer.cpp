@@ -6,6 +6,7 @@
 #include "OpenComm.h"
 #include "app/gui/RoundedRect.h"
 #include "app/utilities/PTSFormatUtils.h"
+#include "AddAnnotationLayer.h"
 
 namespace app
 {
@@ -36,12 +37,16 @@ namespace app
 			// Compute the number of milliseconds per pixel.
 			float32 msPerPixel = (float32)msVisible / bb.GetWidth();
 
-			// Draw the annotations. 
+			// Draw the annotations. Always draw keyframes on top.
+			ImDrawListSplitter splitter;
+			splitter.Split(drawlist, 2);
+			splitter.SetCurrentChannel(drawlist, 1);
+
 			for (const Annotation& annotation : *params.annotations)
-			{				
+			{
 				// Create general purpose ImGuiID for registering annotations.
 				ImGuiID id = annotation.id;
-				
+
 				// Only check to skip if the user is not currently interacting with it.
 				if (ImGui::GetActiveID() != id)
 				{
@@ -58,12 +63,33 @@ namespace app
 				{
 					DrawKeyframeAnnotation(annotation, drawlist, ctx, bb, layerIndex, actorID, offset);
 				}
+			}
+
+			splitter.SetCurrentChannel(drawlist, 0);
+			for (const Annotation& annotation : *params.annotations)
+			{				
+				// Create general purpose ImGuiID for registering annotations.
+				ImGuiID id = annotation.id;
+				
+				// Only check to skip if the user is not currently interacting with it.
+				if (ImGui::GetActiveID() != id)
+				{
+					// All future annotations are out of view.
+					if (annotation.start > (msOffset + msVisible))
+						break;
+					// Annotation is not in view, next one might be.
+					if (annotation.end < msOffset)
+						continue;
+				}
+
 				// Draw annotation as timespan.
-				else
+				if (annotation.start != annotation.end)
 				{
 					DrawTimespanAnnotation(annotation, drawlist, ctx, bb, layerIndex, actorID, offset);
 				}
 			}
+
+			splitter.Merge(drawlist);
 		}
 
 		void AnnotationOverlayLayer::DrawTimespanAnnotation(const Annotation& annotation, ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)

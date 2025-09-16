@@ -4,8 +4,10 @@
 
 #include "MediaPlayerState.h"
 #include "app/app_states/AppStateMachine.h"
+
 #include "app/utilities/FileDialogUtils.h"
 #include "app/utilities/StringUtils.h"
+#include "app/utilities/IteratorUtils.h"
 
 #include "app/gui/annotation/timeline/TimelineGui.h"
 #include "app/gui/annotation/timeline/layers/ScrubberLayer.h"
@@ -13,6 +15,7 @@
 #include "app/gui/annotation/timeline/layers/ThumbnailLayer.h"
 #include "app/gui/annotation/timeline/layers/InvisibleScrubberLayer.h"
 #include "app/gui/annotation/timeline/layers/AnnotationOverlayLayer.h"
+#include "app/gui/annotation/timeline/layers/AddAnnotationLayer.h"
 
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
@@ -612,6 +615,64 @@ namespace app
 			{
 				m_Project->RedoCommand();
 			}
+
+			// Add keyframe annotation to the project.
+			if (handler.KeyPressed(Key::K) && !m_AddAnnotationActive)
+			{
+
+				m_AddAnnotationActive = true;
+
+				for (auto& kv : m_ActorGuiData)
+				{
+					ImGuiEx::AddAnnotationLayerParams params
+					{
+						true,
+						[&](uint32 id, int64 start, int64 end)
+						{
+							m_AddAnnotationActive = false;
+							// Add annotation to project.
+							uint32 dummy;
+							m_Project->AddAnnotation(id, { 0, start, end }, dummy);
+
+							m_ClearAddAnnotationLayers = true;
+						}
+					};
+
+					kv.second.layers.push_back
+					(
+						std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
+					);
+				}
+			}
+
+			// Add timespan annotation to the project.
+			if (handler.KeyPressed(Key::T) && !m_AddAnnotationActive)
+			{
+				m_AddAnnotationActive = true;
+
+				for (auto& kv : m_ActorGuiData)
+				{
+					ImGuiEx::AddAnnotationLayerParams params
+					{
+						false,
+						[&](uint32 id, int64 start, int64 end)
+						{
+							m_AddAnnotationActive = false;
+							// Add annotation to project.
+							uint32 dummy;
+							m_Project->AddAnnotation(id, { 0, start, end }, dummy);
+
+
+							m_ClearAddAnnotationLayers = true;
+						}
+					};
+
+					kv.second.layers.push_back
+					(
+						std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
+					);
+				}
+			}
 		}
 
 		if (handler.KeyPressed(Key::F))
@@ -624,7 +685,12 @@ namespace app
 
 	void AnnotationState::Tick(float64 dt)
 	{
-
+		if (m_ClearAddAnnotationLayers)
+		{
+			m_ClearAddAnnotationLayers = false;
+			// Remove the layers from the Gui.
+			RemoveLayerFromGui<ImGuiEx::AddAnnotationLayer>();
+		}
 	}
 
 	void AnnotationState::Draw(float64 dt)

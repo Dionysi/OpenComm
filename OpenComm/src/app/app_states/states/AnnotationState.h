@@ -18,6 +18,16 @@ namespace app
 	private:
 
 		/*
+		* Indicates that we are currently adding an annotation to the project.
+		*/
+		bool m_AddAnnotationActive = false;
+		/*
+		* When set to true, on the next Tick, each of the AddAnnotationLayer layers
+		* are removed from the GUI layer stack.
+		*/
+		bool m_ClearAddAnnotationLayers = false;
+
+		/*
 		* Display the overview window for project labels.
 		*/
 		bool m_DisplayLabelOverviewGui = true;
@@ -86,6 +96,12 @@ namespace app
 		*/
 		std::vector <std::unique_ptr< ImGuiEx::TimelineGuiLayer >> SetupActorLayers(const OCMActorData& actor);
 
+		/*
+		* Removes all gui layers with type T from the gui layer stack.
+		*/
+		template<typename T>
+		void RemoveLayerFromGui();
+
 	public:
 
 		/*
@@ -147,6 +163,29 @@ namespace app
 		void Gui(float64 dt) override;
 
 	}; // End of class AnnotationState.
+
+	template<typename T>
+	inline void AnnotationState::RemoveLayerFromGui()
+	{
+		// Remove layer from gui.
+		ConstMapKeyRange<uint32, ImGuiEx::ActorGuiData> range{ &m_ActorGuiData };
+		for (const uint32& id : range)
+		{
+			auto it = std::find_if(m_ActorGuiData[id].layers.begin(),
+				m_ActorGuiData[id].layers.end(),
+				[&](std::unique_ptr<ImGuiEx::TimelineGuiLayer>& layer)
+				{
+					T* ptr = dynamic_cast<T*>(layer.get());
+
+					return ptr != nullptr;
+				});
+
+			// Skip if not the right layer.
+			if (it == m_ActorGuiData[id].layers.end()) continue;
+
+			m_ActorGuiData[id].layers.erase(it);
+		}
+	}
 
 }; // End of namespace app.
 
