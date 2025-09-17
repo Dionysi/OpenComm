@@ -24,6 +24,7 @@ namespace app
 
 	private:
 
+		// State variables for adding new annotations to the project.
 
 		/*
 		* Indicates that we are currently adding an annotation to the project.
@@ -35,10 +36,16 @@ namespace app
 		*/
 		bool m_ClearAddAnnotationLayers = false;
 
+
+		// State variables for toggling specific GUI windows.
+
 		/*
 		* Display the overview window for project labels.
 		*/
 		bool m_DisplayLabelOverviewGui = true;
+
+
+		// State variables for modifying project labels.
 
 		/*
 		* Display the overlay for adding a label to the project.
@@ -54,6 +61,9 @@ namespace app
 		*/
 		int32 m_LabelModifyIndex = -1;
 
+
+		// State variables for changing actor (and project) names.
+
 		/*
 		* Display the overlay for changing an actor's label.
 		*/
@@ -62,6 +72,9 @@ namespace app
 		* Actor id for which the label change was requested.
 		*/
 		uint32 m_ActorLabelChangeID = 0;
+
+
+		// State variables for the timeline tool.
 
 		/*
 		* GUI context for the annotation gui.
@@ -73,6 +86,7 @@ namespace app
 		* stack.
 		*/
 		std::map<uint32, ImGuiEx::ActorGuiData> m_ActorGuiData;
+
 
 		/*
 		* Annotation project responsible for maintaining and updating the project data accordingly.
@@ -107,7 +121,13 @@ namespace app
 		template<typename T>
 		void RemoveLayerFromGui();
 
+
 		// GUI state setup functions.
+
+		/*
+		* Setup the context for the timeline tool.
+		*/
+		void SetupTimelineGuiContext();
 
 		/*
 		* Setup the gui state and layers for an actor.
@@ -206,6 +226,35 @@ namespace app
 		* Callback function for when the user toggles the selected state for an annotation.
 		*/
 		void OnToggleSelectedCallback(ObjectIdentifier identifier);
+		
+
+		/*
+		* Callback function for when an actor is added to the project.
+		* @param[in] actorID					Unique actor identfier.
+		* @param[in] mediaPath					Path to the corresponding media file.
+		* @param[out] mediaPlayerID				Unique media player identifier.
+		*/
+		bool OnActorAddCallback(uint32 actorID, string mediaPath, uint32& mediaPlayerID);
+		/*
+		* Callback function for when an actor is removed from the project.
+		* @param[in] actorID					Unique actor identfier.
+		* @param[in] mediaPlayerID				Unique media player identifier.
+		*/
+		bool OnActorRemoveCallback(uint32 actorID, uint32 mediaPlayerID);
+
+
+		// Actor related functions.
+
+		/*
+		* Add a new actor to the project by loading any media file from disk.
+		*/
+		void AddActor();
+
+		/*
+		* Remove an actor from the project.
+		*/
+		void RemoveActor();
+
 
 	public:
 

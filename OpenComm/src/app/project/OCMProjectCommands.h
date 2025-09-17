@@ -1,9 +1,35 @@
 #pragma once
 #include "types.h"
 #include "OCMProjectData.h"
+#include <functional>
 
 namespace app
 {
+
+	/*
+	* Callback function for when the actor is being added to the project. This callback
+	* function is responsible for creating the media player for the actor as well as 
+	* preparing any other gui-related states, and setting the media player id. Whenever
+	* this callback returns false, it is assumed that something went wrong and the actor
+	* add command is aborted.
+	* @param[in]					Unique actor id.
+	* @param[in]					Media file path.
+	* @param[out]					Media player id.
+	* @returns						True if MediaPlayer was successfully created and any
+	*								actor-related state was properly initialized.
+	*/
+	typedef std::function<bool(uint32, string, uint32&)> ACTOR_ADD_CALLBACK;
+	/*
+	* Callback function for when the actor is being removed from the project. This callback
+	* is responsible for removing any state related to the actor. Only when this function
+	* returns true, is the actor removed from the project.
+	* @param[in]					Unique actor id.
+	* @param[in]					Media player id.
+	* @returns						True if any actor-related state was properly removed from
+	*								the application state.
+	*/
+	typedef std::function<bool(uint32, uint32)> ACTOR_REMOVE_CALLBACK;
+
 	/*
 	* Base for a project command.
 	*/
@@ -243,32 +269,6 @@ namespace app
 	}; // End of struct RenameLabelCommand.
 
 
-	struct AddActorCommand : public Command
-	{
-		ActorCreateData actorCreateData;
-
-		AddActorCommand(ActorCreateData actorCreateData);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct AddActorCommand.
-
-
-	struct RemoveActorCommand : public Command
-	{
-		uint32 actorID;
-
-		RemoveActorCommand(uint32 actorID);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-
-	}; // End of struct RemoveActorCommand.
-
-
 	struct SelectItemCommand : public Command
 	{
 		ObjectIdentifier identifier;
@@ -354,5 +354,89 @@ namespace app
 
 		virtual bool Revert(OCMProjectData& projectData) override;
 	};
+
+
+	struct AddActorCommand : public Command
+	{
+		/*
+		* Id that was assigned to the actor.
+		*/
+		uint32 actorID;
+		/*
+		* Actor information struct for creating an empty actor.
+		*/
+		ActorCreateData createData;
+		
+		/*
+		* Callback function for when the actor is added to the project.
+		* This function is called in the Apply() of the command. Whenever
+		* the result of this callback is *false*, the command assumes that
+		* an error occured somewhere outside of the project (for example
+		* in setting up the GUI state), and aborts the action. When the
+		* callback returns true, it is assumed that everything not related
+		* to the project state was handled correctly.
+		*/
+		ACTOR_ADD_CALLBACK onActorAdd;
+		/*
+		* Callback function for when an actor is removed from the project.
+		* This function is called in the Revert() of the command. Whenever
+		* the result of this callback is *false*, the command assumes that
+		* some error occured somewhere outside of the project (for example
+		* in setting up the GUI state), and aborts the action. When the
+		* callback returns true, it is assumed that everything not related
+		* to the project state was handled correctly.
+		*/
+		ACTOR_REMOVE_CALLBACK onActorRemove;
+
+
+		AddActorCommand(uint32 actorID, ActorCreateData createData, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct AddActorCommand.
+
+
+	struct RemoveActorCommand : public Command
+	{
+		/*
+		* Id that was assigned to the actor.
+		*/
+		uint32 actorID;
+		/*
+		* Stores the data for the deleted actor.
+		*/
+		OCMActorData actor;
+
+		/*
+		* Callback function for when the actor is added to the project.
+		* This function is called in the Apply() of the command. Whenever
+		* the result of this callback is *false*, the command assumes that
+		* an error occured somewhere outside of the project (for example
+		* in setting up the GUI state), and aborts the action. When the
+		* callback returns true, it is assumed that everything not related
+		* to the project state was handled correctly.
+		*/
+		ACTOR_ADD_CALLBACK onActorAdd;
+		/*
+		* Callback function for when an actor is removed from the project.
+		* This function is called in the Revert() of the command. Whenever
+		* the result of this callback is *false*, the command assumes that
+		* some error occured somewhere outside of the project (for example
+		* in setting up the GUI state), and aborts the action. When the
+		* callback returns true, it is assumed that everything not related
+		* to the project state was handled correctly.
+		*/
+		ACTOR_REMOVE_CALLBACK onActorRemove;
+
+
+		RemoveActorCommand(uint32 actorID, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct AddActorCommand.
 
 }; // End of namespace app.

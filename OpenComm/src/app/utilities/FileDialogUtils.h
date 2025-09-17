@@ -9,6 +9,11 @@ namespace app
 	{
 
 		/*
+		* Retrieve a list with supported media file type extensions.
+		*/
+		std::vector<string> GetSupportedMediaExtensions();
+
+		/*
 		* Opens a filedialog for selecting a single file from disk.
 		* @param[out] path							Full path to the selected file.
 		* @param[in] fileHint						Hint for the type of file to select.

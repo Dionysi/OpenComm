@@ -130,7 +130,51 @@ namespace app
 			SetupActorGuiState(actorID);
 		}
 
+		// Setup timeline tool context.
+		SetupTimelineGuiContext();
 
+	}
+
+
+	void AnnotationState::SetMenuItems()
+	{
+
+		// Add actor.
+		MenuItem addActorItem{};
+		addActorItem.label = string(ICON_FA_PERSON_CIRCLE_PLUS) + string(" Add actor");
+		addActorItem.enabled = &s_MenuItemEnabled;
+		addActorItem.selected = nullptr;
+		addActorItem.onClick = [&]() { AddActor(); };
+		addActorItem.shortcut = {};
+		AddMenuItem(m_ProjectGroupLabel, addActorItem);
+
+
+		// Remove actor.
+		MenuItem removeActorItem{};
+		removeActorItem.label = string(ICON_FA_PERSON_CIRCLE_MINUS) + string(" Remove actor");
+		removeActorItem.enabled = &s_MenuItemEnabled;
+		removeActorItem.selected = nullptr;
+		removeActorItem.onClick = [&]() { RemoveActor(); };
+		removeActorItem.shortcut = {};
+		AddMenuItem(m_ProjectGroupLabel, removeActorItem);
+
+
+		// View label overview.
+		MenuItem labelOverviewItem{};
+		labelOverviewItem.label = string(ICON_FA_TAG) + string(" View labels");
+		labelOverviewItem.enabled = &s_MenuItemEnabled;
+		labelOverviewItem.selected = &m_DisplayLabelOverviewGui;
+		labelOverviewItem.onClick = [&]() { };
+		labelOverviewItem.shortcut = {};
+		AddMenuItem(m_ViewGroupLabel, labelOverviewItem);
+
+	}
+
+
+	// Setup actor gui.
+
+	void AnnotationState::SetupTimelineGuiContext()
+	{
 		// Setup the gui context.
 		m_TimelineGuiCtx.minPts = 0;
 		m_TimelineGuiCtx.maxPts = 0;
@@ -144,74 +188,6 @@ namespace app
 			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
 		}
 	}
-
-	void AnnotationState::SetMenuItems()
-	{
-
-
-		// Add actor.
-		AddMenuItem
-		(
-			m_ProjectGroupLabel,
-			{
-				"\xee\x95\x81 Add actor",
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]()
-				{
-				// TODO: add actor to project.
-			},
-			core::KeyCombo
-			{
-				// No key-combo for this action.
-			}
-			}
-		);
-
-		// Remove actor.
-		AddMenuItem
-		(
-			m_ProjectGroupLabel,
-			{
-				"\xee\x95\x80 Remove actor",
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]()
-				{
-				// TODO: remove actor from project.
-				// TODO: show warning:	Are you sure that you want to delete the actor from the project.
-				//						this action cannot be undone. 
-				// TODO: final screen:	Delete actor.
-				},
-				core::KeyCombo
-				{
-				// No key-combo for this action.
-			}
-			}
-		);
-
-		AddMenuItem
-		(
-			m_ViewGroupLabel,
-			{
-				(string(ICON_FA_TAG) + string(" Labels overview")).c_str(),
-				&s_MenuItemEnabled,
-				&m_DisplayLabelOverviewGui,
-				[&]()
-				{
-				//m_DisplayLabelOverviewGui = !m_DisplayLabelOverviewGui;
-			},
-			core::KeyCombo
-			{
-
-			}
-			}
-
-		);
-
-
-	}
-
 
 	void AnnotationState::SetupActorGuiState(uint32 actorID)
 	{
@@ -338,6 +314,8 @@ namespace app
 	}
 
 
+	// Setup project gui.
+
 	void AnnotationState::SetupProjectGuiState()
 	{
 		// Check if gui data exists for the actor.
@@ -398,6 +376,8 @@ namespace app
 		return std::make_unique<ImGuiEx::AnnotationOverlayLayer>(params);
 	}
 
+
+	// GUI callback functions.
 
 	void AnnotationState::OnToggleMuteCallback(uint32 actorID)
 	{
@@ -576,6 +556,78 @@ namespace app
 		m_Project->ToggleSelectItem(identifier);
 	}
 
+	bool AnnotationState::OnActorAddCallback(uint32 actorID, string mediaPath, uint32& mediaPlayerID)
+	{
+		// Construct a media player from the media.
+		std::unique_ptr<MediaPlayer> player = MediaPlayer::Create(mediaPath);
+		// Failed to construct media player.
+		if (!player) return false;
+
+		// Assign the media player id.
+		mediaPlayerID = player->id();
+
+		// Add to media player state.
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		state->AddMediaPlayer(std::move(player));
+
+		// Setup the gui state.
+		SetupActorGuiState(actorID);
+
+		// Reset the timeline gui context.
+		SetupTimelineGuiContext();
+
+		return true;
+	}
+
+	bool AnnotationState::OnActorRemoveCallback(uint32 actorID, uint32 mediaPlayerID)
+	{
+		// Remove gui state.
+		auto it = m_ActorGuiData.find(actorID);
+		if (it != m_ActorGuiData.end()) m_ActorGuiData.erase(it);
+
+		// Remove from media player state.
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		state->RemoveMediaPlayer(mediaPlayerID);
+
+		// Reset the timeline gui context.
+		SetupTimelineGuiContext();
+
+		return true;
+	}
+
+
+	void AnnotationState::AddActor()
+	{
+		// Select the media file for the actor.
+		string mediaPath;
+		if (!FileDialogUtils::SelectSingleFileDialog(mediaPath, "Audio or video file", FileDialogUtils::GetSupportedMediaExtensions()))
+		{
+			return;
+		}
+
+		// Construct the ActorCreateData.
+		ActorCreateData createData;
+		createData.label = StringUtils::ExtractFileNameFromUrl(mediaPath);
+		createData.mediaPath = mediaPath;
+		createData.mediaPlayerID = 0;
+
+		// Add the actor to the project.
+		m_Project->AddActor(createData,
+			[&](uint32 actorID, string mediaPath, uint32& mediaPlayerID) { return OnActorAddCallback(actorID, mediaPath, mediaPlayerID); },
+			[&](uint32 actorID, uint32 mediaPlayerID) { return OnActorRemoveCallback(actorID, mediaPlayerID); });
+
+
+	}
+
+	void AnnotationState::RemoveActor()
+	{
+		m_Project->RemoveActor(1,
+			[&](uint32 actorID, string mediaPath, uint32& mediaPlayerID) { return OnActorAddCallback(actorID, mediaPath, mediaPlayerID); },
+			[&](uint32 actorID, uint32 mediaPlayerID) { return OnActorRemoveCallback(actorID, mediaPlayerID); });
+	}
+
+
+	// Project creation functions.
 
 	std::unique_ptr<AnnotationState> AnnotationState::CreateNewProject(string name)
 	{
@@ -638,6 +690,8 @@ namespace app
 		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project)));
 	}
 
+
+	// App logic.
 
 	void AnnotationState::OnEnable(void* usrPtr)
 	{

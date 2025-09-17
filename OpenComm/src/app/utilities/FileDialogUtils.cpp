@@ -7,6 +7,12 @@
 #include <locale>
 #include <codecvt>
 
+#include <set>
+extern "C" 
+{
+#include <libavformat/avformat.h>
+} 
+
 // Delimiters. 
 constexpr const char* replace = "\\", * delimiter = "/";
 
@@ -15,6 +21,71 @@ namespace app
 
 	namespace FileDialogUtils
 	{
+
+
+		std::vector<string> GetSupportedMediaExtensions()
+		{
+			std::set<string> exts; // use set to deduplicate
+
+			// Iterate over input (demuxers)
+			void* i = nullptr;
+			const AVInputFormat* ifmt = nullptr;
+			while ((ifmt = av_demuxer_iterate(&i))) 
+			{
+				if (ifmt->extensions) 
+				{
+
+					string all = ifmt->extensions; // comma separated
+					uint64 pos = 0;
+
+					while (pos < all.size()) 
+					{
+						uint64 comma = all.find(',', pos);
+
+						if (comma == string::npos) comma = all.size();
+
+						string ext = all.substr(pos, comma - pos);
+
+						if (!ext.empty()) 
+						{
+							if (ext[0] != '.') ext = string("*.") + ext;
+							else ext = string("*") + ext;
+							exts.insert(ext);
+						}
+						pos = comma + 1;
+					}
+				}
+			}
+
+			//// Iterate over output (muxers) as well
+			//void* o = nullptr;
+			//const AVOutputFormat* ofmt = nullptr;
+			//while ((ofmt = av_muxer_iterate(&o))) 
+			//{
+			//	if (ofmt->extensions) 
+			//	{
+			//		string all = ofmt->extensions;
+			//		size_t pos = 0;
+			//		while (pos < all.size()) 
+			//		{
+			//			size_t comma = all.find(',', pos);
+
+			//			if (comma == string::npos) comma = all.size();
+
+			//			string ext = all.substr(pos, comma - pos);
+
+			//			if (!ext.empty()) 
+			//			{
+			//				if (ext[0] != '.') ext = "." + ext;
+			//				exts.insert(ext);
+			//			}
+			//			pos = comma + 1;
+			//		}
+			//	}
+			//}
+
+			return std::vector<string>(exts.begin(), exts.end());
+		}
 
 		bool SelectSingleFileDialog(string& path, string label, std::vector<string> extensionFilters)
 		{

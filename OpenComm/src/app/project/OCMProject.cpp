@@ -558,6 +558,21 @@ namespace app
 
 
 
+	bool OCMProject::AddActor(ActorCreateData createData, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove)
+	{
+		if (!ApplyCommand(std::make_unique<AddActorCommand>(m_NextActorID, createData, onActorAdd, onActorRemove))) return false;
+
+		// Commit to the actor id.
+		m_NextActorID++;
+
+		return true;
+	}
+
+	bool OCMProject::RemoveActor(uint32 actorID, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove)
+	{
+		return ApplyCommand(std::make_unique<RemoveActorCommand>(actorID, onActorAdd, onActorRemove));
+	}
+
 	bool OCMProject::StartCommandChain()
 	{
 		return ApplyCommand(std::make_unique<CommandChainStart>());

@@ -323,6 +323,32 @@ namespace app
 		*/
 		bool ChangeActorName(uint32 actorID, string name);
 
+		/*
+		* Add an actor to the project.
+		* @param[in] createData				Data used for creating the actor. MediaPlayerID is set by the callback function.
+		* @param[in] onActorAdd				Callback function for when the actor is being added to the project. This callback
+		*									function is responsible for creating the media player for the actor as well as 
+		*									preparing any other gui-related states, and setting the media player id. Whenever
+		*									this callback returns false, it is assumed that something went wrong and the actor
+		*									add command is aborted.
+		* @param[in] onActorRemove			Callback function for when the actor is being removed from the project. This callback
+		*									is responsible for removing any state related to the actor. Only when this function
+		*									returns true, is the actor removed from the project.
+		*/
+		bool AddActor(ActorCreateData createData, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove);
+		/*
+		* Removes an actor from the project.
+		* @param[in] actorID				Unique actor identifier.
+		* @param[in] onActorAdd				Callback function for when the actor is being added to the project (revert). 
+		*									This callback is responsible for re-creating the media player as well as
+		*									preparing any other gui-related states, and setting the media player id. Whenever
+		*									this callback returns false, it is assumed that something went wrong and the actor
+		*									add command is aborted.
+		* @param[in] onActorRemove			Callback function for when the actor is being removed from the project. This callback
+		*									is responsible for removing any state related to the actor. Only when this function
+		*									returns true, is the actor removed from the project.
+		*/
+		bool RemoveActor(uint32 actorID, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove);
 
 		/* Command history. */
 
@@ -390,6 +416,8 @@ namespace app
 		* @returns			True on successfully saving the project to disk.
 		*/
 		bool SaveAs();
+
+
 
 		/* Iterators and data access. */
 		

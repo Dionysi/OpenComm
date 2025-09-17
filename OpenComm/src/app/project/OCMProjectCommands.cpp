@@ -599,6 +599,38 @@ namespace app
 	}
 
 
+
+	// Helper functions for removing an actor to/from the project.
+
+
+	bool RemoveActor(uint32 actorID, OCMActorData& actorData, ACTOR_REMOVE_CALLBACK onActorRemove, OCMProjectData& projectData)
+	{
+		auto it = projectData.actorData.find(actorID);
+
+		// Check if actor actually exists.
+		if (it == projectData.actorData.end()) return false;
+
+		// Call on the remove callback function.
+		if (!onActorRemove(actorID, it->second.mediaPlayerID)) return false;
+
+
+		// Return the actor data. 
+		actorData.actorID = it->second.actorID;
+		actorData.label = it->second.label;
+		actorData.mediaPath = it->second.mediaPath;
+		actorData.mediaPlayerID = it->second.mediaPlayerID;
+		actorData.playbackOffset = it->second.playbackOffset;
+
+		actorData.annotations.resize(it->second.annotations.size());
+		std::copy(it->second.annotations.begin(), it->second.annotations.end(), actorData.annotations.begin());
+
+		// Remove the actor from the project. 
+		projectData.actorData.erase(it);
+
+		return true;
+	}
+
+
 	// Command implementations.
 
 	bool CommandChainStart::Apply(OCMProjectData& projectData)
@@ -853,44 +885,6 @@ namespace app
 
 
 
-	AddActorCommand::AddActorCommand(ActorCreateData actorCreateData)
-		: actorCreateData(actorCreateData)
-	{
-	}
-
-	bool AddActorCommand::Apply(OCMProjectData& projectData)
-	{
-		// TODO.
-		return false;
-	}
-
-	bool AddActorCommand::Revert(OCMProjectData& projectData)
-	{
-		// TODO.
-		return false;
-	}
-
-
-
-	RemoveActorCommand::RemoveActorCommand(uint32 actorID)
-		: actorID(actorID)
-	{
-	}
-
-	bool RemoveActorCommand::Apply(OCMProjectData& projectData)
-	{
-		// TODO.
-		return false;
-	}
-
-	bool RemoveActorCommand::Revert(OCMProjectData& projectData)
-	{
-		// TODO.
-		return false;
-	}
-
-
-
 	SelectItemCommand::SelectItemCommand(ObjectIdentifier identifier)
 		: identifier(identifier)
 	{
@@ -1016,5 +1010,77 @@ namespace app
 	{
 		return ChangeActorName(actorID, oldActorName, newActorName, projectData);
 	}
+
+
+
+	AddActorCommand::AddActorCommand(uint32 actorID, ActorCreateData createData, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove)
+		: actorID(actorID), createData(createData), onActorAdd(onActorAdd), onActorRemove(onActorRemove)
+	{
+	}
+
+	bool AddActorCommand::Apply(OCMProjectData& projectData)
+	{
+
+		// Construct actor data.
+		OCMActorData actorData{};
+		actorData.actorID = actorID;
+		actorData.label = createData.label;
+		actorData.mediaPath = createData.mediaPath;
+		actorData.mediaPlayerID = createData.mediaPlayerID;
+		// Set defaults.
+		actorData.annotations = {};
+		actorData.playbackOffset = 0;
+
+		// Add to project.
+		projectData.actorData[actorID] = actorData;
+
+		// Whenever the callback fails, we remove the actor from the project again and return faillure.
+		if (!onActorAdd(actorID, createData.mediaPath, projectData.actorData[actorID].mediaPlayerID))
+		{
+			auto it = projectData.actorData.find(actorID);
+			if (it != projectData.actorData.end()) projectData.actorData.erase(it);
+
+			return false;
+		}
+
+		return true;
+	}
+
+	bool AddActorCommand::Revert(OCMProjectData& projectData)
+	{
+		// We do not need to store the actor data as reverting the addition of a 
+		// new actor, always yields an "empty" OCMActorData" container.
+		OCMActorData dummy{};
+		return RemoveActor(actorID, dummy, onActorRemove, projectData);
+	}
+
+
+	RemoveActorCommand::RemoveActorCommand(uint32 actorID, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove)
+		: actorID(actorID), onActorAdd(onActorAdd), onActorRemove(onActorRemove), actor({})
+	{
+	}
+
+	bool RemoveActorCommand::Apply(OCMProjectData& projectData)
+	{
+		return RemoveActor(actorID, actor, onActorRemove, projectData);
+	}
+
+	bool RemoveActorCommand::Revert(OCMProjectData& projectData)
+	{
+		// Add the actor to the project.
+		projectData.actorData[actorID] = actor;
+
+		if (!onActorAdd(actorID, actor.mediaPath, projectData.actorData[actorID].mediaPlayerID))
+		{
+			auto it = projectData.actorData.find(actorID);
+			if (it != projectData.actorData.end()) projectData.actorData.erase(it);
+
+			return false;
+		}
+
+		return true;
+	}
+
+	
 
 }; // End of namespace app.
