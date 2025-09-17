@@ -24,6 +24,7 @@ namespace app
 
 	private:
 
+
 		/*
 		* Indicates that we are currently adding an annotation to the project.
 		*/
@@ -43,6 +44,7 @@ namespace app
 		* Display the overlay for adding a label to the project.
 		*/
 		bool m_DisplayLabelAddOverlay = false;
+
 		/*
 		* Display the label for modifying a label.
 		*/
@@ -51,6 +53,15 @@ namespace app
 		* Index of the label to modify.
 		*/
 		int32 m_LabelModifyIndex = -1;
+
+		/*
+		* Display the overlay for changing an actor's label.
+		*/
+		bool m_DisplayActorLabelChangeOverlayGui = false;
+		/*
+		* Actor id for which the label change was requested.
+		*/
+		uint32 m_ActorLabelChangeID = 0;
 
 		/*
 		* GUI context for the annotation gui.
@@ -159,6 +170,11 @@ namespace app
 		* Callback function for when the user changes the volume through the gui.
 		*/
 		void OnVolumeChangeCalback(uint32 actorID, float32 volume);
+		/*
+		* Callback function for when the user presses the label of an
+		* actor in the timeline gui.
+		*/
+		void OnActorLabelChangeCallback(uint32 actorID);
 
 		/*
 		* Callback function for muting all media players.

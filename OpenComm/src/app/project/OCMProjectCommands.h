@@ -328,4 +328,31 @@ namespace app
 		virtual bool Revert(OCMProjectData& projectData) override;
 	};
 
+
+	struct ChangeProjectNameCommand : public Command
+	{
+
+		string newProjectName;
+		string oldProjectName;
+
+		ChangeProjectNameCommand(string newProjectName);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+	};
+
+	struct ChangeActorNameCommand : public Command
+	{
+		uint32 actorID;
+		string newActorName;
+		string oldActorName;
+
+		ChangeActorNameCommand(uint32 actorID, string newActorName);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+	};
+
 }; // End of namespace app.

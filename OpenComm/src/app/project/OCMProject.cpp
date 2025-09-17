@@ -546,26 +546,26 @@ namespace app
 		
 	}
 
+	bool OCMProject::ChangeProjectName(string name)
+	{
+		return ApplyCommand(std::make_unique<ChangeProjectNameCommand>(name));
+	}
+
+	bool OCMProject::ChangeActorName(uint32 actorID, string name)
+	{
+		return ApplyCommand(std::make_unique<ChangeActorNameCommand>(actorID, name));
+	}
+
 
 
 	bool OCMProject::StartCommandChain()
 	{
-		if (!ApplyCommand(std::make_unique<CommandChainStart>()))
-		{
-			return false;
-		}
-
-		return true;
+		return ApplyCommand(std::make_unique<CommandChainStart>());
 	}
 
 	bool OCMProject::EndCommandChain()
 	{
-		if (!ApplyCommand(std::make_unique<CommandChainEnd>()))
-		{
-			return false;
-		}
-
-		return true;
+		return ApplyCommand(std::make_unique<CommandChainEnd>());
 	}
 
 

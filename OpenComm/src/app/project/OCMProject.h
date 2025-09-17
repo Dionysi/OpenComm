@@ -314,6 +314,14 @@ namespace app
 		*/
 		void DeselectAllItems();
 
+		/*
+		* Change the project name to the new name.
+		*/
+		bool ChangeProjectName(string name);
+		/*
+		* Change the name for an actor.
+		*/
+		bool ChangeActorName(uint32 actorID, string name);
 
 
 		/* Command history. */

@@ -108,7 +108,42 @@ namespace app
 			float32 xOffset = (frameSize.x - labelTextWidth);
 			ImGui::SetCursorPosX(ImGui::GetCursorPosX() + xOffset - ImGui::GetStyle().ItemSpacing.x);
 
-			ImGui::Text(actorParams.label.c_str());
+
+			ImVec2 textPos = ImGui::GetCursorScreenPos();
+			ImVec2 textSize = ImGui::CalcTextSize(actorParams.label.c_str());
+			ImRect tbb(textPos, textPos + textSize);
+
+			ImGuiID tid = ImGui::GetID((string("##actor_label_") + std::to_string(actorParams.actorID)).c_str());
+
+			// Handle user intraction with label.
+			ImGuiStyle& style = ImGui::GetStyle();
+			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
+			ImU32 tcol = ImGui::GetColorU32(ImGuiCol_Text);
+
+			ImGui::ItemSize(tbb);
+
+			// Handle user input.
+			ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickRelease;
+			bool held, hovered;
+			bool clicked = ImGui::ButtonBehavior(tbb, tid, &hovered, &held, flags);
+
+			if (held || hovered)
+			{
+				drawlist->AddRect(tbb.Min, tbb.Max, tcol, style.FrameRounding);
+			}
+			drawlist->AddText(tbb.Min, tcol, actorParams.label.c_str());
+
+			if (held || clicked)
+			{
+				ImGui::SetActiveID(tid, ImGui::GetCurrentWindow());
+			}
+
+			// Call callback for changing the label.
+			if (clicked)
+			{
+				actorParams.onLabelChangePressed(actorParams.actorID);
+			}
+
 
 			/* Construct volume slider. */
 
@@ -118,7 +153,6 @@ namespace app
 			{
 				actorParams.onVolumeChange(actorParams.actorID, volume);
 			}
-
 
 
 			/* Construct the media and gui control buttons. */

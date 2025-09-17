@@ -559,6 +559,46 @@ namespace app
 	}
 
 
+	// Helper functions for changing project and actor names.
+
+	/*
+	* Replaces the current project name with the new project name.
+	* @param[in] newProjectName				New name.
+	* @param[out] oldProjectName			Retrieves the old project name.
+	* @returns								True when names are changed. False if name is the same.
+	*/
+	bool ChangeProjectName(string newProjectName, string& oldProjectName, OCMProjectData& projectData)
+	{
+
+		if (newProjectName == projectData.projectName) return false;
+
+		oldProjectName = projectData.projectName;
+		projectData.projectName = newProjectName;
+
+		return true;
+	}
+
+	/*
+	* Changes the name of the actor to the new name.
+	* @param[in] actorID
+	* @param[in] newActorName					New name for the actor.
+	* @param[out] oldActorName					Actor name before change.
+	* @param[in] projectData
+	* @returns									True when name is changed. False if actor does not exist or name is the same.
+	*/
+	bool ChangeActorName(uint32 actorID, string newActorName, string& oldActorName, OCMProjectData& projectData)
+	{
+		if (projectData.actorData.find(actorID) == projectData.actorData.end()) return false;
+
+		if (projectData.actorData[actorID].label == newActorName) return false;
+
+		oldActorName = projectData.actorData[actorID].label;
+		projectData.actorData[actorID].label = newActorName;
+
+		return true;
+	}
+
+
 	// Command implementations.
 
 	bool CommandChainStart::Apply(OCMProjectData& projectData)
@@ -945,5 +985,36 @@ namespace app
 
 
 
+
+	ChangeProjectNameCommand::ChangeProjectNameCommand(string newProjectName)
+		: newProjectName(newProjectName)
+	{
+	}
+
+	bool ChangeProjectNameCommand::Apply(OCMProjectData& projectData)
+	{
+		return ChangeProjectName(newProjectName, oldProjectName, projectData);
+	}
+
+	bool ChangeProjectNameCommand::Revert(OCMProjectData& projectData)
+	{
+		return ChangeProjectName(oldProjectName, newProjectName, projectData);
+	}
+
+
+	ChangeActorNameCommand::ChangeActorNameCommand(uint32 actorID, string newActorName)
+		: actorID(actorID), newActorName(newActorName)
+	{
+	}
+
+	bool ChangeActorNameCommand::Apply(OCMProjectData& projectData)
+	{
+		return ChangeActorName(actorID, newActorName, oldActorName, projectData);
+	}
+
+	bool ChangeActorNameCommand::Revert(OCMProjectData& projectData)
+	{
+		return ChangeActorName(actorID, oldActorName, newActorName, projectData);
+	}
 
 }; // End of namespace app.

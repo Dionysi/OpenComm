@@ -12,16 +12,16 @@ namespace app
 			/*
 			* Initial text to display.
 			*/
-			const string text;
+			string text;
 			/*
 			* Maximum buffer input length.
 			*/
-			const uint32 maxInputLength;
+			uint32 maxInputLength;
 
 			/*
 			* Label for the input text field.
 			*/
-			const string inputTextLabel;
+			string inputTextLabel;
 
 			/*
 			* Callback function for when the user presses the OK button.

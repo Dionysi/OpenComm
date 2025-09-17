@@ -86,6 +86,10 @@ namespace app
 			* @param[in]				Actor identifier.
 			*/
 			std::function<void(uint32)> onToggleVideoPlayer;
+			/*
+			* Callback function for when the user pressed on an actor label.
+			*/
+			std::function<void(uint32)> onLabelChangePressed;
 
 
 			/* Changing the volume is a long interaction. */
@@ -96,11 +100,6 @@ namespace app
 			*/
 			std::function<void(uint32, float32)> onVolumeChange;
 
-			/*
-			* This value is set internally and should not be changed by the user.
-			* Indicates whether the user is currently changing the volume in the GUI.
-			*/
-			bool _IsChangingVolume = false;
 		};
 
 

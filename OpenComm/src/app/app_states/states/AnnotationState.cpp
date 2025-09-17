@@ -247,6 +247,7 @@ namespace app
 		guiData.actorParams.onToggleThumbnails = [&](uint32 actorID) { OnToggleThumbnailsCallback(actorID); };
 		guiData.actorParams.onToggleVideoPlayer = [&](uint32 actorID) { OnToggleVideoPlayerCallback(actorID); };
 		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCalback(actorID, volume); };
+		guiData.actorParams.onLabelChangePressed = [&](uint32 actorID) { OnActorLabelChangeCallback(actorID); };
 
 		// Setup the actor gui layers.
 		guiData.layers.push_back(SetupActorScrubberLayer(actorID));
@@ -367,6 +368,7 @@ namespace app
 		guiData.actorParams.onToggleThumbnails = [&](uint32 actorID) {};
 		guiData.actorParams.onToggleVideoPlayer = [&](uint32 actorID) {};
 		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCalback(actorID, volume); };
+		guiData.actorParams.onLabelChangePressed = [&](uint32 actorID) { OnActorLabelChangeCallback(actorID); };
 
 		// Setup the project gui layers.
 		guiData.layers.push_back(SetupProjectScrubberLayer());
@@ -514,6 +516,12 @@ namespace app
 		}
 
 		gdata.actorParams.volume = volume;
+	}
+
+	void AnnotationState::OnActorLabelChangeCallback(uint32 actorID)
+	{
+		m_DisplayActorLabelChangeOverlayGui = true;
+		m_ActorLabelChangeID = actorID;
 	}
 
 
@@ -764,7 +772,18 @@ namespace app
 			for (auto& kv : m_ActorGuiData)
 			{
 				// Enable/disable all layers according to the actor params.
+				uint32 actorID = kv.first;
 				ActorGuiParams& params = kv.second.actorParams;
+
+				if (actorID == 0)
+				{
+					params.label = m_Project->ProjectName();
+				}
+				else
+				{
+					params.label = m_Project->GetActor(actorID)->label;
+				}
+
 				std::vector<std::unique_ptr<TimelineGuiLayer>>& layers = kv.second.layers;
 
 				for (std::unique_ptr<ImGuiEx::TimelineGuiLayer>& layer : layers)
@@ -820,21 +839,19 @@ namespace app
 		// Display the overview window for the labels.
 		if (m_DisplayLabelOverviewGui)
 		{
-			LabelOverviewGuiParams labelOverviewParams
-			{
-				&m_DisplayLabelOverviewGui,
-				[&](int32 a, int32 b)													// onItemMove.
-				{
-					m_Project->MoveLabel(a, b);
-				},
-				[&](int32 a) { m_Project->RemoveLabel(m_Project->GetLabels()[a]); },	// onItemDelete.
-				[&](int32 a)															// onItemModify.
+
+			LabelOverviewGuiParams labelOverviewParams;
+			labelOverviewParams.displayWindow = &m_DisplayLabelOverviewGui;
+
+			labelOverviewParams.onItemMove = [&](int32 a, int32 b) { m_Project->MoveLabel(a, b); };
+			labelOverviewParams.onItemModify = [&](int32 a) { m_Project->RemoveLabel(m_Project->GetLabels()[a]); };
+			labelOverviewParams.onItemAdd = [&]() { m_DisplayLabelAddOverlay = true; };
+			labelOverviewParams.onItemModify = [&](int32 a)
 				{
 					m_DisplayLabelModifyOverlay = true;
 					m_LabelModifyIndex = a;
-				},
-				[&]() { m_DisplayLabelAddOverlay = true; }								// onItemAdd.
-			};
+				};
+
 			ImGuiEx::CreateLabelOverviewGui(m_Project->GetLabels(), labelOverviewParams);
 		}
 
@@ -842,24 +859,24 @@ namespace app
 		// Display the pop-up for modifying a label.
 		if (m_DisplayLabelModifyOverlay)
 		{
-			ImGuiEx::InputTextOverlayParams params
-			{
+			ImGuiEx::InputTextOverlayParams params{};
+			params.text = m_Project->GetLabels()[m_LabelModifyIndex];
+			params.maxInputLength = 24;
+			params.inputTextLabel = "Label ";
 
-				m_Project->GetLabels()[m_LabelModifyIndex],
-				24,
-				"Label ",
-				[&](string newLabel)
+			params.onOK = [&](string newLabel)
 				{
 					m_Project->RenameLabel(m_Project->GetLabels()[m_LabelModifyIndex], newLabel);
 					m_DisplayLabelModifyOverlay = false;
 					m_LabelModifyIndex = -1;
-				},
-				[&]()
+				};
+
+			params.onCancel = [&]()
 				{
 					m_DisplayLabelModifyOverlay = false;
 					m_LabelModifyIndex = -1;
-				}
-			};
+				};
+
 			ImGuiEx::InputTextOverlay("Change label", params);
 
 		}
@@ -868,23 +885,76 @@ namespace app
 		// Display the pop-up for adding a label.
 		if (m_DisplayLabelAddOverlay)
 		{
-			ImGuiEx::InputTextOverlayParams params
-			{
+			ImGuiEx::InputTextOverlayParams params{};
+			params.text = string("");
+			params.maxInputLength = 24;
+			params.inputTextLabel = "Label ";
 
-				string(""),
-				24,
-				"Label ",
-				[&](string label)
+			params.onOK = [&](string label)
 				{
 					m_Project->AddLabel(label);
 					m_DisplayLabelAddOverlay = false;
-				},
-				[&]()
+				};
+
+			params.onCancel = [&]()
 				{
 					m_DisplayLabelAddOverlay = false;
-				}
-			};
+				};
+
+
 			ImGuiEx::InputTextOverlay("Add label", params);
+		}
+
+
+		// Display the pop-up for changing an actor label.
+		if (m_DisplayActorLabelChangeOverlayGui)
+		{
+
+			string popupTitle;
+			ImGuiEx::InputTextOverlayParams params{};
+			params.maxInputLength = 24;
+
+			// Set parameters for the project.
+			if (m_ActorLabelChangeID == 0)
+			{
+				popupTitle = string("Change project name");
+
+				params.text = m_Project->ProjectName();
+				params.inputTextLabel = "Project name ";
+
+				params.onOK = [&](string name)
+					{
+						m_DisplayActorLabelChangeOverlayGui = false;
+						m_Project->ChangeProjectName(name);
+					};
+
+				params.onCancel = [&]()
+					{
+						m_DisplayActorLabelChangeOverlayGui = false;
+					};
+			}
+			// Set parameters for an actor.
+			else
+			{
+				popupTitle = string("Change actor name");
+
+				params.text = m_Project->GetActor(m_ActorLabelChangeID)->label;
+				params.inputTextLabel = "Actor name ";
+
+				params.onOK = [&](string name)
+					{
+						m_DisplayActorLabelChangeOverlayGui = false;
+						m_Project->ChangeActorName(m_ActorLabelChangeID, name);
+					};
+
+				params.onCancel = [&]()
+					{
+						m_DisplayActorLabelChangeOverlayGui = false;
+					};
+			}
+
+
+			ImGuiEx::InputTextOverlay(popupTitle, params);
 		}
 
 	}

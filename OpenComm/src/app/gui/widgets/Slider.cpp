@@ -87,7 +87,7 @@ namespace app
 			// Layout & add item to the nav/input system
 			ImGui::ItemSize(bb);
 
-			ImGuiID id = ImGui::GetID("##imguiex_slider");
+			ImGuiID id = ImGui::GetID("##imguiex_slider_label");
 
 			if (!ImGui::ItemAdd(bb, id))
 			{
