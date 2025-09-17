@@ -203,7 +203,7 @@ namespace app
 			return;
 		}
 
-		uint32 playerID = mediaPlayer->GetID();
+		uint32 playerID = mediaPlayer->id();
 
 		// Find the MediaPlayerState.
 		MediaPlayerState* state = GetOrCreateMediaPlayerState();

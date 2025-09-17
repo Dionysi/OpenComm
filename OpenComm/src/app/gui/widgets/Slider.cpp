@@ -26,7 +26,7 @@ namespace app
 
 			// ButtonBehavior drives hover/held/pressed and active ID
 			bool hovered = false, held = false;
-			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft;
+			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 			const bool pressed = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
 			// Value logic
@@ -48,6 +48,7 @@ namespace app
 				// Mark edited for end-user "AfterEdit" detection
 				if (v != old)
 				{
+					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 					ImGui::MarkItemEdited(id);
 				}
 
@@ -98,7 +99,7 @@ namespace app
 
 			// ButtonBehavior drives hover/held/pressed and active ID
 			bool hovered = false, held = false;
-			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnRelease;
+			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickRelease;
 			bool clicked = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 			// Reset to default value when the user presses the label.
 			if (clicked)
@@ -109,6 +110,7 @@ namespace app
 			// Mark edited for end-user "AfterEdit" detection
 			if (v != old)
 			{
+				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 				ImGui::MarkItemEdited(id);
 			}
 

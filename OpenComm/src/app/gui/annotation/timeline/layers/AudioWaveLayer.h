@@ -32,6 +32,11 @@ namespace app
 			uint64 duration;
 
 			/*
+			* Scales the wave visualization by the volume.
+			*/
+			float32* volume;
+
+			/*
 			* Audio data used for rendering the samples to screen.
 			* Typically an average-based reduction of the original
 			* samples of the corresponding audio stream.
@@ -39,9 +44,12 @@ namespace app
 			AudioWaveLayerData data;
 
 			/*
-			* Initialize the ScrubberLayer with the corresponding callback functions.
+			* Initializes the audio wave layer.
+			* @param[in] data				Display data.
+			* @param[in] duration			Duration of the stream in milliseconds.
+			* @param[in] volume				Pointer to the media volume for scaling the rendering.
 			*/
-			AudioWaveLayer(AudioWaveLayerData data, uint64 duration);
+			AudioWaveLayer(AudioWaveLayerData data, uint64 duration, float32* volume);
 
 
 			/*

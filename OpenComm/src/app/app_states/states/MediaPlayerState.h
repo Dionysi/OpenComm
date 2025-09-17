@@ -69,11 +69,9 @@ namespace app
 		*/
 		std::unique_ptr<MediaPlayer> RemoveMediaPlayer(uint32 playerID);
 		/*
-		* Retrieve a media player based on their unique id. 
-		* @param[in] playerID				The unique ID of the desired media player.
-		* @returns							Pointer to the media player with ID or nullptr if it does not exist.
+		* Check if a media player with the given id exists.
 		*/
-		MediaPlayer* GetMediaPlayer(uint32 playerID);
+		bool MediaPlayerExists(uint32 playerID);
 
 		/*
 		* Enable the gui for the video player.
@@ -107,6 +105,7 @@ namespace app
 		* Unmutes all media players.
 		*/
 		void UnMuteAll();
+
 		/*
 		* Mutes a specific media player.
 		*/
@@ -115,11 +114,19 @@ namespace app
 		* Unmutes a specific media player.
 		*/
 		void UnMutePlayer(uint32 playerID);
+
 		/*
 		* Retrieve the muted state of a media player.
-		* @returns				True if the media player is muted OR if the media player does not exist. 
+		* @param[out] muted				True if the media player is muted.
+		* @returns						True if the media player exists. False otherwise.
 		*/
-		bool muted(uint32 playerID);
+		bool muted(uint32 playerID, bool& muted);
+		/*
+		* Check if all media players are currently muted.
+		* @returns				True if all players are currently muted.
+		*						False if any player is unmuted.
+		*/
+		bool allMuted();
 
 		/*
 		* Pause all media players.
@@ -133,6 +140,48 @@ namespace app
 		* Retrieve the global paused state for all media players.
 		*/
 		bool paused();
+
+		/*
+		* Retrieve the playback offset of a media player.
+		* @param[in] playerID			The media player id.
+		* @param[out] offset			Playback offset in milliseconds.
+		* @returns						True if the media player exists. False otherwise.
+		*/
+		bool playbackOffset(uint32 playerID, int64& offset);
+		/*
+		* Retrieve the duration of the media in milliseconds.
+		* @param[in] playerID			The media player id.
+		* @param[out] duration			Duration in milliseconds.
+		* @returns						True if the media player exists. False otherwise.
+		*/
+		bool duration(uint32 playerID, int64& duration);
+
+		
+		/*
+		* Sets the volume for a player.
+		* @param[in] playerID				Media player id.
+		* @param[in] volume					Volume for the media player. This volume is scaled by the master volume.
+		*/
+		void SetPlayerVolume(uint32 playerID, float32 volume);
+		/*
+		* Retrieve the volume for a media player.
+		* @param[in] playerID				Media player id.
+		* @param[out] volume				Volume for the media player.
+		* @returns							True if the media player exists. False otherwise.
+		*/
+		bool volume(uint32 playerID, float32& volume);
+
+		/*
+		* Set the master volume for the media player state. Each media player's
+		* volume level is scaled by this value.
+		* @param[in] volume					1.0 is default.
+		*/
+		void SetMasterVolume(float32 volume);
+		/*
+		* Retrieve the master volume level.
+		*/
+		float32 masterVolume();
+
 
 		/*
 		* Seek in all media players.
@@ -165,6 +214,32 @@ namespace app
 		*							the callback function initially.
 		*/
 		void RemoveOnMediaPlayerRemovedCallback(void* ptr);
+
+
+		/*
+		* Check if the media player for the given ID is a video player.
+		* @returns					True if video player. False if does not exists or not video player.
+		*/
+		bool IsVideoPlayer(uint32 playerID);
+		/*
+		* Check if the media player for the given ID is an audio player.
+		* @returns					True if audio player. False if does not exists or not audio player.
+		*/
+		bool IsAudioPlayer(uint32 playerID);
+		
+		/*
+		* Retrieve the audio data for a media player.
+		*/
+		bool GetAudioData(uint32 playerID, AudioData& audioData);
+		/*
+		* Retrieve the video player data for a media player.
+		*/
+		bool GetVideoPlayerData(uint32 playerID, VideoPlayerData& videoData);
+
+		/*
+		* Extract the video thumbnails from the video player.
+		*/
+		std::vector<Thumbnail> ExtractThumbnails(uint32 playerID, uint32 width, uint32 height, uint64 interval);
 
 
 		ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>>			MediaPlayerIDs() const;
@@ -221,6 +296,11 @@ namespace app
 		bool m_DisplayVideoPlayer = true;
 
 		/*
+		* Master volume scales the volume of each media player.
+		*/
+		float32 m_MasterVolume = 1.0f;
+
+		/*
 		* Parameters to be passed to the media controls gui constructor.
 		*/
 		ImGuiEx::MediaControlsParams m_MediaControlsParams; 
@@ -235,6 +315,12 @@ namespace app
 		*/
 		void MediaControlsGui(float32 contentScaleY);
 
+		/*
+		* Retrieve a media player based on their unique id.
+		* @param[in] playerID				The unique ID of the desired media player.
+		* @returns							Pointer to the media player with ID or nullptr if it does not exist.
+		*/
+		MediaPlayer* GetMediaPlayer(uint32 playerID);
 
 		/*
 		* Calculate the frame offset for skipping a frame from the lowest FPS video player.

@@ -9,14 +9,6 @@
 #include "app/utilities/StringUtils.h"
 #include "app/utilities/IteratorUtils.h"
 
-#include "app/gui/annotation/timeline/TimelineGui.h"
-#include "app/gui/annotation/timeline/layers/ScrubberLayer.h"
-#include "app/gui/annotation/timeline/layers/AudioWaveLayer.h"
-#include "app/gui/annotation/timeline/layers/ThumbnailLayer.h"
-#include "app/gui/annotation/timeline/layers/InvisibleScrubberLayer.h"
-#include "app/gui/annotation/timeline/layers/AnnotationOverlayLayer.h"
-#include "app/gui/annotation/timeline/layers/AddAnnotationLayer.h"
-
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
 
@@ -46,8 +38,9 @@ namespace app
 		// Check if a media player exists for each of the actors in the project.
 		for (OCMActorData& actor : project.Actors())
 		{
+
 			// If a media player exists for the actor, we do not have to do anything.
-			if (MediaPlayer* player = mps->GetMediaPlayer(actor.actorID))
+			if (mps->MediaPlayerExists(actor.mediaPlayerID))
 			{
 				continue;
 			}
@@ -78,7 +71,7 @@ namespace app
 				if (mediaPlayer)
 				{
 					actor.mediaPath = mediaPath;
-					actor.mediaPlayerID = mediaPlayer->GetID();
+					actor.mediaPlayerID = mediaPlayer->id();
 					actor.label = actor.label.empty() ?
 						actor.label = StringUtils::ExtractFileNameFromUrl(mediaPath) :
 						actor.label;
@@ -130,7 +123,13 @@ namespace app
 	{
 		SetMenuItems();
 
-		SetupGuiLayers();
+		// Setup the gui state for the project and actors.
+		SetupProjectGuiState();
+		for (const uint32& actorID : m_Project->ActorIDs())
+		{
+			SetupActorGuiState(actorID);
+		}
+
 
 		// Setup the gui context.
 		m_TimelineGuiCtx.minPts = 0;
@@ -138,59 +137,13 @@ namespace app
 
 		// State should always exist since the CreateXXX functions always call SetupMediaPlayerState(...). 
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		m_TimelineGuiCtx.masterVolume = state->masterVolume();
 
 		for (MediaPlayer& mp : state->MediaPlayers())
 		{
 			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
 		}
-
-		// TODO: remove after testing.
-		uint32 dummy;
-		for (const auto& actor : m_Project->Actors())
-		{
-
-			m_Project->AddAnnotation
-			(
-				actor.actorID,
-				{
-					0,
-					850,
-					1324,
-					"Test",
-					"This should be displayed as a timespan annotation."
-				},
-				dummy
-			);
-
-			m_Project->AddAnnotation
-			(
-				actor.actorID,
-				{
-					0,
-					400,
-					400,
-					"Test",
-					"This should be displayed as a keyframe annotation."
-				},
-				dummy
-			);
-
-			m_Project->AddAnnotation
-			(
-				actor.actorID,
-				{
-					0,
-					2000,
-					2189,
-					"Test",
-					"This should be displayed as a timespan annotation."
-				},
-				dummy
-			);
-			break;
-		}
 	}
-
 
 	void AnnotationState::SetMenuItems()
 	{
@@ -259,262 +212,360 @@ namespace app
 
 	}
 
-	void AnnotationState::SetupGuiLayers()
+
+	void AnnotationState::SetupActorGuiState(uint32 actorID)
 	{
+		// Check if gui data exists for the actor.
+		if (m_ActorGuiData.find(actorID) != m_ActorGuiData.end())
+		{
+			m_ActorGuiData.erase(m_ActorGuiData.find(actorID));
+		}
+
+
+		// Retrieve the media player id for the actor.
+		const OCMActorData* actorData = m_Project->GetActor(actorID);
+		uint32 playerID = actorData->mediaPlayerID;
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
-		std::vector<std::unique_ptr<ImGuiEx::TimelineGuiLayer>> projectLayers;
-		std::unique_ptr<ImGuiEx::ScrubberLayer> scrubberLayer = std::make_unique<ImGuiEx::ScrubberLayer>
-			(
-				[&](uint64 pts)
-				{
-					MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
-					state->Pause();
-					state->SetPtsNoSeek(pts);
-				},
-				[&](uint64 pts)
-				{
-					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Seek(pts);
-				}
-			);
-		projectLayers.push_back(std::move(scrubberLayer));
+		// Setup the gui data.
+		ImGuiEx::ActorGuiData guiData{};
 
-		// Add actor gui for the project itself.
-		m_ActorGuiData[0] =
-		{
-			{
-				0,
-				0,
-				m_Project->ProjectName(),															// label;
-				false,																					// hasVideo;
-				false,																					// muted;
-				1.0f,																					// volume;
-				false,																					// showThumbnails;
-				true,																					// showVideoPlayer;
-				0.0f,																					// minVolume;
-				4.0f,																					// maxVolume;
-				[&](uint32 id)																			// onToggleMute;
-				{
-					MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		guiData.actorParams.actorID = actorID;
+		guiData.actorParams.hasVideo = state->IsVideoPlayer(playerID);
+		guiData.actorParams.label = actorData->label;
+		guiData.actorParams.minVolume = 0.0f;
+		guiData.actorParams.maxVolume = 4.0f;
+		state->muted(playerID, guiData.actorParams.muted);
+		state->playbackOffset(playerID, guiData.actorParams.offset);
+		guiData.actorParams.showThumbnails = false;
+		guiData.actorParams.showVideoPlayer = state->IsVideoPlayer(playerID);
+		state->volume(playerID, guiData.actorParams.volume);
 
-					// Check if any of the media players is not muted.
-					// In this case we mute all the media players.
-					for (const uint32& id : state->MediaPlayerIDs())
-					{
-						if (!state->muted(id))
-						{
-							state->MuteAll();
-							return;
-						}
-					}
+		guiData.actorParams.onToggleMute = [&](uint32 actorID) { OnToggleMuteCallback(actorID); };
+		guiData.actorParams.onToggleMuteOthers = [&](uint32 actorID) { OnToggleMuteOthersCallback(actorID); };
+		guiData.actorParams.onToggleThumbnails = [&](uint32 actorID) { OnToggleThumbnailsCallback(actorID); };
+		guiData.actorParams.onToggleVideoPlayer = [&](uint32 actorID) { OnToggleVideoPlayerCallback(actorID); };
+		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCalback(actorID, volume); };
 
-					// All media players were muted, unmute all.
-					state->UnMuteAll();
+		// Setup the actor gui layers.
+		guiData.layers.push_back(SetupActorScrubberLayer(actorID));
+		guiData.layers.push_back(SetupActorAudioWaveLayer(actorID));
+		guiData.layers.push_back(SetupActorThumbnailLayer(actorID));
+		guiData.layers.push_back(SetupActorAnnotationLayer(actorID));
 
-				},
-				[&](uint32 id)  // onToggleMuteOthers;
-				{
-
-				},
-				[&](uint32 id) // onToggleThumbnails;
-				{
-					m_ActorGuiData[id].actorParams.showThumbnails = !m_ActorGuiData[id].actorParams.showThumbnails;
-				},
-				[&](uint32 id)  // onToggleVideoPlayer;
-				{
-					m_ActorGuiData[id].actorParams.showVideoPlayer = !m_ActorGuiData[id].actorParams.showVideoPlayer;
-				},
-				[&](uint32 id, float32 volume)	// onVolumeChange;
-				{
-
-				}
-			},
-			std::move(projectLayers)
-		};
-
-
-		for (const auto& actor : m_Project->Actors())
-		{
-			m_ActorGuiData[actor.actorID] =
-			{
-				{
-					actor.actorID,
-					actor.playbackOffset,
-					actor.label,																			// label;
-					dynamic_cast<VideoPlayer*>(state->GetMediaPlayer(actor.mediaPlayerID)) != nullptr,		// hasVideo;
-					false,																					// muted;
-					1.0f,																					// volume;
-					false,																					// showThumbnails;
-					true,																					// showVideoPlayer;
-					0.0f,																					// minVolume;
-					4.0f,																					// maxVolume;
-					[&](uint32 id)																			// onToggleMute;
-					{
-						MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-
-						if (!state)
-						{
-							m_ActorGuiData[id].actorParams.muted = !m_ActorGuiData[id].actorParams.muted;
-							return;
-						}
-
-						MediaPlayer* mediaPlayer = state->GetMediaPlayer(actor.mediaPlayerID);
-
-						if (!mediaPlayer)
-						{
-							return;
-						}
-
-						if (mediaPlayer->muted())
-						{
-							mediaPlayer->UnMute();
-							m_ActorGuiData[id].actorParams.muted = false;
-						}
-						else
-						{
-							mediaPlayer->Mute();
-							m_ActorGuiData[id].actorParams.muted = true;
-						}
-					},
-					[&](uint32 id)  // onToggleMuteOthers;
-					{
-
-					},
-					[&](uint32 id) // onToggleThumbnails;
-					{
-						m_ActorGuiData[id].actorParams.showThumbnails = !m_ActorGuiData[id].actorParams.showThumbnails;
-					},
-					[&](uint32 id)  // onToggleVideoPlayer;
-					{
-						m_ActorGuiData[id].actorParams.showVideoPlayer = !m_ActorGuiData[id].actorParams.showVideoPlayer;
-					},
-					[&](uint32 id, float32 volume)	// onVolumeChange;
-					{
-						MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-
-						m_ActorGuiData[id].actorParams.muted = false;
-						m_ActorGuiData[id].actorParams.volume = volume;
-
-						MediaPlayer* player = state->GetMediaPlayer(actor.mediaPlayerID);
-
-						if (player)
-						{
-							player->SetVolume(volume);
-							player->UnMute();
-						}
-					}
-				},
-				SetupActorLayers(actor)
-			};
-		}
+		m_ActorGuiData[actorID] = std::move(guiData);
 	}
 
-	std::vector<std::unique_ptr<ImGuiEx::TimelineGuiLayer>> AnnotationState::SetupActorLayers(const OCMActorData& actor)
+	std::unique_ptr<ImGuiEx::InvisibleScrubberLayer> AnnotationState::SetupActorScrubberLayer(uint32 actorID)
 	{
-		// Construct the layer stack.
-		std::vector<std::unique_ptr<ImGuiEx::TimelineGuiLayer>> layers;
+		return std::make_unique< ImGuiEx::InvisibleScrubberLayer>
+			(
+				[&](int64 pts) { OnNoSeekCallback(pts); },
+				[&](int64 pts) { OnSeekCallback(pts); }
+			);
+	}
 
-		// Retrieve the MediaPlayerState.
+	std::unique_ptr<ImGuiEx::AudioWaveLayer> AnnotationState::SetupActorAudioWaveLayer(uint32 actorID)
+	{
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-		AudioPlayer* player = dynamic_cast<AudioPlayer*>(state->GetMediaPlayer(actor.mediaPlayerID));
+		uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
 
-		ASSERT_DEBUG(player != nullptr);
+		int64 duration;
+		state->duration(playerID, duration);
 
-		// Setup the invisible scrubber layer.
-		layers.push_back
-		(
-			std::make_unique<ImGuiEx::InvisibleScrubberLayer>
-			(
-				[&](uint64 pts)
-				{
-					MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-
-					state->Pause();
-					state->SetPtsNoSeek(pts);
-				},
-				[&](uint64 pts)
-				{
-					OpenComm::GetStateMachine().FindState<MediaPlayerState>()->Seek(pts);
-				}
-			)
-		);
-
-		// Setup the audio wave layer.
-		layers.push_back
-		(
-			std::make_unique<ImGuiEx::AudioWaveLayer>
-			(
-				ImGuiEx::AudioWaveLayer::ExtractWaveLayerData(player->GetAudioData(), 1000),
-				player->GetMetaData().duration
-			)
-		);
+		AudioData audioData;
+		state->GetAudioData(playerID, audioData);
 
 
-		// Setup the thumbnail layer if a video player exists for the stream.
-		VideoPlayer* videoPlayer = dynamic_cast<VideoPlayer*>(state->GetMediaPlayer(actor.mediaPlayerID));
-		if (videoPlayer)
+		ImGuiEx::AudioWaveLayerData data =
+			ImGuiEx::AudioWaveLayer::ExtractWaveLayerData(audioData, 1000);
+
+
+		return std::make_unique<ImGuiEx::AudioWaveLayer>(data, duration, &m_ActorGuiData[actorID].actorParams.volume);
+	}
+
+	std::unique_ptr<ImGuiEx::ThumbnailLayer> AnnotationState::SetupActorThumbnailLayer(uint32 actorID)
+	{
+
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
+
+		// Media player is not a video player.
+		if (!state->IsVideoPlayer(playerID)) return nullptr;
+
+		// Retrieve media duration.
+		int64 duration;
+		state->duration(playerID, duration);
+
+		// Extract the thumbnails for the video player.
+		VideoPlayerData videoData;
+		state->GetVideoPlayerData(playerID, videoData);
+
+		// Compute thumbnail size.
+		uint32 width = uint32((float32)videoData.frameWidth * (ImGuiEx::GetActorTimelineGuiHeight() / (float32)videoData.frameHeight));
+		uint32 height = ImGuiEx::GetActorTimelineGuiHeight();
+
+		// Extract a maximum of 192 thumbnails.
+		constexpr uint64 maxThumbnails = 192;
+		uint64 interval = glm::max(1000llu, (uint64)duration / maxThumbnails);
+		std::vector<Thumbnail> thumbnails = state->ExtractThumbnails(playerID, width, height, interval);
+
+		// Failed to extract thumbnails.
+		if (thumbnails.size() == 0) return nullptr;
+
+		ImGuiEx::ThumbnailLayerData thumbnailLayerData;
+		thumbnailLayerData.width = width;
+		thumbnailLayerData.height = height;
+		thumbnailLayerData.interval = interval;
+		thumbnailLayerData.thumbnails = thumbnails;
+
+
+		return std::make_unique<ImGuiEx::ThumbnailLayer>(thumbnailLayerData, duration);
+	}
+
+	std::unique_ptr<ImGuiEx::AnnotationOverlayLayer> AnnotationState::SetupActorAnnotationLayer(uint32 actorID)
+	{
+		ImGuiEx::AnnotationOverlayLayerParams params{};
+		params.annotations = &m_Project->GetActor(actorID)->annotations;
+		params.selected = &m_Project->GetSelectedItems();
+		params.onAnnotationChange = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeCallback(id, a, b); };
+		params.onAnnotationChangeEnd = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeEndCallback(id, a, b); };
+		params.onSelect = [&](ObjectIdentifier id) { OnToggleSelectedCallback(id); };
+
+		return std::make_unique<ImGuiEx::AnnotationOverlayLayer>(params);
+	}
+
+
+	void AnnotationState::SetupProjectGuiState()
+	{
+		// Check if gui data exists for the actor.
+		if (m_ActorGuiData.find(0) != m_ActorGuiData.end())
 		{
-			// Extract the thumbnails from the video player.
-			uint32 width = uint32((float32)videoPlayer->videoPlayerData().frameWidth * (ImGuiEx::GetActorTimelineGuiHeight() / (float32)videoPlayer->videoPlayerData().frameHeight));
-			uint32 height = ImGuiEx::GetActorTimelineGuiHeight();
-			constexpr uint64 maxThumbnails = 192;
-			uint64 interval = ImMin(1000llu, videoPlayer->GetMetaData().duration * 1000llu / maxThumbnails);
+			m_ActorGuiData.erase(m_ActorGuiData.find(0));
+		}
 
-			std::vector<Thumbnail> thumbnails = videoPlayer->ExtractThumbnails(width, height, interval);
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
-			if (thumbnails.size() > 0)
+
+		// Setup the gui data.
+		ImGuiEx::ActorGuiData guiData{};
+
+		guiData.actorParams.actorID = 0;
+		guiData.actorParams.hasVideo = false;
+		guiData.actorParams.label = m_Project->ProjectName();
+		guiData.actorParams.minVolume = 0.0f;
+		guiData.actorParams.maxVolume = 4.0f;
+		guiData.actorParams.muted = state->allMuted();
+		guiData.actorParams.offset = 0;
+		guiData.actorParams.showThumbnails = false;
+		guiData.actorParams.showVideoPlayer = false;
+		guiData.actorParams.volume = state->masterVolume();
+
+		guiData.actorParams.onToggleMute = [&](uint32 actorID) { OnToggleMuteAllCallback(); };
+		guiData.actorParams.onToggleMuteOthers = [&](uint32 actorID) { OnToggleMuteAllCallback(); };
+		guiData.actorParams.onToggleThumbnails = [&](uint32 actorID) {};
+		guiData.actorParams.onToggleVideoPlayer = [&](uint32 actorID) {};
+		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCalback(actorID, volume); };
+
+		// Setup the project gui layers.
+		guiData.layers.push_back(SetupProjectScrubberLayer());
+		guiData.layers.push_back(SetupProjectAnnotationLayer());
+
+		m_ActorGuiData[0] = std::move(guiData);
+	}
+
+	std::unique_ptr<ImGuiEx::ScrubberLayer> AnnotationState::SetupProjectScrubberLayer()
+	{
+		return std::make_unique<ImGuiEx::ScrubberLayer>
+			(
+				[&](int64 pts) { OnNoSeekCallback(pts); },
+				[&](int64 pts) { OnSeekCallback(pts); }
+			);
+	}
+
+	std::unique_ptr<ImGuiEx::AnnotationOverlayLayer> AnnotationState::SetupProjectAnnotationLayer()
+	{
+		ImGuiEx::AnnotationOverlayLayerParams params{};
+		params.annotations = &m_Project->GetProjectAnnotations();
+		params.selected = &m_Project->GetSelectedItems();
+		params.onAnnotationChange = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeCallback(id, a, b); };
+		params.onAnnotationChangeEnd = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeEndCallback(id, a, b); };
+		params.onSelect = [&](ObjectIdentifier id) { OnToggleSelectedCallback(id); };
+
+		return std::make_unique<ImGuiEx::AnnotationOverlayLayer>(params);
+	}
+
+
+	void AnnotationState::OnToggleMuteCallback(uint32 actorID)
+	{
+		// Retrieve the media player id for the actor.
+		const OCMActorData* actorData = m_Project->GetActor(actorID);
+		uint32 playerID = actorData->mediaPlayerID;
+
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		bool muted;
+		if (!state->muted(playerID, muted))
+		{
+			core::Debug::Log("OnToggleMuteCallback::MediaPlayerID does exist.\nActor id: %u, Media player id: %u", actorID, playerID);
+			return;
+		}
+
+		// Mute/unmute accordingly.
+		muted ? state->UnMutePlayer(playerID) : state->MutePlayer(playerID);
+
+		// Update the gui params.
+		m_ActorGuiData[actorID].actorParams.muted = !muted;
+		m_ActorGuiData[0].actorParams.muted = state->allMuted();
+	}
+
+	void AnnotationState::OnToggleMuteOthersCallback(uint32 actorID)
+	{
+		// Retrieve the media player id for the actor.
+		const OCMActorData* actorData = m_Project->GetActor(actorID);
+		uint32 playerID = actorData->mediaPlayerID;
+
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		// After calling this function, there is always at least one media player that is not muted.
+		m_ActorGuiData[0].actorParams.muted = false;
+
+		for (const uint32& pid : state->MediaPlayerIDs())
+		{
+			// Skip the actor's media player.
+			if (pid == playerID) continue;
+
+			bool muted;
+			state->muted(pid, muted);
+
+			// If *any* other media player is not muted, we mute all the other 
+			// players and unmute the actor's player.
+			if (!muted)
 			{
+				state->MuteAll();
+				state->UnMutePlayer(playerID);
 
-				ImGuiEx::ThumbnailLayerData thumbnailLayerData;
-				thumbnailLayerData.width = width;
-				thumbnailLayerData.height = height;
-				thumbnailLayerData.interval = interval;
-				thumbnailLayerData.thumbnails = thumbnails;
+				// Update the actor gui params.
+				for (auto& kv : m_ActorGuiData) kv.second.actorParams.muted = true;
 
-				layers.push_back
-				(
-					std::make_unique<ImGuiEx::ThumbnailLayer>
-					(
-						thumbnailLayerData,
-						player->GetMetaData().duration
-					)
-				);
+				m_ActorGuiData[actorID].actorParams.muted = false;
+
+				return;
 			}
 		}
 
-		layers.push_back
-		(
-			std::make_unique<ImGuiEx::AnnotationOverlayLayer>
-			(
-				ImGuiEx::AnnotationOverlayLayerParams
-				{
-					&actor.annotations,
-					&m_Project->GetSelectedItems(),
-					[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChange
-					{
-					// Indicate that we are only commiting "mock" changes.
-					m_Project->StartMock();
+		// Update the actor gui params.
+		for (auto& kv : m_ActorGuiData) kv.second.actorParams.muted = false;
 
-					m_Project->AdjustAnnotationStartEnd(id, a, b);
-				},
-				[&](ObjectIdentifier id, int64 a, int64 b)		// onAnnotationChangeEnd
-				{
-					// Clear the mock stack.
-					m_Project->ClearMock();
-					// Commit the final adjustmentto the project.
-					m_Project->AdjustAnnotationStartEnd(id, a, b);
-				},
-				[&](ObjectIdentifier id)						// onSelected
-				{
-					m_Project->ToggleSelectItem(id);
-				}
-				}
-			)
-		);
+		// All media players were muted. Unmute them all.
+		state->UnMuteAll();
+
+	}
+
+	void AnnotationState::OnToggleThumbnailsCallback(uint32 actorID)
+	{
+		ImGuiEx::ActorGuiData& gdata = m_ActorGuiData[actorID];
+
+		// Check if we should enable/disable the thumbnail layer.
+		bool showThumbnails = gdata.actorParams.showThumbnails = !gdata.actorParams.showThumbnails;
+
+		// Enable the right layers.
+		for (auto& layer : gdata.layers)
+		{
+			ImGuiEx::ThumbnailLayer* thmbnLayer = dynamic_cast<ImGuiEx::ThumbnailLayer*>(layer.get());
+			ImGuiEx::AudioWaveLayer* audioLayer = dynamic_cast<ImGuiEx::AudioWaveLayer*>(layer.get());
+
+			if (thmbnLayer) thmbnLayer->active = showThumbnails;
+			if (audioLayer) audioLayer->active = !showThumbnails;
+		}
+	}
+
+	void AnnotationState::OnToggleVideoPlayerCallback(uint32 actorID)
+	{
+		ImGuiEx::ActorGuiData& gdata = m_ActorGuiData[actorID];
+
+		uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		bool displayVideoPlayer = gdata.actorParams.showVideoPlayer = !gdata.actorParams.showVideoPlayer;
+
+		// Set state accordingly.
+		displayVideoPlayer ? state->EnableVideoPlayerGui(playerID) : state->DisableVideoPlayerGui(playerID);
+	}
+
+	void AnnotationState::OnVolumeChangeCalback(uint32 actorID, float32 volume)
+	{
+		ImGuiEx::ActorGuiData& gdata = m_ActorGuiData[actorID];
+
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		// Change master volume.
+		if (actorID == 0)
+		{
+			state->SetMasterVolume(volume);
+			m_TimelineGuiCtx.masterVolume = volume;
+		}
+		// Change actor volume.
+		else
+		{
+			uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
+			state->SetPlayerVolume(playerID, volume);
+		}
+
+		gdata.actorParams.volume = volume;
+	}
 
 
-		return layers;
+	void AnnotationState::OnToggleMuteAllCallback()
+	{
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		bool mute = !state->allMuted();
+
+		if (mute) state->MuteAll();
+		else state->UnMuteAll();
+
+		// Update gui states.
+		for (auto& actor : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+		{
+			actor.actorParams.muted = mute;
+		}
+	}
+
+
+	void AnnotationState::OnNoSeekCallback(int64 pts)
+	{
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		state->Pause();
+		state->SetPtsNoSeek(pts);
+	}
+
+	void AnnotationState::OnSeekCallback(int64 pts)
+	{
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		state->Seek(pts);
+	}
+
+
+	void AnnotationState::OnAnnotationChangeCallback(ObjectIdentifier identifier, int64 start, int64 end)
+	{
+		// Indicate that we are only commiting "mock" changes.
+		m_Project->StartMock();
+		m_Project->AdjustAnnotationStartEnd(identifier, start, end);
+	}
+
+	void AnnotationState::OnAnnotationChangeEndCallback(ObjectIdentifier identifier, int64 start, int64 end)
+	{
+		// Clear all previous mock changes for single undo/redo.
+		m_Project->ClearMock();
+		m_Project->AdjustAnnotationStartEnd(identifier, start, end);
+	}
+
+
+	void AnnotationState::OnToggleSelectedCallback(ObjectIdentifier identifier)
+	{
+		m_Project->ToggleSelectItem(identifier);
 	}
 
 
@@ -705,7 +756,8 @@ namespace app
 		AppState::Gui(dt);
 
 		// Update annotation gui context.
-		m_TimelineGuiCtx.pts = OpenComm::GetStateMachine().FindState<MediaPlayerState>()->pts();
+		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		m_TimelineGuiCtx.pts = state->pts();
 
 		if (BeginAnnotationTimelineGui(m_TimelineGuiCtx))
 		{

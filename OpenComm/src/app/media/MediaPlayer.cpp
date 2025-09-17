@@ -49,7 +49,7 @@ namespace app
 		return m_Muted;
 	}
 
-	float32 MediaPlayer::GetVolume() const
+	float32 MediaPlayer::volume() const
 	{
 		return m_Volume;
 	}
@@ -60,7 +60,7 @@ namespace app
 		return m_MetaData;
 	}
 
-	uint32 MediaPlayer::GetID() const
+	uint32 MediaPlayer::id() const
 	{
 		return m_UniquePlayerID;
 	}

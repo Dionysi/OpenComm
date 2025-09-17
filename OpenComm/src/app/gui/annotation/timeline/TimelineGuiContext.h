@@ -66,6 +66,11 @@ namespace app
 			*/
 			int64 maxPts;
 
+			/*
+			* The master volume level.
+			*/
+			float32 masterVolume;
+
 
 		private:
 

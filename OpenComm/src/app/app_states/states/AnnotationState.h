@@ -5,6 +5,13 @@
 #include "app/gui/annotation/timeline/TimelineGui.h"
 #include "app/gui/annotation/timeline/TimelineGuiContext.h"
 
+#include "app/gui/annotation/timeline/layers/ScrubberLayer.h"
+#include "app/gui/annotation/timeline/layers/AudioWaveLayer.h"
+#include "app/gui/annotation/timeline/layers/ThumbnailLayer.h"
+#include "app/gui/annotation/timeline/layers/InvisibleScrubberLayer.h"
+#include "app/gui/annotation/timeline/layers/AnnotationOverlayLayer.h"
+#include "app/gui/annotation/timeline/layers/AddAnnotationLayer.h"
+
 namespace app
 {
 
@@ -74,33 +81,115 @@ namespace app
 		*/
 		static bool SetupMediaPlayerState(OCMProject& project);
 
-
 		/*
 		* Initialize the annotation state with a project.
 		*/
 		AnnotationState(std::unique_ptr<OCMProject> project);
-
 		/*
 		* Sets the menu items for the AnnotationState.
 		*/
 		void SetMenuItems();
 
 		/*
-		* Set up the gui layers for the general project data and for 
-		* the actor data.
-		*/
-		void SetupGuiLayers();
-
-		/*
-		* Sets up the GUI layers for an actor.
-		*/
-		std::vector <std::unique_ptr< ImGuiEx::TimelineGuiLayer >> SetupActorLayers(const OCMActorData& actor);
-
-		/*
 		* Removes all gui layers with type T from the gui layer stack.
 		*/
 		template<typename T>
 		void RemoveLayerFromGui();
+
+		// GUI state setup functions.
+
+		/*
+		* Setup the gui state and layers for an actor.
+		* @param[in] actorID
+		*/
+		void SetupActorGuiState(uint32 actorID);
+
+		/*
+		* Setup the scrubber layer for an actor
+		*/
+		std::unique_ptr<ImGuiEx::InvisibleScrubberLayer> SetupActorScrubberLayer(uint32 actorID);
+		/*
+		* Setup the audio wave visualization layer for an actor.
+		*/
+		std::unique_ptr<ImGuiEx::AudioWaveLayer> SetupActorAudioWaveLayer(uint32 actorID);
+		/*
+		* Setup the thumbnail layer for an actor.
+		*/
+		std::unique_ptr<ImGuiEx::ThumbnailLayer> SetupActorThumbnailLayer(uint32 actorID);
+		/*
+		* Setup the annotation layer for an actor.
+		*/
+		std::unique_ptr<ImGuiEx::AnnotationOverlayLayer> SetupActorAnnotationLayer(uint32 actorID);
+
+		/*
+		* Prepares the gui state and layers for the project.
+		*/
+		void SetupProjectGuiState();
+
+		/*
+		* Setup the scrubber layer for the project.
+		*/
+		std::unique_ptr<ImGuiEx::ScrubberLayer> SetupProjectScrubberLayer();
+		/*
+		* Setup the annotation layer for the project.
+		*/
+		std::unique_ptr<ImGuiEx::AnnotationOverlayLayer> SetupProjectAnnotationLayer();
+
+
+
+		// GUI callback functions.
+
+		/*
+		* Callback function for when the user toggles muting of a media player.
+		*/
+		void OnToggleMuteCallback(uint32 actorID);
+		/*
+		* Callback function for when the user toggles muting of the other media players.
+		*/
+		void OnToggleMuteOthersCallback(uint32 actorID);
+		/*
+		* Callback function for when the user toggles the displaying of thumbnails.
+		*/
+		void OnToggleThumbnailsCallback(uint32 actorID);
+		/*
+		* Callback function for when the user toggles the displaying of the video player.
+		*/
+		void OnToggleVideoPlayerCallback(uint32 actorID);
+		/*
+		* Callback function for when the user changes the volume through the gui.
+		*/
+		void OnVolumeChangeCalback(uint32 actorID, float32 volume);
+
+		/*
+		* Callback function for muting all media players.
+		*/
+		void OnToggleMuteAllCallback();
+
+		/*
+		* Callback function for when the user "seeks" in the 
+		* timeline, but we do not actually want to seek in 
+		* the media players.
+		*/
+		void OnNoSeekCallback(int64 pts);
+		/*
+		* Callback function for when the user "seeks" in the
+		* timeline, and we do want to seek in the media players.
+		*/
+		void OnSeekCallback(int64 pts);
+
+		/*
+		* Callback function for when the user changes an annotation start/end.
+		*/
+		void OnAnnotationChangeCallback(ObjectIdentifier identifier, int64 start, int64 end);
+		/*
+		* User stopped changing an annotation's start and end. Commit the changes to the project.
+		*/
+		void OnAnnotationChangeEndCallback(ObjectIdentifier identifier, int64 start, int64 end);
+
+		/*
+		* Callback function for when the user toggles the selected state for an annotation.
+		*/
+		void OnToggleSelectedCallback(ObjectIdentifier identifier);
 
 	public:
 

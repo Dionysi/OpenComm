@@ -690,6 +690,11 @@ namespace app
 		return ConstMapRange<uint32, OCMActorData>{ &m_ProjectData.actorData };
 	}
 
+	ConstMapKeyRange<uint32, OCMActorData> OCMProject::ActorIDs() const
+	{
+		return ConstMapKeyRange<uint32, OCMActorData>{ &m_ProjectData.actorData };
+	}
+
 
 	VectorRange<string> OCMProject::Labels()
 	{
@@ -728,6 +733,11 @@ namespace app
 	const std::vector<ObjectIdentifier>& OCMProject::GetSelectedItems() const
 	{
 		return m_ProjectData.selectedItems;
+	}
+
+	const std::vector<Annotation>& OCMProject::GetProjectAnnotations() const
+	{
+		return m_ProjectData.annotations;
 	}
 
 

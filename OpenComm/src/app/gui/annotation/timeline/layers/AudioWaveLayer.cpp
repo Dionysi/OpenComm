@@ -9,8 +9,8 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data, uint64 duration)
-			: data(data), duration(duration)
+		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data, uint64 duration, float32* volume)
+			: data(data), duration(duration), volume(volume)
 		{
 		}
 
@@ -41,7 +41,7 @@ namespace app
 			// Calculate how many audio samples should be displayed per pixel.
 			float32 nbSamplesPerPixel = (msPerPixel * 1000) / data.samplerate;
 
-			ImU32 rmsColor = ImGui::GetColorU32(ImGuiCol_PlotHistogram);
+			ImU32 rmsColor = ImGui::GetColorU32(ImGuiCol_PlotHistogram, 1.25f);
 			ImU32 peakColor = ImGui::GetColorU32(ImGuiCol_PlotHistogramHovered);
 
 			// Draw horizontal flat line.
@@ -85,11 +85,15 @@ namespace app
 				float32 vsqrd = float32((float64)ssqrd * scale);
 
 				// Downscale to lie in the range of [0, 1]
-				vmin *= (1.0f / INT16_MAX);
-				vmax *= (1.0f / INT16_MAX);
-				vsqrd *= (1.0f / INT16_MAX);
+				vmin /= INT16_MAX;
+				vmax /= INT16_MAX;
+				vsqrd /= INT16_MAX;
 
-				// TODO: scale by the volume level.
+				// Scale by the volume level.
+				vmin *= volume[0] * ctx.masterVolume;
+				vmax *= volume[0] * ctx.masterVolume;
+				vsqrd *= volume[0] * ctx.masterVolume;
+
 
 				// Middle of the line. 
 				ImVec2 center(bb.Min.x + px, bb.Min.y + bbSize.y * 0.5f);
@@ -156,11 +160,6 @@ namespace app
 
 				// Finalize the rms samples.
 				layerData.sqrdSamples[i] = ImSqrt(layerData.sqrdSamples[i] / (max - min));
-
-				//if (i % 128 == 0)
-				//{
-				//	core::Debug::Log("%llu: %lld, %lld, %lld", i, layerData.minPeakSamples[i], layerData.maxPeakSamples[i], layerData.sqrdSamples[i]);
-				//}
 			}
 
 

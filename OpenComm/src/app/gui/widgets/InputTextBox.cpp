@@ -55,7 +55,7 @@ namespace app
 				selecting = false;
 				charStart = -1;
 				charEnd = -1;
-				cursorPos = -1;
+				cursorPos = 0;
 				cursorBlinkTimer = 0.0f;
 			}
 

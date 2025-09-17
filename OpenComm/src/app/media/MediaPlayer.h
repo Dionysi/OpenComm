@@ -77,8 +77,10 @@ namespace app
 		virtual void UnMute() = 0;
 		/*
 		* Set the audio level for the media.
+		* @param[in] volume			Media player specific volume.
+		* @param[in] master			Master volume.
 		*/
-		virtual void SetVolume(float32 volume) = 0;
+		virtual void SetVolume(float32 volume, float32 master = 1.0f) = 0;
 
 		/*
 		* Retrieve whether the media player is in paused state.
@@ -91,7 +93,7 @@ namespace app
 		/*
 		* Retrieve the media player's current volume level.
 		*/
-		float32 GetVolume() const;
+		float32 volume() const;
 
 		/*
 		* Retrieve the media meta data.
@@ -101,7 +103,7 @@ namespace app
 		/*
 		* Retrieve the unique id used for identifying the media player.
 		*/
-		uint32 GetID() const;
+		uint32 id() const;
 
 		/*
 		* Set the playback offset for the media.

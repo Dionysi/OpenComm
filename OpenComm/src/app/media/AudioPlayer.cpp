@@ -277,6 +277,19 @@ namespace app
 		// Set position for audio.
 		FMOD_RESULT result = m_AudioChannel->setPosition(glm::min(pts, m_MetaData.duration - 1), FMOD_TIMEUNIT_MS);
 
+		// Whenever the audio finishes playing, the sound channel is deleted.
+		// In this case, reconstruct.
+		if (result != FMOD_OK)
+		{
+			Close();
+			CreateSoundAndAudioChannel();
+
+			m_Paused ? Pause() : Play();
+
+			// Try seeking again.
+			result = m_AudioChannel->setPosition(glm::min(pts, m_MetaData.duration - 1), FMOD_TIMEUNIT_MS);
+		}
+
 		return result == FMOD_RESULT::FMOD_OK;
 	}
 
@@ -304,12 +317,14 @@ namespace app
 		m_Muted = false;
 	}
 
-	void AudioPlayer::SetVolume(float32 volume)
+	void AudioPlayer::SetVolume(float32 volume, float32 master)
 	{
-		m_AudioChannel->setVolume(volume);
+		m_AudioChannel->setVolume(volume * master);
+		m_Volume = volume;
+		m_MasterVolume = master;
 	}
 
-	AudioData AudioPlayer::GetAudioData()
+	const AudioData& AudioPlayer::GetAudioData() const
 	{
 		return m_AudioData;
 	}
@@ -341,7 +356,7 @@ namespace app
 			FMOD_OPENMEMORY | FMOD_OPENRAW, &exinfo,
 			&pSound);
 		m_Sound = std::unique_ptr<FMOD::Sound>(pSound);
-		
+
 		// Construct the fmod audio channel and store as unique_ptr.
 		FMOD::Channel* pAudioChannel;
 		OpenComm::GetFmodSystem()->playSound(m_Sound.get(), nullptr, false, &pAudioChannel);
@@ -349,6 +364,8 @@ namespace app
 
 		// Set initially paused.
 		m_AudioChannel->setPaused(true);
+
+		SetVolume(m_Volume * m_MasterVolume);
 	}
 
 }; // End of namespace app.

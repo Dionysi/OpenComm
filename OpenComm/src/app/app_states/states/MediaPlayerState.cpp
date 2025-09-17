@@ -234,7 +234,7 @@ namespace app
 	{
 
 		// Retrieve the ID from the media player.
-		uint32 id = mediaPlayer->GetID();
+		uint32 id = mediaPlayer->id();
 
 		// Setup display data.
 		m_MediaPlayerDisplayData[id] = { true };
@@ -270,14 +270,9 @@ namespace app
 		return std::move(player);
 	}
 
-	MediaPlayer* MediaPlayerState::GetMediaPlayer(uint32 playerID)
+	bool MediaPlayerState::MediaPlayerExists(uint32 playerID)
 	{
-		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
-		{
-			return nullptr;
-		}
-
-		return m_MediaPlayers[playerID].get();
+		return m_MediaPlayers.find(playerID) != m_MediaPlayers.end();
 	}
 
 
@@ -322,35 +317,47 @@ namespace app
 		}
 	}
 
+
 	void MediaPlayerState::MutePlayer(uint32 playerID)
 	{
-		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
-		{
-			return;
-		}
+		MediaPlayer* player = GetMediaPlayer(playerID);
 
-		m_MediaPlayers[playerID]->Mute();
+		if (!player) return;
+
+		player->Mute();
 	}
 
 	void MediaPlayerState::UnMutePlayer(uint32 playerID)
 	{
-		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
-		{
-			return;
-		}
+		MediaPlayer* player = GetMediaPlayer(playerID);
 
-		m_MediaPlayers[playerID]->UnMute();
+		if (!player) return;
+
+		player->UnMute();
 	}
 
-	bool MediaPlayerState::muted(uint32 playerID)
-	{
 
-		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
+	bool MediaPlayerState::muted(uint32 playerID, bool& muted)
+	{
+		MediaPlayer* player = GetMediaPlayer(playerID);
+
+		if (!player) return false;
+
+		muted = player->muted();
+		return true;
+	}
+
+	bool MediaPlayerState::allMuted()
+	{
+		for (const auto& player : MediaPlayers())
 		{
-			return true;
+			if (!player.muted())
+			{
+				return false;
+			}
 		}
 
-		return m_MediaPlayers[playerID]->muted();
+		return true;
 	}
 
 
@@ -378,6 +385,67 @@ namespace app
 	bool MediaPlayerState::paused()
 	{
 		return m_Paused;
+	}
+
+
+	bool MediaPlayerState::playbackOffset(uint32 playerID, int64& offset)
+	{
+		MediaPlayer* player = GetMediaPlayer(playerID);
+
+		if (!player) return false;
+
+		offset = player->GetMetaData().playbackOffset;
+
+		return true;
+	}
+
+	bool MediaPlayerState::duration(uint32 playerID, int64& duration)
+	{
+		MediaPlayer* player = GetMediaPlayer(playerID);
+
+		if (!player) return false;
+
+		duration = player->GetMetaData().duration;
+
+		return true;
+	}
+
+
+	void MediaPlayerState::SetPlayerVolume(uint32 playerID, float32 volume)
+	{
+		MediaPlayer* player = GetMediaPlayer(playerID);
+
+		if (!player) return;
+
+		player->SetVolume(volume, m_MasterVolume);
+	}
+
+	bool MediaPlayerState::volume(uint32 playerID, float32& volume)
+	{
+		MediaPlayer* player = GetMediaPlayer(playerID);
+
+		if (!player) return false;
+
+		volume = player->volume();
+
+		return true;
+	}
+
+
+	void MediaPlayerState::SetMasterVolume(float32 volume)
+	{
+		m_MasterVolume = volume;
+
+		// Adjust the volume for each of the media players.
+		for (auto& player : MediaPlayers())
+		{
+			player.SetVolume(player.volume(), m_MasterVolume);
+		}
+	}
+
+	float32 MediaPlayerState::masterVolume()
+	{
+		return m_MasterVolume;
 	}
 
 
@@ -436,6 +504,62 @@ namespace app
 	}
 
 
+	bool MediaPlayerState::IsVideoPlayer(uint32 playerID)
+	{
+		MediaPlayer* player = GetMediaPlayer(playerID);
+
+		if (!player) return false;
+
+		VideoPlayer* videoPlayer = dynamic_cast<VideoPlayer*>(player);
+
+		return videoPlayer != nullptr;
+	}
+
+	bool MediaPlayerState::IsAudioPlayer(uint32 playerID)
+	{
+		MediaPlayer* player = GetMediaPlayer(playerID);
+
+		if (!player) return false;
+
+		AudioPlayer* audioPlayer = dynamic_cast<AudioPlayer*>(player);
+
+		return audioPlayer != nullptr;
+	}
+
+
+	bool MediaPlayerState::GetAudioData(uint32 playerID, AudioData& audioData)
+	{
+		if (!IsAudioPlayer(playerID)) return false;
+
+		AudioPlayer* player = dynamic_cast<AudioPlayer*>(GetMediaPlayer(playerID));
+
+		audioData = player->GetAudioData();
+
+		return true;
+	}
+
+	bool MediaPlayerState::GetVideoPlayerData(uint32 playerID, VideoPlayerData& videoData)
+	{
+		if (!IsVideoPlayer(playerID)) return false;
+
+		VideoPlayer* player = dynamic_cast<VideoPlayer*>(GetMediaPlayer(playerID));
+
+		videoData = player->videoPlayerData();
+
+		return true;
+	}
+
+
+	std::vector<Thumbnail> MediaPlayerState::ExtractThumbnails(uint32 playerID, uint32 width, uint32 height, uint64 interval)
+	{
+		if (!IsVideoPlayer(playerID)) return {};
+
+		VideoPlayer* player = dynamic_cast<VideoPlayer*>(GetMediaPlayer(playerID));
+
+
+		return player->ExtractThumbnails(width, height, interval);
+	}
+
 	ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>> MediaPlayerState::MediaPlayerIDs() const
 	{
 		return ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>>{ &m_MediaPlayers };
@@ -468,7 +592,7 @@ namespace app
 			if (!videoPlayer) continue;
 
 			// Check if the video player should be displayed.
-			if (!m_MediaPlayerDisplayData[keyval.second->GetID()].displayVideo) continue;
+			if (!m_MediaPlayerDisplayData[keyval.second->id()].displayVideo) continue;
 
 			// Add video player for GUI display.
 			videoPlayers.push_back(videoPlayer);
@@ -510,6 +634,17 @@ namespace app
 
 		ImGuiEx::MediaControlsGui(OpenComm::GetWindow().GetInputHandler(), contentScaleY, m_MediaControlsParams);
 
+	}
+
+
+	MediaPlayer* MediaPlayerState::GetMediaPlayer(uint32 playerID)
+	{
+		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
+		{
+			return nullptr;
+		}
+
+		return m_MediaPlayers[playerID].get();
 	}
 
 

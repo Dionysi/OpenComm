@@ -389,6 +389,9 @@ namespace app
 		MapRange<uint32, OCMActorData>				Actors();
 		ConstMapRange<uint32, OCMActorData>			Actors() const;
 
+		// Iterate over the actor ID's.
+		ConstMapKeyRange<uint32, OCMActorData>		ActorIDs() const;
+
 		// Iterate over the available labels in the project.
 		VectorRange<string>							Labels();
 		ConstVectorRange<string>					Labels() const;
@@ -405,6 +408,11 @@ namespace app
 		* Retrieve the identifiers of the selected objects.
 		*/
 		const std::vector<ObjectIdentifier>& GetSelectedItems() const;
+
+		/*
+		* Retrieve the annotation for the project.
+		*/
+		const std::vector<Annotation>& GetProjectAnnotations() const;
 
 		/*
 		* Retrieve the project name.

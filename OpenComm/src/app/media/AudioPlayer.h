@@ -63,12 +63,12 @@ namespace app
 		/*
 		* Set the audio level for the media.
 		*/
-		virtual void SetVolume(float32 volume) override;
+		virtual void SetVolume(float32 volume, float32 master = 1.0f) override;
 
 		/*
 		* Retrieve the audio data corresponding to the player.
 		*/
-		AudioData GetAudioData();
+		const AudioData& GetAudioData()const;
 
 	protected:
 
@@ -110,6 +110,7 @@ namespace app
 
 		static bool s_RecreateOutputAudio;
 
+		float32 m_MasterVolume = 1.0f;
 
 	}; // End of class AudioPlayer.
 
