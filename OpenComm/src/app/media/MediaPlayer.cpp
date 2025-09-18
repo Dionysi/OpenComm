@@ -14,28 +14,36 @@ namespace app
 		FrameDecodingData frameDecodingData{};
 		VideoPlayerData videoPlayerData{};
 
+		// Stores the media player.
+		std::unique_ptr<MediaPlayer> mediaPlayer;
+
 		// Contains audio stream.
 		if (AudioPlayer::DecodeAudio(path, audioData))
 		{
 			// Contains video stream.
 			if (VideoPlayer::SetupVideoDecoder(path, frameDecodingData, videoPlayerData))
 			{
-				return VideoPlayer::Create(frameDecodingData, videoPlayerData, audioData);
-
+				mediaPlayer = VideoPlayer::Create(frameDecodingData, videoPlayerData, audioData);
 			}
-
-			return AudioPlayer::Create(audioData);
+			else
+			{
+				mediaPlayer = AudioPlayer::Create(audioData);
+			}
 		}
 
-		// Does not contain any audio.
-		return nullptr;
+		// Media did not contain any audio nor audio + video.
+		if (!mediaPlayer) return nullptr;
+
+		// Set the media player path.
+		mediaPlayer->m_MetaData.path = path;
+
+		return std::move(mediaPlayer);
 	}
 
 	MediaPlayer::MediaPlayer()
 		// Assign the unique media player id.
 		: m_UniquePlayerID(s_NextMediaPlayerID++)
 	{
-
 	}
 
 
@@ -55,7 +63,7 @@ namespace app
 	}
 
 
-	MediaMetaData MediaPlayer::GetMetaData() const
+	const MediaMetaData MediaPlayer::GetMetaData() const
 	{
 		return m_MetaData;
 	}

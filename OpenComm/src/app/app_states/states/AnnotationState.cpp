@@ -13,6 +13,7 @@
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
 
 #include "app/gui/overlays/TextInputOverlay.h"
+#include "app/gui/overlays/DropdownOverlay.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <core/debug/Log.h>
@@ -22,7 +23,7 @@
 namespace app
 {
 
-	bool AnnotationState::SetupMediaPlayerState(OCMProject& project)
+	bool AnnotationState::SetupMediaPlayerStateOnLoadProject(OCMProject& project)
 	{
 		// Try to fetch the media player state from the state machine.
 		MediaPlayerState* mps = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
@@ -57,7 +58,7 @@ namespace app
 
 			// Prompt the user to select a player from disk.
 			string mediaPath;
-			if (FileDialogUtils::SelectSingleFileDialog(mediaPath, "", { "*.mp3", "*.mp4", "*.wav", "*.mkv" }))
+			if (FileDialogUtils::SelectSingleFileDialog(mediaPath, "Media file", FileDialogUtils::GetSupportedMediaExtensions()))
 			{
 				// Load the media player from path.
 				std::unique_ptr<MediaPlayer> mediaPlayer = MediaPlayer::Create(mediaPath);
@@ -72,9 +73,9 @@ namespace app
 				{
 					actor.mediaPath = mediaPath;
 					actor.mediaPlayerID = mediaPlayer->id();
-					actor.label = actor.label.empty() ?
-						actor.label = StringUtils::ExtractFileNameFromUrl(mediaPath) :
-						actor.label;
+					//actor.label = actor.label.empty() ?
+					//	actor.label = StringUtils::ExtractFileNameFromUrl(mediaPath) :
+					//	actor.label;
 
 
 					mps->AddMediaPlayer(std::move(mediaPlayer));
@@ -118,9 +119,16 @@ namespace app
 		return true;
 	}
 
-	AnnotationState::AnnotationState(std::unique_ptr<OCMProject> project)
+	AnnotationState::AnnotationState(std::unique_ptr<OCMProject> project, bool createActors)
 		: m_Project(std::move(project))
 	{
+
+		// From this point on we may assume that the AppStateMachine contains a MediaPlayerState 
+		// since this is always added in the AnnotationState::CreateXXX functions.
+
+		// Construct new actors from the currently loaded media.
+		if (createActors) CreateActorsFromMedia();
+
 		SetMenuItems();
 
 		// Setup the gui state for the project and actors.
@@ -132,7 +140,6 @@ namespace app
 
 		// Setup timeline tool context.
 		SetupTimelineGuiContext();
-
 	}
 
 
@@ -154,7 +161,7 @@ namespace app
 		removeActorItem.label = string(ICON_FA_PERSON_CIRCLE_MINUS) + string(" Remove actor");
 		removeActorItem.enabled = &s_MenuItemEnabled;
 		removeActorItem.selected = nullptr;
-		removeActorItem.onClick = [&]() { RemoveActor(); };
+		removeActorItem.onClick = [&]() { m_DisplayRemoveActorOverlay = true; };
 		removeActorItem.shortcut = {};
 		AddMenuItem(m_ProjectGroupLabel, removeActorItem);
 
@@ -164,10 +171,44 @@ namespace app
 		labelOverviewItem.label = string(ICON_FA_TAG) + string(" View labels");
 		labelOverviewItem.enabled = &s_MenuItemEnabled;
 		labelOverviewItem.selected = &m_DisplayLabelOverviewGui;
-		labelOverviewItem.onClick = [&]() { };
+		labelOverviewItem.onClick = [&]() {};
 		labelOverviewItem.shortcut = {};
 		AddMenuItem(m_ViewGroupLabel, labelOverviewItem);
 
+	}
+
+	void AnnotationState::CreateActorsFromMedia()
+	{
+		MediaPlayerState* mediaState = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		std::vector<uint32> mediaPlayerIDs;
+
+		// Construct an actor for each of the media players currently active.
+		for (const MediaPlayer& player : mediaState->MediaPlayers())
+		{
+
+			ActorCreateData createData;
+			createData.label = StringUtils::ExtractFileNameFromUrl(player.GetMetaData().path);
+			createData.mediaPath = player.GetMetaData().path;
+			createData.mediaPlayerID = player.id();
+
+			// Add the actor to the project.
+			if (m_Project->AddActor(createData,
+				[&](uint32 actorID, string mediaPath, uint32& mediaPlayerID) { return OnActorAddCallback(actorID, mediaPath, mediaPlayerID); },
+				[&](uint32 actorID, uint32 mediaPlayerID) { return OnActorRemoveCallback(actorID, mediaPlayerID); }))
+			{
+				// Successfully added actor to the project. 
+				continue;
+			}
+
+			// Failed to add actor to the project. Add media player id to be removed from the project later on.
+			mediaPlayerIDs.push_back(player.id());
+		}
+
+		// Remove each media player for which we could not construct an actor.
+		for (const uint32& id : mediaPlayerIDs)
+		{
+			mediaState->RemoveMediaPlayer(id);
+		}
 	}
 
 
@@ -410,6 +451,7 @@ namespace app
 
 		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
 
+
 		// After calling this function, there is always at least one media player that is not muted.
 		m_ActorGuiData[0].actorParams.muted = false;
 
@@ -429,9 +471,16 @@ namespace app
 				state->UnMutePlayer(playerID);
 
 				// Update the actor gui params.
-				for (auto& kv : m_ActorGuiData) kv.second.actorParams.muted = true;
+				for (auto& kv : m_ActorGuiData)
+				{
+					// Do not mute the project state.
+					if (kv.first == 0) continue;
+
+					kv.second.actorParams.muted = true;
+				}
 
 				m_ActorGuiData[actorID].actorParams.muted = false;
+
 
 				return;
 			}
@@ -439,6 +488,7 @@ namespace app
 
 		// Update the actor gui params.
 		for (auto& kv : m_ActorGuiData) kv.second.actorParams.muted = false;
+
 
 		// All media players were muted. Unmute them all.
 		state->UnMuteAll();
@@ -487,15 +537,29 @@ namespace app
 		{
 			state->SetMasterVolume(volume);
 			m_TimelineGuiCtx.masterVolume = volume;
+
+			// Unmute all media players whenever we adjust the master volume.
+			state->UnMuteAll();
+
+			// Update the gui state.
+			for (auto& guiData : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+			{
+				guiData.actorParams.muted = false;
+			}
 		}
 		// Change actor volume.
 		else
 		{
 			uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
 			state->SetPlayerVolume(playerID, volume);
+			state->UnMutePlayer(playerID);
 		}
 
 		gdata.actorParams.volume = volume;
+		gdata.actorParams.muted = false;
+
+		// After calling this callback function, there is always one player that is not muted.
+		m_ActorGuiData[0].actorParams.muted = false;
 	}
 
 	void AnnotationState::OnActorLabelChangeCallback(uint32 actorID)
@@ -556,25 +620,42 @@ namespace app
 		m_Project->ToggleSelectItem(identifier);
 	}
 
+
 	bool AnnotationState::OnActorAddCallback(uint32 actorID, string mediaPath, uint32& mediaPlayerID)
 	{
-		// Construct a media player from the media.
-		std::unique_ptr<MediaPlayer> player = MediaPlayer::Create(mediaPath);
-		// Failed to construct media player.
-		if (!player) return false;
+		// Check if a media player exists for the actor.
+		// We may already query the project for the actor data
+		// since this is added before the callback function finishes.
+		// If this callback function fails, the OCMProject internally
+		// removes the actor data.
+		const OCMActorData* actor = m_Project->GetActor(actorID);
 
-		// Assign the media player id.
-		mediaPlayerID = player->id();
+		if (!actor) return false; // Something went wrong.
 
-		// Add to media player state.
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-		state->AddMediaPlayer(std::move(player));
+		// Check if the actor already contains a media player.
+		MediaPlayerState* mediaState = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		// Check if the actor is already associated with a media player.
+		if (!mediaState->MediaPlayerExists(actor->mediaPlayerID))
+		{
+			// Construct a media player from the media.
+			std::unique_ptr<MediaPlayer> player = MediaPlayer::Create(mediaPath);
+			// Failed to construct media player.
+			if (!player) return false;
+
+			// Assign the media player id.
+			mediaPlayerID = player->id();
+
+			// Add to media player state.
+			mediaState->AddMediaPlayer(std::move(player));
+		}
 
 		// Setup the gui state.
 		SetupActorGuiState(actorID);
-
 		// Reset the timeline gui context.
 		SetupTimelineGuiContext();
+		// Fix project gui state.
+		m_ActorGuiData[0].actorParams.muted = mediaState->allMuted();
 
 		return true;
 	}
@@ -591,6 +672,8 @@ namespace app
 
 		// Reset the timeline gui context.
 		SetupTimelineGuiContext();
+		// Fix project gui state.
+		m_ActorGuiData[0].actorParams.muted = state->allMuted();
 
 		return true;
 	}
@@ -609,21 +692,24 @@ namespace app
 		ActorCreateData createData;
 		createData.label = StringUtils::ExtractFileNameFromUrl(mediaPath);
 		createData.mediaPath = mediaPath;
-		createData.mediaPlayerID = 0;
+		createData.mediaPlayerID = UINT64_MAX;
 
 		// Add the actor to the project.
 		m_Project->AddActor(createData,
 			[&](uint32 actorID, string mediaPath, uint32& mediaPlayerID) { return OnActorAddCallback(actorID, mediaPath, mediaPlayerID); },
 			[&](uint32 actorID, uint32 mediaPlayerID) { return OnActorRemoveCallback(actorID, mediaPlayerID); });
 
-
 	}
 
-	void AnnotationState::RemoveActor()
+	void AnnotationState::RemoveActor(uint32 actorID)
 	{
-		m_Project->RemoveActor(1,
-			[&](uint32 actorID, string mediaPath, uint32& mediaPlayerID) { return OnActorAddCallback(actorID, mediaPath, mediaPlayerID); },
-			[&](uint32 actorID, uint32 mediaPlayerID) { return OnActorRemoveCallback(actorID, mediaPlayerID); });
+		m_Project->RemoveActor(actorID,
+
+			[&](uint32 actorID, string mediaPath, uint32& mediaPlayerID)
+			{ return OnActorAddCallback(actorID, mediaPath, mediaPlayerID); },
+
+			[&](uint32 actorID, uint32 mediaPlayerID)
+			{ return OnActorRemoveCallback(actorID, mediaPlayerID); });
 	}
 
 
@@ -631,34 +717,25 @@ namespace app
 
 	std::unique_ptr<AnnotationState> AnnotationState::CreateNewProject(string name)
 	{
-		ProjectCreateData createData
-		{
-			name,		// Project name.
-			{}			// Actor create data (empty).
-		};
+		// Create an empty project.
+		std::unique_ptr<OCMProject> project = OCMProject::CreateEmpty(name);
 
-		// Try to create the project.
-		return CreateNewProject(createData);
-	}
+		if (!project) return nullptr;
 
-	std::unique_ptr<AnnotationState> AnnotationState::CreateNewProject(ProjectCreateData createData)
-	{
-		// Create new project.
-		std::unique_ptr<OCMProject> project = OCMProject::Create(createData);
 
-		// If failed to create project return nullptr.
-		if (!project)
-		{
-			return nullptr;
-		}
+		// Check if a media player state currently exists. 
+		AppStateMachine& stateMachine = OpenComm::GetStateMachine();
+		MediaPlayerState* mediaState = stateMachine.FindState<MediaPlayerState>();
+		
+		// Add if media state does not yet exist.
+		if (!mediaState) stateMachine.PushState(std::make_unique<MediaPlayerState>());
 
-		// Setup the media player state.
-		if (!SetupMediaPlayerState(*project))
-		{
-			return nullptr;
-		}
+		// Construct the AnnotationState.
+		std::unique_ptr<AnnotationState> annotationState = std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project), true));
 
-		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project)));
+
+
+		return annotationState;
 	}
 
 	std::unique_ptr<AnnotationState> AnnotationState::CreateLoadFromDisk()
@@ -681,13 +758,13 @@ namespace app
 		}
 
 		// Setup the media player state.
-		if (!SetupMediaPlayerState(*project))
+		if (!SetupMediaPlayerStateOnLoadProject(*project))
 		{
 			return nullptr;
 		}
 
 
-		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project)));
+		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project), false));
 	}
 
 
@@ -890,6 +967,9 @@ namespace app
 		CreateAnnotationOverviewGui(annotationOverviewParams, m_TimelineGuiCtx, *m_Project);
 
 
+		/* Popup overlay windows. */
+
+
 		// Display the overview window for the labels.
 		if (m_DisplayLabelOverviewGui)
 		{
@@ -1011,6 +1091,47 @@ namespace app
 			ImGuiEx::InputTextOverlay(popupTitle, params);
 		}
 
+
+
+		// Display the pop-up for removing an actor.
+		if (m_DisplayRemoveActorOverlay)
+		{
+			string popupTitle("Remove actor");
+
+			ImGuiEx::DropdownOverlayParams params;
+			params.dropdownLabel = string("Actor ");
+			params.selected = 0;
+			params.onCancel = [&]() {m_DisplayRemoveActorOverlay = false; };
+
+			// Construct options parameter.
+			for (auto& actor : m_Project->Actors())
+			{
+				params.options.push_back(actor.label);
+			}
+
+			params.onOK = [&](int32 selected, std::vector<string> options)
+				{
+					// Find the corresponding actor.
+					string actorLabel = options[selected];
+					uint32 actorID = UINT32_MAX;
+
+					for (auto& actor : m_Project->Actors())
+					{
+						if (actor.label == actorLabel)
+						{
+							actorID = actor.actorID;
+							break;
+						}
+					}
+
+					// Remove the actor from the project.
+					RemoveActor(actorID);
+
+					m_DisplayRemoveActorOverlay = false;
+				};
+
+
+		}
 	}
 
 }; // End of namespace app.

@@ -15,11 +15,11 @@ namespace app
 		// Retrieve largest actor id.
 		m_NextActorID = 1;
 
-		for (auto& kv : m_ProjectData.actorData)
+		for (auto& actor : MapRange<uint32, OCMActorData>{ &m_ProjectData.actorData })
 		{
-			if (kv.second.actorID >= m_NextActorID)
+			if (actor.actorID >= m_NextActorID)
 			{
-				m_NextActorID = kv.second.actorID + 1;
+				m_NextActorID = actor.actorID + 1;
 			}
 		}
 	}
@@ -203,36 +203,13 @@ namespace app
 	}
 
 
-	std::unique_ptr<OCMProject> OCMProject::Create(ProjectCreateData createData)
+	std::unique_ptr<OCMProject> OCMProject::CreateEmpty(string projectName)
 	{
-		// Construct the project data.
+
+		// Setup the empty project state.
 		OCMProjectData data{};
-
-		// Always add the "empty" label the project.
+		data.projectName = projectName;
 		data.labels.push_back("None");
-
-		// Set project name.
-		data.projectName = createData.projectName;
-
-		// Next actor id always starts from 1. 
-		// 0 is reserved to store the project itself
-		// as an actor.
-		uint32 nextActorID = 1;
-
-		// Go over each of the actors and add them to the project. 
-		for (const ActorCreateData& actorCreateData : createData.actors)
-		{
-
-			OCMActorData actorData{};
-
-			actorData.label = actorCreateData.label;
-			actorData.actorID = nextActorID++;
-			actorData.mediaPath = actorCreateData.mediaPath;
-			actorData.mediaPlayerID = actorCreateData.mediaPlayerID;
-
-			// Add actor to project.
-			data.actorData[actorData.actorID] = actorData;
-		}
 
 		return std::unique_ptr<OCMProject>(new OCMProject(data));
 	}
@@ -259,6 +236,12 @@ namespace app
 
 		// Make sure that start and end are set properly.
 		if (annotation.start > annotation.end) std::swap(annotation.start, annotation.end);
+
+		// If the label is empty, we set the default label.
+		if (annotation.label.empty() && m_ProjectData.labels.size() > 0)
+		{
+			annotation.label = m_ProjectData.labels[0];
+		}
 
 		// Check if the item contains a label that does not exist in the project.
 		bool addLabel = !LabelExists(annotation.label) && !annotation.label.empty();
@@ -668,6 +651,13 @@ namespace app
 	{
 		m_MockCommandCursor = 0;
 		m_TrackMockChanges = false;
+	}
+
+	void OCMProject::ClearHistory()
+	{
+		m_CommandCursor = 0;
+		m_CommandStack.clear();
+		m_SavedCommandCursor = UINT64_MAX;
 	}
 
 

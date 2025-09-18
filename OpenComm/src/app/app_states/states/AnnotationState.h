@@ -24,6 +24,11 @@ namespace app
 
 	private:
 
+		// State variables for removing an actor from the project.
+
+		bool m_DisplayRemoveActorOverlay = false;
+
+
 		// State variables for adding new annotations to the project.
 
 		/*
@@ -95,25 +100,36 @@ namespace app
 
 
 		/*
-		* Setup the media player state. If no MediaPlayerState exists, one is created.
-		* For each missing actor, the corresponding media player is loaded. Whenever
-		* the media file is missing (cannot be found on disk), the user is prompted to
-		* select the right media file for the actor.
+		* Setup the media player state after an existing project is loaded from disk.
+		* If no MediaPlayerState currently exists, one is created. For each actor we 
+		* check if any existing media player matches their media player path. 
+		* (a) Whenever a media player is missing for an actor, the user is prompted to 
+		* load the corresponding file. 
+		* (b) Whenever a media player does not match any of the actors, it is removed
+		* from the MediaPlayerState.
 		*
 		* @returns				True if the MediaPlayerState is properly setup for each
 		*						of the actors. False if the media player for at least
-		*						one of the actors is missing.
+		*						one of the actors could not be set up.
 		*/
-		static bool SetupMediaPlayerState(OCMProject& project);
+		static bool SetupMediaPlayerStateOnLoadProject(OCMProject& project);
 
 		/*
 		* Initialize the annotation state with a project.
+		* @param[in] project							Initialized OCMProject.
+		* @param[in] createActorsFromMedia				Adds actors based on the currently loaded media in the active MediaPlayerState.
 		*/
-		AnnotationState(std::unique_ptr<OCMProject> project);
+		AnnotationState(std::unique_ptr<OCMProject> project, bool createActorsFromMedia);
+
 		/*
 		* Sets the menu items for the AnnotationState.
 		*/
 		void SetMenuItems();
+
+		/*
+		* Constructs empty actors from the currently loaded MediaPlayers.
+		*/
+		void CreateActorsFromMedia();
 
 		/*
 		* Removes all gui layers with type T from the gui layer stack.
@@ -249,11 +265,10 @@ namespace app
 		* Add a new actor to the project by loading any media file from disk.
 		*/
 		void AddActor();
-
 		/*
 		* Remove an actor from the project.
 		*/
-		void RemoveActor();
+		void RemoveActor(uint32 actorID);
 
 
 	public:
@@ -263,14 +278,6 @@ namespace app
 		* @param[in] name					Project name.
 		*/
 		static std::unique_ptr<AnnotationState> CreateNewProject(string name);
-		/*
-		* Initializes the annotation state while creating a new annotation project
-		* from the given data. The MediaPlayerState is initialized accordingly. 
-		* @param[in] createData					The data used for creating the annotation
-		*										project.
-		* @returns								Nullptr on faillure.
-		*/
-		static std::unique_ptr<AnnotationState> CreateNewProject(ProjectCreateData createData);
 		/*
 		* Initialize the annotation state by selecting and loading a
 		* project file from disk. The MediaPlayerState is initialized accordingly.

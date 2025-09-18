@@ -160,6 +160,7 @@
     <ClCompile Include="src\app\gui\annotation\overview\LabelOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.cpp" />
+    <ClCompile Include="src\app\gui\overlays\DropdownOverlay.cpp" />
     <ClCompile Include="src\app\gui\overlays\TextInputOverlay.cpp" />
     <ClCompile Include="src\app\gui\widgets\Dropdown.cpp" />
     <ClCompile Include="src\app\gui\annotation\overview\AnnotationOverviewGui.cpp" />
@@ -210,6 +211,7 @@
     <ClInclude Include="src\app\gui\annotation\overview\LabelOverviewGui.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.h" />
+    <ClInclude Include="src\app\gui\overlays\DropdownOverlay.h" />
     <ClInclude Include="src\app\gui\overlays\TextInputOverlay.h" />
     <ClInclude Include="src\app\gui\widgets\Dropdown.h" />
     <ClInclude Include="src\app\gui\annotation\overview\AnnotationOverviewGui.h" />

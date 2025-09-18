@@ -246,6 +246,9 @@ namespace app
 		// Seek to current PTS.
 		m_MediaPlayers[id]->Seek((int64)m_fPresentationTime);
 		m_Paused ? m_MediaPlayers[id]->Pause() : m_MediaPlayers[id]->Play();
+
+		// Rebuild the video player layout.
+		m_RecreateVideoGuiLayout = true;
 	}
 
 	std::unique_ptr<MediaPlayer> MediaPlayerState::RemoveMediaPlayer(uint32 playerID)
@@ -265,6 +268,10 @@ namespace app
 		{
 			keyval.second(playerID);
 		}
+
+
+		// Rebuild the video player layout.
+		m_RecreateVideoGuiLayout = true;
 
 		// Return the removed player.
 		return std::move(player);

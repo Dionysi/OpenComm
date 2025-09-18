@@ -71,6 +71,10 @@ namespace app
 		*/
 		void GuiDockingWindow();
 
+		/*
+		* Draws a menu item.
+		*/
+		void DrawMenuItem(MenuItem& item);
 
 	}; // End of class Editor.
 

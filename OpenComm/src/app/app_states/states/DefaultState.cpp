@@ -19,86 +19,47 @@ namespace app
 
 	DefaultState::DefaultState()
 	{
-
-
-
+		
 		// New project.
-		AddMenuItem
-		(
-			m_FileGroupLabel,
-			{
-				"\xef\x83\xbe New project",
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]()
-				{
-					m_DisplayCreateProjectOverlay = true;
-				},
-				core::KeyCombo
-				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::N,
-						core::KeyState::Pressed
-					}
-				}
-			}
-		);
+		MenuItem newProjectItem{};
+		newProjectItem.label = string(ICON_FA_SQUARE_PLUS) + string(" New project");
+		newProjectItem.enabled = &s_MenuItemEnabled;
+		newProjectItem.selected = nullptr;
+		newProjectItem.onClick = [&]() { m_DisplayCreateProjectOverlay = true; };
+		newProjectItem.shortcut = core::KeyCombo		// Ctrl + N
+		{
+			{ core::Key::LeftControl,	core::KeyState::Down },
+			{ core::Key::N,				core::KeyState::Pressed }
+		};
+
+		AddMenuItem(m_FileGroupLabel, newProjectItem);
 
 		// Load project.
-		AddMenuItem
-		(
-			m_FileGroupLabel,
-			{
-				"\xef\x81\xbc Load project",
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]()
-				{
-					LoadProject();
-				},
-				core::KeyCombo
-				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::L,
-						core::KeyState::Pressed
-					}
-				}
-			}
-		);
+		MenuItem loadProjectItem{};
+		loadProjectItem.label = string(ICON_FA_FOLDER_OPEN) + string(" Load project");
+		loadProjectItem.enabled = &s_MenuItemEnabled;
+		loadProjectItem.selected = nullptr;
+		loadProjectItem.onClick = [&]() { LoadProject(); };
+		loadProjectItem.shortcut = core::KeyCombo		// Ctrl + L
+		{
+			{ core::Key::LeftControl,	core::KeyState::Down },
+			{ core::Key::L,				core::KeyState::Pressed }
+		};
+		AddMenuItem(m_FileGroupLabel, loadProjectItem);
 
-		// Load video.
-		AddMenuItem
-		(
-			m_FileGroupLabel,
-			{
-				string(ICON_FA_FILE_VIDEO) + string(" Load video"),
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]()
-				{
-					LoadMediaPlayer();
-				},
-				core::KeyCombo
-				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::M,
-						core::KeyState::Pressed
-					}
-				}
-			}
-		);
+
+		// Load Media.
+		MenuItem loadMediaItem{};
+		loadMediaItem.label = string(ICON_FA_FILE_VIDEO) + string(" Load media");
+		loadMediaItem.enabled = &s_MenuItemEnabled;
+		loadMediaItem.selected = nullptr;
+		loadMediaItem.onClick = [&]() { LoadMediaPlayer(); };
+		loadMediaItem.shortcut = core::KeyCombo		// Ctrl + M
+		{
+			{ core::Key::LeftControl,	core::KeyState::Down },
+			{ core::Key::M,				core::KeyState::Pressed }
+		};
+		AddMenuItem(m_FileGroupLabel, loadMediaItem);
 
 	}
 
@@ -145,7 +106,7 @@ namespace app
 				string(""),
 				32,
 				string("Project name"),
-				[&](string name) 
+				[&](string name)
 				{
 					m_DisplayCreateProjectOverlay = false;
 					if (name.empty()) return;
@@ -172,16 +133,6 @@ namespace app
 			OpenComm::GetStateMachine().PushState(std::move(mediaPlayerState));
 
 			state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-
-			// Register callback function.
-			state->AddOnMediaPlayerRemovedCallback
-			(
-				this,
-				[&](uint32 id)
-				{
-					m_ActorCreationData.erase(id);
-				}
-			);
 		}
 
 		return state;
@@ -190,7 +141,7 @@ namespace app
 	void DefaultState::LoadMediaPlayer()
 	{
 		string path;
-		if (!FileDialogUtils::SelectSingleFileDialog(path, "Select file", { "*.mp3", "*.wav", "*.mp4", "*.mkv" }))
+		if (!FileDialogUtils::SelectSingleFileDialog(path, "Media file", FileDialogUtils::GetSupportedMediaExtensions()))
 		{
 			return;
 		}
@@ -210,32 +161,13 @@ namespace app
 
 		state->AddMediaPlayer(std::move(mediaPlayer));
 
-		// Add ActorData for the MediaPlayer.
-		m_ActorCreationData[playerID] =
-		{
-			StringUtils::ExtractFileNameFromUrl(path),
-			path,
-			playerID
-		};
 	}
 
 
 	void DefaultState::CreateNewProject(string projectName)
 	{
-		ProjectCreateData createData
-		{
-			projectName,
-			{}
-		};
-
-		// Add actors to create data.
-		for (auto& keyval : m_ActorCreationData)
-		{
-			createData.actors.push_back(keyval.second);
-		}
-
 		// Create the AnnotationState.
-		std::unique_ptr<AppState> state = AnnotationState::CreateNewProject(createData);
+		std::unique_ptr<AppState> state = AnnotationState::CreateNewProject(projectName);
 
 		// On faillure.
 		if (!state) return;

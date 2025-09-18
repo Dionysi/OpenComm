@@ -64,18 +64,6 @@ namespace app
 	private:
 
 		/*
-		* Whenever a MediaPlayer is added to the application,
-		* an ActorCreationData structure is added to this list. 
-		* These data are then used whenever the user decides to 
-		* create a new project.
-		* The key value corresponds to the unique media player
-		* id. Whenever a media player is removed from the 
-		* application, the corresponding actor data is removed 
-		* as well.
-		*/
-		std::map<uint32, ActorCreateData> m_ActorCreationData;
-
-		/*
 		* Parameters required for displaying the popup for setting the 
 		* required data for creating a new project.
 		*/

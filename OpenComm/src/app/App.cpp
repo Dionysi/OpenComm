@@ -76,6 +76,7 @@ namespace app
 		return *m_AppFSM;
 	}
 
+
 	void App::GuiDockingWindow()
 	{
 		core::Window& window = OpenComm::GetWindow();
@@ -131,11 +132,7 @@ namespace app
 						// Add each of the items.
 						for (MenuItem& item : it->menuItems)
 						{
-							if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str(), item.selected, *item.enabled))
-							{
-								// Invoke the callback function for the menu item.
-								item.onClick();
-							}
+							DrawMenuItem(item);
 						}
 						ImGui::EndMenu();
 					}
@@ -147,6 +144,24 @@ namespace app
 
 		ImGui::End();
 		ImGui::PopStyleVar(2);
+	}
+
+	void App::DrawMenuItem(MenuItem& item)
+	{
+		if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str(), item.selected, *item.enabled))
+		{
+			// Invoke the callback function for the menu item.
+			item.onClick();
+
+			// Check if sub-menu items.
+			if (item.subMenu.size() > 0)
+			{
+				for (MenuItem& subItem : item.subMenu)
+				{
+					DrawMenuItem(subItem);
+				}
+			}
+		}
 	}
 
 

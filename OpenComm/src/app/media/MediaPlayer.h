@@ -98,7 +98,8 @@ namespace app
 		/*
 		* Retrieve the media meta data.
 		*/
-		MediaMetaData GetMetaData() const;
+		const MediaMetaData GetMetaData() const;
+
 
 		/*
 		* Retrieve the unique id used for identifying the media player.

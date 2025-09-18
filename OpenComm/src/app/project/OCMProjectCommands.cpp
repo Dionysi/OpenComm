@@ -602,7 +602,6 @@ namespace app
 
 	// Helper functions for removing an actor to/from the project.
 
-
 	bool RemoveActor(uint32 actorID, OCMActorData& actorData, ACTOR_REMOVE_CALLBACK onActorRemove, OCMProjectData& projectData)
 	{
 		auto it = projectData.actorData.find(actorID);
@@ -1026,7 +1025,9 @@ namespace app
 		actorData.actorID = actorID;
 		actorData.label = createData.label;
 		actorData.mediaPath = createData.mediaPath;
-		actorData.mediaPlayerID = createData.mediaPlayerID;
+		// Set the media player id. The user may query this in the callback function and set up
+		// the media player accordingly.
+		actorData.mediaPlayerID = createData.mediaPlayerID; 
 		// Set defaults.
 		actorData.annotations = {};
 		actorData.playbackOffset = 0;

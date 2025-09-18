@@ -38,6 +38,11 @@ namespace app
 		*/
 		core::KeyCombo shortcut;
 
+		/*
+		* Sub menu items that open when the user hovers the menu item.
+		*/
+		std::vector<MenuItem> subMenu;
+
 		bool operator==(const MenuItem& a)
 		{
 			return 

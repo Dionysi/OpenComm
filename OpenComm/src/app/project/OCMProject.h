@@ -65,7 +65,7 @@ namespace app
 		* Maintains the position to the last saved command. 
 		* Whenever this cursor == UINT64_MAX, it indicates that 
 		* changes were reverted past the saved command cursor 
-		* since the last save. A call to OCMProject::Save(As) 
+		* since the last save. Any call to OCMProject::Save 
 		* requires a  "clean" save, fully overwriting the save 
 		* file with the current data.
 		* 
@@ -127,10 +127,10 @@ namespace app
 		/* Project creation functions. */
 
 		/*
-		* Constructs an empty Project.
-		* @param[in] createData				Creation data.
+		* Constructs an empty project.
+		* @param[in] project name
 		*/
-		static std::unique_ptr<OCMProject> Create(ProjectCreateData createData);
+		static std::unique_ptr<OCMProject> CreateEmpty(string projectName);
 		/*
 		* Constructs a project from a file. Whenever
 		* the function fails, e.g. due to invalid file,
@@ -391,6 +391,13 @@ namespace app
 		*/
 		void CommitMock();
 
+		/*
+		* Clears the command stack history. 
+		* *IMPORTANT* it is not possible to revert or redo
+		* any previous command after calling this function.
+		* Use with caution.
+		*/
+		void ClearHistory();
 
 		/* Project save. */
 
