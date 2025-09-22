@@ -76,6 +76,13 @@ namespace app
 			}
 		}
 
+		bool EndsWith(string str, string end)
+		{
+			if (str.size() < end.size()) return false;
+
+			return std::equal(end.rbegin(), end.rend(), str.rbegin());
+		}
+
 	}; // End of namespace StringUtils.
 
 }; // End of namespace app.

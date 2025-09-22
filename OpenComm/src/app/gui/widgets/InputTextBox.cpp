@@ -469,6 +469,8 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
 
+			ImGui::SetCursorPosY(style.FramePadding.y);
+
 			bool edited = false;
 
 			// Check if window just dissappeared.

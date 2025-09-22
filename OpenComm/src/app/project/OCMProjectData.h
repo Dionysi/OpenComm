@@ -2,6 +2,7 @@
 #include "types.h"
 #include <map>
 #include <vector>
+#include <nlohmann/json.hpp>
 
 namespace app
 {
@@ -55,6 +56,8 @@ namespace app
 		* Unique actor identifier.
 		*/
 		uint32 actorID;
+
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE(ObjectIdentifier, id, actorID)
 	};
 
 	struct Annotation
@@ -70,7 +73,7 @@ namespace app
 		int64 start;
 		/*
 		* End of annotation in "local" time (i.e., ignoring the actor playback offset).
-		* Whenever the annotation should represent a single point in time - that is a 
+		* Whenever the annotation should represent a single point in time - that is a
 		* keyframe - the end should equal the start value.
 		*/
 		int64 end;
@@ -86,61 +89,32 @@ namespace app
 		* set by the user.
 		*/
 		string description;
+
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE(Annotation, id, start, end, label, description)
 	};
 
 
 	struct OCMActorData
 	{
 		/*
-		* [Serialized]
 		* Human friendly label for identifying the participant.
 		*/
 		string label;
 		/*
-		* [Serialized]
 		* Unique participant id to discriminate between participants.
 		*/
 		uint32 actorID;
 
 		/*
-		* [Serialized]
 		* Path to the participant's media.
 		*/
 		string mediaPath;
 		/*
-		* [Serialized]
 		* Media playback offset.
-		*
-		* <Note> maybe we should remove this member
-		* from the actor data since it is only used
-		* for (de)serialization of a project.
-		*
-		* Whenever a user saves the project to disk,
-		* the project can retrieve the playbackOffset
-		* values from the MediaPlayerState and store
-		* these in the save file.
-		*
-		* Maintaining the playback offset for an actor
-		* in the project, as well as in the media
-		* players results in having to synchronize
-		* between these two. This may cause problems where
-		* these are not synchronized properly.
-		*
-		* On the other hand, for the sake of clarity,
-		* leaving in the value provides the users with
-		* a full picture of what the save file stores.
-		* 
-		* Also, for some GUI functions (for example,
-		* in app/gui/annotation/overview/TimelineOverviewGui.h)
-		* the offset is retrieved through the OCMActorData.
-		* Removing this property from the struct requires some
-		* minor overhaul for these GUIs.
-		*
 		*/
 		int64 playbackOffset;
 
 		/*
-		* [Not serialized]
 		* Unique ID used for identifying the corresponding media player.
 		*/
 		uint32 mediaPlayerID;
@@ -151,17 +125,17 @@ namespace app
 		* based on the annotations' start member.
 		*/
 		std::vector<Annotation> annotations;
+
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE(OCMActorData, label, actorID, mediaPath, playbackOffset, mediaPlayerID, annotations)
 	};
 
 	struct OCMProjectData
 	{
 		/*
-		* [Serialized]
 		* User-defined project name.
 		*/
 		string projectName;
 		/*
-		* [Serialized]
 		* Data for each of the actors in the project.
 		* Key: actor id.
 		* Value: actor data.
@@ -184,6 +158,9 @@ namespace app
 		*/
 		std::vector<ObjectIdentifier> selectedItems;
 
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE(OCMProjectData, projectName, actorData, labels, annotations, selectedItems)
+
 	}; // End of struct ProjectData.
+
 
 }; // End of namespace app.

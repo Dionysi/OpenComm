@@ -89,6 +89,12 @@ namespace app
 		uint64 m_MockCommandCursor = 0;
 
 		/*
+		* Save file path for the project.
+		*/
+		string m_SaveFile = string("");
+
+
+		/*
 		* Adds a new command to the action stack, trims the stack accordingly,
 		* and updates the action cursor.
 		*/
@@ -121,6 +127,15 @@ namespace app
 		* Checks if the label exists in the project.
 		*/
 		bool LabelExists(string label);
+
+		/*
+		* Serializes the project data and returns it as a string.
+		* Currently, we use nlohmann's JSON library to convert
+		* the project data to JSON and then write it to disk.
+		* 
+		* Repo: https://github.com/nlohmann/json. 
+		*/
+		string SerializeProject();
 
 	public:
 

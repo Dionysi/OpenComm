@@ -175,6 +175,25 @@ namespace app
 		labelOverviewItem.shortcut = {};
 		AddMenuItem(m_ViewGroupLabel, labelOverviewItem);
 
+
+		// Save project.
+		MenuItem saveProjectItem{};
+		saveProjectItem.label = string(ICON_FA_FLOPPY_DISK) + string(" Save");
+		saveProjectItem.enabled = &s_MenuItemEnabled;
+		saveProjectItem.selected = nullptr;
+		saveProjectItem.onClick = [&]() { m_Project->Save(); };
+		saveProjectItem.shortcut = { { core::Key::LeftControl, core::KeyState::Down }, { core::Key::S, core::KeyState::Pressed } };
+		AddMenuItem(m_FileGroupLabel, saveProjectItem);
+
+		// Save project as.
+		MenuItem saveProjectAsItem{};
+		saveProjectItem.label = string(ICON_FA_FLOPPY_DISK) + string(" Save as");
+		saveProjectItem.enabled = &s_MenuItemEnabled;
+		saveProjectItem.selected = nullptr;
+		saveProjectItem.onClick = [&]() { m_Project->SaveAs(); };
+		saveProjectItem.shortcut = { { core::Key::LeftShift, core::KeyState::Down }, { core::Key::LeftControl, core::KeyState::Down }, { core::Key::S, core::KeyState::Pressed } };
+		AddMenuItem(m_FileGroupLabel, saveProjectItem);
+
 	}
 
 	void AnnotationState::CreateActorsFromMedia()
@@ -726,7 +745,7 @@ namespace app
 		// Check if a media player state currently exists. 
 		AppStateMachine& stateMachine = OpenComm::GetStateMachine();
 		MediaPlayerState* mediaState = stateMachine.FindState<MediaPlayerState>();
-		
+
 		// Add if media state does not yet exist.
 		if (!mediaState) stateMachine.PushState(std::make_unique<MediaPlayerState>());
 
@@ -906,15 +925,6 @@ namespace app
 				uint32 actorID = kv.first;
 				ActorGuiParams& params = kv.second.actorParams;
 
-				if (actorID == 0)
-				{
-					params.label = m_Project->ProjectName();
-				}
-				else
-				{
-					params.label = m_Project->GetActor(actorID)->label;
-				}
-
 				std::vector<std::unique_ptr<TimelineGuiLayer>>& layers = kv.second.layers;
 
 				for (std::unique_ptr<ImGuiEx::TimelineGuiLayer>& layer : layers)
@@ -978,7 +988,7 @@ namespace app
 			labelOverviewParams.displayWindow = &m_DisplayLabelOverviewGui;
 
 			labelOverviewParams.onItemMove = [&](int32 a, int32 b) { m_Project->MoveLabel(a, b); };
-			labelOverviewParams.onItemModify = [&](int32 a) { m_Project->RemoveLabel(m_Project->GetLabels()[a]); };
+			labelOverviewParams.onItemDelete = [&](int32 a) { m_Project->RemoveLabel(m_Project->GetLabels()[a]); };
 			labelOverviewParams.onItemAdd = [&]() { m_DisplayLabelAddOverlay = true; };
 			labelOverviewParams.onItemModify = [&](int32 a)
 				{
@@ -1058,8 +1068,12 @@ namespace app
 
 				params.onOK = [&](string name)
 					{
+
 						m_DisplayActorLabelChangeOverlayGui = false;
-						m_Project->ChangeProjectName(name);
+						if (m_Project->ChangeProjectName(name))
+						{
+							m_ActorGuiData[m_ActorLabelChangeID].actorParams.label = m_Project->ProjectName();
+						}
 					};
 
 				params.onCancel = [&]()
@@ -1078,7 +1092,10 @@ namespace app
 				params.onOK = [&](string name)
 					{
 						m_DisplayActorLabelChangeOverlayGui = false;
-						m_Project->ChangeActorName(m_ActorLabelChangeID, name);
+						if (m_Project->ChangeActorName(m_ActorLabelChangeID, name))
+						{
+							m_ActorGuiData[m_ActorLabelChangeID].actorParams.label = m_Project->GetActor(m_ActorLabelChangeID)->label;
+						}
 					};
 
 				params.onCancel = [&]()

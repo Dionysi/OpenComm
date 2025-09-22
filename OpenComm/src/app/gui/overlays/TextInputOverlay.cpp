@@ -66,7 +66,7 @@ namespace app
 				ImGui::Text(params.inputTextLabel.c_str());
 				ImGui::SameLine();
 
-				ImGui::InputText("##popup_input_text", inputOverlayInternal[id].buffer.data(), inputOverlayInternal[id].buffer.capacity());
+				ImGui::InputText("##popup_input_text", (char*)inputOverlayInternal[id].buffer.c_str(), inputOverlayInternal[id].buffer.capacity());
 
 
 				// Check if input string is empty for enabling/disabling continue button.
@@ -90,7 +90,7 @@ namespace app
 				{
 					// Resize string and pass to callback function.
 					uint64 len = std::strlen(inputOverlayInternal[id].buffer.c_str());
-					string name(len + 1, '\0');
+					string name(len, '\0');
 					std::copy(inputOverlayInternal[id].buffer.data(), inputOverlayInternal[id].buffer.data() + len, name.begin());
 					params.onOK(name);
 

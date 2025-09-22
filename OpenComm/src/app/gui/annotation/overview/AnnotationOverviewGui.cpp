@@ -1,14 +1,14 @@
 #include "AnnotationOverviewGui.h"
+#include <map>
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
-#include "core/debug/Log.h"
-#include "app/utilities/PTSFormatUtils.h"
-#include "app/gui/widgets/Dropdown.h"
 #include "OpenComm.h"
-#include "app/gui/annotation/timeline/TimelineGui.h"
+#include "core/debug/Log.h"
+#include "app/gui/widgets/Dropdown.h"
 #include "app/gui/widgets/InputTextBox.h"
-#include <map>
+#include "app/utilities/PTSFormatUtils.h"
+#include "app/gui/annotation/timeline/TimelineGui.h"
 
 namespace app
 {
@@ -158,13 +158,25 @@ namespace app
 			ImGuiWindowFlags flags =
 				(project.IsDirty() ? ImGuiWindowFlags_UnsavedDocument : ImGuiWindowFlags_None);
 
-			if (!ImGui::Begin((project.ProjectName() + string("##timeline_overview_gui")).c_str(), 0, flags))
+			if (!ImGui::Begin("Annotations overview", 0, flags))
 			{
 				ImGui::End();
 				return;
 			}
 
 			ImGui::SetScrollX(0);
+
+
+			// Whenever there are currently no selected item, we simply display 
+			// a text message to the user.
+			if (project.GetSelectedItems().size() == 0)
+			{
+				string msg("Select an annotation to display it here");
+				ImGuiEx::InputTextBox(msg, ImVec2(), true);
+				ImGui::End();
+				return;
+			}
+
 
 			// Store the annotations.
 			std::vector<std::pair<uint32, Annotation>> annotations;
@@ -214,15 +226,35 @@ namespace app
 			int32 current = 0;
 
 			// Display each of the items in sorted order.
-			for (const std::pair<uint32, Annotation>& annotation : annotations)
+			for (const std::pair<uint32, Annotation>& kv : annotations)
 			{
-				const OCMActorData* actor = project.GetActor(annotation.first);
+				// Deconstruct key-value.
+				const uint32& actorID = kv.first;
+				const Annotation& annotation = kv.second;
 
-				if (!actor)
+				string label;
+				int64 playbackOffset;
+
+				if (actorID == 0)
 				{
-					core::Debug::Log("CreateTimelineOverviewGui: faild to find actor in second loop: %lld", annotation.first);
-					continue;
+					label = project.ProjectName();
+					playbackOffset = 0;
 				}
+				else
+				{
+					const OCMActorData* actor = project.GetActor(actorID);
+
+					if (!actor)
+					{
+						core::Debug::Log("CreateTimelineOverviewGui: failed to find actor in second loop: %lld", actorID);
+						continue;
+					}
+
+					label = actor->label;
+					playbackOffset = actor->playbackOffset;
+				}
+
+
 
 				split.SetCurrentChannel(dl, 1); // Draw foreground first.
 				const ImVec2 rowMin = ImGui::GetCursorScreenPos();
@@ -230,7 +262,7 @@ namespace app
 				ImGui::BeginGroup();
 
 				// Construct the gui.
-				CreateAnnotationGuiEx(annotation.second, actor->label, params, actor->playbackOffset, project.GetLabels(), { annotation.second.id, annotation.first}, ctx);
+				CreateAnnotationGuiEx(annotation, label, params, playbackOffset, project.GetLabels(), { annotation.id, actorID }, ctx);
 
 				ImGui::EndGroup();
 				split.SetCurrentChannel(dl, 0); // Draw background second.

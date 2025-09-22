@@ -207,7 +207,7 @@ namespace app
 
 			for (uint64 i = 1; i < shortcut.keyStrokes.size(); i++)
 			{
-				shortcutString += " + " + KeyToString(shortcut.keyStrokes[i].key);
+				shortcutString += "+" + KeyToString(shortcut.keyStrokes[i].key);
 			}
 
 			return shortcutString;

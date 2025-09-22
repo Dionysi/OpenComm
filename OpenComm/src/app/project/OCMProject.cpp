@@ -1,10 +1,16 @@
 #include "OCMProject.h"
 #include "app/utilities/StringUtils.h"
+#include "app/utilities/FileDialogUtils.h"
 #include "core/error/Assert.h"
 #include "core/error/FatalError.h"
 #include <glm/common.hpp>
 #include "core/debug/Log.h"
+#include "version.h"
+#include <fstream>
 
+
+#include <nlohmann/json.hpp>
+using json = nlohmann::json;
 
 namespace app
 {
@@ -202,6 +208,23 @@ namespace app
 		return std::find(m_ProjectData.labels.begin(), m_ProjectData.labels.end(), label) != m_ProjectData.labels.end();
 	}
 
+	string OCMProject::SerializeProject()
+	{
+		// Add project version to the save-file.
+		string version =
+			std::to_string(OCM_VERSION_MAJOR) + string(".") +
+			std::to_string(OCM_VERSION_MINOR) + string(".") +
+			std::to_string(OCM_VERSION_PATCH);
+
+		// Convert to json.
+		json j = m_ProjectData;
+
+		j["version"] = version;
+
+		// Convert to string.
+		return j.dump(4);
+	}
+
 
 	std::unique_ptr<OCMProject> OCMProject::CreateEmpty(string projectName)
 	{
@@ -270,7 +293,7 @@ namespace app
 
 			return false;
 		}
-		
+
 		// Finish the command chain and commit the mock commands.
 		if (addLabel)
 		{
@@ -305,7 +328,7 @@ namespace app
 		{
 			// On faillure clear the mock command.
 			if (itemSelected) ClearMock();
-			
+
 			return false;
 		}
 
@@ -526,7 +549,7 @@ namespace app
 		}
 
 		EndCommandChain();
-		
+
 	}
 
 	bool OCMProject::ChangeProjectName(string name)
@@ -672,14 +695,85 @@ namespace app
 
 	bool OCMProject::Save()
 	{
-		// TODO
-		return false;
+		// Whenever the project does not have any unsaved changes,
+		// simply return success.
+		if (!IsDirty())
+		{
+			return true;
+		}
+
+		if (m_SaveFile.empty())
+		{
+			// Note that we created a circular dependency. However,
+			// we should never end up in an endless recursive loop
+			// as save-as only calls Save() whenever the user 
+			// successfully selects a new save file.
+			return SaveAs();
+		}
+
+		// Overwrite the data on disk.
+		std::ofstream ofs(m_SaveFile, std::ios::out | std::ios::trunc);
+
+		// Failed to open the file.
+		// Reset save file path.
+		if (!ofs)
+		{
+			m_SaveFile.clear();
+			return false;
+		}
+
+		// Check if we are currently performing mock-changes.
+		if (m_TrackMockChanges)
+		{
+			// Revert changes up to the command cursor.
+			ClearMock();
+
+			while (m_CommandCursor > m_MockCommandCursor)
+			{
+				if (!RevertCommand())
+				{
+					ERROR("Failed to revert mock command.");
+				}
+			}
+		}
+
+		// Write to disk.
+		ofs << SerializeProject();
+		ofs.close();
+
+		// Update the command cursor.
+		m_SavedCommandCursor = m_CommandCursor;
+
+		// Redo the mock changes.
+		if (m_TrackMockChanges)
+		{
+			while (m_CommandCursor < m_CommandStack.size())
+			{
+				if (!RedoCommand())
+				{
+					ERROR("Failed to redo mock command");
+				}
+			}
+		}
+
+		return true;
 	}
 
 	bool OCMProject::SaveAs()
 	{
-		// TODO
-		return false;
+		// Select save-file from disk.
+		if (!FileDialogUtils::SelectSaveFileDialog(m_SaveFile, m_ProjectData.projectName, "Save file", { "*.ocm" }))
+		{
+			return false;
+		}
+
+		// Check if selected file has correct file extension.
+		if (!StringUtils::EndsWith(m_SaveFile, string(".ocm")))
+		{
+			m_SaveFile += string(".ocm");
+		}
+		
+		return Save();
 	}
 
 

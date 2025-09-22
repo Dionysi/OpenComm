@@ -176,6 +176,7 @@
     <ClCompile Include="src\app\app_states\states\DefaultState.cpp" />
     <ClCompile Include="src\app\gui\widgets\Slider.cpp" />
     <ClCompile Include="src\app\project\OCMProjectCommands.cpp" />
+    <ClCompile Include="src\app\project\OCMProjectSerialization.cpp" />
     <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp" />
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp" />
     <ClCompile Include="src\app\utilities\GuiTextRenderingUtils.cpp" />
@@ -229,6 +230,7 @@
     <ClInclude Include="src\app\gui\widgets\Slider.h" />
     <ClInclude Include="src\app\media\Thumbnail.h" />
     <ClInclude Include="src\app\project\OCMProjectCommands.h" />
+    <ClInclude Include="src\app\project\OCMProjectSerialization.h" />
     <ClInclude Include="src\app\utilities\GuiCircleUtils.h" />
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h" />
     <ClInclude Include="src\app\utilities\GuiTextRenderingUtils.h" />

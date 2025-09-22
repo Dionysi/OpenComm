@@ -33,6 +33,11 @@ namespace app
 		*/
 		void StripZeroTermination(string& str);
 
+		/*
+		* Convienient function for checking if a string ends with another string.
+		*/
+		bool EndsWith(string str, string end);
+
 	}; // End of namespace StringUtils.
 
 }; // End of namespace app.
