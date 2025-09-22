@@ -233,6 +233,7 @@ namespace app
 		OCMProjectData data{};
 		data.projectName = projectName;
 		data.labels.push_back("None");
+		data.volume = 1.0f;
 
 		return std::unique_ptr<OCMProject>(new OCMProject(data));
 	}
@@ -583,6 +584,11 @@ namespace app
 	bool OCMProject::ChangeVolume(uint32 actorID, float32 volume)
 	{
 		return ApplyCommand(std::make_unique<VolumeChangeCommand>(actorID, volume));
+	}
+
+	bool OCMProject::ToggleMute(uint32 actorID)
+	{
+		return ApplyCommand(std::make_unique<ToggleMuteCommand>(actorID));
 	}
 
 

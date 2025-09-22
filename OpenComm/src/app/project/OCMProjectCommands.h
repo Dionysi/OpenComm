@@ -454,4 +454,16 @@ namespace app
 
 	}; // End of struct VolumeChangeCommand.
 
+	struct ToggleMuteCommand : public Command
+	{
+		uint32 actorID;
+
+		ToggleMuteCommand(uint32 actorID);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct ToggleMuteCommand.
+
 }; // End of namespace app.

@@ -469,7 +469,7 @@ namespace app
 			actorGuiData.volume = actorProjectData.volume;
 			actorGuiData.label = actorProjectData.label;
 			actorGuiData.playbackOffset = actorProjectData.playbackOffset;
-			
+
 			// Update media player values.
 			uint32 playerID = actorProjectData.mediaPlayerID;
 
@@ -506,18 +506,18 @@ namespace app
 
 		// This property - projectGuiData.volume - is used nowhere.
 		// We do set it for consistency.
-		projectGuiData.volume = m_Project->masterVolume();		
+		projectGuiData.volume = m_Project->masterVolume();
 		projectGuiData.label = m_Project->projectName();
 		projectGuiData.muted = true;
 		for (const MediaPlayer& player : mediaPlayerState->MediaPlayers())
 		{
-			if (player.muted())
-				continue;
-
-			projectGuiData.muted = false;
-			break;
+			if (!player.muted())
+			{
+				projectGuiData.muted = false;
+				break;
+			}
 		}
-		
+
 		SetupTimelineGuiContext();
 
 	}
@@ -527,76 +527,137 @@ namespace app
 
 	void AnnotationState::OnToggleMuteCallback(uint32 actorID)
 	{
-		// Retrieve the media player id for the actor.
-		const OCMActorData* actorData = m_Project->FindActor(actorID);
-		uint32 playerID = actorData->mediaPlayerID;
+		// Only toggle the muted state here. 
+		// In the future, we use this function as a callback
+		// for the ToggleMuteCommand::Apply and ToggleMuteCommand::Revert
+		// callback functions.
+		if (!m_Project->ToggleMute(actorID)) return;
 
+		// Update the media player accordingly.
 		MediaPlayerState* state = RetrieveMediaPlayerState();
+		const OCMActorData* actor = m_Project->FindActor(actorID);
+		uint32 playerID = actor->mediaPlayerID;
 
-		bool muted;
-		if (!state->muted(playerID, muted))
-		{
-			core::Debug::Log("OnToggleMuteCallback::MediaPlayerID does exist.\nActor id: %u, Media player id: %u", actorID, playerID);
-			return;
-		}
+		actor->muted ? state->MutePlayer(playerID) : state->UnMutePlayer(playerID);
 
-		// Mute/unmute accordingly.
-		muted ? state->UnMutePlayer(playerID) : state->MutePlayer(playerID);
+		//// Retrieve the media player id for the actor.
+		//const OCMActorData* actorData = m_Project->FindActor(actorID);
+		//uint32 playerID = actorData->mediaPlayerID;
 
-		// Update the gui params.
-		m_ActorGuiData[actorID].actorParams.muted = !muted;
-		m_ActorGuiData[0].actorParams.muted = state->allMuted();
+		//MediaPlayerState* state = RetrieveMediaPlayerState();
+
+		//bool muted;
+		//if (!state->muted(playerID, muted))
+		//{
+		//	core::Debug::Log("OnToggleMuteCallback::MediaPlayerID does exist.\nActor id: %u, Media player id: %u", actorID, playerID);
+		//	return;
+		//}
+
+		//// Mute/unmute accordingly.
+		//muted ? state->UnMutePlayer(playerID) : state->MutePlayer(playerID);
+
+		//// Update the gui params.
+		//m_ActorGuiData[actorID].actorParams.muted = !muted;
+		//m_ActorGuiData[0].actorParams.muted = state->allMuted();
 	}
 
 	void AnnotationState::OnToggleMuteOthersCallback(uint32 actorID)
 	{
-		// Retrieve the media player id for the actor.
-		const OCMActorData* actorData = m_Project->FindActor(actorID);
-		uint32 playerID = actorData->mediaPlayerID;
+		bool unmuteOthers = true;
+
+		// Check if ANY media player is currently not muted.
+		for (const OCMActorData& actor : m_Project->Actors())
+		{
+			// Skip current actor.
+			if (actor.actorID == actorID) continue;
+
+			// Check if any other actor is not muted.
+			if (actor.muted) continue;
+
+			unmuteOthers = false;
+			break;
+		}
+
 
 		MediaPlayerState* state = RetrieveMediaPlayerState();
 
+		// Start command chain for undoing/redoing multiple commands at once.
+		m_Project->StartCommandChain();
 
-		// After calling this function, there is always at least one media player that is not muted.
-		m_ActorGuiData[0].actorParams.muted = false;
-
-		for (const uint32& pid : state->MediaPlayerIDs())
+		for (const OCMActorData& actor : m_Project->Actors())
 		{
-			// Skip the actor's media player.
-			if (pid == playerID) continue;
+			// Skip current actor.
+			if (actor.actorID == actorID) continue;
 
-			bool muted;
-			state->muted(pid, muted);
+			// Check if any other actor is not muted.
+			if (actor.muted != unmuteOthers) continue;
 
-			// If *any* other media player is not muted, we mute all the other 
-			// players and unmute the actor's player.
-			if (!muted)
+			// Mute the actor when unmuted.
+			if (m_Project->ToggleMute(actor.actorID))
 			{
-				state->MuteAll();
-				state->UnMutePlayer(playerID);
-
-				// Update the actor gui params.
-				for (auto& kv : m_ActorGuiData)
-				{
-					// Do not mute the project state.
-					if (kv.first == 0) continue;
-
-					kv.second.actorParams.muted = true;
-				}
-
-				m_ActorGuiData[actorID].actorParams.muted = false;
-
-
-				return;
+				state->MutePlayer(actor.actorID);
 			}
 		}
 
-		// Update the actor gui params.
-		for (auto& kv : m_ActorGuiData) kv.second.actorParams.muted = false;
+		// Unmute the current actor.
+		if (m_Project->FindActor(actorID)->muted)
+		{
+			if (m_Project->ToggleMute(actorID))
+			{
+				state->UnMutePlayer(actorID);
+			}
+		}
+
+		m_Project->EndCommandChain();
 
 
-		// All media players were muted. Unmute them all.
-		state->UnMuteAll();
+		//// Retrieve the media player id for the actor.
+		//const OCMActorData* actorData = m_Project->FindActor(actorID);
+		//uint32 playerID = actorData->mediaPlayerID;
+
+		//MediaPlayerState* state = RetrieveMediaPlayerState();
+
+
+		//// After calling this function, there is always at least one media player that is not muted.
+		//m_ActorGuiData[0].actorParams.muted = false;
+
+		//for (const uint32& pid : state->MediaPlayerIDs())
+		//{
+		//	// Skip the actor's media player.
+		//	if (pid == playerID) continue;
+
+		//	bool muted;
+		//	state->muted(pid, muted);
+
+		//	// If *any* other media player is not muted, we mute all the other 
+		//	// players and unmute the actor's player.
+		//	if (!muted)
+		//	{
+		//		state->MuteAll();
+		//		state->UnMutePlayer(playerID);
+
+		//		// Update the actor gui params.
+		//		for (auto& kv : m_ActorGuiData)
+		//		{
+		//			// Do not mute the project state.
+		//			if (kv.first == 0) continue;
+
+		//			kv.second.actorParams.muted = true;
+		//		}
+
+		//		m_ActorGuiData[actorID].actorParams.muted = false;
+
+
+		//		return;
+		//	}
+		//}
+
+		//// Update the actor gui params.
+		//for (auto& kv : m_ActorGuiData) kv.second.actorParams.muted = false;
+
+
+		//// All media players were muted. Unmute them all.
+		//state->UnMuteAll();
 
 	}
 
@@ -724,18 +785,35 @@ namespace app
 
 	void AnnotationState::OnToggleMuteAllCallback()
 	{
+		bool allMuted = true;
+		// Check if ANY media player is currently not muted.
+		for (const OCMActorData& actor : m_Project->Actors())
+		{
+			// Check if any other actor is not muted.
+			if (actor.muted) continue;
+
+			allMuted = false;
+			break;
+		}
+
+
 		MediaPlayerState* state = RetrieveMediaPlayerState();
 
-		bool mute = !state->allMuted();
-
-		if (mute) state->MuteAll();
-		else state->UnMuteAll();
-
-		// Update gui states.
-		for (auto& actor : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+		// Start command chain for undoing/redoing multiple commands at once.
+		m_Project->StartCommandChain();
+		for (const OCMActorData& actor : m_Project->Actors())
 		{
-			actor.actorParams.muted = mute;
+
+			// Check if any other actor is not muted.
+			if (actor.muted != allMuted) continue;
+
+			// Mute the actor when unmuted.
+			if (m_Project->ToggleMute(actor.actorID))
+			{
+				state->MutePlayer(actor.actorID);
+			}
 		}
+		m_Project->EndCommandChain();
 	}
 
 
@@ -846,6 +924,9 @@ namespace app
 		createData.label = StringUtils::ExtractFileNameFromUrl(mediaPath);
 		createData.mediaPath = mediaPath;
 		createData.mediaPlayerID = UINT64_MAX;
+		createData.muted = false;
+		createData.volume = 1.0f;
+		createData.playbackOffset = 0;
 
 		// Add the actor to the project.
 		m_Project->AddActor(createData,

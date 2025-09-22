@@ -1,6 +1,7 @@
 #include "OCMProjectCommands.h"
 #include <algorithm>
 #include "app/utilities/StringUtils.h"
+#include "core/debug/Log.h"
 
 
 namespace app
@@ -634,8 +635,13 @@ namespace app
 
 	bool VolumeChange(uint32 actorID, float32 newVolume, float32& oldVolume, OCMProjectData& projectData)
 	{
+
 		if (actorID == 0)
 		{
+			// Check if the volume actually is being changed.
+			if (newVolume == projectData.volume) 
+				return false;
+
 			oldVolume = projectData.volume;
 			projectData.volume = newVolume;
 		}
@@ -647,6 +653,10 @@ namespace app
 				return false;
 			}
 
+			// Check if the volume actually is being changed.
+			if (newVolume == it->second.volume) 
+				return false;
+
 			oldVolume = it->second.volume;
 			it->second.volume = newVolume;
 		}
@@ -655,7 +665,7 @@ namespace app
 
 	}
 
-
+	
 	// Command implementations.
 
 	bool CommandChainStart::Apply(OCMProjectData& projectData)
@@ -1126,6 +1136,36 @@ namespace app
 	bool VolumeChangeCommand::Revert(OCMProjectData& projectData)
 	{
 		return VolumeChange(actorID, oldVolume, newVolume, projectData);
+	}
+
+
+	ToggleMuteCommand::ToggleMuteCommand(uint32 actorID)
+		: actorID(actorID)
+	{
+	}
+
+	bool ToggleMuteCommand::Apply(OCMProjectData& projectData)
+	{
+		// Cannot toggle mute for the project, since the project does not maintain
+		// a global muted state. 
+		if (actorID == 0) return false;
+
+		// Find the actor. 
+		if (projectData.actorData.find(actorID) == projectData.actorData.end())
+		{
+			return false;
+		}
+
+		// Toggle the mute command.
+		projectData.actorData[actorID].muted = !projectData.actorData[actorID].muted;
+
+		return true;
+	}
+
+	bool ToggleMuteCommand::Revert(OCMProjectData& projectData)
+	{
+		// We apply a toggle on a binary value.
+		return Apply(projectData);
 	}
 
 }; // End of namespace app.

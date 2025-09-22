@@ -373,6 +373,11 @@ namespace app
 		* @returns						True if volume was changed successfully. False if actor could not be found.
 		*/
 		bool ChangeVolume(uint32 actorID, float32 volume);
+		/*
+		* Toggle the muted state for the actor.
+		* @param[in] actorID				Actor identifier.
+		*/
+		bool ToggleMute(uint32 actorID);
 
 		/* Command history. */
 
