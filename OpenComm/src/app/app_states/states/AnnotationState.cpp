@@ -30,93 +30,54 @@ namespace app
 		// Try to fetch the media player state from the state machine.
 		MediaPlayerState* mps = RetrieveMediaPlayerState();
 
-		// Media player state not found. Add to state machine.
-		if (!mps)
+		if (mps)
 		{
-			// Add media player state to state machine.
-			OpenComm::GetStateMachine().PushState(std::make_unique<MediaPlayerState>());
-			mps = RetrieveMediaPlayerState();
+			OpenComm::GetStateMachine().SwapState<MediaPlayerState>(nullptr);
 		}
 
-		// Check if a media player exists for each of the actors in the project.
+		// Add media player state to state machine.
+		OpenComm::GetStateMachine().PushState(std::make_unique<MediaPlayerState>());
+		mps = RetrieveMediaPlayerState();
+
+		// Set the general properties for the project.
+		mps->SetMasterVolume(project.masterVolume());
+
+		// Go over each actor in the project. 
 		for (OCMActorData& actor : project.Actors())
 		{
+			// Add a media player for each actor.
+			std::unique_ptr<MediaPlayer> player = MediaPlayer::Create(actor.mediaPath);
 
-			// If a media player exists for the actor, we do not have to do anything.
-			if (mps->MediaPlayerExists(actor.mediaPlayerID))
+			// Prompt the user to find the correct media file for the actor.
+			if (!player)
 			{
-				continue;
-			}
-
-			// Try to load the media player from the path.
-			std::unique_ptr<MediaPlayer> mediaPlayer = MediaPlayer::Create(actor.mediaPath);
-
-			// Add media player to playing state if it exists.
-			if (mediaPlayer)
-			{
-				mps->AddMediaPlayer(std::move(mediaPlayer));
-				continue;
-			}
-
-			// Prompt the user to select a player from disk.
-			string mediaPath;
-			if (FileDialogUtils::SelectSingleFileDialog(mediaPath, "Media file", FileDialogUtils::GetSupportedMediaExtensions()))
-			{
-				// Load the media player from path.
-				std::unique_ptr<MediaPlayer> mediaPlayer = MediaPlayer::Create(mediaPath);
-
-				// Add media player to playing state if it exists.
-				// TODO: if the tool fails to load a media player,
-				// for example because the video has no audio stream,
-				// we should provide the user with a pop-up stating
-				// the error, providing another chance to load a
-				// different media file.
-				if (mediaPlayer)
+				if (!FileDialogUtils::SelectSingleFileDialog
+				(
+					actor.mediaPath,
+					actor.label,
+					FileDialogUtils::GetSupportedMediaExtensions()
+				))
 				{
-					actor.mediaPath = mediaPath;
-					actor.mediaPlayerID = mediaPlayer->id();
-					//actor.label = actor.label.empty() ?
-					//	actor.label = StringUtils::ExtractFileNameFromUrl(mediaPath) :
-					//	actor.label;
-
-
-					mps->AddMediaPlayer(std::move(mediaPlayer));
-					continue;
+					return false;
 				}
+
+				// One more change to create the media player.
+				player = MediaPlayer::Create(actor.mediaPath);
+				if (!player) return false;
 			}
 
-			// Failed to retrieve a media player path.
-			return false;
+			// Set the media player id.
+			actor.mediaPlayerID = player->id();
+
+			// Set properties for media player.
+			player->SetVolume(actor.volume, project.masterVolume());
+			player->SetPlaybackOffset(actor.playbackOffset);
+			actor.muted ? player->Mute() : player->UnMute();
+
+			// Add player to media player state.
+			mps->AddMediaPlayer(std::move(player));
 		}
 
-		// Remove any media players for which there is no Actor in the project.
-		std::vector<uint32> idsToRemove{};
-
-		for (const uint32& id : mps->MediaPlayerIDs())
-		{
-			bool idFound = false;
-			// Check if actor does not exists in project.
-			for (const OCMActorData& actor : project.Actors())
-			{
-				// ID found.
-				if (actor.mediaPlayerID == id)
-				{
-					idFound = true;
-					break;
-				}
-			}
-
-			if (!idFound)
-			{
-				idsToRemove.push_back(id);
-			}
-		}
-
-		// Remove all media players that do not correspond to an actor.
-		for (const uint32& id : idsToRemove)
-		{
-			mps->RemoveMediaPlayer(id);
-		}
 
 		return true;
 	}
@@ -980,7 +941,7 @@ namespace app
 		return annotationState;
 	}
 
-	std::unique_ptr<AnnotationState> AnnotationState::CreateLoadFromDisk()
+	std::unique_ptr<AnnotationState> AnnotationState::LoadFromDisk()
 	{
 		string path;
 
@@ -990,14 +951,12 @@ namespace app
 			return nullptr;
 		}
 
-		// Create the project.
+		// Load a project from disk.
 		std::unique_ptr<OCMProject> project = OCMProject::Load(path);
 
-		// Return faillure when no project could be created from the selected file.
-		if (!project)
-		{
-			return nullptr;
-		}
+		// Return failure when no project could be created from the selected file.
+		if (!project) return nullptr;
+
 
 		// Setup the media player state.
 		if (!SetupMediaPlayerStateOnLoadProject(*project))

@@ -39,7 +39,7 @@ namespace app
 		loadProjectItem.label = string(ICON_FA_FOLDER_OPEN) + string(" Load project");
 		loadProjectItem.enabled = &s_MenuItemEnabled;
 		loadProjectItem.selected = nullptr;
-		loadProjectItem.onClick = [&]() { LoadProject(); };
+		loadProjectItem.onClick = [&]() { m_LoadProjectFromDisk = true; };
 		loadProjectItem.shortcut = core::KeyCombo		// Ctrl + L
 		{
 			{ core::Key::LeftControl,	core::KeyState::Down },
@@ -86,7 +86,11 @@ namespace app
 
 	void DefaultState::Tick(float64 dt)
 	{
-
+		if (m_LoadProjectFromDisk)
+		{
+			LoadProject();
+			m_LoadProjectFromDisk = false;
+		}
 	}
 
 	void DefaultState::Draw(float64 dt)
@@ -180,7 +184,7 @@ namespace app
 	{
 
 		// Create the AnnotationState.
-		std::unique_ptr<AppState> state = AnnotationState::CreateLoadFromDisk();
+		std::unique_ptr<AppState> state = AnnotationState::LoadFromDisk();
 
 		// On faillure.
 		if (!state) return;

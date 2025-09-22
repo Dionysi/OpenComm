@@ -307,7 +307,7 @@ namespace app
 		* project file from disk. The MediaPlayerState is initialized accordingly.
 		* @returns						Nullptr on faillure.
 		*/
-		static std::unique_ptr<AnnotationState> CreateLoadFromDisk();
+		static std::unique_ptr<AnnotationState> LoadFromDisk();
 
 
 		/*

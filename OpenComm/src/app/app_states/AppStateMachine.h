@@ -29,7 +29,7 @@ namespace app
 		/*
 		* Pushes a state to the top of the state stack.
 		* @param[in] state						The new state that is to be pushed on top of the stack.
-		* @param[in, optional] usrPtr			Optional user-defined data passed to the OnEnable function. 
+		* @param[in, optional] usrPtr			Optional user-defined data passed to the OnEnable function.
 		*/
 		void PushState(std::unique_ptr<AppState> state, void* usrPtr = nullptr);
 		/*
@@ -59,7 +59,7 @@ namespace app
 		AppState* GetCurrentState();
 
 		/*
-		* Search for AppState of type T. Returns pointer to the first state of 
+		* Search for AppState of type T. Returns pointer to the first state of
 		* type T found. NULL if not found.
 		*/
 		template<typename T>
@@ -78,7 +78,7 @@ namespace app
 		* @param[in] state								New state to replace the old state of type T with.
 		* @param[in, optional] usrPtrOld				Passed to the old state's OnDisable function.
 		* @param[in, optional] usrPtrNew				Passed to the new state's OnEnable function.
-		* @returns										Unique ptr to the old state that was removed. Nullptr 
+		* @returns										Unique ptr to the old state that was removed. Nullptr
 		*												if no state of type t.
 		*/
 		template<typename T>
@@ -124,7 +124,7 @@ namespace app
 		/*
 		* Stack containing the application states.
 		*/
-		std::vector<std::unique_ptr<AppState>> m_StateStack; 
+		std::vector<std::unique_ptr<AppState>> m_StateStack;
 
 	}; // End of class AppFSM.
 
@@ -177,16 +177,26 @@ namespace app
 				std::unique_ptr<AppState> oldState = std::move(m_StateStack[i]);
 				oldState->OnDisable(usrPtrOld);
 
-				m_StateStack[i] = std::move(state);
-				m_StateStack[i]->OnEnable(usrPtrNew);
+				// If new state passed, swap.
+				if (state)
+				{
+					m_StateStack[i] = std::move(state);
+					m_StateStack[i]->OnEnable(usrPtrNew);
+				}
+				// Nullptr, simply erase.
+				else
+				{
+					m_StateStack.erase(m_StateStack.begin() + i);
+				}
 
 				// Return the old state.
 				return std::move(oldState);
 			}
 		}
-
+		
+		
 		// No state of type T found. Push new state to the top of the stack.
-		PushState(std::move(state), usrPtrNew);
+		if (state) PushState(std::move(state), usrPtrNew);
 
 
 		return nullptr;

@@ -69,6 +69,11 @@ namespace app
 		*/
 		bool m_DisplayCreateProjectOverlay = false;
 
+		/*
+		* Indicates that we should try to load a project from
+		* disk on the next Tick().
+		*/
+		bool m_LoadProjectFromDisk = false;
 
 		/*
 		* Retrieve the MediaPlayerState from the AppStateMachine.

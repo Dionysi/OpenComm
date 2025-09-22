@@ -240,8 +240,41 @@ namespace app
 
 	std::unique_ptr<OCMProject> OCMProject::Load(string path)
 	{
-		// TODO: load data from project file from disk.
-		return nullptr;
+		// Open file at location.
+		std::ifstream ifs(path);
+
+		if (!ifs)
+		{
+			return nullptr;
+		}
+
+		// Load json.
+		json j = json::parse(ifs);
+
+		// TODO: add version check for compatibility in future releases.
+		string version = string(j.at("version"));
+		std::vector<string> versionSplits = StringUtils::SplitString(version, string("."));
+
+		// For now only allow same or older versions.
+		bool versionEquals = VERSION_OLDER_EQUAL(std::stoi(versionSplits[0]), std::stoi(versionSplits[1]), std::stoi(versionSplits[2]));
+		if (!versionEquals) return nullptr;
+
+		// Remove the version from the json.
+		j.erase("version");
+
+		// Try convert to project OCMProjectData.
+		try
+		{
+			OCMProjectData data = j.template get<OCMProjectData>();
+			std::unique_ptr<OCMProject> project = std::unique_ptr<OCMProject>(new OCMProject(data));
+			project->m_SaveFile = path;
+			return std::move(project);
+		}
+		catch (const json::exception& e)
+		{
+			core::Debug::Log(e.what());
+			return nullptr;
+		}
 	}
 
 	OCMProject::~OCMProject()
@@ -709,8 +742,6 @@ namespace app
 
 	bool OCMProject::Save()
 	{
-		core::Debug::Log(SerializeProject().c_str());
-		return false;
 
 		// Whenever the project does not have any unsaved changes,
 		// simply return success.
