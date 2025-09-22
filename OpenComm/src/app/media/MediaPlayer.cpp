@@ -35,7 +35,8 @@ namespace app
 		if (!mediaPlayer) return nullptr;
 
 		// Set the media player path.
-		mediaPlayer->m_MetaData.path = path;
+		
+		mediaPlayer->m_MediaPath = path;
 
 		return std::move(mediaPlayer);
 	}
@@ -62,11 +63,21 @@ namespace app
 		return m_Volume;
 	}
 
-
-	const MediaMetaData MediaPlayer::GetMetaData() const
+	int64 MediaPlayer::duration() const
 	{
-		return m_MetaData;
+		return m_Duration;
 	}
+
+	int64 MediaPlayer::playbackOffset() const
+	{
+		return m_PlaybackOffset;
+	}
+
+	string MediaPlayer::mediaPath() const
+	{
+		return m_MediaPath;
+	}
+
 
 	uint32 MediaPlayer::id() const
 	{
@@ -76,7 +87,7 @@ namespace app
 
 	void MediaPlayer::SetPlaybackOffset(int64 offset)
 	{
-		m_MetaData.playbackOffset = offset;
+		m_PlaybackOffset = offset;
 	}
 
 }; // End of namespace app.

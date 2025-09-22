@@ -6,25 +6,7 @@ namespace app
 
 	struct MediaMetaData
 	{
-		/*
-		* Media duration in ms. 
-		*/
-		int64 duration = 0;
-		/*
-		* Optional intended playback offset. 
-		* Used for synchronizing playback between
-		* different media players.
-		* The offset determines the start in ms
-		* for the media. For example: playback-
-		* Offset = 1500 indicates that the media
-		* should start playing at 1500 seconds.
-		*/
-		int64 playbackOffset = 0;
 
-		/*
-		* Optional, path to the media that was loaded.
-		*/
-		string path = "";
 	};
 
 	class MediaPlayer
@@ -96,10 +78,17 @@ namespace app
 		float32 volume() const;
 
 		/*
-		* Retrieve the media meta data.
+		* Media duration in milliseconds.
 		*/
-		const MediaMetaData GetMetaData() const;
-
+		int64 duration() const;
+		/*
+		* Media offset in ms.
+		*/
+		int64 playbackOffset() const;
+		/*
+		* Path to the media file.
+		*/
+		string mediaPath() const;
 
 		/*
 		* Retrieve the unique id used for identifying the media player.
@@ -132,7 +121,24 @@ namespace app
 		*/
 		float32 m_Volume = 1.0f;
 
-		MediaMetaData m_MetaData;
+		/*
+		* Media duration in ms.
+		*/
+		int64 m_Duration = 0;
+		/*
+		* Used for synchronizing playback between
+		* different media players.
+		* The offset determines the start in ms
+		* for the media. For example: playback-
+		* Offset = 1500 indicates that the media
+		* should start playing at 1500 seconds.
+		*/
+		int64 m_PlaybackOffset = 0;
+
+		/*
+		* Optional, path to the media that was loaded.
+		*/
+		string m_MediaPath = "";
 
 
 	private:

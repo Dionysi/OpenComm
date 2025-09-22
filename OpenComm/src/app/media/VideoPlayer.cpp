@@ -203,20 +203,23 @@ namespace app
 
 	bool VideoPlayer::Seek(int64 pts)
 	{
+		// Update pts according to playback offset.
+		int64 presentationTime = pts - m_PlaybackOffset;
+
 		// Calculate the ideal frame duration.
 		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
 		// Last frame is at:
 		int64 finalFramePTS = int64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
 
-		pts = glm::min(pts, finalFramePTS);
+		presentationTime = glm::min(presentationTime, finalFramePTS);
 
 		// Convert the timestamp to time_base pst. 
-		int64 tb = (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
+		int64 tb = (presentationTime * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
 
 		// Find the closest keyframe to the desired frame.
 		if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
 		{
-			core::Debug::Log("Failed to seek frame at time %llu", pts);
+			core::Debug::Log("Failed to seek frame at time %llu", presentationTime);
 			return false;
 		}
 		avcodec_flush_buffers(m_FrameDecodingData.avCodecContext);
@@ -235,7 +238,7 @@ namespace app
 			fts = (1000 * m_FrameDecodingData.avFrame->best_effort_timestamp * m_FrameDecodingData.avTimeBase.num) / m_FrameDecodingData.avTimeBase.den;
 
 			// Break if we found the correct frame.
-			if (fts >= pts) break;
+			if (fts >= presentationTime) break;
 
 			// Dereference the frame to prevent memory leaks.
 			av_frame_unref(m_FrameDecodingData.avFrame);
@@ -270,16 +273,18 @@ namespace app
 
 	bool VideoPlayer::DecodeNextFrame(int64 pts)
 	{
+		int64 presentationTime = pts - m_PlaybackOffset;
+
 		// Do not update if paused.
 		if (m_Paused) return false;
 
 		AudioPlayer::Update(pts);
 
 		// Do not update the next frame if the current frame is currently still ahead of the next frame.
-		if (m_CurrentFramePresentationTime > pts) return false;
+		if (m_CurrentFramePresentationTime > presentationTime) return false;
 
 		int64 nextFramePst;
-		// Try decode the next frame from the	 video. 
+		// Try decode the next frame from the video. 
 		if (!ExtractFrame(nextFramePst))
 		{
 			// Dereference the last AVFRame to prevent memory leaks.

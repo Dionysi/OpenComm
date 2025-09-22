@@ -25,6 +25,18 @@ namespace app
 		* Unique identifier for coupling an actor to a media player.
 		*/
 		uint32 mediaPlayerID;
+		/*
+		* Actor volume level.
+		*/
+		float32 volume;
+		/*
+		* Actor media player muted.
+		*/
+		bool muted;
+		/*
+		* Media player playback offset.
+		*/
+		int64 playbackOffset;
 	};
 
 	/*
@@ -90,7 +102,7 @@ namespace app
 		*/
 		string description;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(Annotation, id, start, end, label, description)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Annotation, id, start, end, label, description)
 	};
 
 
@@ -105,19 +117,28 @@ namespace app
 		*/
 		uint32 actorID;
 
+		// Media state parameters.
+
 		/*
 		* Path to the participant's media.
 		*/
-		string mediaPath;
+		string mediaPath = string("");
 		/*
 		* Media playback offset.
 		*/
-		int64 playbackOffset;
-
+		int64 playbackOffset = 0;
+		/*
+		* Media playback volume.
+		*/
+		float32 volume = 1.0f;
+		/*
+		* Indicates if the actor's media stream is muted.
+		*/
+		bool muted = false;
 		/*
 		* Unique ID used for identifying the corresponding media player.
 		*/
-		uint32 mediaPlayerID;
+		uint32 mediaPlayerID = UINT32_MAX;
 
 		/*
 		* Stores annotations for the actor.
@@ -126,7 +147,7 @@ namespace app
 		*/
 		std::vector<Annotation> annotations;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(OCMActorData, label, actorID, mediaPath, playbackOffset, mediaPlayerID, annotations)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(OCMActorData, label, actorID, mediaPath, playbackOffset, volume, muted, mediaPlayerID, annotations)
 	};
 
 	struct OCMProjectData
@@ -135,6 +156,12 @@ namespace app
 		* User-defined project name.
 		*/
 		string projectName;
+
+		/*
+		* Master volume level.
+		*/
+		float32 volume;
+
 		/*
 		* Data for each of the actors in the project.
 		* Key: actor id.
@@ -158,7 +185,7 @@ namespace app
 		*/
 		std::vector<ObjectIdentifier> selectedItems;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(OCMProjectData, projectName, actorData, labels, annotations, selectedItems)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(OCMProjectData, projectName, volume, actorData, labels, annotations, selectedItems)
 
 	}; // End of struct ProjectData.
 

@@ -169,7 +169,7 @@ namespace app
 
 			// Whenever there are currently no selected item, we simply display 
 			// a text message to the user.
-			if (project.GetSelectedItems().size() == 0)
+			if (project.selectedItems().size() == 0)
 			{
 				string msg("Select an annotation to display it here");
 				ImGuiEx::InputTextBox(msg, ImVec2(), true);
@@ -204,7 +204,7 @@ namespace app
 
 
 			// Sort identifiers based on their corresponding item's start values.
-			for (const ObjectIdentifier& identifier : project.GetSelectedItems())
+			for (const ObjectIdentifier& identifier : project.selectedItems())
 			{
 				const Annotation* annotation = project.FindAnnotation(identifier);
 				if (annotation)
@@ -237,12 +237,12 @@ namespace app
 
 				if (actorID == 0)
 				{
-					label = project.ProjectName();
+					label = project.projectName();
 					playbackOffset = 0;
 				}
 				else
 				{
-					const OCMActorData* actor = project.GetActor(actorID);
+					const OCMActorData* actor = project.FindActor(actorID);
 
 					if (!actor)
 					{
@@ -262,7 +262,7 @@ namespace app
 				ImGui::BeginGroup();
 
 				// Construct the gui.
-				CreateAnnotationGuiEx(annotation, label, params, playbackOffset, project.GetLabels(), { annotation.id, actorID }, ctx);
+				CreateAnnotationGuiEx(annotation, label, params, playbackOffset, project.labels(), { annotation.id, actorID }, ctx);
 
 				ImGui::EndGroup();
 				split.SetCurrentChannel(dl, 0); // Draw background second.

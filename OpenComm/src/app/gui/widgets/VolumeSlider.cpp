@@ -1,4 +1,4 @@
-#include "Slider.h"
+#include "VolumeSlider.h"
 #include "OpenComm.h"
 
 #include <ImGui/imgui_internal.h>
@@ -9,8 +9,20 @@ namespace app
 
 	namespace ImGuiEx
 	{
+		struct
+		{
+			/*
+			* Active VolumeSlider widget id.
+			*/
+			ImGuiID activeID = 0;
+			/*
+			* Active VolumeSlider widget volume.
+			*/
+			float32 volume = 0.0f;
 
-		bool SliderEx(float32& v, float32 min, float32 max, const ImRect& bb, bool muted)
+		} volumeSliderInternal;
+
+		bool SliderEx(float32& v, float32 min, float32 max, bool& finishedInteraction, const ImRect& bb, bool muted)
 		{
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
 
@@ -42,16 +54,37 @@ namespace app
 				float32 mx = ImGui::GetIO().MousePos.x;
 				float32 x = (mx < bb.Min.x) ? bb.Min.x : (mx > bb.Max.x ? bb.Max.x : mx);
 				t = (bb.GetWidth() > 0.0f) ? (x - bb.Min.x) / bb.GetWidth() : 0.0f;
-				v = lo + t * range;
 
+				volumeSliderInternal.volume = v = lo + t * range;
+
+				// Set the active id.
+				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+
+				if (volumeSliderInternal.activeID != id)
+				{
+					volumeSliderInternal.activeID = id;
+					volumeSliderInternal.volume = v;
+				}
 
 				// Mark edited for end-user "AfterEdit" detection
 				if (v != old)
 				{
-					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 					ImGui::MarkItemEdited(id);
 				}
 
+			}
+			// Reset active id.
+			else if (volumeSliderInternal.activeID == id)
+			{
+				volumeSliderInternal.activeID = 0;
+			}
+
+
+			// Whenever the user releases pressing on the slider, we set the finish interaction value.
+			if (pressed)
+			{
+				finishedInteraction = true;
+				v = volumeSliderInternal.volume;
 			}
 
 			// Rendering
@@ -77,10 +110,10 @@ namespace app
 
 			dl->PopClipRect();
 
-			return v != old;
+			return (v != old) || finishedInteraction;
 		}
 
-		bool SliderLabelEx(float32& v, float32 defaultValue, const ImRect& bb, bool muted)
+		bool SliderLabelEx(float32& v, float32 defaultValue, bool& finishedInteraction, const ImRect& bb, bool muted)
 		{
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
 
@@ -139,7 +172,7 @@ namespace app
 			dl->AddRectFilled(bb.Min, bb.Max, buttonColor, style.FrameRounding);
 			dl->AddText
 			(
-				ImGui::GetCurrentContext()->Font, 
+				ImGui::GetCurrentContext()->Font,
 				ImGui::GetCurrentContext()->FontSize * ImMin(textScale.x, textScale.y),
 				textPos, textColor, text
 			);
@@ -148,11 +181,14 @@ namespace app
 			ImGui::RenderNavHighlight(bb, id);
 			dl->PopClipRect();
 
+			bool pressed = (v != old);
 
-			return v != old;
+			if (pressed) finishedInteraction = true;
+
+			return pressed; // Whenever the user interacts, it also indicates that they immediately finish their interaction.
 		}
 
-		bool Slider(float32& v, float32 min, float32 max, float32 defaultValue, ImVec2 size_arg, bool muted)
+		bool VolumeSlider(float32& v, float32 min, float32 max, float32 defaultValue, bool& finishedInteraction, ImVec2 size_arg, bool muted)
 		{
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
 			if (window->SkipItems)
@@ -180,9 +216,9 @@ namespace app
 			ImGui::PushID(&v);
 
 			// Construct widget.
-			bool c0 = SliderEx(v, min, max, sliderBB, muted);
+			bool c0 = SliderEx(v, min, max, finishedInteraction, sliderBB, muted);
 			ImGui::SameLine();
-			bool c1 = SliderLabelEx(v, defaultValue, labelBB, muted);
+			bool c1 = SliderLabelEx(v, defaultValue, finishedInteraction, labelBB, muted);
 
 
 			ImGui::PopID();

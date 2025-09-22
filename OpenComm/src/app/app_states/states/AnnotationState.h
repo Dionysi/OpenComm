@@ -12,12 +12,14 @@
 #include "app/gui/annotation/timeline/layers/AnnotationOverlayLayer.h"
 #include "app/gui/annotation/timeline/layers/AddAnnotationLayer.h"
 
+
 namespace app
 {
 
 
 	// Forwad declare.
 	class AppStateMachine;
+	class MediaPlayerState;
 
 	class AnnotationState : public AppState
 	{
@@ -182,6 +184,17 @@ namespace app
 		*/
 		std::unique_ptr<ImGuiEx::AnnotationOverlayLayer> SetupProjectAnnotationLayer();
 
+		/*
+		* Updates the gui state for the media players based on the values stored in the project.
+		* It is necessary for this function to exist, because we cannot (yet) track changes due
+		* to OCMProject::Revert()/OCMProject::Redo() commands in any of the media player related
+		* values, such as volume change, muted state change, or gui-related values such as actor/
+		* project name change.
+		* In this function we (A) update the ActorGUIData structs according to the internal project
+		* state, and (B) update the MediaPlayer values whenever a change is detected between the
+		* states. The project state is always leading!
+		*/
+		void UpdateMediaGuiState();
 
 
 		// GUI callback functions.
@@ -205,7 +218,11 @@ namespace app
 		/*
 		* Callback function for when the user changes the volume through the gui.
 		*/
-		void OnVolumeChangeCalback(uint32 actorID, float32 volume);
+		void OnVolumeChangeCallback(uint32 actorID, float32 volume);
+		/*
+		* Callback function for when the user finishes their volume change interaction.
+		*/
+		void OnVolumeChangeEndCallback(uint32 actorID, float32 volume);
 		/*
 		* Callback function for when the user presses the label of an
 		* actor in the timeline gui.
@@ -270,6 +287,13 @@ namespace app
 		*/
 		void RemoveActor(uint32 actorID);
 
+
+		// Helpers.
+
+		/*
+		* Retrieve the media player state from the state machine.
+		*/
+		static MediaPlayerState* RetrieveMediaPlayerState();
 
 	public:
 

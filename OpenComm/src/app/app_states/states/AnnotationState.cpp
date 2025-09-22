@@ -1,8 +1,8 @@
 #include "AnnotationState.h"
 
 #include "OpenComm.h"
-
 #include "MediaPlayerState.h"
+
 #include "app/app_states/AppStateMachine.h"
 
 #include "app/utilities/FileDialogUtils.h"
@@ -15,8 +15,10 @@
 #include "app/gui/overlays/TextInputOverlay.h"
 #include "app/gui/overlays/DropdownOverlay.h"
 
+#include "core/error/FatalError.h"
+#include "core/debug/Log.h"
+
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
-#include <core/debug/Log.h>
 #include <iostream>
 
 
@@ -26,14 +28,14 @@ namespace app
 	bool AnnotationState::SetupMediaPlayerStateOnLoadProject(OCMProject& project)
 	{
 		// Try to fetch the media player state from the state machine.
-		MediaPlayerState* mps = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* mps = RetrieveMediaPlayerState();
 
 		// Media player state not found. Add to state machine.
 		if (!mps)
 		{
 			// Add media player state to state machine.
 			OpenComm::GetStateMachine().PushState(std::make_unique<MediaPlayerState>());
-			mps = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+			mps = RetrieveMediaPlayerState();
 		}
 
 		// Check if a media player exists for each of the actors in the project.
@@ -198,7 +200,7 @@ namespace app
 
 	void AnnotationState::CreateActorsFromMedia()
 	{
-		MediaPlayerState* mediaState = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* mediaState = RetrieveMediaPlayerState();
 		std::vector<uint32> mediaPlayerIDs;
 
 		// Construct an actor for each of the media players currently active.
@@ -206,9 +208,12 @@ namespace app
 		{
 
 			ActorCreateData createData;
-			createData.label = StringUtils::ExtractFileNameFromUrl(player.GetMetaData().path);
-			createData.mediaPath = player.GetMetaData().path;
+			createData.label = StringUtils::ExtractFileNameFromUrl(player.mediaPath());
+			createData.playbackOffset = player.playbackOffset();
+			createData.mediaPath = player.mediaPath();
 			createData.mediaPlayerID = player.id();
+			createData.volume = player.volume();
+			createData.muted = player.muted();
 
 			// Add the actor to the project.
 			if (m_Project->AddActor(createData,
@@ -240,14 +245,15 @@ namespace app
 		m_TimelineGuiCtx.maxPts = 0;
 
 		// State should always exist since the CreateXXX functions always call SetupMediaPlayerState(...). 
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-		m_TimelineGuiCtx.masterVolume = state->masterVolume();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
+		m_TimelineGuiCtx.masterVolume = m_Project->masterVolume();
 
 		for (MediaPlayer& mp : state->MediaPlayers())
 		{
-			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.GetMetaData().duration - mp.GetMetaData().playbackOffset);
+			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.duration() - mp.playbackOffset());
 		}
 	}
+
 
 	void AnnotationState::SetupActorGuiState(uint32 actorID)
 	{
@@ -259,9 +265,9 @@ namespace app
 
 
 		// Retrieve the media player id for the actor.
-		const OCMActorData* actorData = m_Project->GetActor(actorID);
+		const OCMActorData* actorData = m_Project->FindActor(actorID);
 		uint32 playerID = actorData->mediaPlayerID;
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 
 
 		// Setup the gui data.
@@ -273,7 +279,7 @@ namespace app
 		guiData.actorParams.minVolume = 0.0f;
 		guiData.actorParams.maxVolume = 4.0f;
 		state->muted(playerID, guiData.actorParams.muted);
-		state->playbackOffset(playerID, guiData.actorParams.offset);
+		state->playbackOffset(playerID, guiData.actorParams.playbackOffset);
 		guiData.actorParams.showThumbnails = false;
 		guiData.actorParams.showVideoPlayer = state->IsVideoPlayer(playerID);
 		state->volume(playerID, guiData.actorParams.volume);
@@ -282,7 +288,8 @@ namespace app
 		guiData.actorParams.onToggleMuteOthers = [&](uint32 actorID) { OnToggleMuteOthersCallback(actorID); };
 		guiData.actorParams.onToggleThumbnails = [&](uint32 actorID) { OnToggleThumbnailsCallback(actorID); };
 		guiData.actorParams.onToggleVideoPlayer = [&](uint32 actorID) { OnToggleVideoPlayerCallback(actorID); };
-		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCalback(actorID, volume); };
+		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCallback(actorID, volume); };
+		guiData.actorParams.onVolumeChangeEnd = [&](uint32 actorID, float32 volume) { OnVolumeChangeEndCallback(actorID, volume); };
 		guiData.actorParams.onLabelChangePressed = [&](uint32 actorID) { OnActorLabelChangeCallback(actorID); };
 
 		// Setup the actor gui layers.
@@ -305,8 +312,8 @@ namespace app
 
 	std::unique_ptr<ImGuiEx::AudioWaveLayer> AnnotationState::SetupActorAudioWaveLayer(uint32 actorID)
 	{
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-		uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
+		MediaPlayerState* state = RetrieveMediaPlayerState();
+		uint32 playerID = m_Project->FindActor(actorID)->mediaPlayerID;
 
 		int64 duration;
 		state->duration(playerID, duration);
@@ -325,8 +332,8 @@ namespace app
 	std::unique_ptr<ImGuiEx::ThumbnailLayer> AnnotationState::SetupActorThumbnailLayer(uint32 actorID)
 	{
 
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
-		uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
+		MediaPlayerState* state = RetrieveMediaPlayerState();
+		uint32 playerID = m_Project->FindActor(actorID)->mediaPlayerID;
 
 		// Media player is not a video player.
 		if (!state->IsVideoPlayer(playerID)) return nullptr;
@@ -364,8 +371,8 @@ namespace app
 	std::unique_ptr<ImGuiEx::AnnotationOverlayLayer> AnnotationState::SetupActorAnnotationLayer(uint32 actorID)
 	{
 		ImGuiEx::AnnotationOverlayLayerParams params{};
-		params.annotations = &m_Project->GetActor(actorID)->annotations;
-		params.selected = &m_Project->GetSelectedItems();
+		params.annotations = &m_Project->FindActor(actorID)->annotations;
+		params.selected = &m_Project->selectedItems();
 		params.onAnnotationChange = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeCallback(id, a, b); };
 		params.onAnnotationChangeEnd = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeEndCallback(id, a, b); };
 		params.onSelect = [&](ObjectIdentifier id) { OnToggleSelectedCallback(id); };
@@ -384,7 +391,7 @@ namespace app
 			m_ActorGuiData.erase(m_ActorGuiData.find(0));
 		}
 
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 
 
 		// Setup the gui data.
@@ -392,11 +399,11 @@ namespace app
 
 		guiData.actorParams.actorID = 0;
 		guiData.actorParams.hasVideo = false;
-		guiData.actorParams.label = m_Project->ProjectName();
+		guiData.actorParams.label = m_Project->projectName();
 		guiData.actorParams.minVolume = 0.0f;
 		guiData.actorParams.maxVolume = 4.0f;
 		guiData.actorParams.muted = state->allMuted();
-		guiData.actorParams.offset = 0;
+		guiData.actorParams.playbackOffset = 0;
 		guiData.actorParams.showThumbnails = false;
 		guiData.actorParams.showVideoPlayer = false;
 		guiData.actorParams.volume = state->masterVolume();
@@ -405,7 +412,8 @@ namespace app
 		guiData.actorParams.onToggleMuteOthers = [&](uint32 actorID) { OnToggleMuteAllCallback(); };
 		guiData.actorParams.onToggleThumbnails = [&](uint32 actorID) {};
 		guiData.actorParams.onToggleVideoPlayer = [&](uint32 actorID) {};
-		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCalback(actorID, volume); };
+		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCallback(actorID, volume); };
+		guiData.actorParams.onVolumeChangeEnd = [&](uint32 actorID, float32 volume) { OnVolumeChangeEndCallback(actorID, volume); };
 		guiData.actorParams.onLabelChangePressed = [&](uint32 actorID) { OnActorLabelChangeCallback(actorID); };
 
 		// Setup the project gui layers.
@@ -427,8 +435,8 @@ namespace app
 	std::unique_ptr<ImGuiEx::AnnotationOverlayLayer> AnnotationState::SetupProjectAnnotationLayer()
 	{
 		ImGuiEx::AnnotationOverlayLayerParams params{};
-		params.annotations = &m_Project->GetProjectAnnotations();
-		params.selected = &m_Project->GetSelectedItems();
+		params.annotations = &m_Project->projectAnnotations();
+		params.selected = &m_Project->selectedItems();
 		params.onAnnotationChange = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeCallback(id, a, b); };
 		params.onAnnotationChangeEnd = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeEndCallback(id, a, b); };
 		params.onSelect = [&](ObjectIdentifier id) { OnToggleSelectedCallback(id); };
@@ -437,15 +445,93 @@ namespace app
 	}
 
 
+	void AnnotationState::UpdateMediaGuiState()
+	{
+		MediaPlayerState* mediaPlayerState = RetrieveMediaPlayerState();
+
+
+		// Update actor states.
+		for (const uint32& actorID : m_Project->ActorIDs())
+
+		{
+			// Actor was not found in gui data.
+			if (m_ActorGuiData.find(actorID) == m_ActorGuiData.end())
+			{
+				ERROR("AnnotationState::UpdateMediaGuiState(): Failed to find actor with ID %d", actorID);
+			}
+
+			// Retrieve the actor data from the project and for the gui.
+			const OCMActorData& actorProjectData = *m_Project->FindActor(actorID);
+			ImGuiEx::ActorGuiParams& actorGuiData = m_ActorGuiData[actorID].actorParams;
+
+			// Update all gui-related values.
+			actorGuiData.muted = actorProjectData.muted;
+			actorGuiData.volume = actorProjectData.volume;
+			actorGuiData.label = actorProjectData.label;
+			actorGuiData.playbackOffset = actorProjectData.playbackOffset;
+			
+			// Update media player values.
+			uint32 playerID = actorProjectData.mediaPlayerID;
+
+			float32 volume;
+			mediaPlayerState->volume(playerID, volume);
+			if (volume != actorProjectData.volume)
+			{
+				mediaPlayerState->SetPlayerVolume(playerID, actorProjectData.volume);
+			}
+
+			bool muted;
+			mediaPlayerState->muted(playerID, muted);
+			if (muted != actorProjectData.muted)
+			{
+				actorProjectData.muted ? mediaPlayerState->MutePlayer(playerID) :
+					mediaPlayerState->UnMutePlayer(playerID);
+			}
+
+			int64 playbackOffset;
+			mediaPlayerState->playbackOffset(playerID, playbackOffset);
+			if (playbackOffset != actorProjectData.playbackOffset)
+			{
+				mediaPlayerState->SetPlaybackOffset(playerID, actorProjectData.playbackOffset);
+			}
+		}
+
+
+		// Update project state.
+		if (m_ActorGuiData.find(0) == m_ActorGuiData.end())
+		{
+			ERROR("AnnotationState::UpdateMediaGuiState(): Failed to find actor with ID %d", 0);
+		}
+		ImGuiEx::ActorGuiParams& projectGuiData = m_ActorGuiData[0].actorParams;
+
+		// This property - projectGuiData.volume - is used nowhere.
+		// We do set it for consistency.
+		projectGuiData.volume = m_Project->masterVolume();		
+		projectGuiData.label = m_Project->projectName();
+		projectGuiData.muted = true;
+		for (const MediaPlayer& player : mediaPlayerState->MediaPlayers())
+		{
+			if (player.muted())
+				continue;
+
+			projectGuiData.muted = false;
+			break;
+		}
+		
+		SetupTimelineGuiContext();
+
+	}
+
+
 	// GUI callback functions.
 
 	void AnnotationState::OnToggleMuteCallback(uint32 actorID)
 	{
 		// Retrieve the media player id for the actor.
-		const OCMActorData* actorData = m_Project->GetActor(actorID);
+		const OCMActorData* actorData = m_Project->FindActor(actorID);
 		uint32 playerID = actorData->mediaPlayerID;
 
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 
 		bool muted;
 		if (!state->muted(playerID, muted))
@@ -465,10 +551,10 @@ namespace app
 	void AnnotationState::OnToggleMuteOthersCallback(uint32 actorID)
 	{
 		// Retrieve the media player id for the actor.
-		const OCMActorData* actorData = m_Project->GetActor(actorID);
+		const OCMActorData* actorData = m_Project->FindActor(actorID);
 		uint32 playerID = actorData->mediaPlayerID;
 
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 
 
 		// After calling this function, there is always at least one media player that is not muted.
@@ -536,8 +622,8 @@ namespace app
 	{
 		ImGuiEx::ActorGuiData& gdata = m_ActorGuiData[actorID];
 
-		uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		uint32 playerID = m_Project->FindActor(actorID)->mediaPlayerID;
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 
 		bool displayVideoPlayer = gdata.actorParams.showVideoPlayer = !gdata.actorParams.showVideoPlayer;
 
@@ -545,11 +631,16 @@ namespace app
 		displayVideoPlayer ? state->EnableVideoPlayerGui(playerID) : state->DisableVideoPlayerGui(playerID);
 	}
 
-	void AnnotationState::OnVolumeChangeCalback(uint32 actorID, float32 volume)
+
+	void AnnotationState::OnVolumeChangeCallback(uint32 actorID, float32 volume)
 	{
+		// Indicate that we are only commiting "mock" changes.
+		m_Project->StartMock();
+		m_Project->ChangeVolume(actorID, volume);
+
 		ImGuiEx::ActorGuiData& gdata = m_ActorGuiData[actorID];
 
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 
 		// Change master volume.
 		if (actorID == 0)
@@ -569,7 +660,7 @@ namespace app
 		// Change actor volume.
 		else
 		{
-			uint32 playerID = m_Project->GetActor(actorID)->mediaPlayerID;
+			uint32 playerID = m_Project->FindActor(actorID)->mediaPlayerID;
 			state->SetPlayerVolume(playerID, volume);
 			state->UnMutePlayer(playerID);
 		}
@@ -581,6 +672,49 @@ namespace app
 		m_ActorGuiData[0].actorParams.muted = false;
 	}
 
+	void AnnotationState::OnVolumeChangeEndCallback(uint32 actorID, float32 volume)
+	{
+		// Clear previous volume change changes.
+		m_Project->ClearMock();
+		// Make the final volume change.
+		if (!m_Project->ChangeVolume(actorID, volume)) return;
+
+
+		ImGuiEx::ActorGuiData& gdata = m_ActorGuiData[actorID];
+
+		MediaPlayerState* state = RetrieveMediaPlayerState();
+
+		// Change master volume.
+		if (actorID == 0)
+		{
+			state->SetMasterVolume(volume);
+			m_TimelineGuiCtx.masterVolume = volume;
+
+			// Unmute all media players whenever we adjust the master volume.
+			state->UnMuteAll();
+
+			// Update the gui state.
+			for (auto& guiData : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+			{
+				guiData.actorParams.muted = false;
+			}
+		}
+		// Change actor volume.
+		else
+		{
+			uint32 playerID = m_Project->FindActor(actorID)->mediaPlayerID;
+			state->SetPlayerVolume(playerID, volume);
+			state->UnMutePlayer(playerID);
+		}
+
+		gdata.actorParams.volume = volume;
+		gdata.actorParams.muted = false;
+
+		// After calling this callback function, there is always one player that is not muted.
+		m_ActorGuiData[0].actorParams.muted = false;
+	}
+
+
 	void AnnotationState::OnActorLabelChangeCallback(uint32 actorID)
 	{
 		m_DisplayActorLabelChangeOverlayGui = true;
@@ -590,7 +724,7 @@ namespace app
 
 	void AnnotationState::OnToggleMuteAllCallback()
 	{
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 
 		bool mute = !state->allMuted();
 
@@ -607,14 +741,14 @@ namespace app
 
 	void AnnotationState::OnNoSeekCallback(int64 pts)
 	{
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 		state->Pause();
 		state->SetPtsNoSeek(pts);
 	}
 
 	void AnnotationState::OnSeekCallback(int64 pts)
 	{
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 		state->Seek(pts);
 	}
 
@@ -647,12 +781,12 @@ namespace app
 		// since this is added before the callback function finishes.
 		// If this callback function fails, the OCMProject internally
 		// removes the actor data.
-		const OCMActorData* actor = m_Project->GetActor(actorID);
+		const OCMActorData* actor = m_Project->FindActor(actorID);
 
 		if (!actor) return false; // Something went wrong.
 
 		// Check if the actor already contains a media player.
-		MediaPlayerState* mediaState = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* mediaState = RetrieveMediaPlayerState();
 
 		// Check if the actor is already associated with a media player.
 		if (!mediaState->MediaPlayerExists(actor->mediaPlayerID))
@@ -686,7 +820,7 @@ namespace app
 		if (it != m_ActorGuiData.end()) m_ActorGuiData.erase(it);
 
 		// Remove from media player state.
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 		state->RemoveMediaPlayer(mediaPlayerID);
 
 		// Reset the timeline gui context.
@@ -729,6 +863,14 @@ namespace app
 
 			[&](uint32 actorID, uint32 mediaPlayerID)
 			{ return OnActorRemoveCallback(actorID, mediaPlayerID); });
+	}
+
+	MediaPlayerState* AnnotationState::RetrieveMediaPlayerState()
+	{
+		MediaPlayerState* state =
+			OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+
+		return state;
 	}
 
 
@@ -886,7 +1028,7 @@ namespace app
 
 		if (handler.KeyPressed(Key::F))
 		{
-			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, OpenComm::GetStateMachine().FindState<MediaPlayerState>()->pts());
+			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, RetrieveMediaPlayerState()->pts());
 		}
 
 		return false;
@@ -900,6 +1042,8 @@ namespace app
 			// Remove the layers from the Gui.
 			RemoveLayerFromGui<ImGuiEx::AddAnnotationLayer>();
 		}
+
+		UpdateMediaGuiState();
 	}
 
 	void AnnotationState::Draw(float64 dt)
@@ -914,7 +1058,7 @@ namespace app
 		AppState::Gui(dt);
 
 		// Update annotation gui context.
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = RetrieveMediaPlayerState();
 		m_TimelineGuiCtx.pts = state->pts();
 
 		if (BeginAnnotationTimelineGui(m_TimelineGuiCtx))
@@ -924,6 +1068,19 @@ namespace app
 				// Enable/disable all layers according to the actor params.
 				uint32 actorID = kv.first;
 				ActorGuiParams& params = kv.second.actorParams;
+
+				// We do this every frame, because we currently do not track
+				// when the user changes an actor/project label, and then 
+				// reverts the action. In the future, we should find a solution
+				// for this. 
+				if (actorID == 0)
+				{
+					params.label = m_Project->projectName();
+				}
+				else
+				{
+					params.label = m_Project->FindActor(actorID)->label;
+				}
 
 				std::vector<std::unique_ptr<TimelineGuiLayer>>& layers = kv.second.layers;
 
@@ -988,7 +1145,7 @@ namespace app
 			labelOverviewParams.displayWindow = &m_DisplayLabelOverviewGui;
 
 			labelOverviewParams.onItemMove = [&](int32 a, int32 b) { m_Project->MoveLabel(a, b); };
-			labelOverviewParams.onItemDelete = [&](int32 a) { m_Project->RemoveLabel(m_Project->GetLabels()[a]); };
+			labelOverviewParams.onItemDelete = [&](int32 a) { m_Project->RemoveLabel(m_Project->labels()[a]); };
 			labelOverviewParams.onItemAdd = [&]() { m_DisplayLabelAddOverlay = true; };
 			labelOverviewParams.onItemModify = [&](int32 a)
 				{
@@ -996,7 +1153,7 @@ namespace app
 					m_LabelModifyIndex = a;
 				};
 
-			ImGuiEx::CreateLabelOverviewGui(m_Project->GetLabels(), labelOverviewParams);
+			ImGuiEx::CreateLabelOverviewGui(m_Project->labels(), labelOverviewParams);
 		}
 
 
@@ -1004,13 +1161,13 @@ namespace app
 		if (m_DisplayLabelModifyOverlay)
 		{
 			ImGuiEx::InputTextOverlayParams params{};
-			params.text = m_Project->GetLabels()[m_LabelModifyIndex];
+			params.text = m_Project->labels()[m_LabelModifyIndex];
 			params.maxInputLength = 24;
 			params.inputTextLabel = "Label ";
 
 			params.onOK = [&](string newLabel)
 				{
-					m_Project->RenameLabel(m_Project->GetLabels()[m_LabelModifyIndex], newLabel);
+					m_Project->RenameLabel(m_Project->labels()[m_LabelModifyIndex], newLabel);
 					m_DisplayLabelModifyOverlay = false;
 					m_LabelModifyIndex = -1;
 				};
@@ -1063,17 +1220,14 @@ namespace app
 			{
 				popupTitle = string("Change project name");
 
-				params.text = m_Project->ProjectName();
+				params.text = m_Project->projectName();
 				params.inputTextLabel = "Project name ";
 
 				params.onOK = [&](string name)
 					{
 
 						m_DisplayActorLabelChangeOverlayGui = false;
-						if (m_Project->ChangeProjectName(name))
-						{
-							m_ActorGuiData[m_ActorLabelChangeID].actorParams.label = m_Project->ProjectName();
-						}
+						m_Project->ChangeProjectName(name);
 					};
 
 				params.onCancel = [&]()
@@ -1086,16 +1240,13 @@ namespace app
 			{
 				popupTitle = string("Change actor name");
 
-				params.text = m_Project->GetActor(m_ActorLabelChangeID)->label;
+				params.text = m_Project->FindActor(m_ActorLabelChangeID)->label;
 				params.inputTextLabel = "Actor name ";
 
 				params.onOK = [&](string name)
 					{
 						m_DisplayActorLabelChangeOverlayGui = false;
-						if (m_Project->ChangeActorName(m_ActorLabelChangeID, name))
-						{
-							m_ActorGuiData[m_ActorLabelChangeID].actorParams.label = m_Project->GetActor(m_ActorLabelChangeID)->label;
-						}
+						m_Project->ChangeActorName(m_ActorLabelChangeID, name);
 					};
 
 				params.onCancel = [&]()

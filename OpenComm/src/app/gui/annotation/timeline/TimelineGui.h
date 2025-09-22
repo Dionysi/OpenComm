@@ -24,7 +24,7 @@ namespace app
 			/*
 			* Playback offset in ms.
 			*/
-			int64 offset;
+			int64 playbackOffset;
 
 			/*
 			* Label to be displayed in the control gui region.
@@ -99,6 +99,10 @@ namespace app
 			* @param[in]			New volume level.
 			*/
 			std::function<void(uint32, float32)> onVolumeChange;
+			/*
+			* Indicates that the user finished changing the volume.
+			*/
+			std::function<void(uint32, float32)> onVolumeChangeEnd;
 
 		};
 

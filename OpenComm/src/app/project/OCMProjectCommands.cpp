@@ -630,6 +630,32 @@ namespace app
 	}
 
 
+	// Helper functions for volume media controls.
+
+	bool VolumeChange(uint32 actorID, float32 newVolume, float32& oldVolume, OCMProjectData& projectData)
+	{
+		if (actorID == 0)
+		{
+			oldVolume = projectData.volume;
+			projectData.volume = newVolume;
+		}
+		else
+		{
+			auto it = projectData.actorData.find(actorID);
+			if (it == projectData.actorData.end())
+			{
+				return false;
+			}
+
+			oldVolume = it->second.volume;
+			it->second.volume = newVolume;
+		}
+
+		return true;
+
+	}
+
+
 	// Command implementations.
 
 	bool CommandChainStart::Apply(OCMProjectData& projectData)
@@ -1025,9 +1051,13 @@ namespace app
 		actorData.actorID = actorID;
 		actorData.label = createData.label;
 		actorData.mediaPath = createData.mediaPath;
-		// Set the media player id. The user may query this in the callback function and set up
-		// the media player accordingly.
+		actorData.muted = createData.muted;
+		actorData.volume = createData.volume;
+
+		// Set the media player id. The user may query this in the 
+		// callback function and set up the media player accordingly.
 		actorData.mediaPlayerID = createData.mediaPlayerID; 
+
 		// Set defaults.
 		actorData.annotations = {};
 		actorData.playbackOffset = 0;
@@ -1083,5 +1113,19 @@ namespace app
 	}
 
 	
+	VolumeChangeCommand::VolumeChangeCommand(uint32 actorID, float32 newVolume)
+		: actorID(actorID), newVolume(newVolume), oldVolume(0.0f)
+	{
+	}
+
+	bool VolumeChangeCommand::Apply(OCMProjectData& projectData)
+	{
+		return VolumeChange(actorID, newVolume, oldVolume, projectData);
+	}
+
+	bool VolumeChangeCommand::Revert(OCMProjectData& projectData)
+	{
+		return VolumeChange(actorID, oldVolume, newVolume, projectData);
+	}
 
 }; // End of namespace app.

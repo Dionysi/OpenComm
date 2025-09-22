@@ -394,6 +394,19 @@ namespace app
 		return m_Paused;
 	}
 
+	void MediaPlayerState::SetPlaybackOffset(uint32 playerID, int64 offset)
+	{
+		MediaPlayer* player = GetMediaPlayer(playerID);
+
+		if (!player) return;
+
+		// Pause playback for all media players.
+		Pause();
+
+		player->SetPlaybackOffset(offset);
+		player->Seek((int64)m_fPresentationTime);
+	}
+
 
 	bool MediaPlayerState::playbackOffset(uint32 playerID, int64& offset)
 	{
@@ -401,7 +414,7 @@ namespace app
 
 		if (!player) return false;
 
-		offset = player->GetMetaData().playbackOffset;
+		offset = player->playbackOffset();
 
 		return true;
 	}
@@ -412,7 +425,7 @@ namespace app
 
 		if (!player) return false;
 
-		duration = player->GetMetaData().duration;
+		duration = player->duration();
 
 		return true;
 	}
@@ -627,11 +640,10 @@ namespace app
 		m_MediaControlsParams.pts = uint64(m_fPresentationTime);
 		m_MediaControlsParams.minPts = 0;
 
-		for (auto& keyval : m_MediaPlayers)
+		for (const auto& player : ConstMapRange<uint32, std::unique_ptr<MediaPlayer>>{ &m_MediaPlayers })
 		{
-			MediaMetaData metadata = keyval.second->GetMetaData();
-			uint64 duration = metadata.duration - metadata.playbackOffset;
-
+			uint64 duration = player->duration() - player->playbackOffset();
+			
 			// Adjust the end if the duration for the media is greater.
 			m_MediaControlsParams.maxPts = m_MediaControlsParams.maxPts > duration ? m_MediaControlsParams.maxPts : duration;
 		}

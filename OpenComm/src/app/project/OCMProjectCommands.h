@@ -439,4 +439,19 @@ namespace app
 
 	}; // End of struct AddActorCommand.
 
+
+	struct VolumeChangeCommand : public Command
+	{
+		uint32 actorID;
+		float32 oldVolume;
+		float32 newVolume;
+
+		VolumeChangeCommand(uint32 actorID, float32 newVolume);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct VolumeChangeCommand.
+
 }; // End of namespace app.

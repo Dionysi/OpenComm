@@ -579,6 +579,14 @@ namespace app
 		return ApplyCommand(std::make_unique<RemoveActorCommand>(actorID, onActorAdd, onActorRemove));
 	}
 
+	
+	bool OCMProject::ChangeVolume(uint32 actorID, float32 volume)
+	{
+		return ApplyCommand(std::make_unique<VolumeChangeCommand>(actorID, volume));
+	}
+
+
+
 	bool OCMProject::StartCommandChain()
 	{
 		return ApplyCommand(std::make_unique<CommandChainStart>());
@@ -695,6 +703,9 @@ namespace app
 
 	bool OCMProject::Save()
 	{
+		core::Debug::Log(SerializeProject().c_str());
+		return false;
+
 		// Whenever the project does not have any unsaved changes,
 		// simply return success.
 		if (!IsDirty())
@@ -829,23 +840,23 @@ namespace app
 
 
 
-	const std::vector<ObjectIdentifier>& OCMProject::GetSelectedItems() const
+	const std::vector<ObjectIdentifier>& OCMProject::selectedItems() const
 	{
 		return m_ProjectData.selectedItems;
 	}
 
-	const std::vector<Annotation>& OCMProject::GetProjectAnnotations() const
+	const std::vector<Annotation>& OCMProject::projectAnnotations() const
 	{
 		return m_ProjectData.annotations;
 	}
 
 
-	const string& OCMProject::ProjectName() const
+	const string& OCMProject::projectName() const
 	{
 		return m_ProjectData.projectName;
 	}
 
-	const OCMActorData* OCMProject::GetActor(uint32 id) const
+	const OCMActorData* OCMProject::FindActor(uint32 id) const
 	{
 		auto it = m_ProjectData.actorData.find(id);
 		if (it == m_ProjectData.actorData.end())
@@ -856,9 +867,14 @@ namespace app
 		return &it->second;
 	}
 
-	const std::vector<string>& OCMProject::GetLabels() const
+	const std::vector<string>& OCMProject::labels() const
 	{
 		return m_ProjectData.labels;
+	}
+
+	const float32 OCMProject::masterVolume() const
+	{
+		return m_ProjectData.volume;
 	}
 
 	const Annotation* OCMProject::FindAnnotation(ObjectIdentifier identifier) const
@@ -882,7 +898,7 @@ namespace app
 		else
 		{
 			// Retrieve the actor.
-			const OCMActorData* actor = GetActor(identifier.actorID);
+			const OCMActorData* actor = FindActor(identifier.actorID);
 			if (!actor) return nullptr;
 
 			// Find keyframe annotation for actor.

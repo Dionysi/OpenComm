@@ -142,6 +142,10 @@ namespace app
 		bool paused();
 
 		/*
+		* Set the playback offset for the media player.
+		*/
+		void SetPlaybackOffset(uint32 playerID, int64 offset);
+		/*
 		* Retrieve the playback offset of a media player.
 		* @param[in] playerID			The media player id.
 		* @param[out] offset			Playback offset in milliseconds.

@@ -102,7 +102,7 @@
     <ClCompile Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\gui\widgets\Slider.cpp">
+    <ClCompile Include="src\app\gui\widgets\VolumeSlider.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\project\OCMProjectCommands.cpp">
@@ -160,9 +160,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\gui\overlays\DropdownOverlay.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\project\OCMProjectSerialization.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -290,7 +287,7 @@
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\gui\widgets\Slider.h">
+    <ClInclude Include="src\app\gui\widgets\VolumeSlider.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\project\OCMProjectCommands.h">
@@ -351,9 +348,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\overlays\DropdownOverlay.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\project\OCMProjectSerialization.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

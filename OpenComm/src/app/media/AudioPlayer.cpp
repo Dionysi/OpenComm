@@ -244,12 +244,8 @@ namespace app
 			(m_AudioData.samples.size() * 1000) /					// we scale to samples per millisecond by
 			(m_AudioData.nbChannels * m_AudioData.sampleRate);		// multiplying with 1000.
 
-		// Set the meta data for the media player.
-		m_MetaData =
-		{
-			audioDuration,		// duration
-			0					// playbackOffset
-		};
+		m_Duration = audioDuration;
+		m_PlaybackOffset = 0;
 
 		// Set paused initially to true.
 		Pause();
@@ -274,8 +270,10 @@ namespace app
 
 	bool AudioPlayer::Seek(int64 pts)
 	{
+		// Update pts according to playback offset.
+		int64 presentationTime = pts - m_PlaybackOffset;
 		// Set position for audio.
-		FMOD_RESULT result = m_AudioChannel->setPosition(glm::min(pts, m_MetaData.duration - 1), FMOD_TIMEUNIT_MS);
+		FMOD_RESULT result = m_AudioChannel->setPosition(glm::min(presentationTime, m_Duration - 1), FMOD_TIMEUNIT_MS);
 
 		// Whenever the audio finishes playing, the sound channel is deleted.
 		// In this case, reconstruct.
@@ -287,7 +285,7 @@ namespace app
 			m_Paused ? Pause() : Play();
 
 			// Try seeking again.
-			result = m_AudioChannel->setPosition(glm::min(pts, m_MetaData.duration - 1), FMOD_TIMEUNIT_MS);
+			result = m_AudioChannel->setPosition(glm::min(presentationTime, m_Duration - 1), FMOD_TIMEUNIT_MS);
 		}
 
 		return result == FMOD_RESULT::FMOD_OK;

@@ -365,6 +365,15 @@ namespace app
 		*/
 		bool RemoveActor(uint32 actorID, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove);
 
+		/*
+		* Change the volume in the project data.
+		* @param[in] actorID			Actor for which we should make the volume change. Pass 0 to make the 
+		*								change for the project (master volume). 
+		* @param[in] volume				New volume value.
+		* @returns						True if volume was changed successfully. False if actor could not be found.
+		*/
+		bool ChangeVolume(uint32 actorID, float32 volume);
+
 		/* Command history. */
 
 		/*
@@ -465,28 +474,33 @@ namespace app
 		/*
 		* Retrieve the identifiers of the selected objects.
 		*/
-		const std::vector<ObjectIdentifier>& GetSelectedItems() const;
+		const std::vector<ObjectIdentifier>& selectedItems() const;
 
 		/*
 		* Retrieve the annotation for the project.
 		*/
-		const std::vector<Annotation>& GetProjectAnnotations() const;
+		const std::vector<Annotation>& projectAnnotations() const;
 
 		/*
 		* Retrieve the project name.
 		*/
-		const string& ProjectName() const;
+		const string& projectName() const;
 		/*
 		* Retrieve the data for an actor if it exists.
 		* @param[in] id				Unique actor id.
 		* @returns					A const pointer to the actor data.
 		*							Nullptr if the actor does not exist.
 		*/
-		const OCMActorData* GetActor(uint32 id) const;
+		const OCMActorData* FindActor(uint32 id) const;
 		/*
 		* Retrieve the project labels.
 		*/
-		const std::vector<string>& GetLabels() const;
+		const std::vector<string>& labels() const;
+
+		/*
+		* Retrieve the project (master) volume.
+		*/
+		const float32 masterVolume() const;
 
 		/*
 		* Retrieves the  annotation for the given identifier.

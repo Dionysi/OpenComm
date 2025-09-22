@@ -2,7 +2,7 @@
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
-#include "app/gui/widgets/Slider.h"
+#include "app/gui/widgets/VolumeSlider.h"
 #include "app/gui/widgets/ResizableScrollBar.h"
 
 #include "OpenComm.h"
@@ -149,9 +149,15 @@ namespace app
 
 			// Construct slider for volume controls.
 			float32 volume = actorParams.volume;
-			if (Slider(volume, actorParams.minVolume, actorParams.maxVolume, 1.0f, ImVec2(0.0f, 0.0f), actorParams.muted))
+			bool finishedVolumeChange = false;
+			if (VolumeSlider(volume, actorParams.minVolume, actorParams.maxVolume, 1.0f, finishedVolumeChange, ImVec2(0.0f, 0.0f), actorParams.muted))
 			{
 				actorParams.onVolumeChange(actorParams.actorID, volume);
+
+				if (finishedVolumeChange)
+				{
+					actorParams.onVolumeChangeEnd(actorParams.actorID, volume);
+				}
 			}
 
 
@@ -261,7 +267,7 @@ namespace app
 				splitter.SetCurrentChannel(drawlist, i--);
 
 				//layer->DrawGui(drawlist, ctx, bb, i, guiData.actorParams.actorID, guiData.actorParams.offset);
-				it->get()->DrawGui(drawlist, ctx, bb, i, guiData.actorParams.actorID, guiData.actorParams.offset);
+				it->get()->DrawGui(drawlist, ctx, bb, i, guiData.actorParams.actorID, guiData.actorParams.playbackOffset);
 
 				ImGui::PopID();
 			}
