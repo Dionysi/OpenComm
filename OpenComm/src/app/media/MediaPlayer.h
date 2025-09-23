@@ -11,28 +11,28 @@ namespace app
 
 	class MediaPlayer
 	{
-		
+
 	public:
 
 		/*
 		* Tries to construct a media player from the media file at
-		* the given path. Whenever the file contains both an audio 
+		* the given path. Whenever the file contains both an audio
 		* and a video stream, a video player is constructed. If the
-		* file only contains an audio stream, an audio player is 
-		* constructed. 
+		* file only contains an audio stream, an audio player is
+		* constructed.
 		* @param[in] path				Path to the media file.
 		* @returns						Nullptr on faillure.
 		*/
 		static std::unique_ptr<MediaPlayer> Create(string path);
 
 		MediaPlayer();
-		~MediaPlayer() = default;		
+		~MediaPlayer() = default;
 
 		/*
 		* Update the mediaplayer.
 		* @param[in] pts				Current presentation time in milliseconds.
 		*/
-		virtual void Update(int64 pts) = 0;
+		virtual void Update(int64 pts);
 
 		/*
 		* Seek in the media file.
@@ -43,26 +43,26 @@ namespace app
 		/*
 		* Resume playing.
 		*/
-		virtual void Play() = 0;
+		virtual void Play();
 		/*
-		* Pause playing. 
+		* Pause playing.
 		*/
-		virtual void Pause() = 0;
+		virtual void Pause();
 
 		/*
 		* Mute the audio track.
 		*/
-		virtual void Mute() = 0;
+		virtual void Mute();
 		/*
 		* Unmute the audio track.
 		*/
-		virtual void UnMute() = 0;
+		virtual void UnMute();
 		/*
 		* Set the audio level for the media.
 		* @param[in] volume			Media player specific volume.
 		* @param[in] master			Master volume.
 		*/
-		virtual void SetVolume(float32 volume, float32 master = 1.0f) = 0;
+		virtual void SetVolume(float32 volume, float32 master = 1.0f);
 
 		/*
 		* Retrieve whether the media player is in paused state.
@@ -99,7 +99,7 @@ namespace app
 		* Set the playback offset for the media.
 		* @param[in] offset			Playback offset.
 		*/
-		void SetPlaybackOffset(int64 offset);
+		virtual void SetPlaybackOffset(int64 offset);
 
 	protected:
 
@@ -120,6 +120,10 @@ namespace app
 		* Indicates the media's volume level.
 		*/
 		float32 m_Volume = 1.0f;
+		/*
+		* Application master volume.
+		*/
+		float32 m_MasterVolume = 1.0f;
 
 		/*
 		* Media duration in ms.
@@ -139,6 +143,11 @@ namespace app
 		* Optional, path to the media that was loaded.
 		*/
 		string m_MediaPath = "";
+
+		/*
+		* Presentation time in the previous update.
+		*/
+		int64 m_PrevPresentationTime = 0;
 
 
 	private:

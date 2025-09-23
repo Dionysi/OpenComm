@@ -5,6 +5,7 @@
 #include <fmod/fmod.hpp>
 #include "Thumbnail.h"
 
+
 namespace app
 {
 
@@ -48,15 +49,16 @@ namespace app
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
 		virtual bool Seek(int64 pts) override;
-
+		/*
+		* Sets the playback offset for the video player. Updates the
+		* state accordingly.
+		*/
+		virtual void SetPlaybackOffset(int64 offset) override;
 
 		/*
-		* Split the update method into a thread-safe part for multithreading.
-		* This function can be called thread-safe. After successfull decoding
-		* of the next frame, call the UploadFrameToTexture() function to 
-		* pass the pixels to the render texture.
+		* Multi-threaded update call.
 		*/
-		bool DecodeNextFrame(int64 pts);
+		void UpdateMultiThreaded(int64 pts);
 		/*
 		* Upload the pixels from the last decode to the render texture. Only 
 		* call this function from the same thread that created the video player.
@@ -105,14 +107,21 @@ namespace app
 		/*
 		* Current frame presentation time in ms.
 		*/
-		uint64 m_CurrentFramePresentationTime = 0;
-		
-
+		int64 m_CurrentFramePresentationTime = 0;
+	
 		/*
 		* Frees any of the previously allocated media resources.
 		*/
 		void Close();
 
+
+		/*
+		* Split the update method into a thread-safe part for multithreading.
+		* This function can be called thread-safe. After successfull decoding
+		* of the next frame, call the UploadFrameToTexture() function to
+		* pass the pixels to the render texture.
+		*/
+		bool DecodeNextFrame(int64 pts);
 		/*
 		* Extract the next frame from the video file. 
 		* @param[out] pts				Presentation time that belongs to the next frame. 
@@ -126,7 +135,19 @@ namespace app
 		*/
 		bool DecodePixels();
 
+		/*
+		* Computes the presentation time of the final video frame.
+		* This function does not consider the playback offset.
+		*/
+		int64 FinalFramePts();
+
 	private:
+
+		/*
+		* Indicates if there is memory in the host pixel buffer that
+		* is not yet written to the device buffer.
+		*/
+		bool m_PixelBufferDirty = false;
 
 
 		/*
@@ -142,6 +163,27 @@ namespace app
 		* Uploads the pixels for the current frame to the screen.
 		*/
 		void UploadFrameToTexture(uint32& handle, uint32 width, uint32 height, std::vector<uint32> pixels);
+
+		/*
+		* Video-player specific seek functionality. Allows Seek to be called
+		* without updating the AudioPlayer state.
+		*/
+		bool VideoSeek(int64 pts);
+
+		/*
+		* Convert video time base to pts (milliseconds).
+		*/
+		inline int64 TimeBaseToPts(int64 tb);
+		/*
+		* Converts pts (milliseconds) to video time base.
+		*/
+		inline int64 PtsToTimeBase(int64 pts);
+
+		/*
+		* Fills the pixel buffer with black, transparent pixels and
+		* sets the dirty flag.
+		*/
+		void ClearPixelBuffer();
 
 	}; // End of class VideoPlayer.
 

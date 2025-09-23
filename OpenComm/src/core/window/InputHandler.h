@@ -280,6 +280,11 @@ namespace core
 		bool MatchesCombo(const KeyCombo& keyCombo);
 
 		/*
+		* Set the cursor position.
+		*/
+		void SetCursorPosition(float32 x, float32 y);
+
+		/*
 		* Retrieve the current cursor position in screen coordinates.
 		*/
 		glm::ivec2 CursorPosition();

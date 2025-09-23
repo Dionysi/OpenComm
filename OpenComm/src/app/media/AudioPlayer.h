@@ -66,6 +66,12 @@ namespace app
 		virtual void SetVolume(float32 volume, float32 master = 1.0f) override;
 
 		/*
+		* Sets the playback offset for the audio player. Updates the
+		* state accordingly.
+		*/
+		virtual void SetPlaybackOffset(int64 offset) override;
+
+		/*
 		* Retrieve the audio data corresponding to the player.
 		*/
 		const AudioData& GetAudioData()const;
@@ -110,7 +116,6 @@ namespace app
 
 		static bool s_RecreateOutputAudio;
 
-		float32 m_MasterVolume = 1.0f;
 
 	}; // End of class AudioPlayer.
 

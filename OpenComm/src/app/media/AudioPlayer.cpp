@@ -255,6 +255,7 @@ namespace app
 
 	void AudioPlayer::Update(int64 pts)
 	{
+
 		// Rebuild output whenever necessary.
 		if (s_RecreateOutputAudio)
 		{
@@ -266,14 +267,21 @@ namespace app
 
 			paused ? Pause() : Play();
 		}
+
+
+		MediaPlayer::Update(pts);
 	}
 
 	bool AudioPlayer::Seek(int64 pts)
 	{
 		// Update pts according to playback offset.
-		int64 presentationTime = pts - m_PlaybackOffset;
+		int64 presentationTime = pts + m_PlaybackOffset;
+		FMOD_RESULT result;
+
 		// Set position for audio.
-		FMOD_RESULT result = m_AudioChannel->setPosition(glm::min(presentationTime, m_Duration - 1), FMOD_TIMEUNIT_MS);
+		result = m_AudioChannel->setPosition(glm::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
+
+
 
 		// Whenever the audio finishes playing, the sound channel is deleted.
 		// In this case, reconstruct.
@@ -284,8 +292,10 @@ namespace app
 
 			m_Paused ? Pause() : Play();
 
-			// Try seeking again.
-			result = m_AudioChannel->setPosition(glm::min(presentationTime, m_Duration - 1), FMOD_TIMEUNIT_MS);
+
+			// Set position for audio.
+			result = m_AudioChannel->setPosition(glm::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
+
 		}
 
 		return result == FMOD_RESULT::FMOD_OK;
@@ -293,33 +303,42 @@ namespace app
 
 	void AudioPlayer::Play()
 	{
+		MediaPlayer::Play();
+		//this->Seek(m_PrevPresentationTime);
 		m_AudioChannel->setPaused(false);
-		m_Paused = false;
+
 	}
 
 	void AudioPlayer::Pause()
 	{
+		MediaPlayer::Pause();
 		m_AudioChannel->setPaused(true);
-		m_Paused = true;
 	}
 
 	void AudioPlayer::Mute()
 	{
+		MediaPlayer::Mute();
 		m_AudioChannel->setMute(true);
-		m_Muted = true;
 	}
 
 	void AudioPlayer::UnMute()
 	{
+		MediaPlayer::UnMute();
 		m_AudioChannel->setMute(false);
-		m_Muted = false;
 	}
 
 	void AudioPlayer::SetVolume(float32 volume, float32 master)
 	{
+		MediaPlayer::SetVolume(volume, master);
+
 		m_AudioChannel->setVolume(volume * master);
-		m_Volume = volume;
-		m_MasterVolume = master;
+	}
+
+	void AudioPlayer::SetPlaybackOffset(int64 offset)
+	{
+		MediaPlayer::SetPlaybackOffset(offset);
+
+		Seek(m_PrevPresentationTime);
 	}
 
 	const AudioData& AudioPlayer::GetAudioData() const
@@ -362,8 +381,9 @@ namespace app
 
 		// Set initially paused.
 		m_AudioChannel->setPaused(true);
+		m_AudioChannel->setMute(m_Muted);
 
-		SetVolume(m_Volume * m_MasterVolume);
+		SetVolume(m_Volume, m_MasterVolume);
 	}
 
 }; // End of namespace app.

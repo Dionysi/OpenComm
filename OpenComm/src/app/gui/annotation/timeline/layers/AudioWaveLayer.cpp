@@ -9,7 +9,7 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data, uint64 duration, float32* volume)
+		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data, int64 duration, float32* volume)
 			: data(data), duration(duration), volume(volume)
 		{
 		}
@@ -61,7 +61,8 @@ namespace app
 				// Whenever we exceed the duration of the audio we stop drawing the audio to the screen.
 				// We simply check against the duration, not adjusted for the offset, because the offset
 				// is already included in the ptsOffset.
-				if (msStart >= duration) break;
+				if (msStart >= duration) 
+					break;
 
 
 				// Deze indices worden niet correct berekend.
@@ -110,15 +111,6 @@ namespace app
 				ImVec2 rmsLineBot(center.x, center.y - (vsqrd * bbSize.y * 0.5f));
 				drawlist->AddLine(center, rmsLineTop, rmsColor);
 				drawlist->AddLine(center, rmsLineBot, rmsColor);
-			}
-
-			// Draw a vertical line to indicate the current pts.
-			if (ctx.pts >= ptsOffset && ctx.pts <= ptsOffset + nbVisibleMilliseconds)
-			{
-				// Compute the position for the line.
-				float32 xpos = bb.Min.x + (ctx.pts - ptsOffset) / msPerPixel;
-
-				drawlist->AddLine(ImVec2(xpos, bb.Min.y), ImVec2(xpos, bb.Max.y), 0xFF0000FF, 1.0 * OpenComm::GetWindow().m_ContentScaleX);
 			}
 
 			drawlist->PopClipRect();

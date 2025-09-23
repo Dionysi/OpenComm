@@ -620,6 +620,8 @@ namespace app
 		actorData.mediaPath = it->second.mediaPath;
 		actorData.mediaPlayerID = it->second.mediaPlayerID;
 		actorData.playbackOffset = it->second.playbackOffset;
+		actorData.muted = it->second.muted;
+		actorData.volume = it->second.volume;
 
 		actorData.annotations.resize(it->second.annotations.size());
 		std::copy(it->second.annotations.begin(), it->second.annotations.end(), actorData.annotations.begin());
@@ -665,7 +667,20 @@ namespace app
 
 	}
 
-	
+	bool AdjustPlaybackOffset(uint32 actorID, int64 playbackOffset, int64& prevPlaybackOffset, OCMProjectData& projectData)
+	{
+		auto it = projectData.actorData.find(actorID);
+
+		// Check if actor actually exists.
+		if (it == projectData.actorData.end()) return false;
+
+		prevPlaybackOffset = it->second.playbackOffset;
+		it->second.playbackOffset = playbackOffset;
+
+		return true;
+	}
+
+
 	// Command implementations.
 
 	bool CommandChainStart::Apply(OCMProjectData& projectData)
@@ -1166,6 +1181,22 @@ namespace app
 	{
 		// We apply a toggle on a binary value.
 		return Apply(projectData);
+	}
+
+
+	AdjustPlaybackOffsetCommand::AdjustPlaybackOffsetCommand(uint32 actorID, int64 playbackOffset)
+		: actorID(actorID), playbackOffset(playbackOffset), prevPlaybackOffset(0)
+	{
+	}
+
+	bool AdjustPlaybackOffsetCommand::Apply(OCMProjectData& projectData)
+	{
+		return AdjustPlaybackOffset(actorID, playbackOffset, prevPlaybackOffset, projectData);
+	}
+
+	bool AdjustPlaybackOffsetCommand::Revert(OCMProjectData& projectData)
+	{
+		return AdjustPlaybackOffset(actorID, prevPlaybackOffset, playbackOffset, projectData);
 	}
 
 }; // End of namespace app.

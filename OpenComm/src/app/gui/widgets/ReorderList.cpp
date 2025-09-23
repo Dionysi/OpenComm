@@ -118,7 +118,7 @@ namespace app
 			{
 				// Claim interaction.
 				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
-
+				
 				// Indicate that the current item started the click event.
 				if (internal.activeItemIndex == -1)
 				{

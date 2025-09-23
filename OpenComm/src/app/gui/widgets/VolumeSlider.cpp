@@ -132,7 +132,7 @@ namespace app
 
 			// ButtonBehavior drives hover/held/pressed and active ID
 			bool hovered = false, held = false;
-			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickRelease;
+			const ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 			bool clicked = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 			// Reset to default value when the user presses the label.
 			if (clicked)
@@ -183,9 +183,11 @@ namespace app
 
 			bool pressed = (v != old);
 
-			if (pressed) finishedInteraction = true;
+			// Whenever the user interacts, it also indicates that they immediately finish their interaction.
+			if (pressed) 
+				finishedInteraction = true;
 
-			return pressed; // Whenever the user interacts, it also indicates that they immediately finish their interaction.
+			return pressed; 
 		}
 
 		bool VolumeSlider(float32& v, float32 min, float32 max, float32 defaultValue, bool& finishedInteraction, ImVec2 size_arg, bool muted)

@@ -378,6 +378,11 @@ namespace app
 		* @param[in] actorID				Actor identifier.
 		*/
 		bool ToggleMute(uint32 actorID);
+		/*
+		* Adjust the playback offset for an actor.
+		*/
+		bool AdjustPlaybackOffset(uint32 actorID, int64 playbackOffset);
+
 
 		/* Command history. */
 

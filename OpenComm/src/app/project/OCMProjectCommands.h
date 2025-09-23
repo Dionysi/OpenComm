@@ -466,4 +466,18 @@ namespace app
 
 	}; // End of struct ToggleMuteCommand.
 
+	struct AdjustPlaybackOffsetCommand : public Command
+	{
+		uint32 actorID;
+		int64 prevPlaybackOffset;
+		int64 playbackOffset;
+
+		AdjustPlaybackOffsetCommand(uint32 actorID, int64 playbackOffset);
+
+		virtual bool Apply(OCMProjectData& projectData) override;
+
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct AdjustPlaybackOffsetCommand.
+
 }; // End of namespace app.

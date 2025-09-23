@@ -27,7 +27,7 @@ namespace app
 				return;
 			}
 			// Allow subsequent items to overlap this one.
-			ImGui::SetItemAllowOverlap();   
+			ImGui::SetItemAllowOverlap();
 
 			// Internal context information.
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
@@ -41,7 +41,7 @@ namespace app
 			// Retrieve the total number of milliseconds visible in the timeline.
 			float32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
 			float32 msPerPixel = nbVisibleMilliseconds / bbSize.x;
-			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
+			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);// +offset;
 
 
 
@@ -69,7 +69,7 @@ namespace app
 				// Compute the mouse pts.
 				int64 mpts = ImClamp
 				(
-					int64(ptsOffset + ImClamp((io.MousePos.x - bb.Min.x), 0.0f, bb.Max.x) * msPerPixel),
+					int64(ptsOffset + offset + ImClamp((io.MousePos.x - bb.Min.x), 0.0f, bb.Max.x) * msPerPixel),
 					ctx.minPts,
 					ctx.maxPts
 				);
@@ -79,6 +79,16 @@ namespace app
 
 				// Call the correct callback function.
 				released ? onScrubbingEnd(mpts) : onScrubbing(mpts);
+			}
+
+
+			// Draw a vertical line to indicate the current pts.
+			if (ctx.pts >= ptsOffset && ctx.pts <= ptsOffset + nbVisibleMilliseconds)
+			{
+				// Compute the position for the line.
+				float32 xpos = bb.Min.x + (ctx.pts - ptsOffset) / msPerPixel;
+
+				drawlist->AddLine(ImVec2(xpos, bb.Min.y), ImVec2(xpos, bb.Max.y), 0xFF0000FF, 1.0 * OpenComm::GetWindow().m_ContentScaleX);
 			}
 		}
 

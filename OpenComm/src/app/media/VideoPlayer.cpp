@@ -189,77 +189,34 @@ namespace app
 
 	void VideoPlayer::Update(int64 pts)
 	{
+		AudioPlayer::Update(pts);
+
+
+#ifndef VIDEO_PLAYER_MULTI_THREADED
 		if (DecodeNextFrame(pts))
 		{
-			UploadFrameToTexture();
+			m_PixelBufferDirty = true;
 		}
+#endif
+
+		UploadFrameToTexture();
 	}
 
 	void VideoPlayer::Play()
 	{
-		AudioPlayer::Seek(m_CurrentFramePresentationTime);
 		AudioPlayer::Play();
 	}
 
 	bool VideoPlayer::Seek(int64 pts)
 	{
-		// Update pts according to playback offset.
-		int64 presentationTime = pts - m_PlaybackOffset;
-
-		// Calculate the ideal frame duration.
-		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
-		// Last frame is at:
-		int64 finalFramePTS = int64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
-
-		presentationTime = glm::min(presentationTime, finalFramePTS);
-
-		// Convert the timestamp to time_base pst. 
-		int64 tb = (presentationTime * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
-
-		// Find the closest keyframe to the desired frame.
-		if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
+		// Seek video.
+		if (!VideoSeek(pts))
 		{
-			core::Debug::Log("Failed to seek frame at time %llu", presentationTime);
-			return false;
-		}
-		avcodec_flush_buffers(m_FrameDecodingData.avCodecContext);
-
-		// Skip from the keyframe to the actual frame.
-		int64 fts;
-		int64 nextFramePst = 0;
-
-		while (1)
-		{
-
-			// Try extract the next frame.
-			if (!ExtractFrame(nextFramePst)) break;
-
-			// Compute next frame presentation time and convert to ms.
-			fts = (1000 * m_FrameDecodingData.avFrame->best_effort_timestamp * m_FrameDecodingData.avTimeBase.num) / m_FrameDecodingData.avTimeBase.den;
-
-			// Break if we found the correct frame.
-			if (fts >= presentationTime) break;
-
-			// Dereference the frame to prevent memory leaks.
-			av_frame_unref(m_FrameDecodingData.avFrame);
-		}
-
-		if (!DecodePixels())
-		{
-			av_frame_unref(m_FrameDecodingData.avFrame);
 			return false;
 		}
 
-		// Upload the pixel data to the texture for rendering.
-		UploadFrameToTexture(m_VideoPlayerData.textureHandle, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight, m_VideoPlayerData.pixelsRGBA);
-
-
-		// Update the current frame presentation time.
-		m_CurrentFramePresentationTime =
-			(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
-			(m_FrameDecodingData.avTimeBase.den);
-
-		av_frame_unref(m_FrameDecodingData.avFrame);
+		// Upload pixels to texture.
+		UploadFrameToTexture();
 
 		// Seek audio.
 		if (!AudioPlayer::Seek(pts))
@@ -270,18 +227,44 @@ namespace app
 		return true;
 	}
 
+	void VideoPlayer::SetPlaybackOffset(int64 offset)
+	{
+		AudioPlayer::SetPlaybackOffset(offset);
+
+		// Update the video player state according to the pts.
+		if (VideoSeek(m_PrevPresentationTime))
+		{
+			// Upload pixels to texture.
+			UploadFrameToTexture();
+		}
+
+	}
+
+
+	void VideoPlayer::UpdateMultiThreaded(int64 pts)
+	{
+		AudioPlayer::Update(pts);
+
+		if (DecodeNextFrame(pts))
+		{
+			m_PixelBufferDirty = true;
+		}
+	}
+
 
 	bool VideoPlayer::DecodeNextFrame(int64 pts)
 	{
-		int64 presentationTime = pts - m_PlaybackOffset;
+		int64 presentationTime = pts + m_PlaybackOffset;
 
 		// Do not update if paused.
-		if (m_Paused) return false;
-
-		AudioPlayer::Update(pts);
+		if (m_Paused) 
+			return false;
 
 		// Do not update the next frame if the current frame is currently still ahead of the next frame.
-		if (m_CurrentFramePresentationTime > presentationTime) return false;
+		if (m_CurrentFramePresentationTime > presentationTime)
+		{
+			return false;
+		}
 
 		int64 nextFramePst;
 		// Try decode the next frame from the video. 
@@ -317,8 +300,13 @@ namespace app
 
 	void VideoPlayer::UploadFrameToTexture()
 	{
+		// Check for dirty pixel buffer.
+		if (!m_PixelBufferDirty) return;
+
 		// Upload the pixel data to the texture for rendering.
 		UploadFrameToTexture(m_VideoPlayerData.textureHandle, m_VideoPlayerData.frameWidth, m_VideoPlayerData.frameHeight, m_VideoPlayerData.pixelsRGBA);
+		// Buffer was uploaded to device. Host buffer not dirty anymore.
+		m_PixelBufferDirty = false;
 	}
 
 
@@ -340,7 +328,7 @@ namespace app
 		height = uint32((float32)m_VideoPlayerData.frameHeight * scale);
 
 		// Backup the original pts.
-		uint64 checkpoint = m_CurrentFramePresentationTime;
+		uint64 checkpoint = m_PrevPresentationTime;
 
 
 		// Calculate the ideal frame duration.
@@ -573,6 +561,14 @@ namespace app
 		return true;
 	}
 
+	int64 VideoPlayer::FinalFramePts()
+	{
+		// Calculate the ideal frame duration.
+		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
+		// Last frame is at:
+		return int64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
+	}
+
 
 	void VideoPlayer::ForceUpdate(int64 pts)
 	{
@@ -605,6 +601,90 @@ namespace app
 			0, 0, width, height,
 			GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
 		glBindTexture(GL_TEXTURE_2D, 0);
+	}
+
+
+	bool VideoPlayer::VideoSeek(int64 pts)
+	{
+		// Update pts according to playback offset.
+		int64 presentationTime = pts + m_PlaybackOffset;
+
+		presentationTime = glm::clamp(presentationTime, 0ll, FinalFramePts());
+
+		// Convert the timestamp to time_base pst. 
+		int64 tb = PtsToTimeBase(presentationTime);
+
+		// Find the closest keyframe to the desired frame.
+		if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
+		{
+			core::Debug::Log("Failed to seek frame at time %llu", presentationTime);
+			return false;
+		}
+		avcodec_flush_buffers(m_FrameDecodingData.avCodecContext);
+
+		// Skip from the keyframe to the actual frame.
+		int64 fts;
+		int64 nextFramePts = 0;
+
+		while (1)
+		{
+
+			// Try extract the next frame.
+			if (!ExtractFrame(nextFramePts)) break;
+
+			// Compute next frame presentation time and convert to ms.
+			fts = (1000 * m_FrameDecodingData.avFrame->best_effort_timestamp * m_FrameDecodingData.avTimeBase.num) / m_FrameDecodingData.avTimeBase.den;
+
+			// Break if we found the correct frame.
+			if (fts >= presentationTime) break;
+
+			// Dereference the frame to prevent memory leaks.
+			av_frame_unref(m_FrameDecodingData.avFrame);
+		}
+
+		presentationTime = pts + m_PlaybackOffset;
+
+		// Check if outside of video duration.
+		if (presentationTime < 0 || presentationTime >(FinalFramePts() + 1))
+		{
+			ClearPixelBuffer();
+			m_CurrentFramePresentationTime = (presentationTime < 0) ? 0 : FinalFramePts();
+		}
+		// Decode pixels only if we sought within the video duration.
+		else
+		{
+			if (!DecodePixels())
+			{
+				av_frame_unref(m_FrameDecodingData.avFrame);
+				return false;
+			}
+
+			// Upload pixel buffer to device on the next tick.
+			m_PixelBufferDirty = true;
+
+			// Update the current frame presentation time.
+			m_CurrentFramePresentationTime = TimeBaseToPts(nextFramePts); // Scale the nextFramePst by the video's time base.
+		}
+
+		av_frame_unref(m_FrameDecodingData.avFrame);
+
+		return true;
+	}
+
+	inline int64 VideoPlayer::TimeBaseToPts(int64 tb)
+	{
+		return (tb * 1000 * m_FrameDecodingData.avTimeBase.num) / (m_FrameDecodingData.avTimeBase.den);
+	}
+
+	inline int64 VideoPlayer::PtsToTimeBase(int64 pts)
+	{
+		return (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
+	}
+
+	void VideoPlayer::ClearPixelBuffer()
+	{
+		std::fill(m_VideoPlayerData.pixelsRGBA.begin(), m_VideoPlayerData.pixelsRGBA.end(), 0);
+		m_PixelBufferDirty = true;
 	}
 
 }; // End of namespace app.

@@ -48,6 +48,39 @@ namespace app
 	}
 
 
+	void MediaPlayer::Update(int64 pts)
+	{
+		m_PrevPresentationTime = pts;
+	}
+
+
+	void MediaPlayer::Play()
+	{
+		m_Paused = false;
+	}
+
+	void MediaPlayer::Pause()
+	{
+		m_Paused = true;
+	}
+
+
+	void MediaPlayer::Mute()
+	{
+		m_Muted = true;
+	}
+
+	void MediaPlayer::UnMute()
+	{
+		m_Muted = false;
+	}
+
+	void MediaPlayer::SetVolume(float32 volume, float32 master)
+	{
+		m_Volume = volume;
+		m_MasterVolume = master;
+	}
+
 	bool MediaPlayer::paused() const
 	{
 		return m_Paused;

@@ -54,6 +54,11 @@ namespace app
 			bool showVideoPlayer;
 
 			/*
+			* Display the button for adjusting an actor's playback offset.
+			*/
+			bool displayPlaybackOffsetButton;
+
+			/*
 			* Minimum volume level.
 			*/
 			float32 minVolume;
@@ -104,6 +109,19 @@ namespace app
 			*/
 			std::function<void(uint32, float32)> onVolumeChangeEnd;
 
+			/* Changing the playback offset is a long interaction. */
+			/*
+			* Callback function for when the playback offset for an actor changes.
+			* @param[in]				Unique actor ID.
+			* @param[in]				Playback offset **adjustment** in milliseconds.
+			*/
+			std::function<void(uint32, int64)> onPlaybackOffsetChange;
+			/*
+			* Callback function for when the user finishes the playback offset change interaction.
+			* @param[in]				Unique actor ID.
+			* @param[in]				Playback offset **adjustment** in milliseconds.
+			*/
+			std::function<void(uint32, int64)> onPlaybackOffsetChangeEnd;
 		};
 
 

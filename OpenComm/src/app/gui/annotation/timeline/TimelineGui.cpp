@@ -1,4 +1,6 @@
 #include "TimelineGui.h"
+#include <ImGui/imgui.h>
+#include <ImGui/imgui_internal.h>
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 
@@ -23,12 +25,6 @@ namespace app
 
 		bool BeginAnnotationTimelineGui(TimelineGuiCtx& ctx)
 		{
-			// Fix gui context just in case.
-			TimelineGuiCtxInternal& ctxi = TimelineGuiLayer::GetInternalCtx(ctx);
-
-
-			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
-			ctxi.scrollBarWidth = ImMin(ctxi.scrollBarWidth, ctxi.scrollBarMaxWidth);
 
 			if (!ImGui::Begin("Annotation timeline", nullptr))
 			{
@@ -36,6 +32,11 @@ namespace app
 				return false;
 			}
 
+			// Fix gui context just in case.
+			TimelineGuiCtxInternal& ctxi = TimelineGuiLayer::GetInternalCtx(ctx);
+
+			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
+			ctxi.scrollBarWidth = ImMin(ctxi.scrollBarWidth, ctxi.scrollBarMaxWidth);
 
 
 			return true;
@@ -88,7 +89,7 @@ namespace app
 		}
 
 
-		bool ConstructControlRegionGuiEx(ImVec2 frameSize, TimelineGuiCtx& ctx, ActorGuiParams& actorParams)
+		bool ConstructControlsGuiEx(ImVec2 frameSize, TimelineGuiCtx& ctx, ActorGuiParams& actorParams, float32 msPerPixel)
 		{
 			// Generate ID for actor.
 			ImGuiID id = ImGui::GetID((string("##actor_control_") + std::to_string(actorParams.actorID)).c_str());
@@ -100,6 +101,10 @@ namespace app
 				ImGui::EndChildFrame();
 				return false;
 			}
+
+			ImVec2 pos = ImGui::GetCursorScreenPos();
+			ImVec2 size = ImGui::GetContentRegionAvail();
+			ImRect bb(pos, pos + size);
 
 			/* Display actor label. */
 
@@ -130,6 +135,11 @@ namespace app
 			if (held || hovered)
 			{
 				drawlist->AddRect(tbb.Min, tbb.Max, tcol, style.FrameRounding);
+
+				if (hovered)
+				{
+					ImGui::SetTooltip("Press to adjust");
+				}
 			}
 			drawlist->AddText(tbb.Min, tcol, actorParams.label.c_str());
 
@@ -161,6 +171,8 @@ namespace app
 			}
 
 
+
+
 			/* Construct the media and gui control buttons. */
 
 			// Toggle mute. Hold Ctrl for mute others.
@@ -181,6 +193,11 @@ namespace app
 				}
 			}
 
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+			{
+				ImGui::SetTooltip("Mute stream. Shift-click to mute others.");
+			}
+
 			// Video control buttons.
 			// Only render if the actor has a video.
 			if (actorParams.hasVideo)
@@ -195,6 +212,11 @@ namespace app
 					actorParams.onToggleVideoPlayer(actorParams.actorID);
 				}
 
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+				{
+					ImGui::SetTooltip("Toggle video player.");
+				}
+
 				// Toggle display thumbnails.
 				ImGui::SameLine();
 				if (ImGui::Button(
@@ -204,13 +226,54 @@ namespace app
 				{
 					actorParams.onToggleThumbnails(actorParams.actorID);
 				}
+
+
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+				{
+					actorParams.showThumbnails ?
+						ImGui::SetTooltip("Display audio wave.") :
+						ImGui::SetTooltip("Display video thumbnails.");
+				}
+			}
+
+			// Construct button for adjusting the playback offset. 
+			if (actorParams.displayPlaybackOffsetButton)
+			{
+				ImGui::SameLine();
+
+				ImGuiIO& io = ImGui::GetIO();
+				float32 dx = io.MouseDelta.x * msPerPixel;
+
+				ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
+				if (ImGui::ButtonEx(ICON_FA_ARROWS_LEFT_RIGHT_TO_LINE, ImVec2(0, 0), flags))
+				{
+					actorParams.onPlaybackOffsetChangeEnd(actorParams.actorID, dx);
+					ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
+				}
+				if (ImGui::IsItemActive())
+				{
+					ImGui::SetMouseCursor(ImGuiMouseCursor_None);
+					actorParams.onPlaybackOffsetChange(actorParams.actorID, dx);
+
+					// Check if outside of window, reset mouse position.
+					if (!bb.Contains(io.MousePos))
+					{
+						ImGui::TeleportMousePos(ImGui::GetItemRectMin() + ImGui::GetItemRectSize() * 0.5f);
+					}
+				}
+
+				if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+				{
+					ImGui::SetTooltip("Adjust media playback offset.");
+				}
+
 			}
 
 			ImGui::EndChildFrame();
 			return true;
 		}
 
-		bool ConstructAnnotationLayerGuiEx(ImVec2 frameSize, TimelineGuiCtx& ctx, ActorGuiData& guiData)
+		bool ConstructLayersGuiEx(ImVec2 frameSize, TimelineGuiCtx& ctx, ActorGuiData& guiData)
 		{
 			// Generate ID for actor.
 			ImGuiID id = ImGui::GetID((string("##actor_layers_") + std::to_string(guiData.actorParams.actorID)).c_str());
@@ -256,7 +319,6 @@ namespace app
 			string layerID("##layer_index_");
 
 
-			//for (int32 i = guiData.layers.size() - 1; i >= 0; i--)
 			for (auto it = guiData.layers.rbegin(); it < guiData.layers.rend(); it++)
 			{
 				TimelineGuiLayer* layer = guiData.layers[i].get();
@@ -298,7 +360,10 @@ namespace app
 
 
 			// Construct the control region.
-			if (!ConstructControlRegionGuiEx(controlRegionSize, ctx, guiData.actorParams))
+			TimelineGuiCtxInternal& ctxi = TimelineGuiLayer::GetInternalCtx(ctx);
+			float32 msPerPixel = TimelineGuiLayer::GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth) / (size.x - controlRegionSize.x - style.ItemSpacing.x);
+
+			if (!ConstructControlsGuiEx(controlRegionSize, ctx, guiData.actorParams, msPerPixel))
 			{
 				return false;
 			}
@@ -306,7 +371,7 @@ namespace app
 			// Place layer-gui's next to the control region.
 			ImGui::SameLine();
 
-			if (!ConstructAnnotationLayerGuiEx(layerRegionSize, ctx, guiData))
+			if (!ConstructLayersGuiEx(layerRegionSize, ctx, guiData))
 			{
 				return false;
 			}

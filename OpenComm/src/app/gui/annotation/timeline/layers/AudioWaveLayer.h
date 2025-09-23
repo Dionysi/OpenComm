@@ -29,7 +29,7 @@ namespace app
 			* Duration of audio in ms. The total duration is determined as
 			* duration - offset;
 			*/
-			uint64 duration;
+			int64 duration;
 
 			/*
 			* Scales the wave visualization by the volume.
@@ -49,7 +49,7 @@ namespace app
 			* @param[in] duration			Duration of the stream in milliseconds.
 			* @param[in] volume				Pointer to the media volume for scaling the rendering.
 			*/
-			AudioWaveLayer(AudioWaveLayerData data, uint64 duration, float32* volume);
+			AudioWaveLayer(AudioWaveLayerData data, int64 duration, float32* volume);
 
 
 			/*

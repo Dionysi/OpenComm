@@ -18,8 +18,9 @@ namespace app
 	OCMProject::OCMProject(OCMProjectData data)
 		: m_ProjectData(data)
 	{
-		// Retrieve largest actor id.
+		// Retrieve largest actor id and annotation id.
 		m_NextActorID = 1;
+		m_NextItemID = 0;
 
 		for (auto& actor : MapRange<uint32, OCMActorData>{ &m_ProjectData.actorData })
 		{
@@ -27,7 +28,25 @@ namespace app
 			{
 				m_NextActorID = actor.actorID + 1;
 			}
+
+			for (auto& annotation : actor.annotations)
+			{
+				if (annotation.id >= m_NextItemID)
+				{
+					m_NextItemID = annotation.id + 1;
+				}
+			}
 		}
+
+		// Also include the project's annotations when considering item id's.
+		for (auto& annotation : data.annotations)
+		{
+			if (annotation.id >= m_NextItemID)
+			{
+				m_NextItemID = annotation.id + 1;
+			}
+		}
+
 	}
 
 
@@ -622,6 +641,11 @@ namespace app
 	bool OCMProject::ToggleMute(uint32 actorID)
 	{
 		return ApplyCommand(std::make_unique<ToggleMuteCommand>(actorID));
+	}
+
+	bool OCMProject::AdjustPlaybackOffset(uint32 actorID, int64 playbackOffset)
+	{
+		return ApplyCommand(std::make_unique<AdjustPlaybackOffsetCommand>(actorID, playbackOffset));
 	}
 
 

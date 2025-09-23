@@ -273,8 +273,9 @@ void OpenComm::InitImGui()
 	ImGui_ImplOpenGL3_Init("#version 330");
 	// Setup Dear ImGui style
 	ImGui::StyleColorsDark();
-
-	ImGui::GetIO().ConfigDebugHighlightIdConflicts = false;
+	
+	io.ConfigFlags &= ~ImGuiConfigFlags_NoMouseCursorChange;
+	io.ConfigDebugHighlightIdConflicts = false;
 
 	// Enable the docking space for the tool.
 	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;

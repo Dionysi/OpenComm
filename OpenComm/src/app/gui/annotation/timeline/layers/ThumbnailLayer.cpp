@@ -115,15 +115,6 @@ namespace app
 			// Overlay with a transparent grey box to make any item overlays better visible.
 			drawlist->AddRectFilled(bb.Min, bb.Max, IM_COL32(0, 0, 0, 68), style.FrameRounding);
 
-			// Draw a vertical line to indicate the current pts.
-			if (ctx.pts >= ptsOffset && ctx.pts <= ptsOffset + nbVisibleMilliseconds)
-			{
-				// Compute the position for the line.
-				float32 xpos = bb.Min.x + (ctx.pts - ptsOffset) / msPerPixel;
-
-				drawlist->AddLine(ImVec2(xpos, bb.Min.y), ImVec2(xpos, bb.Max.y), 0xFF0000FF, 1.0 * OpenComm::GetWindow().m_ContentScaleX);
-			}
-
 			drawlist->PopClipRect();
 		}
 

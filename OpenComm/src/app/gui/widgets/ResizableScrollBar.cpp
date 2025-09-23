@@ -73,6 +73,8 @@ namespace app
 
 			// Handle input for the left and right bar handles.
 
+			float32 minBarWidth = handleSize.x * 2.1f;
+
 			bool leftHovered = false, leftHeld = false;
 			const bool leftPressed = ImGui::ButtonBehavior(bbLeft, idLeft, &leftHovered, &leftHeld, flags);
 
@@ -80,19 +82,17 @@ namespace app
 			{
 				// Compute the new size for the scrollbar.
 				float32 dx = io.MouseDelta.x;
-				float32 width = ImClamp(params.width - dx, handleSize.x * 2.1f, bb.GetWidth());
+				float32 width = ImClamp(params.width - dx, minBarWidth, bb.GetWidth());
 
 				if (width != params.width)
 				{
-					float32 offset = ImClamp(params.offset + dx,
-						0.0f, bb.GetWidth() - width);
+					float32 offset = ImClamp(params.offset + dx, 0.0f, bb.GetWidth() - width);
 
 					params.onResize(width, offset);
 					ImGui::MarkItemEdited(idLeft);
 					ImGui::RenderNavHighlight(bbLeft, idLeft);
 				}
 			}
-
 
 			bool rightHovered = false, rightHeld = false;
 			const bool rightPressed = ImGui::ButtonBehavior(bbRight, idRight, &rightHovered, &rightHeld, flags);
@@ -101,16 +101,30 @@ namespace app
 			{
 				// Compute the new size for the scrollbar.
 				float32 dx = io.MouseDelta.x;
-				float32 width = ImClamp(params.width + dx, handleSize.x * 2.1f, bb.GetWidth());
+				float32 width = ImClamp(params.width + dx, minBarWidth, bb.GetWidth());
 
 				if (width != params.width)
 				{
-					float32 offset = ImClamp(params.offset,
-						0.0f, bb.GetWidth() - width);
+					float32 offset = ImClamp(params.offset, 0.0f, bb.GetWidth() - width);
 
 					params.onResize(width, offset);
 					ImGui::MarkItemEdited(idRight);
 					ImGui::RenderNavHighlight(bbRight, idRight);
+				}
+			}
+
+
+
+			// Check if bar is within allower bounds.
+			if (!leftHeld && !rightHeld)
+			{
+				// Check if out-of-bounds.
+				float32 width = ImClamp(params.width, minBarWidth, bb.GetWidth());
+
+				if (width != params.width)
+				{
+					float32 offset = ImClamp(params.offset, 0.0f, bb.GetWidth() - width);
+					params.onResize(width, offset);
 				}
 			}
 

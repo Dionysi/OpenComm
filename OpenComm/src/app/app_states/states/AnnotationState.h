@@ -215,6 +215,7 @@ namespace app
 		* Callback function for when the user toggles the displaying of the video player.
 		*/
 		void OnToggleVideoPlayerCallback(uint32 actorID);
+		
 		/*
 		* Callback function for when the user changes the volume through the gui.
 		*/
@@ -223,6 +224,21 @@ namespace app
 		* Callback function for when the user finishes their volume change interaction.
 		*/
 		void OnVolumeChangeEndCallback(uint32 actorID, float32 volume);
+
+		/*
+		* Callback function for when the user interacts with the offset change gui.
+		* @param[in] actorID				Unique actor identifier.
+		* @param[in] delta					Offset delta in milliseconds. 
+		*/
+		void OnPlaybackOffsetChangeCallback(uint32 actorID, int64 delta);
+		/*
+		* Callback function for when the user finishes interacting with the offset change gui.
+		* @param[in] actorID				Unique actor identifier.
+		* @param[in] delta					Offset delta in milliseconds.
+		*/
+		void OnPlaybackOffsetChangeEndCallback(uint32 actorID, int64 delta);
+
+		
 		/*
 		* Callback function for when the user presses the label of an
 		* actor in the timeline gui.

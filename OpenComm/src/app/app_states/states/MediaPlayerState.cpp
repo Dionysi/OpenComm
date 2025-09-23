@@ -12,7 +12,7 @@
 
 namespace app
 {
-
+#ifdef VIDEO_PLAYER_MULTI_THREADED
 	class VideoPlayerDecodeJob : public core::Job
 	{
 
@@ -29,9 +29,10 @@ namespace app
 
 		void Execute() override
 		{
-			player->DecodeNextFrame(pts);
+			player->UpdateMultiThreaded(pts);
 		}
 	};
+#endif
 
 
 	MediaPlayerState::MediaPlayerState()
@@ -121,30 +122,9 @@ namespace app
 		core::InputHandler& input = OpenComm::GetWindow().GetInputHandler();
 
 		// Play/Pause
-		if (input.KeyPressed(core::Key::Space) && !m_MediaControlsParams._isScrubbing)
+		if (input.KeyPressed(core::Key::Space))
 		{
-			if (m_Paused)
-			{
-				for (auto& keyval : m_MediaPlayers)
-				{
-					keyval.second->Play();
-					m_Paused = false;
-				}
-			}
-			else
-			{
-				for (auto& keyval : m_MediaPlayers)
-				{
-					keyval.second->Pause();
-					m_Paused = true;
-				}
-			}
-		}
-
-		// Restart media.
-		if (input.KeyPressed(core::Key::R))
-		{
-			Seek(0);
+			m_Paused ? Play() : Pause();
 		}
 
 		return false;
@@ -156,6 +136,11 @@ namespace app
 		{
 			// Increment the presentation time (convert to ms).
 			m_fPresentationTime += dt * 1000.0;
+
+			for (MediaPlayer& player : MapUniquePtrRange<uint32, MediaPlayer>{ &m_MediaPlayers })
+			{
+				player.Update((int64)m_fPresentationTime);
+			}
 		}
 	}
 
@@ -163,8 +148,10 @@ namespace app
 	{
 		if (m_Paused) return;
 
-#if 1 // Multi-threaded update.
+		// Perform multi-threaded video update.
+#ifdef VIDEO_PLAYER_MULTI_THREADED
 
+		// Multi-threaded update of video players.
 		std::vector<VideoPlayerDecodeJob> jobs;
 
 		uint64 pts = (uint64)m_fPresentationTime;
@@ -193,27 +180,9 @@ namespace app
 			}
 
 			core::JobManager::ExecuteJobs();
-
-			for (VideoPlayerDecodeJob& job : jobs)
-			{
-				// Finalize the upload to texture.
-				job.player->UploadFrameToTexture();
-			}
 		}
-
-
-#else // Single threaded update.
-
-		for (auto& keyval : m_MediaPlayers)
-		{
-			// Only update if the media player is currently being displayed in the media player.
-			if (m_MediaPlayerDisplayData[keyval.second->GetID()].displayVideo)
-			{
-				keyval.second->Update((uint64)m_fPresentationTime);
-			}
-		}
-
 #endif
+
 	}
 
 	void MediaPlayerState::Gui(float64 dt)
@@ -310,17 +279,17 @@ namespace app
 
 	void MediaPlayerState::MuteAll()
 	{
-		for (auto& kv : m_MediaPlayers)
+		for (MediaPlayer& player : MediaPlayers())
 		{
-			kv.second->Mute();
+			player.Mute();
 		}
 	}
 
 	void MediaPlayerState::UnMuteAll()
 	{
-		for (auto& kv : m_MediaPlayers)
+		for (MediaPlayer& player : MediaPlayers())
 		{
-			kv.second->UnMute();
+			player.UnMute();
 		}
 	}
 
@@ -356,7 +325,7 @@ namespace app
 
 	bool MediaPlayerState::allMuted()
 	{
-		for (const auto& player : MediaPlayers())
+		for (const MediaPlayer& player : MediaPlayers())
 		{
 			if (!player.muted())
 			{
@@ -371,9 +340,9 @@ namespace app
 	void MediaPlayerState::Pause()
 	{
 
-		for (auto& keyvalue : m_MediaPlayers)
+		for (MediaPlayer& player : MediaPlayers())
 		{
-			keyvalue.second->Pause();
+			player.Pause();
 		}
 
 		m_Paused = true;
@@ -381,9 +350,9 @@ namespace app
 
 	void MediaPlayerState::Play()
 	{
-		for (auto& keyvalue : m_MediaPlayers)
+		for (MediaPlayer& player : MediaPlayers())
 		{
-			keyvalue.second->Play();
+			player.Play();
 		}
 
 		m_Paused = false;

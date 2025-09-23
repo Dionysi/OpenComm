@@ -90,6 +90,12 @@ namespace app
 				if (ImGui::Button(okText.c_str()) || (ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_Enter)))
 				{
 					params.onOK(dropdownOverlayInternal[id].selected, params.options);
+
+					// Erase current popup window from the internal state.
+					dropdownOverlayInternal.erase(id);
+
+					// Close the current popup.
+					ImGui::CloseCurrentPopup();
 				}
 
 				ImGui::SameLine(0.0f, buttonSpacing);

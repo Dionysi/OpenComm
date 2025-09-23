@@ -6,6 +6,7 @@
 #include <ImGui/imgui_impl_opengl3.h>	// ImGui OpenGL backend (if used)
 
 #include "core/Debug/Log.h"
+#include "OpenComm.h"
 
 #define NUM_KEYS 1 << 9
 #define NUM_MOUSE_BUTTONS 1 << 6
@@ -219,6 +220,11 @@ namespace core
 
 		// All keys matched their desired states.
 		return true;
+	}
+
+	void InputHandler::SetCursorPosition(float32 x, float32 y)
+	{
+		glfwSetCursorPos(OpenComm::GetWindow().GetHandle(), x, y);
 	}
 
 	glm::ivec2 InputHandler::CursorPosition()

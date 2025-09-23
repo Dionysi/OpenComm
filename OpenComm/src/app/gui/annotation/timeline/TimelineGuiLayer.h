@@ -43,8 +43,22 @@ namespace app
 			*/
 			static void FocusOn(TimelineGuiCtx& ctx, int64 pts);
 
-		protected:
+			/*
+			* Calculates the total number of visible milliseconds in the annotation tool.
+			* @param[in] ctx			Annotation context for the current layer.
+			* @param[in] width			Content area width.
+			* @returns					The number of milliseconds visible in the timeline.
+			*/
+			static int32 GetVisibleMilliseconds(TimelineGuiCtx& ctx, float32 width);
+			/*
+			* Compute the presentation timestamp for the first pixel in the layer.
+			* @param[in] ctx			Annotation context for the current layer.
+			* @param[in] width			Content area width.
+			* @returns					The presentation timestamp for the first pixel in milliseconds.
+			*/
+			static int32 GetPresentatonTimeOffset(TimelineGuiCtx& ctx, float32 width);
 
+		protected:
 
 			/*
 			* Draw commands for drawing the GUI for this layer.
@@ -60,21 +74,7 @@ namespace app
 			*/
 			virtual void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset) = 0;
 
-			/*
-			* Calculates the total number of visible milliseconds in the annotation tool.
-			* @param[in] ctx			Annotation context for the current layer.
-			* @param[in] width			Content area width.
-			* @returns					The number of milliseconds visible in the timeline.
-			*/
-			static int32 GetVisibleMilliseconds(TimelineGuiCtx& ctx, float32 width);
 
-			/*
-			* Compute the presentation timestamp for the first pixel in the layer.
-			* @param[in] ctx			Annotation context for the current layer.
-			* @param[in] width			Content area width.
-			* @returns					The presentation timestamp for the first pixel in milliseconds.
-			*/
-			static int32 GetPresentatonTimeOffset(TimelineGuiCtx& ctx, float32 width);
 
 		};
 
