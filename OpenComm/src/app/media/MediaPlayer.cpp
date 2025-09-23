@@ -53,6 +53,11 @@ namespace app
 		m_PrevPresentationTime = pts;
 	}
 
+	bool MediaPlayer::Seek(int64 pts)
+	{
+		m_PrevPresentationTime = pts;
+		return true;
+	}
 
 	void MediaPlayer::Play()
 	{

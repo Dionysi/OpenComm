@@ -38,7 +38,7 @@ namespace app
 		* Seek in the media file.
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
-		virtual bool Seek(int64 pts) = 0;
+		virtual bool Seek(int64 pts);
 
 		/*
 		* Resume playing.

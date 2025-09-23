@@ -116,6 +116,15 @@ namespace app
 
 		static bool s_RecreateOutputAudio;
 
+		/*
+		* Indicates whether the audio is currently playing.
+		*/
+		bool m_AudioPlaying = false;
+
+		/*
+		* Seeks only in the audio.
+		*/
+		bool AudioSeek(int64 pts);
 
 	}; // End of class AudioPlayer.
 

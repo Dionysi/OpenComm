@@ -255,6 +255,18 @@ namespace app
 
 	void AudioPlayer::Update(int64 pts)
 	{
+		// Check if the audio should wait to be played.
+		if ((pts + m_PlaybackOffset) < 0 && m_AudioPlaying)
+		{
+			m_AudioChannel->setPaused(true);
+			m_AudioPlaying = false;
+		}
+		else if ((pts + m_PlaybackOffset) >= 0 && !m_Paused && !m_AudioPlaying)
+		{
+			//AudioSeek(pts);
+			m_AudioChannel->setPaused(false);
+			m_AudioPlaying = true;
+		}
 
 		// Rebuild output whenever necessary.
 		if (s_RecreateOutputAudio)
@@ -274,45 +286,22 @@ namespace app
 
 	bool AudioPlayer::Seek(int64 pts)
 	{
-		// Update pts according to playback offset.
-		int64 presentationTime = pts + m_PlaybackOffset;
-		FMOD_RESULT result;
+		return MediaPlayer::Seek(pts) && AudioSeek(pts);
 
-		// Set position for audio.
-		result = m_AudioChannel->setPosition(glm::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
-
-
-
-		// Whenever the audio finishes playing, the sound channel is deleted.
-		// In this case, reconstruct.
-		if (result != FMOD_OK)
-		{
-			Close();
-			CreateSoundAndAudioChannel();
-
-			m_Paused ? Pause() : Play();
-
-
-			// Set position for audio.
-			result = m_AudioChannel->setPosition(glm::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
-
-		}
-
-		return result == FMOD_RESULT::FMOD_OK;
 	}
 
 	void AudioPlayer::Play()
 	{
 		MediaPlayer::Play();
-		//this->Seek(m_PrevPresentationTime);
-		m_AudioChannel->setPaused(false);
-
+		AudioSeek(m_PrevPresentationTime);
+		if (m_AudioPlaying) m_AudioChannel->setPaused(false);
 	}
 
 	void AudioPlayer::Pause()
 	{
 		MediaPlayer::Pause();
 		m_AudioChannel->setPaused(true);
+		m_AudioPlaying = false;
 	}
 
 	void AudioPlayer::Mute()
@@ -384,6 +373,39 @@ namespace app
 		m_AudioChannel->setMute(m_Muted);
 
 		SetVolume(m_Volume, m_MasterVolume);
+	}
+
+	bool AudioPlayer::AudioSeek(int64 pts)
+	{
+		// Update pts according to playback offset.
+		int64 presentationTime = pts + m_PlaybackOffset;
+		FMOD_RESULT result;
+
+		// Set position for audio.
+		result = m_AudioChannel->setPosition(glm::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
+
+		// Whenever the audio finishes playing, the sound channel is deleted.
+		// In this case, reconstruct.
+		if (result != FMOD_OK)
+		{
+			Close();
+			CreateSoundAndAudioChannel();
+
+			m_AudioChannel->setPaused(m_Paused);
+			m_AudioPlaying = !m_Paused;
+
+
+			// Set position for audio.
+			result = m_AudioChannel->setPosition(glm::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
+		}
+
+		if (presentationTime < 0)
+		{
+			m_AudioPlaying = false;
+			m_AudioChannel->setPaused(true);
+		}
+
+		return result == FMOD_RESULT::FMOD_OK;
 	}
 
 }; // End of namespace app.
