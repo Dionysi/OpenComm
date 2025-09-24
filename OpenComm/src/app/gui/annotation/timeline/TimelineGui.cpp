@@ -6,6 +6,7 @@
 
 #include "app/gui/widgets/VolumeSlider.h"
 #include "app/gui/widgets/ResizableScrollBar.h"
+#include "app/utilities/PTSFormatUtils.h"
 
 #include "OpenComm.h"
 
@@ -36,7 +37,11 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = TimelineGuiLayer::GetInternalCtx(ctx);
 
 			ctx.pts = ImClamp(ctx.pts, ctx.minPts, ctx.maxPts);
-			ctxi.scrollBarWidth = ImMin(ctxi.scrollBarWidth, ctxi.scrollBarMaxWidth);
+
+			if (ctxi.scrollBarMaxWidth > 0)
+			{
+				ctxi.scrollBarWidth = ImMin(ctxi.scrollBarWidth, ctxi.scrollBarMaxWidth);
+			}
 
 
 			return true;
@@ -247,19 +252,32 @@ namespace app
 				ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
 				if (ImGui::ButtonEx(ICON_FA_ARROWS_LEFT_RIGHT_TO_LINE, ImVec2(0, 0), flags))
 				{
-					actorParams.onPlaybackOffsetChangeEnd(actorParams.actorID, dx);
+					int64 offset = actorParams.onPlaybackOffsetChangeEnd(actorParams.actorID, dx);
 					ImGui::SetMouseCursor(ImGuiMouseCursor_Arrow);
+
 				}
 				if (ImGui::IsItemActive())
 				{
 					ImGui::SetMouseCursor(ImGuiMouseCursor_None);
-					actorParams.onPlaybackOffsetChange(actorParams.actorID, dx);
+					int64 offset = actorParams.onPlaybackOffsetChange(actorParams.actorID, dx);
+
+					ImVec2 buttonCenter = ImGui::GetItemRectMin() + ImGui::GetItemRectSize() * 0.5f;
 
 					// Check if outside of window, reset mouse position.
+					// This is a "janky" method of fixing the mouse within
+					// the "same" position for an endless scroll. 
 					if (!bb.Contains(io.MousePos))
 					{
-						ImGui::TeleportMousePos(ImGui::GetItemRectMin() + ImGui::GetItemRectSize() * 0.5f);
+						ImGui::TeleportMousePos(buttonCenter);
 					}
+
+					// Draw a label to display the playback offset.
+					string offsetText = PTSFormatUtils::MillisecondsToString(offset);
+					ImVec2 textSize = ImGui::CalcTextSize(offsetText.c_str());
+					ImVec2 textPos = buttonCenter - textSize * 0.5f;
+
+					drawlist->AddRectFilled(textPos - style.FramePadding, textPos + textSize + style.FramePadding * 2.0f, ImGui::GetColorU32(ImGuiCol_FrameBgActive), style.FrameRounding);
+					drawlist->AddText(textPos, ImGui::GetColorU32(ImGuiCol_Text), offsetText.c_str());
 				}
 
 				if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))

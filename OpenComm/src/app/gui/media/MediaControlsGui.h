@@ -19,15 +19,15 @@ namespace app
 			/*
 			* Current presentation timestamp.
 			*/
-			uint64 pts;
+			int64 pts;
 			/*
 			* Starting presentation timestamp.
 			*/
-			uint64 minPts;
+			int64 minPts;
 			/*
 			* Maximum presentation timestamp.
 			*/
-			uint64 maxPts;
+			int64 maxPts;
 
 			/*
 			* Indicates if the media controls should be disabled.
@@ -50,18 +50,12 @@ namespace app
 			* Callback function for when the user is dragging the timeline scrubber.
 			* @param[in]				The new pts for the media.
 			*/
-			std::function<void(uint64)> OnScrubberDrag;
+			std::function<void(int64)> OnScrubberDrag;
 			/*
 			* Callback function for when the user stops scrubbing the timeline.  
 			* @param[in]				The pts for when the user stopped scrubbing the timeline.
 			*/
-			std::function<void(uint64)> OnScrubbingEnd;
-
-			/*
-			* Indicates if a "long" scrubbing interaction was previously started.
-			* Set internally.
-			*/
-			bool _isScrubbing = false;
+			std::function<void(int64)> OnScrubbingEnd;
 
 		}; // End of struct MediaControlsParams.
 

@@ -113,6 +113,15 @@ namespace core
 		void CallWindowResizeCallbacks(int32 windowWidth, int32 windowHeight);
 
 		/*
+		* Disable (hide) the cursor for infinite cursor movement. 
+		*/
+		void HideCursor();
+		/*
+		* Enable (show) the cursor for regular cursor interactions.
+		*/
+		void EnableCursor();
+
+		/*
 		* Sets the window to full screen.
 		*/
 		void Maximize();

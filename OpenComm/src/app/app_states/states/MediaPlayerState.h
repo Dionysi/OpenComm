@@ -313,11 +313,6 @@ namespace app
 		* Construct the GUI for displaying the video feeds of the media players.
 		*/
 		void VideoPlayerGui();
-		/*
-		* Render a simple timeline scrubber with basic media controls.
-		* Includes a timeline scrubber, play/pause, previous/next frame.
-		*/
-		void MediaControlsGui(float32 contentScaleY);
 
 		/*
 		* Retrieve a media player based on their unique id.
@@ -330,6 +325,11 @@ namespace app
 		* Calculate the frame offset for skipping a frame from the lowest FPS video player.
 		*/
 		int64 LowestFrameOffset();
+
+		/*
+		* Resets the media player gui params.
+		*/
+		void ResetMediaPlayerGuiParams();
 	};
 
 }; // End of namespace app.

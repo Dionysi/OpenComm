@@ -38,7 +38,7 @@ namespace app
 
 		int32 TimelineGuiLayer::GetPresentatonTimeOffset(TimelineGuiCtx& ctx, float32 width)
 		{
-			return int32(ctx.internal.scrollBarOffset * float32(ctx.maxPts - ctx.minPts) / width);
+			return ctx.minPts + int32(ctx.internal.scrollBarOffset * float32(ctx.maxPts - ctx.minPts) / width);
 		}
 
 

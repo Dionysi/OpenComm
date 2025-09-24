@@ -121,10 +121,10 @@ namespace app
 			const bool released = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
 			// Value logic.
-			uint64 min = params.maxPts > params.minPts ? params.minPts : params.maxPts;
-			uint64 max = params.maxPts > params.minPts ? params.maxPts : params.minPts;
-			uint64 pts = ImClamp(params.pts, min, max);
-			uint64 range = max - min;
+			int64 min = params.maxPts > params.minPts ? params.minPts : params.maxPts;
+			int64 max = params.maxPts > params.minPts ? params.maxPts : params.minPts;
+			int64 pts = ImClamp(params.pts, min, max);
+			int64 range = max - min;
 
 			float64 t = ImClamp(float64(pts - min) / float64(range), 0.0, 1.0);
 
@@ -134,7 +134,7 @@ namespace app
 			{
 				float64 mx = ImClamp(ImGui::GetIO().MousePos.x, bb.Min.x, bb.Max.x);
 				t = bb.GetWidth() > 0.0 ? (mx - bb.Min.x) / bb.GetWidth() : 0.0;
-				pts = min + (uint64)((float64)range * t);
+				pts = min + (int64)((float64)range * t);
 
 				// Handle correct user interaction.
 				if (held)

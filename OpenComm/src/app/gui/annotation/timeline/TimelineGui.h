@@ -114,14 +114,16 @@ namespace app
 			* Callback function for when the playback offset for an actor changes.
 			* @param[in]				Unique actor ID.
 			* @param[in]				Playback offset **adjustment** in milliseconds.
+			* @returns					Updated playback offset in milliseconds for displaying in the gui.
 			*/
-			std::function<void(uint32, int64)> onPlaybackOffsetChange;
+			std::function<int64(uint32, int64)> onPlaybackOffsetChange;
 			/*
 			* Callback function for when the user finishes the playback offset change interaction.
 			* @param[in]				Unique actor ID.
 			* @param[in]				Playback offset **adjustment** in milliseconds.
+			* @returns					Updated playback offset in milliseconds for displaying in the gui.
 			*/
-			std::function<void(uint32, int64)> onPlaybackOffsetChangeEnd;
+			std::function<int64(uint32, int64)> onPlaybackOffsetChangeEnd;
 		};
 
 

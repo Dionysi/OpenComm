@@ -141,6 +141,17 @@ namespace core
 		}
 	}
 
+	void Window::HideCursor()
+	{
+		glfwSetInputMode(m_WindowHandle, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+
+	}
+
+	void Window::EnableCursor()
+	{
+		glfwSetInputMode(m_WindowHandle, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	}
+
 	void Window::Maximize()
 	{
 		glfwMaximizeWindow(m_WindowHandle);

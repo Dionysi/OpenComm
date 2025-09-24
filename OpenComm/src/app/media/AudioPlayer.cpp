@@ -336,7 +336,6 @@ namespace app
 	}
 
 
-
 	void AudioPlayer::Close()
 	{
 		m_Sound->release();

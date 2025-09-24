@@ -229,14 +229,16 @@ namespace app
 		* Callback function for when the user interacts with the offset change gui.
 		* @param[in] actorID				Unique actor identifier.
 		* @param[in] delta					Offset delta in milliseconds. 
+		* @returns							Updated playback offset in milliseconds.
 		*/
-		void OnPlaybackOffsetChangeCallback(uint32 actorID, int64 delta);
+		int64 OnPlaybackOffsetChangeCallback(uint32 actorID, int64 delta);
 		/*
 		* Callback function for when the user finishes interacting with the offset change gui.
 		* @param[in] actorID				Unique actor identifier.
 		* @param[in] delta					Offset delta in milliseconds.
+		* @returns							Updated playback offset in milliseconds.
 		*/
-		void OnPlaybackOffsetChangeEndCallback(uint32 actorID, int64 delta);
+		int64 OnPlaybackOffsetChangeEndCallback(uint32 actorID, int64 delta);
 
 		
 		/*

@@ -67,38 +67,17 @@ namespace app
 			}
 		);
 
-		m_MediaControlsParams =
-		{
-			m_Paused,										// paused
-			(uint64)m_fPresentationTime,					// pts
-			0,												// minPts
-			0,												// maxPts
-			true,											// controlsDisabled
-			[&]()											// OnPlayPause
-			{
-				m_Paused ? Play() : Pause();
-			},
-			[&]()											// OnNextFrame
-			{
-				SeekNextFrame();
-			},
-			[&]()											// OnPreviousFrame
-			{
-				SeekPreviousFrame();
-			},
-			[&](uint64 pts)									// OnScrubberDrag
-			{
-				// Update pts for visualization only.
-				// Do not seek to prevent delays in GUI 
-				// update.
-				m_fPresentationTime = (float64)pts;
-			},
-			[&](uint64 pts)									// OnScrubberEnd.
-			{
-				Seek(pts);
-			}
-		};
-
+		// Setup the media controls state.
+		m_MediaControlsParams.paused = m_Paused;
+		m_MediaControlsParams.pts = (int64)m_fPresentationTime;
+		m_MediaControlsParams.minPts = 0;
+		m_MediaControlsParams.maxPts = 0;
+		m_MediaControlsParams.controlsDisabled = true;
+		m_MediaControlsParams.OnPlayPause = [&]() { m_Paused ? Play() : Pause(); };
+		m_MediaControlsParams.OnPreviousFrame = [&]() { SeekPreviousFrame(); };
+		m_MediaControlsParams.OnNextFrame = [&]() { SeekNextFrame(); };
+		m_MediaControlsParams.OnScrubberDrag = [&](int64 pts) { m_fPresentationTime = (float64)pts; };
+		m_MediaControlsParams.OnScrubbingEnd = [&](int64 pts) { Seek(pts); };
 	}
 
 
@@ -118,6 +97,8 @@ namespace app
 	{
 		// Call base input for handling menu item shortcuts.
 		AppState::HandleInput(dt);
+
+		if (m_MediaPlayers.size() == 0) return false;
 
 		core::InputHandler& input = OpenComm::GetWindow().GetInputHandler();
 
@@ -191,11 +172,14 @@ namespace app
 
 		if (m_MediaPlayers.size() == 0) return;
 
+		m_MediaControlsParams.pts = (int64)m_fPresentationTime;
+
 		// Display the video players.
 		VideoPlayerGui();
 
 		// Render the media controls.
-		MediaControlsGui(OpenComm::GetWindow().m_ContentScaleY);
+		ImGuiEx::MediaControlsGui(OpenComm::GetWindow().GetInputHandler(), 
+			OpenComm::GetWindow().m_ContentScaleY, m_MediaControlsParams);
 	}
 
 
@@ -213,11 +197,13 @@ namespace app
 		m_MediaPlayers[id] = std::move(mediaPlayer);
 
 		// Seek to current PTS.
-		m_MediaPlayers[id]->Seek((int64)m_fPresentationTime);
 		m_Paused ? m_MediaPlayers[id]->Pause() : m_MediaPlayers[id]->Play();
+		m_MediaPlayers[id]->Seek((int64)m_fPresentationTime);
 
 		// Rebuild the video player layout.
 		m_RecreateVideoGuiLayout = true;
+
+		ResetMediaPlayerGuiParams();
 	}
 
 	std::unique_ptr<MediaPlayer> MediaPlayerState::RemoveMediaPlayer(uint32 playerID)
@@ -241,6 +227,8 @@ namespace app
 
 		// Rebuild the video player layout.
 		m_RecreateVideoGuiLayout = true;
+
+		ResetMediaPlayerGuiParams();
 
 		// Return the removed player.
 		return std::move(player);
@@ -345,7 +333,8 @@ namespace app
 			player.Pause();
 		}
 
-		m_Paused = true;
+		m_Paused =
+			m_MediaControlsParams.paused = true;
 	}
 
 	void MediaPlayerState::Play()
@@ -355,7 +344,8 @@ namespace app
 			player.Play();
 		}
 
-		m_Paused = false;
+		m_Paused =
+			m_MediaControlsParams.paused = false;
 	}
 
 	bool MediaPlayerState::paused()
@@ -604,26 +594,6 @@ namespace app
 		}
 	}
 
-	void MediaPlayerState::MediaControlsGui(float32 contentScaleY)
-	{
-		m_MediaControlsParams.pts = uint64(m_fPresentationTime);
-		m_MediaControlsParams.minPts = 0;
-
-		for (const auto& player : ConstMapRange<uint32, std::unique_ptr<MediaPlayer>>{ &m_MediaPlayers })
-		{
-			uint64 duration = player->duration() - player->playbackOffset();
-			
-			// Adjust the end if the duration for the media is greater.
-			m_MediaControlsParams.maxPts = m_MediaControlsParams.maxPts > duration ? m_MediaControlsParams.maxPts : duration;
-		}
-
-		m_MediaControlsParams.paused = m_Paused;
-		m_MediaControlsParams.controlsDisabled = m_MediaPlayers.size() == 0;
-
-		ImGuiEx::MediaControlsGui(OpenComm::GetWindow().GetInputHandler(), contentScaleY, m_MediaControlsParams);
-
-	}
-
 
 	MediaPlayer* MediaPlayerState::GetMediaPlayer(uint32 playerID)
 	{
@@ -663,6 +633,42 @@ namespace app
 
 		// Convert fps to pts.
 		return (float64)fps.num / (float64)fps.den + (float64)fps.num;
+	}
+
+	void MediaPlayerState::ResetMediaPlayerGuiParams()
+	{
+		// Reset to default state when we do not have any media players.
+		if (m_MediaPlayers.size() == 0)
+		{
+			m_MediaControlsParams.minPts =
+				m_MediaControlsParams.maxPts =
+				m_MediaControlsParams.pts = 0;
+
+			m_MediaControlsParams.controlsDisabled = true;
+
+			return;
+		}
+
+		// Reset min and max.
+		if (m_MediaControlsParams.minPts == m_MediaControlsParams.maxPts)
+		{
+			m_MediaControlsParams.minPts = INT64_MAX;
+			m_MediaControlsParams.maxPts = INT64_MIN;
+		}
+
+		// Find min, max pts.
+		for (const MediaPlayer& player : MediaPlayers())
+		{
+			m_MediaControlsParams.minPts = std::min(m_MediaControlsParams.minPts, -player.playbackOffset());
+			m_MediaControlsParams.maxPts = std::max(m_MediaControlsParams.maxPts, player.duration() - player.playbackOffset());
+		}
+
+		// Clamp pts.
+		m_MediaControlsParams.pts = std::max(m_MediaControlsParams.pts, m_MediaControlsParams.minPts);
+		m_MediaControlsParams.pts = std::min(m_MediaControlsParams.pts, m_MediaControlsParams.maxPts);
+
+		// Enable controls.
+		m_MediaControlsParams.controlsDisabled = false;
 	}
 
 }; // End of namespace app.

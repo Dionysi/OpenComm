@@ -8,6 +8,7 @@
 #include "app/utilities/FileDialogUtils.h"
 #include "app/utilities/StringUtils.h"
 #include "app/utilities/IteratorUtils.h"
+#include "app/utilities/PTSFormatUtils.h"
 
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
@@ -103,6 +104,9 @@ namespace app
 
 		// Setup timeline tool context.
 		SetupTimelineGuiContext();
+
+		// Set the pts to the start of the media.
+		m_TimelineGuiCtx.pts = m_TimelineGuiCtx.minPts;
 	}
 
 
@@ -201,9 +205,12 @@ namespace app
 
 	void AnnotationState::SetupTimelineGuiContext()
 	{
+		int64 pmin = m_TimelineGuiCtx.minPts;
+		int64 pmax = m_TimelineGuiCtx.maxPts;
+
 		// Setup the gui context.
-		m_TimelineGuiCtx.minPts = 0;
-		m_TimelineGuiCtx.maxPts = 0;
+		m_TimelineGuiCtx.minPts = INT64_MAX;
+		m_TimelineGuiCtx.maxPts = INT64_MIN;
 
 		// State should always exist since the CreateXXX functions always call SetupMediaPlayerState(...). 
 		MediaPlayerState* state = RetrieveMediaPlayerState();
@@ -211,7 +218,15 @@ namespace app
 
 		for (MediaPlayer& mp : state->MediaPlayers())
 		{
+			m_TimelineGuiCtx.minPts = glm::min(m_TimelineGuiCtx.minPts, -mp.playbackOffset());
 			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.duration() - mp.playbackOffset());
+		}
+
+		if (pmin != m_TimelineGuiCtx.minPts && pmax != m_TimelineGuiCtx.maxPts)
+		{
+			core::Debug::Log("%s - %s",
+				PTSFormatUtils::MillisecondsToString(m_TimelineGuiCtx.minPts).c_str(),
+				PTSFormatUtils::MillisecondsToString(m_TimelineGuiCtx.maxPts).c_str());
 		}
 	}
 
@@ -253,8 +268,8 @@ namespace app
 		guiData.actorParams.onVolumeChange = [&](uint32 actorID, float32 volume) { OnVolumeChangeCallback(actorID, volume); };
 		guiData.actorParams.onVolumeChangeEnd = [&](uint32 actorID, float32 volume) { OnVolumeChangeEndCallback(actorID, volume); };
 		guiData.actorParams.onLabelChangePressed = [&](uint32 actorID) { OnActorLabelChangeCallback(actorID); };
-		guiData.actorParams.onPlaybackOffsetChange = [&](uint32 actorID, int64 delta) { OnPlaybackOffsetChangeCallback(actorID, delta); };
-		guiData.actorParams.onPlaybackOffsetChangeEnd = [&](uint32 actorID, int64 delta) { OnPlaybackOffsetChangeEndCallback(actorID, delta); };
+		guiData.actorParams.onPlaybackOffsetChange = [&](uint32 actorID, int64 delta) { return OnPlaybackOffsetChangeCallback(actorID, delta); };
+		guiData.actorParams.onPlaybackOffsetChangeEnd = [&](uint32 actorID, int64 delta) { return OnPlaybackOffsetChangeEndCallback(actorID, delta); };
 
 		// Setup the actor gui layers.
 		guiData.layers.push_back(SetupActorScrubberLayer(actorID));
@@ -687,7 +702,7 @@ namespace app
 	}
 
 
-	void AnnotationState::OnPlaybackOffsetChangeCallback(uint32 actorID, int64 delta)
+	int64 AnnotationState::OnPlaybackOffsetChangeCallback(uint32 actorID, int64 delta)
 	{
 		// Retrieve the actor from the project.
 		int64 playbackOffset = m_Project->FindActor(actorID)->playbackOffset;
@@ -695,9 +710,10 @@ namespace app
 		m_Project->StartMock();
 		m_Project->AdjustPlaybackOffset(actorID, playbackOffset + delta);
 
+		return playbackOffset;
 	}
 
-	void AnnotationState::OnPlaybackOffsetChangeEndCallback(uint32 actorID, int64 delta)
+	int64 AnnotationState::OnPlaybackOffsetChangeEndCallback(uint32 actorID, int64 delta)
 	{
 		// Retrieve the actor from the project.
 		int64 playbackOffset = m_Project->FindActor(actorID)->playbackOffset;
@@ -705,7 +721,7 @@ namespace app
 		m_Project->ClearMock();
 		m_Project->AdjustPlaybackOffset(actorID, playbackOffset + delta);
 
-		core::Debug::Log("Playback offset: %lld", playbackOffset + delta);
+		return playbackOffset;
 	}
 
 
@@ -812,7 +828,7 @@ namespace app
 
 			// Add to media player state.
 			mediaPlayerState->AddMediaPlayer(std::move(player));
-			
+
 			mediaPlayerState->SetPlayerVolume(mediaPlayerID, actor->volume);
 			mediaPlayerState->SetPlaybackOffset(mediaPlayerID, actor->playbackOffset);
 			actor->muted ?
