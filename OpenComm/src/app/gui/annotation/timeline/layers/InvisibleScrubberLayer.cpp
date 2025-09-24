@@ -41,7 +41,7 @@ namespace app
 			// Retrieve the total number of milliseconds visible in the timeline.
 			float32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
 			float32 msPerPixel = nbVisibleMilliseconds / bbSize.x;
-			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);// +offset;
+			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
 
 
 
@@ -69,7 +69,7 @@ namespace app
 				// Compute the mouse pts.
 				int64 mpts = ImClamp
 				(
-					int64(ptsOffset + offset + ImClamp((io.MousePos.x - bb.Min.x), 0.0f, bb.Max.x) * msPerPixel),
+					int64(ptsOffset + ImClamp((io.MousePos.x - bb.Min.x), 0.0f, bb.Max.x) * msPerPixel),
 					ctx.minPts,
 					ctx.maxPts
 				);

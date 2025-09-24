@@ -106,7 +106,7 @@ namespace app
 		SetupTimelineGuiContext();
 
 		// Set the pts to the start of the media.
-		m_TimelineGuiCtx.pts = m_TimelineGuiCtx.minPts;
+		OnSeekCallback(m_TimelineGuiCtx.minPts);
 	}
 
 
