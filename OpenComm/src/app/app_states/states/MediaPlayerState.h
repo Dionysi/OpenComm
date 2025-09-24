@@ -89,6 +89,14 @@ namespace app
 		*/
 		int64 pts();
 		/*
+		* Retrieve minimum pts for media.
+		*/
+		int64 minPts();
+		/*
+		* Retrieve maximum pts for media.
+		*/
+		int64 maxPts();
+		/*
 		* Set the presentation time without seeking. Automatically 
 		* pauses the media player. This function is used by GUIs
 		* that scrub the pts, but do not want to immediately seek
@@ -143,8 +151,11 @@ namespace app
 
 		/*
 		* Set the playback offset for the media player.
+		* @param[in] playerID				Media player identifier.
+		* @param[in] offset					Updated playback offset in milliseconds.
+		* @param[in, optional] seek			Seek in the media player to the right position.
 		*/
-		void SetPlaybackOffset(uint32 playerID, int64 offset);
+		void SetPlaybackOffset(uint32 playerID, int64 offset, bool seek = true);
 		/*
 		* Retrieve the playback offset of a media player.
 		* @param[in] playerID			The media player id.

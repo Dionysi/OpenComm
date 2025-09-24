@@ -45,7 +45,7 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
-			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth) + offset;
+			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth); // We do not add the offset, since we want "project-time"
 			int32 msVisible = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
 
 			// Compute the number of milliseconds per pixel.
@@ -86,7 +86,7 @@ namespace app
 			{
 				
 				// Set the start value for the annotation.
-				start = cursorTime;
+				start = cursorTime + offset;
 
 				// We are only selecting a keyframe.
 				if (params.addKeyframe)
@@ -117,7 +117,7 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
-			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth) + offset;
+			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);			// We do not add the offset, since we want "project-time"
 			int32 msVisible = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
 
 			// Compute the number of milliseconds per pixel.
@@ -130,7 +130,7 @@ namespace app
 
 			// Construct frame textbox.
 			ImVec2 cursor = io.MousePos;
-			int32 px1 = bb.Min.x + ((int32)start - msOffset) / msPerPixel;
+			int32 px1 = bb.Min.x + ((int32)start - (msOffset + offset)) / msPerPixel;
 			int32 px2 = ImClamp(cursor.x, bb.Min.x, bb.Max.x);
 
 
@@ -158,7 +158,7 @@ namespace app
 			// Handle user interaction.
 			if (io.MouseClicked[0] && bb.Contains(cursor))
 			{
-				int64 end = cursorTime;
+				int64 end = cursorTime + offset;
 				params.onAnnotationAdd(actorID, ImMin(start, end), ImMax(start, end));
 
 				isSelectingEnd = false;

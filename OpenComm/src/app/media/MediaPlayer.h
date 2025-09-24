@@ -98,8 +98,10 @@ namespace app
 		/*
 		* Set the playback offset for the media.
 		* @param[in] offset			Playback offset.
+		* @param[in] seek			Indicates whether the media player should immediately seek 
+		*							to the correct playback position.
 		*/
-		virtual void SetPlaybackOffset(int64 offset);
+		virtual void SetPlaybackOffset(int64 offset, bool seek = true);
 
 	protected:
 

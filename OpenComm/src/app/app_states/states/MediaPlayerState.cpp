@@ -259,6 +259,16 @@ namespace app
 		return (int64)m_fPresentationTime;
 	}
 
+	int64 MediaPlayerState::minPts()
+	{
+		return m_MediaControlsParams.minPts;
+	}
+
+	int64 MediaPlayerState::maxPts()
+	{
+		return m_MediaControlsParams.maxPts;
+	}
+
 	void MediaPlayerState::SetPtsNoSeek(int64 pts)
 	{
 		Pause();
@@ -354,7 +364,7 @@ namespace app
 		return m_Paused;
 	}
 
-	void MediaPlayerState::SetPlaybackOffset(uint32 playerID, int64 offset)
+	void MediaPlayerState::SetPlaybackOffset(uint32 playerID, int64 offset, bool seek)
 	{
 		MediaPlayer* player = GetMediaPlayer(playerID);
 
@@ -364,19 +374,11 @@ namespace app
 		Pause();
 
 		// Set the playback offset.
-		player->SetPlaybackOffset(offset);
+		player->SetPlaybackOffset(offset, seek);
 		ResetMediaPlayerGuiParams();
 
 		// Adjust the presentation time accordingly.
-		float64 pts = std::clamp(m_fPresentationTime, (float64)m_MediaControlsParams.minPts, (float64)m_MediaControlsParams.maxPts);
-
-		// Global pts changed, we may need to seek for all media players?
-		if ((int64)m_fPresentationTime != pts)
-		{
-			m_fPresentationTime = (float64)pts;
-		}
-
-		player->Seek((int64)m_fPresentationTime);
+		m_fPresentationTime = std::clamp(m_fPresentationTime, (float64)m_MediaControlsParams.minPts, (float64)m_MediaControlsParams.maxPts);
 
 	}
 

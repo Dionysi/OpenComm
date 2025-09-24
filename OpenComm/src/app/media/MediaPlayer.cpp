@@ -123,7 +123,7 @@ namespace app
 	}
 
 
-	void MediaPlayer::SetPlaybackOffset(int64 offset)
+	void MediaPlayer::SetPlaybackOffset(int64 offset, bool seek)
 	{
 		m_PlaybackOffset = offset;
 	}

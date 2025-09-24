@@ -53,7 +53,7 @@ namespace app
 		* Sets the playback offset for the video player. Updates the
 		* state accordingly.
 		*/
-		virtual void SetPlaybackOffset(int64 offset) override;
+		virtual void SetPlaybackOffset(int64 offset, bool seek) override;
 
 		/*
 		* Multi-threaded update call.

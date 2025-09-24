@@ -323,11 +323,14 @@ namespace app
 		m_AudioChannel->setVolume(volume * master);
 	}
 
-	void AudioPlayer::SetPlaybackOffset(int64 offset)
+	void AudioPlayer::SetPlaybackOffset(int64 offset, bool seek)
 	{
-		MediaPlayer::SetPlaybackOffset(offset);
+		MediaPlayer::SetPlaybackOffset(offset, seek);
 
-		Seek(m_PrevPresentationTime);
+		if (seek)
+		{
+			Seek(m_PrevPresentationTime);
+		}
 	}
 
 	const AudioData& AudioPlayer::GetAudioData() const

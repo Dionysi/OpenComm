@@ -77,7 +77,7 @@ namespace app
 				string timing;
 				if (annotation.start == annotation.end)
 				{
-					timing = PTSFormatUtils::MillisecondsToString(annotation.start - offset);;
+					timing = PTSFormatUtils::MillisecondsToString(annotation.start - offset);
 				}
 				else
 				{

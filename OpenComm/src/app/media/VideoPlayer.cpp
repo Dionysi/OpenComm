@@ -227,9 +227,11 @@ namespace app
 		return true;
 	}
 
-	void VideoPlayer::SetPlaybackOffset(int64 offset)
+	void VideoPlayer::SetPlaybackOffset(int64 offset, bool seek)
 	{
-		AudioPlayer::SetPlaybackOffset(offset);
+		AudioPlayer::SetPlaybackOffset(offset, seek);
+
+		if (!seek) return;
 
 		// Update the video player state according to the pts.
 		if (VideoSeek(m_PrevPresentationTime))

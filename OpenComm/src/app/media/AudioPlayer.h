@@ -69,7 +69,7 @@ namespace app
 		* Sets the playback offset for the audio player. Updates the
 		* state accordingly.
 		*/
-		virtual void SetPlaybackOffset(int64 offset) override;
+		virtual void SetPlaybackOffset(int64 offset, bool seek) override;
 
 		/*
 		* Retrieve the audio data corresponding to the player.
@@ -84,8 +84,6 @@ namespace app
 		* @param[in] fmodSystem			System used for playback of sound.
 		*/
 		AudioPlayer(AudioData audioData);
-
-
 
 		/*
 		* Stores the data for playing back audio. 

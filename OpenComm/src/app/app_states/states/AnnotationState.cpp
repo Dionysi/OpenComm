@@ -205,29 +205,12 @@ namespace app
 
 	void AnnotationState::SetupTimelineGuiContext()
 	{
-		int64 pmin = m_TimelineGuiCtx.minPts;
-		int64 pmax = m_TimelineGuiCtx.maxPts;
-
-		// Setup the gui context.
-		m_TimelineGuiCtx.minPts = INT64_MAX;
-		m_TimelineGuiCtx.maxPts = INT64_MIN;
 
 		// State should always exist since the CreateXXX functions always call SetupMediaPlayerState(...). 
 		MediaPlayerState* state = RetrieveMediaPlayerState();
 		m_TimelineGuiCtx.masterVolume = m_Project->masterVolume();
-
-		for (MediaPlayer& mp : state->MediaPlayers())
-		{
-			m_TimelineGuiCtx.minPts = glm::min(m_TimelineGuiCtx.minPts, -mp.playbackOffset());
-			m_TimelineGuiCtx.maxPts = glm::max(m_TimelineGuiCtx.maxPts, mp.duration() - mp.playbackOffset());
-		}
-
-		if (pmin != m_TimelineGuiCtx.minPts && pmax != m_TimelineGuiCtx.maxPts)
-		{
-			core::Debug::Log("%s - %s",
-				PTSFormatUtils::MillisecondsToString(m_TimelineGuiCtx.minPts).c_str(),
-				PTSFormatUtils::MillisecondsToString(m_TimelineGuiCtx.maxPts).c_str());
-		}
+		m_TimelineGuiCtx.minPts = state->minPts();
+		m_TimelineGuiCtx.maxPts = state->maxPts();
 	}
 
 
@@ -704,18 +687,33 @@ namespace app
 
 	int64 AnnotationState::OnPlaybackOffsetChangeCallback(uint32 actorID, int64 delta)
 	{
+		// Pause the media whenever the user changed the callback.
+		MediaPlayerState* state = RetrieveMediaPlayerState();
+		state->Pause();
+
 		// Retrieve the actor from the project.
-		int64 playbackOffset = m_Project->FindActor(actorID)->playbackOffset;
+		const OCMActorData* actor = m_Project->FindActor(actorID);
+		int64 playbackOffset = actor->playbackOffset + delta;
 
 		m_Project->StartMock();
-		m_Project->AdjustPlaybackOffset(actorID, playbackOffset + delta);
+		m_Project->AdjustPlaybackOffset(actorID, playbackOffset);
+
+		// Seek in the media player.
+		state->SetPlaybackOffset(actor->mediaPlayerID, playbackOffset, false);
 
 		return playbackOffset;
 	}
 
 	int64 AnnotationState::OnPlaybackOffsetChangeEndCallback(uint32 actorID, int64 delta)
 	{
-		// Retrieve the actor from the project.
+		// Pause the media whenever the user changed the callback.
+		RetrieveMediaPlayerState()->Pause();
+
+		// Retrieve the actor from the project BEFORE clearing the mock commands.
+		// Now we may adjust to the final playback offset in a single command. When
+		// we would first clear the mock commands, it would revert the playback 
+		// offset to its original value. We would then have no way of knowing what
+		// the final offset should be as we only know the delta value for the interaction.
 		int64 playbackOffset = m_Project->FindActor(actorID)->playbackOffset;
 
 		m_Project->ClearMock();
@@ -1008,23 +1006,22 @@ namespace app
 
 				m_AddAnnotationActive = true;
 
-				for (auto& kv : m_ActorGuiData)
-				{
-					ImGuiEx::AddAnnotationLayerParams params
+				ImGuiEx::AddAnnotationLayerParams params;
+				params.addKeyframe = true;
+				params.onAnnotationAdd = [&](uint32 id, int64 start, int64 end)
 					{
-						true,
-						[&](uint32 id, int64 start, int64 end)
-						{
-							m_AddAnnotationActive = false;
-							// Add annotation to project.
-							uint32 dummy;
-							m_Project->AddAnnotation(id, { 0, start, end }, dummy);
-
-							m_ClearAddAnnotationLayers = true;
-						}
+						m_AddAnnotationActive = false;
+						// Add annotation to project.
+						uint32 dummy;
+						m_Project->AddAnnotation(id, { 0, start, end }, dummy);
+						m_ClearAddAnnotationLayers = true;
 					};
 
-					kv.second.layers.push_back
+
+				for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+				{
+
+					actorgui.layers.push_back
 					(
 						std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
 					);
@@ -1036,24 +1033,22 @@ namespace app
 			{
 				m_AddAnnotationActive = true;
 
-				for (auto& kv : m_ActorGuiData)
-				{
-					ImGuiEx::AddAnnotationLayerParams params
+				ImGuiEx::AddAnnotationLayerParams params;
+				params.addKeyframe = false;
+				params.onAnnotationAdd = [&](uint32 id, int64 start, int64 end)
 					{
-						false,
-						[&](uint32 id, int64 start, int64 end)
-						{
-							m_AddAnnotationActive = false;
-							// Add annotation to project.
-							uint32 dummy;
-							m_Project->AddAnnotation(id, { 0, start, end }, dummy);
-
-
-							m_ClearAddAnnotationLayers = true;
-						}
+						m_AddAnnotationActive = false;
+						// Add annotation to project.
+						uint32 dummy;
+						m_Project->AddAnnotation(id, { 0, start, end }, dummy);
+						m_ClearAddAnnotationLayers = true;
 					};
 
-					kv.second.layers.push_back
+
+				for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+				{
+
+					actorgui.layers.push_back
 					(
 						std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
 					);
