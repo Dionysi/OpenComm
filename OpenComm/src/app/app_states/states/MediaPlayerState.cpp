@@ -7,6 +7,7 @@
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include "core/debug/Log.h"
 #include "OpenComm.h"
+#include <algorithm>
 
 #include <fmod/fmod.h>
 
@@ -178,7 +179,7 @@ namespace app
 		VideoPlayerGui();
 
 		// Render the media controls.
-		ImGuiEx::MediaControlsGui(OpenComm::GetWindow().GetInputHandler(), 
+		ImGuiEx::MediaControlsGui(OpenComm::GetWindow().GetInputHandler(),
 			OpenComm::GetWindow().m_ContentScaleY, m_MediaControlsParams);
 	}
 
@@ -362,8 +363,21 @@ namespace app
 		// Pause playback for all media players.
 		Pause();
 
+		// Set the playback offset.
 		player->SetPlaybackOffset(offset);
+		ResetMediaPlayerGuiParams();
+
+		// Adjust the presentation time accordingly.
+		float64 pts = std::clamp(m_fPresentationTime, (float64)m_MediaControlsParams.minPts, (float64)m_MediaControlsParams.maxPts);
+
+		// Global pts changed, we may need to seek for all media players?
+		if ((int64)m_fPresentationTime != pts)
+		{
+			m_fPresentationTime = (float64)pts;
+		}
+
 		player->Seek((int64)m_fPresentationTime);
+
 	}
 
 
@@ -436,9 +450,9 @@ namespace app
 			Pause();
 		}
 
-		for (auto& keyval : m_MediaPlayers)
+		for (MediaPlayer& player : MediaPlayers())
 		{
-			keyval.second->Seek(pts);
+			player.Seek(pts);
 		}
 
 		if (!paused)
@@ -650,11 +664,8 @@ namespace app
 		}
 
 		// Reset min and max.
-		if (m_MediaControlsParams.minPts == m_MediaControlsParams.maxPts)
-		{
-			m_MediaControlsParams.minPts = INT64_MAX;
-			m_MediaControlsParams.maxPts = INT64_MIN;
-		}
+		m_MediaControlsParams.minPts = INT64_MAX;
+		m_MediaControlsParams.maxPts = INT64_MIN;
 
 		// Find min, max pts.
 		for (const MediaPlayer& player : MediaPlayers())
@@ -666,6 +677,7 @@ namespace app
 		// Clamp pts.
 		m_MediaControlsParams.pts = std::max(m_MediaControlsParams.pts, m_MediaControlsParams.minPts);
 		m_MediaControlsParams.pts = std::min(m_MediaControlsParams.pts, m_MediaControlsParams.maxPts);
+
 
 		// Enable controls.
 		m_MediaControlsParams.controlsDisabled = false;
