@@ -25,6 +25,7 @@
 #include "DefaultState.h"
 #include "overlays/UnsavedChangesOverlayState.h"
 #include "overlays/ConfirmationOverlayState.h"
+#include "overlays/DropdownOverlayState.h"
 
 namespace app
 {
@@ -132,6 +133,8 @@ namespace app
 		removeActorItem.enabled = &s_MenuItemEnabled;
 		removeActorItem.selected = nullptr;
 		removeActorItem.onClick = [&]() { m_DisplayRemoveActorOverlay = true; };
+
+		//ImGuiEx::DropdownOverlay(popupTitle, params);
 		removeActorItem.shortcut = {};
 		AddMenuItem(m_ProjectGroupLabel, removeActorItem);
 
@@ -154,6 +157,7 @@ namespace app
 		saveProjectItem.onClick = [&]() { m_Project->Save(); };
 		saveProjectItem.shortcut = { { core::Key::LeftControl, core::KeyState::Down }, { core::Key::S, core::KeyState::Pressed } };
 		AddMenuItem(m_FileGroupLabel, saveProjectItem);
+
 
 		// Save project as.
 		MenuItem saveProjectAsItem{};
@@ -988,7 +992,7 @@ namespace app
 
 		// Display a pop-up to see if the user **really** wants
 		// to unload the project.
-		
+
 		ConfirmationOverlayStateParams params{};
 		params.title = string("Unload project");
 		params.text = string("Do you really wish to unload the project?");

@@ -158,6 +158,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\app\app_states\states\overlays\ConfirmationOverlayState.cpp" />
+    <ClCompile Include="src\app\app_states\states\overlays\DropdownOverlayState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\UnsavedChangesOverlayState.cpp" />
     <ClCompile Include="src\app\gui\annotation\overview\LabelOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.cpp" />
@@ -211,6 +212,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\app\app_states\states\overlays\ConfirmationOverlayState.h" />
+    <ClInclude Include="src\app\app_states\states\overlays\DropdownOverlayState.h" />
     <ClInclude Include="src\app\gui\annotation\overview\LabelOverviewGui.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.h" />

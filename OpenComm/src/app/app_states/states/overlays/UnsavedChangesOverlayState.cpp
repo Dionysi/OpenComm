@@ -50,14 +50,16 @@ namespace app
 			ImGui::OpenPopup(id);
 		}
 
-		ImGui::PushStyleColor(ImGuiCol_FrameBg, 0x0);
 
 		if (ImGui::BeginPopupModal(m_Params.title.c_str(), nullptr,
 			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))
 		{
 			ImVec2 textBoxSize(192.0f * OpenComm::GetWindow().m_ContentScaleX,
 				108.0f * OpenComm::GetWindow().m_ContentScaleY);
+
+			ImGui::PushStyleColor(ImGuiCol_FrameBg, 0x0);
 			InputTextBox(m_Params.text, textBoxSize, true);
+			ImGui::PopStyleColor();
 
 			// Button spacing.
 			ImGuiStyle style = ImGui::GetStyle();
@@ -106,7 +108,6 @@ namespace app
 			ImGui::EndPopup();
 		}
 
-		ImGui::PopStyleColor();
 
 	}
 

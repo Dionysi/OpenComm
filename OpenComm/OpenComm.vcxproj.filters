@@ -168,6 +168,9 @@
     <ClCompile Include="src\app\app_states\states\overlays\ConfirmationOverlayState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\app\app_states\states\overlays\DropdownOverlayState.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\profiling\HighResolutionTimer.h">
@@ -360,6 +363,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\app_states\states\overlays\ConfirmationOverlayState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\app_states\states\overlays\DropdownOverlayState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
