@@ -277,6 +277,14 @@ namespace app
 		* Callback function for when the user toggles the selected state for an annotation.
 		*/
 		void OnToggleSelectedCallback(ObjectIdentifier identifier);
+
+		/*
+		* Callback function for when the user adds an annotation to the project through the GUI.
+		* @param[in] actorID				Unique actor identifier.
+		* @param[in] start					Start of annotation in ms.
+		* @param[in] end					End of annotation in ms.
+		*/
+		void OnAnnotationAddCallback(uint32 actorID, int64 start, int64 end);
 		
 
 		/*

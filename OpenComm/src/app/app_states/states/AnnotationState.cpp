@@ -795,7 +795,34 @@ namespace app
 
 	void AnnotationState::OnToggleSelectedCallback(ObjectIdentifier identifier)
 	{
+		core::InputHandler& handler = OpenComm::GetWindow().GetInputHandler();
+		bool shft = handler.KeyDown(core::Key::LeftShift) || handler.KeyDown(core::Key::RightShift);
+
+
+		m_Project->StartCommandChain();
+
+
+		// Deselect all other items.
+		if (!m_Project->IsItemSelected(identifier) && !shft)
+		{
+			m_Project->DeselectAllItems();
+		}
+
+		// Togle the selected item. 
 		m_Project->ToggleSelectItem(identifier);
+
+		// End the command chain.
+		m_Project->EndCommandChain();
+
+
+	}
+
+	void AnnotationState::OnAnnotationAddCallback(uint32 actorID, int64 start, int64 end)
+	{
+		// Add annotation to project.
+		uint32 dummy;
+		m_Project->AddAnnotation(actorID, { 0, start, end }, dummy);
+		m_ClearAddAnnotationLayers = true;
 	}
 
 
@@ -988,77 +1015,120 @@ namespace app
 
 		InputHandler& handler = OpenComm::GetWindow().GetInputHandler();
 
-		if (handler.KeyDown(Key::LeftControl))
+		bool ctrl = handler.KeyDown(Key::LeftControl) || handler.KeyDown(Key::RightControl);
+
+
+		// Undo action.
+		if (handler.KeyPressed(Key::Z) && ctrl)
 		{
-			if (handler.KeyPressed(Key::Z))
-			{
-				m_Project->RevertCommand();
-			}
+			m_Project->RevertCommand();
+		}
 
-			if (handler.KeyPressed(Key::Y))
-			{
-				m_Project->RedoCommand();
-			}
+		// Redo action.
+		if (handler.KeyPressed(Key::Y) && ctrl)
+		{
+			m_Project->RedoCommand();
+		}
 
-			// Add keyframe annotation to the project.
-			if (handler.KeyPressed(Key::K) && !m_AddAnnotationActive)
-			{
+		// Add Keyframe annotation.
+		if (!m_AddAnnotationActive && handler.KeyPressed(Key::K) && ctrl)
+		{
+			m_AddAnnotationActive = true;
 
-				m_AddAnnotationActive = true;
-
-				ImGuiEx::AddAnnotationLayerParams params;
-				params.addKeyframe = true;
-				params.onAnnotationAdd = [&](uint32 id, int64 start, int64 end)
-					{
-						m_AddAnnotationActive = false;
-						// Add annotation to project.
-						uint32 dummy;
-						m_Project->AddAnnotation(id, { 0, start, end }, dummy);
-						m_ClearAddAnnotationLayers = true;
-					};
-
-
-				for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+			ImGuiEx::AddAnnotationLayerParams params;
+			params.addKeyframe = true;
+			params.onAnnotationAdd = [&](uint32 actorID, int64 start, int64 end)
 				{
+					OnAnnotationAddCallback(actorID, start, end);
+					m_AddAnnotationActive = false;
+				};
 
-					actorgui.layers.push_back
-					(
-						std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
-					);
-				}
-			}
-
-			// Add timespan annotation to the project.
-			if (handler.KeyPressed(Key::T) && !m_AddAnnotationActive)
+			// Add layer for each actor.
+			for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
 			{
-				m_AddAnnotationActive = true;
-
-				ImGuiEx::AddAnnotationLayerParams params;
-				params.addKeyframe = false;
-				params.onAnnotationAdd = [&](uint32 id, int64 start, int64 end)
-					{
-						m_AddAnnotationActive = false;
-						// Add annotation to project.
-						uint32 dummy;
-						m_Project->AddAnnotation(id, { 0, start, end }, dummy);
-						m_ClearAddAnnotationLayers = true;
-					};
-
-
-				for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
-				{
-
-					actorgui.layers.push_back
-					(
-						std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
-					);
-				}
+				actorgui.layers.push_back
+				(
+					std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
+				);
 			}
 		}
 
+		// Add Timespan annotation.
+		if (!m_AddAnnotationActive && handler.KeyPressed(Key::T) && ctrl)
+		{
+			m_AddAnnotationActive = true;
+
+			ImGuiEx::AddAnnotationLayerParams params;
+			params.addKeyframe = false;
+			params.onAnnotationAdd = [&](uint32 actorID, int64 start, int64 end)
+				{
+					OnAnnotationAddCallback(actorID, start, end);
+					m_AddAnnotationActive = false;
+				};
+
+			// Add layer for each actor.
+			for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+			{
+				actorgui.layers.push_back
+				(
+					std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
+				);
+			}
+		}
+
+		// Focus timeline gui on current presentation time.
 		if (handler.KeyPressed(Key::F))
 		{
 			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, RetrieveMediaPlayerState()->pts());
+		}
+
+		// Delete all selected annotations.
+		if (handler.KeyPressed(Key::Delete))
+		{
+			m_Project->DeleteSelectedAnnotations();
+		}
+
+		// Deselect all selected annotations.
+		if (handler.KeyPressed(Key::D) && ctrl)
+		{
+			m_Project->DeselectAllItems();
+		}
+
+		// Set label for selected items.
+		if (ctrl)
+		{
+			auto setLabel = [&](int32 index)
+				{
+					// Invalid index.
+					if (index < 0 || index >= m_Project->labels().size()) return;
+
+					// Check if any selected items.
+					if (m_Project->selectedItems().size() == 0) return;
+
+					// Retrieve the label from the project.
+					string label = m_Project->labels()[index];
+
+					m_Project->StartCommandChain();
+
+					for (const ObjectIdentifier& identifier : m_Project->SelectedItems())
+					{
+						m_Project->SetAnnotationLabel(identifier, label);
+					}
+
+					m_Project->EndCommandChain();
+				};
+
+			if (handler.KeyPressed(Key::Zero)) setLabel(0);
+			if (handler.KeyPressed(Key::One)) setLabel(1);
+			if (handler.KeyPressed(Key::Two)) setLabel(2);
+			if (handler.KeyPressed(Key::Three)) setLabel(3);
+			if (handler.KeyPressed(Key::Four)) setLabel(4);
+			if (handler.KeyPressed(Key::Five)) setLabel(5);
+			if (handler.KeyPressed(Key::Six)) setLabel(6);
+			if (handler.KeyPressed(Key::Seven)) setLabel(7);
+			if (handler.KeyPressed(Key::Eight)) setLabel(8);
+			if (handler.KeyPressed(Key::Nine)) setLabel(9);
+
 		}
 
 		return false;

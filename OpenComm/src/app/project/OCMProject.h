@@ -119,11 +119,6 @@ namespace app
 		bool RedoCommandChain();
 
 		/*
-		* Retrieve if the item is selected.
-		*/
-		bool IsItemSelected(ObjectIdentifier identifier);
-
-		/*
 		* Checks if the label exists in the project.
 		*/
 		bool LabelExists(string label);
@@ -187,6 +182,13 @@ namespace app
 		bool DeleteAnnotation(ObjectIdentifier identifier, Annotation& annotation);
 
 		/*
+		* Deletes all currently selected annotations from the project.
+		* @returns					False if any of the selected annotations could not be found, 
+		*							or if there are currently none selected.
+		*/
+		bool DeleteSelectedAnnotations();
+
+		/*
 		* Set the label for an annotation. Whenever the label does not yet exist in the project
 		* it is automatically added.
 		* @param[in] identifier				ObjectIdentifier for identifying the keyframe annotation.
@@ -196,7 +198,7 @@ namespace app
 		*									False if the annotation could not be found, or if the label
 		*									of the annotation was the same as the label pased to the call.
 		*/
-		bool SetAnnotationLabel(ObjectIdentifier identfieir, string label);
+		bool SetAnnotationLabel(ObjectIdentifier identifier, string label);
 		/*
 		* Set the description for an annotation.
 		* @param[in] identifier				ObjectIdentifier for identifying the annotation.
@@ -383,6 +385,11 @@ namespace app
 		*/
 		bool AdjustPlaybackOffset(uint32 actorID, int64 playbackOffset);
 
+
+		/*
+		* Retrieve if the item is selected.
+		*/
+		bool IsItemSelected(ObjectIdentifier identifier);
 
 		/* Command history. */
 

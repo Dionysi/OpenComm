@@ -401,6 +401,46 @@ namespace app
 
 	}
 
+	bool OCMProject::DeleteSelectedAnnotations()
+	{
+		// No currently selected items.
+		if (m_ProjectData.selectedItems.size() == 0) return false;
+
+		// Start mock-commands in case anything goes wrong along the way.
+		// In this case we can simply undo everything and return faillure.
+		StartMock();
+
+		// Start command chain for undo/redo deletion of multiple items.
+		StartCommandChain();
+
+		// Copy identifiers.
+		std::vector<ObjectIdentifier> selected;
+		selected.resize(m_ProjectData.selectedItems.size());
+		std::copy(m_ProjectData.selectedItems.begin(), m_ProjectData.selectedItems.end(), selected.begin());
+
+		// Delete each of the selected items.
+		Annotation dummy;
+		for (const ObjectIdentifier& identifier : selected)
+		{
+			if (!DeleteAnnotation(identifier, dummy))
+			{
+				core::Debug::Log("[OCMProject::DeleteSelectedAnnotations] Could not delete annotation (%u) for actor (%u)", identifier.id, identifier.actorID);
+
+				// Undo all changes so far.
+				ClearMock();
+				return false;
+			}
+		}
+
+
+		// End chain and commit changes.
+		EndCommandChain();
+		CommitMock();
+
+		return true;
+	}
+
+
 	bool OCMProject::SetAnnotationLabel(ObjectIdentifier identifier, string label)
 	{
 		// Check if the item contains a label that does not exist in the project.
@@ -593,12 +633,19 @@ namespace app
 		// Check if any items to deselect.
 		if (m_ProjectData.selectedItems.size() == 0) return;
 
+
+		// Copy identifiers.
+		std::vector<ObjectIdentifier> selected;
+		selected.resize(m_ProjectData.selectedItems.size());
+		std::copy(m_ProjectData.selectedItems.begin(), m_ProjectData.selectedItems.end(), selected.begin());
+
+
 		// Deselect all items.
 		StartCommandChain();
-
-		for (uint64 i = m_ProjectData.selectedItems.size() - 1; i >= 0; i--)
+		
+		for (const ObjectIdentifier& identifier : selected)
 		{
-			ToggleSelectItem(m_ProjectData.selectedItems[i]);
+			ToggleSelectItem(identifier);
 		}
 
 		EndCommandChain();
