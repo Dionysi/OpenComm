@@ -22,6 +22,9 @@
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <iostream>
 
+#include "DefaultState.h"
+#include "overlays/UnsavedChangesOverlayState.h"
+#include "overlays/ConfirmationOverlayState.h"
 
 namespace app
 {
@@ -161,6 +164,16 @@ namespace app
 		saveProjectItem.shortcut = { { core::Key::LeftShift, core::KeyState::Down }, { core::Key::LeftControl, core::KeyState::Down }, { core::Key::S, core::KeyState::Pressed } };
 		AddMenuItem(m_FileGroupLabel, saveProjectItem);
 
+
+		// Unload project.
+		MenuItem unloadProjectItem{};
+		unloadProjectItem.label = string(ICON_FA_RIGHT_FROM_BRACKET) + string(" Unload project");
+		unloadProjectItem.enabled = &s_MenuItemEnabled;
+		unloadProjectItem.selected = nullptr;
+		unloadProjectItem.onClick = [&]() { UnloadProject(); };
+		unloadProjectItem.shortcut = {};
+		AddMenuItem(m_FileGroupLabel, unloadProjectItem);
+
 	}
 
 	void AnnotationState::CreateActorsFromMedia()
@@ -199,6 +212,7 @@ namespace app
 			mediaState->RemoveMediaPlayer(id);
 		}
 	}
+
 
 
 	// Setup actor gui.
@@ -341,6 +355,7 @@ namespace app
 
 		return std::make_unique<ImGuiEx::AnnotationOverlayLayer>(params);
 	}
+
 
 
 	// Setup project gui.
@@ -491,6 +506,7 @@ namespace app
 		SetupTimelineGuiContext();
 
 	}
+
 
 
 	// GUI callback functions.
@@ -936,6 +952,55 @@ namespace app
 	}
 
 
+	void AnnotationState::UnloadProject()
+	{
+		auto onCancel = []() {};
+
+		auto onContinueNoSave = [&]()
+			{
+				OpenComm::GetStateMachine().SwapState<AnnotationState>(std::make_unique<DefaultState>());
+			};
+
+		auto onContinueSave = [&]()
+			{
+				if (m_Project->Save())
+				{
+					onContinueNoSave();
+				}
+			};
+
+
+		// Display a warning before unloading the project.
+		// Enable the user to save any unchanged actions.
+		if (m_Project->IsDirty())
+		{
+			UnsavedChangesOverlayStateParams params{};
+			params.title = string("Unsaved changes");
+			params.text = string("There are unsaved changes in the project. Do you wish to continue?");
+			params.onCancel = onCancel;
+			params.onContinueSave = onContinueSave;
+			params.onContinueDiscard = onContinueNoSave;
+
+			OpenComm::GetStateMachine().PushState(std::make_unique<UnsavedChangesOverlayState>(params));
+
+			return;
+		}
+
+		// Display a pop-up to see if the user **really** wants
+		// to unload the project.
+		
+		ConfirmationOverlayStateParams params{};
+		params.title = string("Unload project");
+		params.text = string("Do you really wish to unload the project?");
+		params.onCancel = onCancel;
+		params.onContinue = onContinueNoSave;
+
+		OpenComm::GetStateMachine().PushState(std::make_unique<ConfirmationOverlayState>(params));
+
+	}
+
+
+
 	// Project creation functions.
 
 	std::unique_ptr<AnnotationState> AnnotationState::CreateNewProject(string name)
@@ -987,6 +1052,7 @@ namespace app
 
 		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project), false));
 	}
+
 
 
 	// App logic.

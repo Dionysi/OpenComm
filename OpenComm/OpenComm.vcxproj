@@ -157,6 +157,8 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\app\app_states\states\overlays\ConfirmationOverlayState.cpp" />
+    <ClCompile Include="src\app\app_states\states\overlays\UnsavedChangesOverlayState.cpp" />
     <ClCompile Include="src\app\gui\annotation\overview\LabelOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.cpp" />
@@ -208,6 +210,7 @@
     <ClCompile Include="src\app\gui\textbox\TextBox.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\app\app_states\states\overlays\ConfirmationOverlayState.h" />
     <ClInclude Include="src\app\gui\annotation\overview\LabelOverviewGui.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.h" />
@@ -270,6 +273,7 @@
     <ClInclude Include="src\app\utilities\StringUtils.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.h" />
     <ClInclude Include="src\app\gui\textbox\TextBox.h" />
+    <ClInclude Include="src\app\app_states\states\overlays\UnsavedChangesOverlayState.h" />
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="assets\fonts\fa-solid-900.otf">

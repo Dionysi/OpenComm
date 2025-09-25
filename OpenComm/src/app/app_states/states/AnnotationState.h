@@ -321,6 +321,11 @@ namespace app
 		*/
 		static MediaPlayerState* RetrieveMediaPlayerState();
 
+		/*
+		* Unloads the project and switches to default state.
+		*/
+		void UnloadProject();
+
 	public:
 
 		/*
