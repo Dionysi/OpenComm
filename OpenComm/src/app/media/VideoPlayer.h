@@ -84,7 +84,7 @@ namespace app
 		* @returns						Vector containing the thumbnails sorted by
 		*								their pts.
 		*/
-		std::vector<Thumbnail> ExtractThumbnails(uint32 width, uint32 height, uint64 interval);
+		std::vector<Thumbnail> ExtractThumbnails(uint32 width, uint32 height, int64 interval);
 
 	protected:
 

@@ -38,7 +38,7 @@ namespace app
 			* Duration of media in ms. The total duration 
 			* is determined as duration - offset;
 			*/
-			int64 duration;
+			int64 mediaDuration;
 
 			/*
 			* Audio data used for rendering the samples to screen.

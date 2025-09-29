@@ -317,7 +317,7 @@ namespace app
 		return m_VideoPlayerData;
 	}
 
-	std::vector<Thumbnail> VideoPlayer::ExtractThumbnails(uint32 width, uint32 height, uint64 interval)
+	std::vector<Thumbnail> VideoPlayer::ExtractThumbnails(uint32 width, uint32 height, int64 interval)
 	{
 		// Prepare the thumbnails container.
 		std::vector<Thumbnail> thumbnails;
@@ -330,13 +330,13 @@ namespace app
 		height = uint32((float32)m_VideoPlayerData.frameHeight * scale);
 
 		// Backup the original pts.
-		uint64 checkpoint = m_PrevPresentationTime;
+		int64 checkpoint = m_PrevPresentationTime;
 
 
 		// Calculate the ideal frame duration.
 		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
 		// Last frame is at:
-		uint64 finalFramePTS = uint64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
+		int64 finalFramePTS = int64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
 
 		// Setup the video scaler to decode into raw video RGBA data within the 
 		// thumbnail frame dimensions. Is set up in the decoding loop.
@@ -347,7 +347,7 @@ namespace app
 		* The frame's presentation time is retrieved via the
 		* fpts parameter.
 		*/
-		auto seek = [&](uint64 pts, uint64& fpts)
+		auto seek = [&](int64 pts, int64& fpts)
 			{
 				pts = glm::min(pts, finalFramePTS);
 
@@ -415,10 +415,10 @@ namespace app
 		pixels.resize(width * height);
 
 		// Seek to each of the thumbnail frams.
-		uint64 duration = uint64(m_VideoPlayerData.duration * 1000.0f);
-		for (uint64 pts = 0; pts < duration; pts += interval)
+		int64 duration = int64(m_VideoPlayerData.duration * 1000.0f);
+		for (int64 pts = 0; pts < duration; pts += interval)
 		{
-			uint64 fpts;
+			int64 fpts;
 			// Seek to the correct frame.
 			if (!seek(pts, fpts))
 			{
