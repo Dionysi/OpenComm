@@ -85,7 +85,11 @@ namespace app
 		* Loads media from disk and creates a corresponding media player.
 		*/
 		void LoadMediaPlayer();
-
+		/*
+		* Removes all media players from the media player state.
+		*/
+		void ClearMediaPlayers();
+		
 		/*
 		* Creates a new project. For each previously loaded media,
 		* an actor is constructed accordingly.

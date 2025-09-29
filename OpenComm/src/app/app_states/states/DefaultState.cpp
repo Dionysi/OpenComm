@@ -19,7 +19,7 @@ namespace app
 
 	DefaultState::DefaultState()
 	{
-		
+
 		// New project.
 		MenuItem newProjectItem{};
 		newProjectItem.label = string(ICON_FA_SQUARE_PLUS) + string(" New project");
@@ -59,7 +59,16 @@ namespace app
 			{ core::Key::LeftControl,	core::KeyState::Down },
 			{ core::Key::M,				core::KeyState::Pressed }
 		};
-		AddMenuItem(m_FileGroupLabel, loadMediaItem);
+		AddMenuItem(m_MediaGroupLabel, loadMediaItem);
+
+		// Clear Media.
+		MenuItem clearMediaItem{};
+		clearMediaItem.label = string(ICON_FA_VIDEO_SLASH) + string(" Clear media");
+		clearMediaItem.enabled = &s_MenuItemEnabled;
+		clearMediaItem.selected = nullptr;
+		clearMediaItem.onClick = [&]() { ClearMediaPlayers(); };
+		clearMediaItem.shortcut = core::KeyCombo{};
+		AddMenuItem(m_MediaGroupLabel, clearMediaItem);
 
 	}
 
@@ -165,6 +174,17 @@ namespace app
 
 		state->AddMediaPlayer(std::move(mediaPlayer));
 
+	}
+
+	void DefaultState::ClearMediaPlayers()
+	{
+		MediaPlayerState* mediaPlayerState = GetOrCreateMediaPlayerState();
+		
+		std::vector<uint32> ids(mediaPlayerState->MediaPlayerIDs().begin(), mediaPlayerState->MediaPlayerIDs().end());
+		for (const uint32 id : ids)
+		{
+			mediaPlayerState->RemoveMediaPlayer(id);
+		}
 	}
 
 

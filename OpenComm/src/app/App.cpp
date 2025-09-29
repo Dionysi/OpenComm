@@ -43,6 +43,12 @@ namespace app
 
 	void App::Tick(float64 dt)
 	{
+		if (m_QueuedMenuItemClick)
+		{
+			m_QueuedMenuItemClick();
+			m_QueuedMenuItemClick = nullptr;
+		}
+
 		m_AppFSM->Tick(dt);
 	}
 
@@ -124,6 +130,10 @@ namespace app
 					});
 
 
+				// Handle user input for menu items.
+				HandleMenuItemShortcuts(sortedGroups);
+
+
 				for (auto it = sortedGroups.rbegin(); it != sortedGroups.rend(); ++it)
 				{
 					// Start the menu group.
@@ -150,8 +160,6 @@ namespace app
 	{
 		if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str(), item.selected, *item.enabled))
 		{
-			// Invoke the callback function for the menu item.
-			item.onClick();
 
 			// Check if sub-menu items.
 			if (item.subMenu.size() > 0)
@@ -161,7 +169,39 @@ namespace app
 					DrawMenuItem(subItem);
 				}
 			}
+			else
+			{
+				// Invoke the callback function for the menu item.
+				m_QueuedMenuItemClick = item.onClick;
+
+			}
 		}
+	}
+
+	void App::HandleMenuItemShortcuts(std::vector<MenuItemGroup>& menuItemGroups)
+	{
+		if (ImGui::IsAnyItemActive()) return;
+
+		core::InputHandler& handler = OpenComm::GetWindow().GetInputHandler();
+
+		for (MenuItemGroup& group : menuItemGroups)
+		{
+			for (MenuItem& item : group.menuItems)
+			{
+				// Skip if no keystroke.
+				if (item.shortcut.keyStrokes.size() == 0) continue;
+
+				// Check for keystroke.
+				if (handler.MatchesCombo(item.shortcut))
+				{
+					m_QueuedMenuItemClick = item.onClick;
+
+					// Skip checking any other item.
+					return;
+				}
+			}
+		}
+		
 	}
 
 

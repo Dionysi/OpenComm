@@ -115,7 +115,7 @@ namespace app
 
 			ImGui::EndPopup();
 		}
-	}
+
 	}
 
 }; // End of namespace app.

@@ -8,14 +8,22 @@ namespace app
 
 		void TimelineGuiLayer::FocusOn(TimelineGuiCtx& ctx, int64 pts)
 		{
+			float32 t0 = (float32)ctx.minPts;
+			float32 t1 = (float32)ctx.maxPts;
 
-			float32 visible = (float32)GetVisibleMilliseconds(ctx, ctx.internal.scrollBarMaxWidth);
+			float32 total = t1 - t0;
+			float32 visible = ImMin(total, (float32)GetVisibleMilliseconds(ctx, ctx.internal.scrollBarMaxWidth));
 
-			ctx.internal.scrollBarOffset = ImClamp(
-				ctx.internal.scrollBarWidth * ((float32(pts) - visible * 0.5f) / visible),
-				0.0f, 
-				ctx.internal.scrollBarMaxWidth - ctx.internal.scrollBarWidth
-			);
+			// Clamp within project.
+			float32 focus = (float32)ImClamp(pts, ctx.minPts, ctx.maxPts);
+
+			// Scroll focus to center.
+			float32 scroll = ImClamp(focus - visible * 0.5f, t0, t1 - visible);
+
+			// Time to pixels.
+			float32 trackPx = ctx.internal.scrollBarMaxWidth - ctx.internal.scrollBarWidth;				// Scrollable pixel range.
+			float32 msToPixel = (total - visible) > 0.0f ? (trackPx / (total - visible)) : 0.0f;		// Avoid division by 0.
+			ctx.internal.scrollBarOffset = (scroll - t0) * msToPixel;									// Final offset in pixels.
 		}
 
 		void TimelineGuiLayer::DrawGui(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)

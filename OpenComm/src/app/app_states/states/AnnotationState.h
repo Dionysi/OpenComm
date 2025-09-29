@@ -26,11 +26,6 @@ namespace app
 
 	private:
 
-		// State variables for removing an actor from the project.
-
-		bool m_DisplayRemoveActorOverlay = false;
-
-
 		// State variables for adding new annotations to the project.
 
 		/*
@@ -52,29 +47,12 @@ namespace app
 		bool m_DisplayLabelOverviewGui = true;
 
 
-		// State variables for modifying project labels.
+		// State variables for pop-up states.
 
-		/*
-		* Display the overlay for adding a label to the project.
-		*/
-		bool m_DisplayLabelAddOverlay = false;
-
-		/*
-		* Display the label for modifying a label.
-		*/
-		bool m_DisplayLabelModifyOverlay = false;
 		/*
 		* Index of the label to modify.
 		*/
 		int32 m_LabelModifyIndex = -1;
-
-
-		// State variables for changing actor (and project) names.
-
-		/*
-		* Display the overlay for changing an actor's label.
-		*/
-		bool m_DisplayActorLabelChangeOverlayGui = false;
 		/*
 		* Actor id for which the label change was requested.
 		*/
@@ -325,6 +303,12 @@ namespace app
 		* Unloads the project and switches to default state.
 		*/
 		void UnloadProject();
+
+		/*
+		* Prepare the state for adding an annotation to the project.
+		* @param[in] keyframe				Indicates if we add a keyframe annotation.
+		*/
+		void SetupAddAnnotationState(bool keyframe);
 
 	public:
 

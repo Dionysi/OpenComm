@@ -2,6 +2,7 @@
 #include "types.h"
 #include <fmod/fmod.hpp>
 #include <vector>
+#include <functional>
 
 #include "app/app_states/AppStateMachine.h"
 #include "gui/textbox/TextBox.h"
@@ -18,7 +19,7 @@ namespace app
 		/*
 		* Initialize the application in a separate function such that
 		* the global reference in OpenComm is actually set to the app
-		* before initialization of other objects (specifically app 
+		* before initialization of other objects (specifically app
 		* states).
 		*/
 		void InitializeStateMachine();
@@ -56,6 +57,12 @@ namespace app
 	private:
 
 		/*
+		* Stores the callback function that should be called whenever a menu item is clicked.
+		* The callback is queued and executed in the next Tick().
+		*/
+		std::function<void()> m_QueuedMenuItemClick = nullptr;
+
+		/*
 		* Parameters for debug logger window.
 		*/
 		ImGuiEx::TextBoxParams m_LoggerGuiParams;
@@ -66,7 +73,7 @@ namespace app
 		std::unique_ptr<AppStateMachine> m_AppFSM;
 
 		/*
-		* Create the main docking window for rendering the gui. 
+		* Create the main docking window for rendering the gui.
 		* @param[in] window			Window that is used for rendering the application.
 		*/
 		void GuiDockingWindow();
@@ -75,6 +82,11 @@ namespace app
 		* Draws a menu item.
 		*/
 		void DrawMenuItem(MenuItem& item);
+
+		/*
+		* Checks if any of the shortcuts is pressed for the menu items.
+		*/
+		void HandleMenuItemShortcuts(std::vector<MenuItemGroup>& menuItemGroups);
 
 	}; // End of class Editor.
 

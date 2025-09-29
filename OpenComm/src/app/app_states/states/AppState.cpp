@@ -66,24 +66,24 @@ namespace app
 	bool AppState::HandleInput(float64 dt)
 	{
 
-		// Do not process any user interaction 
-		// whenever the user is interacting with
-		// the GUI.
-		if (ImGui::IsAnyItemActive()) return false;
+		//// Do not process any user interaction 
+		//// whenever the user is interacting with
+		//// the GUI.
+		//if (ImGui::IsAnyItemActive()) return false;
 
-		for (auto& keyval : m_MenuItems)
-		{
-			for (auto& item : keyval.second.menuItems)
-			{
-				// Skip keystrokes without shortcut.
-				if (item.shortcut.keyStrokes.size() == 0) continue;
+		//for (auto& keyval : m_MenuItems)
+		//{
+		//	for (auto& item : keyval.second.menuItems)
+		//	{
+		//		// Skip keystrokes without shortcut.
+		//		if (item.shortcut.keyStrokes.size() == 0) continue;
 
-				if (OpenComm::GetWindow().GetInputHandler().MatchesCombo(item.shortcut))
-				{
-					item.onClick();
-				}
-			}
-		}
+		//		if (OpenComm::GetWindow().GetInputHandler().MatchesCombo(item.shortcut))
+		//		{
+		//			item.onClick();
+		//		}
+		//	}
+		//}
 
 		return false;
 	}

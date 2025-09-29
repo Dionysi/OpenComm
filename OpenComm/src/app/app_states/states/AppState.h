@@ -40,6 +40,7 @@ namespace app
 		string m_FileGroupLabel = string(ICON_FA_FILE) + string(" File");
 		string m_ProjectGroupLabel = string(ICON_FA_PEN) + string(" Project");
 		string m_ViewGroupLabel = string(ICON_FA_EYE) + string(" View");
+		string m_MediaGroupLabel = string(ICON_FA_PLAY) + string(" Media");
 
 	public:
 

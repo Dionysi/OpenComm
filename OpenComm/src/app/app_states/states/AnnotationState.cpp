@@ -26,6 +26,7 @@
 #include "overlays/UnsavedChangesOverlayState.h"
 #include "overlays/ConfirmationOverlayState.h"
 #include "overlays/DropdownOverlayState.h"
+#include "overlays/TextInputOverlayState.h"
 
 namespace app
 {
@@ -132,9 +133,34 @@ namespace app
 		removeActorItem.label = string(ICON_FA_PERSON_CIRCLE_MINUS) + string(" Remove actor");
 		removeActorItem.enabled = &s_MenuItemEnabled;
 		removeActorItem.selected = nullptr;
-		removeActorItem.onClick = [&]() { m_DisplayRemoveActorOverlay = true; };
+		removeActorItem.onClick = [&]()
+			{
+				DropdownOverlayStateParams params;
+				params.title = string("Remove actor");
+				params.dropdownLabel = string("Actor");
+				params.selected = 0;
 
-		//ImGuiEx::DropdownOverlay(popupTitle, params);
+				params.onCancel = []() {};
+
+				for (const OCMActorData& actor : m_Project->Actors())
+				{
+					params.options.push_back(actor.label);
+				}
+
+				params.onContinue = [&](int32 selected, std::vector<string>options)
+					{
+						// Find the corresponding actor.
+						const OCMActorData* actor = m_Project->FindActor(options[selected]);
+
+						if (!actor) return;
+
+						// Remove the actor from the project.
+						RemoveActor(actor->actorID);
+					};
+
+				OpenComm::GetStateMachine().PushState(std::make_unique<DropdownOverlayState>(params));
+			};
+
 		removeActorItem.shortcut = {};
 		AddMenuItem(m_ProjectGroupLabel, removeActorItem);
 
@@ -178,6 +204,47 @@ namespace app
 		unloadProjectItem.shortcut = {};
 		AddMenuItem(m_FileGroupLabel, unloadProjectItem);
 
+
+		// Add annotation.
+		MenuItem addKeyframeAnnotationItem{};
+		unloadProjectItem.label = string(ICON_FA_DIAMOND) + string(" Add keyframe");
+		unloadProjectItem.enabled = &s_MenuItemEnabled;
+		unloadProjectItem.selected = nullptr;
+		unloadProjectItem.onClick = [&]() { SetupAddAnnotationState(true); };
+		unloadProjectItem.shortcut =
+		{
+			core::KeyStroke
+			{
+				core::Key::LeftControl,
+				core::KeyState::Down
+			},
+			core::KeyStroke
+			{
+				core::Key::K,
+				core::KeyState::Pressed
+			}
+		};
+		AddMenuItem(m_ProjectGroupLabel, unloadProjectItem);
+
+		MenuItem addTimespanAnnotationItem{};
+		addTimespanAnnotationItem.label = string(ICON_FA_ARROWS_LEFT_RIGHT_TO_LINE) + string(" Add timespan");
+		addTimespanAnnotationItem.enabled = &s_MenuItemEnabled;
+		addTimespanAnnotationItem.selected = nullptr;
+		addTimespanAnnotationItem.onClick = [&]() { SetupAddAnnotationState(false); };
+		addTimespanAnnotationItem.shortcut =
+		{
+			core::KeyStroke
+			{
+				core::Key::LeftControl,
+				core::KeyState::Down
+			},
+			core::KeyStroke
+			{
+				core::Key::T,
+				core::KeyState::Pressed
+			}
+		};
+		AddMenuItem(m_ProjectGroupLabel, addTimespanAnnotationItem);
 	}
 
 	void AnnotationState::CreateActorsFromMedia()
@@ -745,8 +812,24 @@ namespace app
 
 	void AnnotationState::OnActorLabelChangeCallback(uint32 actorID)
 	{
-		m_DisplayActorLabelChangeOverlayGui = true;
 		m_ActorLabelChangeID = actorID;
+
+		TextInputOverlayStateParams params;
+		params.title = (actorID == 0) ? string("Change project name") : string("Change actor name");
+		params.inputTextLabel = (actorID == 0) ? string("Project name") : string("Actor name");
+		params.text = (actorID == 0) ? m_Project->projectName() : m_Project->FindActor(actorID)->label;
+		params.maxInputLength = 24;
+
+		// Callbacks.
+		params.onCancel = [&]() {};
+		params.onContinue = [&](string text)
+			{
+				(m_ActorLabelChangeID == 0) ?
+					m_Project->ChangeProjectName(text) :
+					m_Project->ChangeActorName(m_ActorLabelChangeID, text);
+			};
+
+		OpenComm::GetStateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
 	}
 
 
@@ -1003,6 +1086,28 @@ namespace app
 
 	}
 
+	void AnnotationState::SetupAddAnnotationState(bool keyframe)
+	{
+		m_AddAnnotationActive = true;
+
+		ImGuiEx::AddAnnotationLayerParams params;
+		params.addKeyframe = keyframe;
+		params.onAnnotationAdd = [&](uint32 actorID, int64 start, int64 end)
+			{
+				OnAnnotationAddCallback(actorID, start, end);
+				m_AddAnnotationActive = false;
+			};
+
+		// Add layer for each actor.
+		for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
+		{
+			actorgui.layers.push_back
+			(
+				std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
+			);
+		}
+	}
+
 
 
 	// Project creation functions.
@@ -1100,52 +1205,6 @@ namespace app
 			m_Project->RedoCommand();
 		}
 
-		// Add Keyframe annotation.
-		if (!m_AddAnnotationActive && handler.KeyPressed(Key::K) && ctrl)
-		{
-			m_AddAnnotationActive = true;
-
-			ImGuiEx::AddAnnotationLayerParams params;
-			params.addKeyframe = true;
-			params.onAnnotationAdd = [&](uint32 actorID, int64 start, int64 end)
-				{
-					OnAnnotationAddCallback(actorID, start, end);
-					m_AddAnnotationActive = false;
-				};
-
-			// Add layer for each actor.
-			for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
-			{
-				actorgui.layers.push_back
-				(
-					std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
-				);
-			}
-		}
-
-		// Add Timespan annotation.
-		if (!m_AddAnnotationActive && handler.KeyPressed(Key::T) && ctrl)
-		{
-			m_AddAnnotationActive = true;
-
-			ImGuiEx::AddAnnotationLayerParams params;
-			params.addKeyframe = false;
-			params.onAnnotationAdd = [&](uint32 actorID, int64 start, int64 end)
-				{
-					OnAnnotationAddCallback(actorID, start, end);
-					m_AddAnnotationActive = false;
-				};
-
-			// Add layer for each actor.
-			for (ImGuiEx::ActorGuiData& actorgui : MapRange<uint32, ImGuiEx::ActorGuiData>{ &m_ActorGuiData })
-			{
-				actorgui.layers.push_back
-				(
-					std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
-				);
-			}
-		}
-
 		// Focus timeline gui on current presentation time.
 		if (handler.KeyPressed(Key::F))
 		{
@@ -1230,6 +1289,7 @@ namespace app
 		m_TimelineGuiCtx.pts = state->pts();
 
 
+		// Display the timeline gui window.
 		if (BeginAnnotationTimelineGui(m_TimelineGuiCtx))
 		{
 			for (auto& kv : m_ActorGuiData)
@@ -1264,33 +1324,26 @@ namespace app
 		}
 
 
-
 		// Display the overview window for the annotations.
-		ImGuiEx::AnnotationOverviewParams annotationOverviewParams
-		{
-			[&](ObjectIdentifier identifier, string label)
+		ImGuiEx::AnnotationOverviewParams annotationOverviewParams;
+		annotationOverviewParams.onItemDelete = [&](ObjectIdentifier identifier)
 			{
-				m_Project->SetAnnotationLabel(identifier, label);
-			},
-			[&](ObjectIdentifier identifier)
-			{
-				// Deleting item automatically deselects and chains commands as well.
 				Annotation dummy;
 				m_Project->DeleteAnnotation(identifier, dummy);
-			},
-			[&](ObjectIdentifier identifier)
-			{
-				m_Project->ToggleSelectItem(identifier);
-			},
-			[&](ObjectIdentifier identifier, string desc)
+			};
+		annotationOverviewParams.onItemDescriptionChanged = [&](ObjectIdentifier identifier, string desc)
 			{
 				m_Project->SetAnnotationDescription(identifier, desc);
-			}
-		};
+			};
+		annotationOverviewParams.onItemDeselect = [&](ObjectIdentifier identifier)
+			{
+				m_Project->ToggleSelectItem(identifier);
+			};
+		annotationOverviewParams.onItemLabelChanged = [&](ObjectIdentifier identifier, string label)
+			{
+				m_Project->SetAnnotationLabel(identifier, label);
+			};
 		CreateAnnotationOverviewGui(annotationOverviewParams, m_TimelineGuiCtx, *m_Project);
-
-
-		/* Popup overlay windows. */
 
 
 		// Display the overview window for the labels.
@@ -1302,160 +1355,40 @@ namespace app
 
 			labelOverviewParams.onItemMove = [&](int32 a, int32 b) { m_Project->MoveLabel(a, b); };
 			labelOverviewParams.onItemDelete = [&](int32 a) { m_Project->RemoveLabel(m_Project->labels()[a]); };
-			labelOverviewParams.onItemAdd = [&]() { m_DisplayLabelAddOverlay = true; };
+
+			// Add overlay for adding new label.
+			labelOverviewParams.onItemAdd = [&]()
+				{
+					TextInputOverlayStateParams params;
+					params.inputTextLabel = string("Label ");
+					params.text = string();
+					params.maxInputLength = 24;
+					params.title = string("Add label");
+					params.onContinue = [&](string text) { m_Project->AddLabel(text); };
+					params.onCancel = [&]() {};
+
+					OpenComm::GetStateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
+				};
+
+			// Add overlay for changing label text.
 			labelOverviewParams.onItemModify = [&](int32 a)
 				{
-					m_DisplayLabelModifyOverlay = true;
 					m_LabelModifyIndex = a;
+
+					TextInputOverlayStateParams params;
+					params.inputTextLabel = string("Label ");
+					params.text = m_Project->labels()[m_LabelModifyIndex];
+					params.maxInputLength = 24;
+					params.title = string("Change label");
+					params.onContinue = [&](string text) { m_Project->RenameLabel(m_Project->labels()[m_LabelModifyIndex], text); };
+					params.onCancel = [&]() {};
+
+					OpenComm::GetStateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
 				};
 
 			ImGuiEx::CreateLabelOverviewGui(m_Project->labels(), labelOverviewParams);
 		}
 
-
-		// Display the pop-up for modifying a label.
-		if (m_DisplayLabelModifyOverlay)
-		{
-			ImGuiEx::InputTextOverlayParams params{};
-			params.text = m_Project->labels()[m_LabelModifyIndex];
-			params.maxInputLength = 24;
-			params.inputTextLabel = "Label ";
-
-			params.onOK = [&](string newLabel)
-				{
-					m_Project->RenameLabel(m_Project->labels()[m_LabelModifyIndex], newLabel);
-					m_DisplayLabelModifyOverlay = false;
-					m_LabelModifyIndex = -1;
-				};
-
-			params.onCancel = [&]()
-				{
-					m_DisplayLabelModifyOverlay = false;
-					m_LabelModifyIndex = -1;
-				};
-
-			ImGuiEx::InputTextOverlay("Change label", params);
-
-		}
-
-
-		// Display the pop-up for adding a label.
-		if (m_DisplayLabelAddOverlay)
-		{
-			ImGuiEx::InputTextOverlayParams params{};
-			params.text = string("");
-			params.maxInputLength = 24;
-			params.inputTextLabel = "Label ";
-
-			params.onOK = [&](string label)
-				{
-					m_Project->AddLabel(label);
-					m_DisplayLabelAddOverlay = false;
-				};
-
-			params.onCancel = [&]()
-				{
-					m_DisplayLabelAddOverlay = false;
-				};
-
-
-			ImGuiEx::InputTextOverlay("Add label", params);
-		}
-
-
-		// Display the pop-up for changing an actor label.
-		if (m_DisplayActorLabelChangeOverlayGui)
-		{
-
-			string popupTitle;
-			ImGuiEx::InputTextOverlayParams params{};
-			params.maxInputLength = 24;
-
-			// Set parameters for the project.
-			if (m_ActorLabelChangeID == 0)
-			{
-				popupTitle = string("Change project name");
-
-				params.text = m_Project->projectName();
-				params.inputTextLabel = "Project name ";
-
-				params.onOK = [&](string name)
-					{
-
-						m_DisplayActorLabelChangeOverlayGui = false;
-						m_Project->ChangeProjectName(name);
-					};
-
-				params.onCancel = [&]()
-					{
-						m_DisplayActorLabelChangeOverlayGui = false;
-					};
-			}
-			// Set parameters for an actor.
-			else
-			{
-				popupTitle = string("Change actor name");
-
-				params.text = m_Project->FindActor(m_ActorLabelChangeID)->label;
-				params.inputTextLabel = "Actor name ";
-
-				params.onOK = [&](string name)
-					{
-						m_DisplayActorLabelChangeOverlayGui = false;
-						m_Project->ChangeActorName(m_ActorLabelChangeID, name);
-					};
-
-				params.onCancel = [&]()
-					{
-						m_DisplayActorLabelChangeOverlayGui = false;
-					};
-			}
-
-
-			ImGuiEx::InputTextOverlay(popupTitle, params);
-		}
-
-
-
-		// Display the pop-up for removing an actor.
-		if (m_DisplayRemoveActorOverlay)
-		{
-			string popupTitle("Remove actor");
-
-			ImGuiEx::DropdownOverlayParams params;
-			params.dropdownLabel = string("Actor ");
-			params.selected = 0;
-			params.onCancel = [&]() {m_DisplayRemoveActorOverlay = false; };
-
-			// Construct options parameter.
-			for (auto& actor : m_Project->Actors())
-			{
-				params.options.push_back(actor.label);
-			}
-
-			params.onOK = [&](int32 selected, std::vector<string> options)
-				{
-					// Find the corresponding actor.
-					string actorLabel = options[selected];
-					uint32 actorID = UINT32_MAX;
-
-					for (auto& actor : m_Project->Actors())
-					{
-						if (actor.label == actorLabel)
-						{
-							actorID = actor.actorID;
-							break;
-						}
-					}
-
-					// Remove the actor from the project.
-					RemoveActor(actorID);
-
-					m_DisplayRemoveActorOverlay = false;
-				};
-
-			ImGuiEx::DropdownOverlay(popupTitle, params);
-		}
 	}
 
 }; // End of namespace app.

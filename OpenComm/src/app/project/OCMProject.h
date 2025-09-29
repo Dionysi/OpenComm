@@ -510,6 +510,11 @@ namespace app
 		*/
 		const OCMActorData* FindActor(uint32 id) const;
 		/*
+		* Find an actor by its label.
+		*/
+		const OCMActorData* FindActor(string label) const;
+
+		/*
 		* Retrieve the project labels.
 		*/
 		const std::vector<string>& labels() const;

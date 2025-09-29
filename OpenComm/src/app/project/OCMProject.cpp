@@ -20,7 +20,7 @@ namespace app
 	{
 		// Retrieve largest actor id and annotation id.
 		m_NextActorID = 1;
-		m_NextItemID = 0;
+		m_NextItemID = 1;
 
 		for (auto& actor : MapRange<uint32, OCMActorData>{ &m_ProjectData.actorData })
 		{
@@ -973,6 +973,19 @@ namespace app
 		}
 
 		return &it->second;
+	}
+
+	const OCMActorData* OCMProject::FindActor(string label) const
+	{
+		for (const OCMActorData& actor : Actors())
+		{
+			if (actor.label == label)
+			{
+				return &actor;
+			}
+		}
+
+		return nullptr;
 	}
 
 	const std::vector<string>& OCMProject::labels() const

@@ -59,7 +59,7 @@ namespace app
 			deletePressed = ImGui::Button(delText.c_str(), { delWidth, 0.0f });
 		}
 
-		void CreateAnnotationGuiEx(const Annotation& annotation, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx)
+		void CreateAnnotationGuiEx(const Annotation& annotation, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx, const OCMProject& project)
 		{
 
 			ImGui::PushID(annotation.id);
@@ -90,7 +90,7 @@ namespace app
 				}
 
 				// Render timings and buttons.
-				bool deselectPressed, focusPressed, deletePressed;
+				bool deselectPressed = false, focusPressed = false, deletePressed = false;
 				CreateTextAndButtonsGuiEx(timing, deselectPressed, focusPressed, deletePressed);
 
 				// Handle button interactions.
@@ -101,7 +101,8 @@ namespace app
 				// Focus timeline on annotation.
 				if (focusPressed)
 				{
-					TimelineGuiLayer::FocusOn(ctx, annotation.start + (annotation.end - annotation.start) / 2);
+					int64 playbackOffset = project.FindActor(identifier.actorID)->playbackOffset;
+					TimelineGuiLayer::FocusOn(ctx, annotation.start + ((annotation.end - annotation.start) / 2) - playbackOffset);
 				}
 				if (deletePressed)
 				{
@@ -262,7 +263,7 @@ namespace app
 				ImGui::BeginGroup();
 
 				// Construct the gui.
-				CreateAnnotationGuiEx(annotation, label, params, playbackOffset, project.labels(), { annotation.id, actorID }, ctx);
+				CreateAnnotationGuiEx(annotation, label, params, playbackOffset, project.labels(), { annotation.id, actorID }, ctx, project);
 
 				ImGui::EndGroup();
 				split.SetCurrentChannel(dl, 0); // Draw background second.
