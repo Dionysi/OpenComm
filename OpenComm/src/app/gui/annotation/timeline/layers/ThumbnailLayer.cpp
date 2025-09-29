@@ -29,10 +29,13 @@ namespace app
 			core::Window& window = OpenComm::GetWindow();
 
 			// Compute the start in ms of the gui layer.
-			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth) + offset;
+			int32 ptsOffset = GetPresentatonTimeOffset(ctx) + offset;
 			// Calculate how many ms are represent per pixel.
-			int32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
+			int32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx);
 			float32 msPerPixel = (float32)nbVisibleMilliseconds / bbSize.x;
+
+			
+
 
 
 			drawlist->PushClipRect(bb.Min, bb.Max, true);

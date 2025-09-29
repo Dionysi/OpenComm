@@ -81,10 +81,10 @@ namespace app
 			/* Timestamp rendering. */
 
 			// Retrieve the total number of milliseconds visible in the timeline.
-			float32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
+			float32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx);
 			float32 msPerPixel = nbVisibleMilliseconds / bbSize.x;
 
-			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);
+			int32 ptsOffset = GetPresentatonTimeOffset(ctx);
 
 			ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
 

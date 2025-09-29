@@ -379,7 +379,7 @@ namespace app
 
 			// Construct the control region.
 			TimelineGuiCtxInternal& ctxi = TimelineGuiLayer::GetInternalCtx(ctx);
-			float32 msPerPixel = TimelineGuiLayer::GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth) / (size.x - controlRegionSize.x - style.ItemSpacing.x);
+			float32 msPerPixel = TimelineGuiLayer::GetVisibleMilliseconds(ctx) / (size.x - controlRegionSize.x - style.ItemSpacing.x);
 
 			if (!ConstructControlsGuiEx(controlRegionSize, ctx, guiData.actorParams, msPerPixel))
 			{

@@ -32,10 +32,10 @@ namespace app
 
 
 			// Compute the start in ms of the gui layer. Add the offset of the audio player itself.
-			int32 ptsOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth) + offset;
+			int32 ptsOffset = GetPresentatonTimeOffset(ctx) + offset;
 
 			// Calculate how many ms are represent per pixel.
-			int32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
+			int32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx);
 			float32 msPerPixel = (float32)nbVisibleMilliseconds / bbSize.x;
 
 			// Calculate how many audio samples should be displayed per pixel.

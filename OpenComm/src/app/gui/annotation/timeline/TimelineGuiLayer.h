@@ -46,17 +46,15 @@ namespace app
 			/*
 			* Calculates the total number of visible milliseconds in the annotation tool.
 			* @param[in] ctx			Annotation context for the current layer.
-			* @param[in] width			Content area width.
 			* @returns					The number of milliseconds visible in the timeline.
 			*/
-			static int32 GetVisibleMilliseconds(TimelineGuiCtx& ctx, float32 width);
+			static int32 GetVisibleMilliseconds(TimelineGuiCtx& ctx);
 			/*
 			* Compute the presentation timestamp for the first pixel in the layer.
 			* @param[in] ctx			Annotation context for the current layer.
-			* @param[in] width			Content area width.
 			* @returns					The presentation timestamp for the first pixel in milliseconds.
 			*/
-			static int32 GetPresentatonTimeOffset(TimelineGuiCtx& ctx, float32 width);
+			static int32 GetPresentatonTimeOffset(TimelineGuiCtx& ctx);
 
 		protected:
 

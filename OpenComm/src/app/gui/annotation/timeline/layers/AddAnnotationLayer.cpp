@@ -45,8 +45,8 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
-			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth); // We do not add the offset, since we want "project-time"
-			int32 msVisible = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
+			int32 msOffset = GetPresentatonTimeOffset(ctx); // We do not add the offset, since we want "project-time"
+			int32 msVisible = GetVisibleMilliseconds(ctx);
 
 			// Compute the number of milliseconds per pixel.
 			float32 msPerPixel = (float32)msVisible / bb.GetWidth();
@@ -117,8 +117,8 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			// Retrieve visible area in ms of visible gui area.
-			int32 msOffset = GetPresentatonTimeOffset(ctx, ctxi.scrollBarMaxWidth);			// We do not add the offset, since we want "project-time"
-			int32 msVisible = GetVisibleMilliseconds(ctx, ctxi.scrollBarMaxWidth);
+			int32 msOffset = GetPresentatonTimeOffset(ctx);			// We do not add the offset, since we want "project-time"
+			int32 msVisible = GetVisibleMilliseconds(ctx);
 
 			// Compute the number of milliseconds per pixel.
 			float32 msPerPixel = (float32)msVisible / bb.GetWidth();

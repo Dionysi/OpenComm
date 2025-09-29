@@ -12,7 +12,7 @@ namespace app
 			float32 t1 = (float32)ctx.maxPts;
 
 			float32 total = t1 - t0;
-			float32 visible = ImMin(total, (float32)GetVisibleMilliseconds(ctx, ctx.internal.scrollBarMaxWidth));
+			float32 visible = ImMin(total, (float32)GetVisibleMilliseconds(ctx));
 
 			// Clamp within project.
 			float32 focus = (float32)ImClamp(pts, ctx.minPts, ctx.maxPts);
@@ -39,14 +39,14 @@ namespace app
 			return ctx.internal;
 		}
 
-		int32 TimelineGuiLayer::GetVisibleMilliseconds(TimelineGuiCtx& ctx, float32 width)
+		int32 TimelineGuiLayer::GetVisibleMilliseconds(TimelineGuiCtx& ctx)
 		{
-			return int32(float32(ctx.maxPts - ctx.minPts) * (ctx.internal.scrollBarWidth / width));
+			return int32(float32(ctx.maxPts - ctx.minPts) * (ctx.internal.scrollBarWidth / ctx.internal.scrollBarMaxWidth));
 		}
 
-		int32 TimelineGuiLayer::GetPresentatonTimeOffset(TimelineGuiCtx& ctx, float32 width)
+		int32 TimelineGuiLayer::GetPresentatonTimeOffset(TimelineGuiCtx& ctx)
 		{
-			return ctx.minPts + int32(ctx.internal.scrollBarOffset * float32(ctx.maxPts - ctx.minPts) / width);
+			return ctx.minPts + int32(ctx.internal.scrollBarOffset * float32(ctx.maxPts - ctx.minPts) / ctx.internal.scrollBarMaxWidth);
 		}
 
 
