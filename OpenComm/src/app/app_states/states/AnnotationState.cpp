@@ -752,9 +752,33 @@ namespace app
 		// Indicate that we are only commiting "mock" changes.
 		m_Project->StartMock();
 
-		if (actorID > 0)
+		m_Project->ChangeVolume(actorID, volume);
+
+		// Whenever we change the master volume, we unmute every actor.
+		if (actorID == 0)
 		{
-			m_Project->ChangeVolume(actorID, volume);
+			for (const auto& actor : m_Project->Actors())
+			{
+				if (actor.muted)
+				{
+					m_Project->ToggleMute(actor.actorID);
+				}
+			}
+		}
+		// Whenver we change an actor's volume, we unmute it.
+		else
+		{
+			const OCMActorData* actor = m_Project->FindActor(actorID);
+			if (!actor)
+			{
+				m_Project->ClearMock();
+				return;
+			}
+
+			if (actor->muted)
+			{
+				m_Project->ToggleMute(actorID);
+			}
 		}
 
 	}
@@ -763,9 +787,45 @@ namespace app
 	{
 		// Clear previous volume change changes.
 		m_Project->ClearMock();
-		// Make the final volume change.
-		m_Project->ChangeVolume(actorID, volume);
 
+
+		m_Project->StartMock();
+		m_Project->StartCommandChain();
+		// Whenever we change the master volume, we unmute every actor.
+		if (actorID == 0)
+		{
+			for (const auto& actor : m_Project->Actors())
+			{
+				if (actor.muted)
+				{
+					m_Project->ToggleMute(actor.actorID);
+				}
+			}
+		}
+		// Whenver we change an actor's volume, we unmute it.
+		else
+		{
+			const OCMActorData* actor = m_Project->FindActor(actorID);
+			if (!actor)
+			{
+				m_Project->ClearMock();
+				return;
+			}
+
+			if (actor->muted)
+			{
+				m_Project->ToggleMute(actorID);
+			}
+		}
+
+		if (!m_Project->ChangeVolume(actorID, volume))
+		{
+			m_Project->ClearMock();
+			return;
+		}
+
+		m_Project->EndCommandChain();
+		m_Project->CommitMock();
 	}
 
 
