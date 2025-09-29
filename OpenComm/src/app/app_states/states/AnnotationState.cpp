@@ -13,9 +13,6 @@
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
 
-#include "app/gui/overlays/TextInputOverlay.h"
-#include "app/gui/overlays/DropdownOverlay.h"
-
 #include "core/error/FatalError.h"
 #include "core/debug/Log.h"
 

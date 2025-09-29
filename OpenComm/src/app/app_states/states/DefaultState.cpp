@@ -13,6 +13,7 @@
 #include <ImGui/imgui_internal.h>
 #include <core/debug/Log.h>
 
+#include "overlays/TextInputOverlayState.h"
 
 namespace app
 {
@@ -25,7 +26,18 @@ namespace app
 		newProjectItem.label = string(ICON_FA_SQUARE_PLUS) + string(" New project");
 		newProjectItem.enabled = &s_MenuItemEnabled;
 		newProjectItem.selected = nullptr;
-		newProjectItem.onClick = [&]() { m_DisplayCreateProjectOverlay = true; };
+		newProjectItem.onClick = [&]()
+			{
+				TextInputOverlayStateParams params;
+				params.title = string("Create project");
+				params.inputTextLabel = string("Project name");
+				params.maxInputLength = 32;
+				params.text = string();
+				params.onCancel = []() {};
+				params.onContinue = [&](string name) { CreateNewProject(name); };
+
+				OpenComm::GetStateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
+			};
 		newProjectItem.shortcut = core::KeyCombo		// Ctrl + N
 		{
 			{ core::Key::LeftControl,	core::KeyState::Down },
@@ -39,7 +51,7 @@ namespace app
 		loadProjectItem.label = string(ICON_FA_FOLDER_OPEN) + string(" Load project");
 		loadProjectItem.enabled = &s_MenuItemEnabled;
 		loadProjectItem.selected = nullptr;
-		loadProjectItem.onClick = [&]() { m_LoadProjectFromDisk = true; };
+		loadProjectItem.onClick = [&]() { LoadProject(); };
 		loadProjectItem.shortcut = core::KeyCombo		// Ctrl + L
 		{
 			{ core::Key::LeftControl,	core::KeyState::Down },
@@ -95,11 +107,7 @@ namespace app
 
 	void DefaultState::Tick(float64 dt)
 	{
-		if (m_LoadProjectFromDisk)
-		{
-			LoadProject();
-			m_LoadProjectFromDisk = false;
-		}
+
 	}
 
 	void DefaultState::Draw(float64 dt)
@@ -110,28 +118,7 @@ namespace app
 	void DefaultState::Gui(float64 dt)
 	{
 		AppState::Gui(dt);
-
-		if (m_DisplayCreateProjectOverlay)
-		{
-
-			ImGuiEx::InputTextOverlayParams params
-			{
-				string(""),
-				32,
-				string("Project name"),
-				[&](string name)
-				{
-					m_DisplayCreateProjectOverlay = false;
-					if (name.empty()) return;
-
-					CreateNewProject(name);
-				},
-				[&]() {m_DisplayCreateProjectOverlay = false; }
-			};
-			ImGuiEx::InputTextOverlay("Create Project", params);
-		}
 	}
-
 
 	MediaPlayerState* DefaultState::GetOrCreateMediaPlayerState()
 	{
@@ -179,7 +166,7 @@ namespace app
 	void DefaultState::ClearMediaPlayers()
 	{
 		MediaPlayerState* mediaPlayerState = GetOrCreateMediaPlayerState();
-		
+
 		std::vector<uint32> ids(mediaPlayerState->MediaPlayerIDs().begin(), mediaPlayerState->MediaPlayerIDs().end());
 		for (const uint32 id : ids)
 		{

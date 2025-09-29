@@ -3,7 +3,6 @@
 #include "AppState.h"
 #include "MediaPlayerState.h"
 #include "core/window/Window.h"
-#include "app/gui/overlays/TextInputOverlay.h"
 
 #include "app/project/OCMProject.h"
 
@@ -68,12 +67,6 @@ namespace app
 		* required data for creating a new project.
 		*/
 		bool m_DisplayCreateProjectOverlay = false;
-
-		/*
-		* Indicates that we should try to load a project from
-		* disk on the next Tick().
-		*/
-		bool m_LoadProjectFromDisk = false;
 
 		/*
 		* Retrieve the MediaPlayerState from the AppStateMachine.
