@@ -11,7 +11,7 @@ extern "C" {
 
 #include "core/debug/Log.h"
 #include <glew/glew.h>
-#include <glm/common.hpp>
+#include <algorithm>
 
 
 namespace app
@@ -321,155 +321,160 @@ namespace app
 
 	std::vector<Thumbnail> VideoPlayer::ExtractThumbnails(uint32 width, uint32 height, int64 interval)
 	{
-		// Prepare the thumbnails container.
-		std::vector<Thumbnail> thumbnails;
+		//// Prepare the thumbnails container.
+		//std::vector<Thumbnail> thumbnails;
 
 		// Scale desired width and height based on the video's original aspect ratio.
 		// Find the largest size for the desired width and height that fit in the "box"
 		// defined by the parameters.
-		float32 scale = glm::min((float32)width / (float32)m_VideoPlayerData.frameWidth, (float32)height / (float32)m_VideoPlayerData.frameHeight);
+		float32 scale = std::min((float32)width / (float32)m_VideoPlayerData.frameWidth, (float32)height / (float32)m_VideoPlayerData.frameHeight);
 		width = uint32((float32)m_VideoPlayerData.frameWidth * scale);
 		height = uint32((float32)m_VideoPlayerData.frameHeight * scale);
 
 		// Backup the original pts.
 		int64 checkpoint = m_PrevPresentationTime;
 
+		std::vector<Thumbnail> thumbnails = Thumbnail::Extract(width, height, interval, m_FrameDecodingData);
 
-		// Calculate the ideal frame duration.
-		float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
-		// Last frame is at:
-		int64 finalFramePTS = int64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
-
-		// Setup the video scaler to decode into raw video RGBA data within the 
-		// thumbnail frame dimensions. Is set up in the decoding loop.
-		SwsContext* swscontext = nullptr;
-
-		/*
-		* Trimmed version of the VideoPlayer's seek function.
-		* The frame's presentation time is retrieved via the
-		* fpts parameter.
-		*/
-		auto seek = [&](int64 pts, int64& fpts)
-			{
-				pts = glm::min(pts, finalFramePTS);
-
-				// Convert the timestamp to time_base pst. 
-				int64 tb = (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
-
-				// Find the closest keyframe to the desired frame.
-				if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
-				{
-					core::Debug::Log("Failed to seek frame at time %llu", pts);
-					return false;
-				}
-				avcodec_flush_buffers(m_FrameDecodingData.avCodecContext);
-
-				// Skip from the keyframe to the actual frame.
-				int64 fts;
-				int64 nextFramePst = 0;
-
-				while (1)
-				{
-
-					// Try extract the next frame.
-					if (!ExtractFrame(nextFramePst)) break;
-
-					// Compute next frame presentation time and convert to ms.
-					fts = (1000 * m_FrameDecodingData.avFrame->best_effort_timestamp * m_FrameDecodingData.avTimeBase.num) / m_FrameDecodingData.avTimeBase.den;
-
-					// Break if we found the correct frame.
-					if (fts >= pts) break;
-
-					// Dereference the frame to prevent memory leaks.
-					av_frame_unref(m_FrameDecodingData.avFrame);
-				}
-
-
-				// Update the current frame presentation time.
-				fpts =
-					(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
-					(m_FrameDecodingData.avTimeBase.den);
-
-
-				return true;
-			};
-
-		/*
-		* Decodes the pixels from the last frame. The raw 32-bit rgba
-		* pixel values are returned in the pixels vector.
-		*/
-		auto decode = [&](std::vector<uint32>& pixels)
-			{
-				if (pixels.size() != width * height)
-				{
-					pixels.resize(width * height);
-				}
-
-				// Extract pixels from frame.
-				uint8* dstBufers[4] = { (uint8*)pixels.data() , nullptr, nullptr, nullptr };
-				int32 dstLineSize[4] = { width * 4, 0, 0, 0 };
-				int32 outHSlice = sws_scale(swscontext, m_FrameDecodingData.avFrame->data, m_FrameDecodingData.avFrame->linesize, 0, m_FrameDecodingData.avFrame->height, dstBufers, dstLineSize);
-
-				return true;
-			};
-
-		std::vector<uint32> pixels;
-		pixels.resize(width * height);
-
-		// Seek to each of the thumbnail frams.
-		int64 duration = int64(m_VideoPlayerData.duration * 1000.0f);
-		for (int64 pts = 0; pts < duration; pts += interval)
-		{
-			int64 fpts;
-			// Seek to the correct frame.
-			if (!seek(pts, fpts))
-			{
-				continue;
-			}
-
-			if (!swscontext)
-			{
-				swscontext = sws_getContext
-				(
-
-					// m_VideoData frame parameters.
-					m_FrameDecodingData.avFrame->width, m_FrameDecodingData.avFrame->height, (AVPixelFormat)m_FrameDecodingData.avFrame->format,
-					// Destination frame parameters.
-					width, height, AV_PIX_FMT_RGBA,
-					// Filter values.
-					SWS_FAST_BILINEAR, NULL, NULL, NULL
-				);
-			}
-
-			// Decode the pixels of the frame.
-			if (!decode(pixels))
-			{
-				av_frame_unref(m_FrameDecodingData.avFrame);
-				continue;
-			}
-
-			// Construct the thumbnail.
-			Thumbnail thumbnail;
-			thumbnail.width = width;
-			thumbnail.height = height;
-			thumbnail.pts = fpts;
-
-			// Create the render texture for the thumbnail and upload pixel data to device.
-		 CreateRenderTexture(thumbnail.textureHandle, width, height);
-			UploadFrameToTexture(thumbnail.textureHandle, width, height, pixels);
-
-			// Add thumbnail to list.
-			thumbnails.push_back(thumbnail);
-
-			av_frame_unref(m_FrameDecodingData.avFrame);
-		}
-
-		sws_freeContext(swscontext);
-
-		// Seek back to the checkpoint to restore the original state of the video player.
 		Seek(checkpoint);
 
 		return thumbnails;
+
+		//// Calculate the ideal frame duration.
+		//float32 frameduration = 1000.0f * (float32)m_VideoPlayerData.frameRate.den / (float32)m_VideoPlayerData.frameRate.num;
+		//// Last frame is at:
+		//int64 finalFramePTS = int64(frameduration * float32(m_VideoPlayerData.nbFrames - 1));
+
+		//// Setup the video scaler to decode into raw video RGBA data within the 
+		//// thumbnail frame dimensions. Is set up in the decoding loop.
+		//SwsContext* swscontext = nullptr;
+
+		///*
+		//* Trimmed version of the VideoPlayer's seek function.
+		//* The frame's presentation time is retrieved via the
+		//* fpts parameter.
+		//*/
+		//auto seek = [&](int64 pts, int64& fpts)
+		//	{
+		//		pts = std::min(pts, finalFramePTS);
+
+		//		// Convert the timestamp to time_base pst. 
+		//		int64 tb = (pts * m_FrameDecodingData.avTimeBase.den) / (m_FrameDecodingData.avTimeBase.num * 1000);
+
+		//		// Find the closest keyframe to the desired frame.
+		//		if (av_seek_frame(m_FrameDecodingData.avFormatContext, m_FrameDecodingData.streamIndex, tb, AVSEEK_FLAG_BACKWARD) < 0)
+		//		{
+		//			core::Debug::Log("Failed to seek frame at time %llu", pts);
+		//			return false;
+		//		}
+		//		avcodec_flush_buffers(m_FrameDecodingData.avCodecContext);
+
+		//		// Skip from the keyframe to the actual frame.
+		//		int64 fts;
+		//		int64 nextFramePst = 0;
+
+		//		while (1)
+		//		{
+
+		//			// Try extract the next frame.
+		//			if (!ExtractFrame(nextFramePst)) break;
+
+		//			// Compute next frame presentation time and convert to ms.
+		//			fts = (1000 * m_FrameDecodingData.avFrame->best_effort_timestamp * m_FrameDecodingData.avTimeBase.num) / m_FrameDecodingData.avTimeBase.den;
+
+		//			// Break if we found the correct frame.
+		//			if (fts >= pts) break;
+
+		//			// Dereference the frame to prevent memory leaks.
+		//			av_frame_unref(m_FrameDecodingData.avFrame);
+		//		}
+
+
+		//		// Update the current frame presentation time.
+		//		fpts =
+		//			(nextFramePst * 1000 * m_FrameDecodingData.avTimeBase.num) /	// Scale the nextFramePst by the video's time base.
+		//			(m_FrameDecodingData.avTimeBase.den);
+
+
+		//		return true;
+		//	};
+
+		///*
+		//* Decodes the pixels from the last frame. The raw 32-bit rgba
+		//* pixel values are returned in the pixels vector.
+		//*/
+		//auto decode = [&](std::vector<uint32>& pixels)
+		//	{
+		//		if (pixels.size() != width * height)
+		//		{
+		//			pixels.resize(width * height);
+		//		}
+
+		//		// Extract pixels from frame.
+		//		uint8* dstBufers[4] = { (uint8*)pixels.data() , nullptr, nullptr, nullptr };
+		//		int32 dstLineSize[4] = { width * 4, 0, 0, 0 };
+		//		int32 outHSlice = sws_scale(swscontext, m_FrameDecodingData.avFrame->data, m_FrameDecodingData.avFrame->linesize, 0, m_FrameDecodingData.avFrame->height, dstBufers, dstLineSize);
+
+		//		return true;
+		//	};
+
+		//std::vector<uint32> pixels;
+		//pixels.resize(width * height);
+
+		//// Seek to each of the thumbnail frams.
+		//int64 duration = int64(m_VideoPlayerData.duration * 1000.0f);
+		//for (int64 pts = 0; pts < duration; pts += interval)
+		//{
+		//	int64 fpts;
+		//	// Seek to the correct frame.
+		//	if (!seek(pts, fpts))
+		//	{
+		//		continue;
+		//	}
+
+		//	if (!swscontext)
+		//	{
+		//		swscontext = sws_getContext
+		//		(
+
+		//			// m_VideoData frame parameters.
+		//			m_FrameDecodingData.avFrame->width, m_FrameDecodingData.avFrame->height, (AVPixelFormat)m_FrameDecodingData.avFrame->format,
+		//			// Destination frame parameters.
+		//			width, height, AV_PIX_FMT_RGBA,
+		//			// Filter values.
+		//			SWS_FAST_BILINEAR, NULL, NULL, NULL
+		//		);
+		//	}
+
+		//	// Decode the pixels of the frame.
+		//	if (!decode(pixels))
+		//	{
+		//		av_frame_unref(m_FrameDecodingData.avFrame);
+		//		continue;
+		//	}
+
+		//	// Construct the thumbnail.
+		//	Thumbnail thumbnail;
+		//	thumbnail.width = width;
+		//	thumbnail.height = height;
+		//	thumbnail.pts = fpts;
+
+		//	// Create the render texture for the thumbnail and upload pixel data to device.
+		// CreateRenderTexture(thumbnail.textureHandle, width, height);
+		//	UploadFrameToTexture(thumbnail.textureHandle, width, height, pixels);
+
+		//	// Add thumbnail to list.
+		//	thumbnails.push_back(thumbnail);
+
+		//	av_frame_unref(m_FrameDecodingData.avFrame);
+		//}
+
+		//sws_freeContext(swscontext);
+
+		//// Seek back to the checkpoint to restore the original state of the video player.
+		//Seek(checkpoint);
+
+		//return thumbnails;
 	}
 
 
@@ -613,7 +618,7 @@ namespace app
 		// Update pts according to playback offset.
 		int64 presentationTime = pts + m_PlaybackOffset;
 
-		presentationTime = glm::clamp(presentationTime, 0ll, FinalFramePts());
+		presentationTime = std::clamp(presentationTime, 0ll, FinalFramePts());
 
 		// Convert the timestamp to time_base pst. 
 		int64 tb = PtsToTimeBase(presentationTime);

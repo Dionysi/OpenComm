@@ -84,7 +84,7 @@ namespace app
 				}
 				else
 				{
-					menuItems[keyval.first].priority = glm::max(menuItems[keyval.first].priority, keyval.second.priority);
+					menuItems[keyval.first].priority = std::max(menuItems[keyval.first].priority, keyval.second.priority);
 					// Add items to the group.
 					std::copy(keyval.second.menuItems.begin(), keyval.second.menuItems.end(), 
 						std::back_inserter(menuItems[keyval.first].menuItems));

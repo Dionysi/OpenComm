@@ -181,7 +181,7 @@ void OpenComm::Run()
 		if (dt * 1000.0f < m_TargetFrameTime)
 		{
 			// Calculate for how long the thread should sleep.
-			float deltaMS = glm::max(0.0, m_TargetFrameTime - (dt * 1000.0) - 10.0);
+			float deltaMS = std::max(0.0, m_TargetFrameTime - (dt * 1000.0) - 10.0);
 			// Put the thread to sleep and continue;
 			Sleep((DWORD)deltaMS);
 			continue;
@@ -288,14 +288,14 @@ void OpenComm::InitImGui()
 	// Should not be required anymore as of version 1.92 according to the changelog.
 	// However, the fonts are not properly scaled without this. As such we keep the
 	// line in for now.
-	io.FontGlobalScale = glm::max(xscale, yscale); 
+	io.FontGlobalScale = std::max(xscale, yscale); 
 
 
 	// Set the global content scale values.
 	s_Window->m_ContentScaleX = xscale, s_Window->m_ContentScaleY = yscale;
 	// Update the imgui rounding values.
-	ImGui::GetStyle().WindowRounding = 9.0f * glm::max(xscale, yscale);
-	ImGui::GetStyle().FrameRounding = 3.0f * glm::max(xscale, yscale);
+	ImGui::GetStyle().WindowRounding = 9.0f * std::max(xscale, yscale);
+	ImGui::GetStyle().FrameRounding = 3.0f * std::max(xscale, yscale);
 
 	// 13.0f is the size of the default font. Change to the font size you use.
 	float baseFontSize = 13.0f;

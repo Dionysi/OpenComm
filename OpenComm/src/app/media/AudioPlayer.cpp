@@ -12,6 +12,7 @@ extern "C" {
 
 #include "core/error/FatalError.h"
 #include <vector>
+#include <algorithm>
 
 
 namespace app
@@ -384,7 +385,7 @@ namespace app
 		FMOD_RESULT result;
 
 		// Set position for audio.
-		result = m_AudioChannel->setPosition(glm::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
+		result = m_AudioChannel->setPosition(std::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
 
 		// Whenever the audio finishes playing, the sound channel is deleted.
 		// In this case, reconstruct.
@@ -398,7 +399,7 @@ namespace app
 
 
 			// Set position for audio.
-			result = m_AudioChannel->setPosition(glm::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
+			result = m_AudioChannel->setPosition(std::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
 		}
 
 		if (presentationTime < 0)

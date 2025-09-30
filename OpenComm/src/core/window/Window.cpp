@@ -26,7 +26,7 @@ namespace core
 		window->m_ContentScaleY = yscale;
 
 		// Set the global font scale for ImGui.
-		ImGui::GetIO().FontGlobalScale = glm::max(xscale, yscale);
+		ImGui::GetIO().FontGlobalScale = std::max(xscale, yscale);
 	}
 
 	Window::Window(uint32 width, uint32 height, string title)

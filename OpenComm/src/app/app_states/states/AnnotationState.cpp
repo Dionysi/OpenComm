@@ -399,7 +399,7 @@ namespace app
 
 		// Extract a maximum of 192 thumbnails.
 		constexpr uint64 maxThumbnails = 96;
-		uint64 interval = glm::max(1000llu, (uint64)duration / maxThumbnails);
+		uint64 interval = std::max(1000llu, (uint64)duration / maxThumbnails);
 		std::vector<Thumbnail> thumbnails = state->ExtractThumbnails(playerID, width, height, interval);
 
 		// Failed to extract thumbnails.

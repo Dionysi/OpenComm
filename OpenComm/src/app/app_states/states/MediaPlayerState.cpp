@@ -477,7 +477,7 @@ namespace app
 	{
 		Pause();
 
-		int64 frameSkip = glm::min(LowestFrameOffset(), (int64)m_fPresentationTime);
+		int64 frameSkip = std::min(LowestFrameOffset(), (int64)m_fPresentationTime);
 
 		if (frameSkip == 0) return;
 
