@@ -14,11 +14,8 @@
 namespace app
 {
 #ifdef VIDEO_PLAYER_MULTI_THREADED
-	class VideoPlayerDecodeJob : public core::Job
+	struct VideoPlayerDecodeJob : public core::Job
 	{
-
-	public:
-
 		uint64 pts = 0;
 		VideoPlayer* player;
 

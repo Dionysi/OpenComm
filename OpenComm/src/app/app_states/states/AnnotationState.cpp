@@ -337,9 +337,12 @@ namespace app
 		guiData.actorParams.onPlaybackOffsetChangeEnd = [&](uint32 actorID, int64 delta) { return OnPlaybackOffsetChangeEndCallback(actorID, delta); };
 
 		// Setup the actor gui layers.
-		guiData.layers.push_back(SetupActorScrubberLayer(actorID));
 		guiData.layers.push_back(SetupActorAudioWaveLayer(actorID));
-		guiData.layers.push_back(SetupActorThumbnailLayer(actorID));
+		
+		auto thmbLayer = SetupActorThumbnailLayer(actorID);
+		if (thmbLayer) guiData.layers.push_back(std::move(thmbLayer));
+
+		guiData.layers.push_back(SetupActorScrubberLayer(actorID));
 		guiData.layers.push_back(SetupActorAnnotationLayer(actorID));
 
 		m_ActorGuiData[actorID] = std::move(guiData);
@@ -395,7 +398,7 @@ namespace app
 		uint32 height = ImGuiEx::GetActorTimelineGuiHeight();
 
 		// Extract a maximum of 192 thumbnails.
-		constexpr uint64 maxThumbnails = 192;
+		constexpr uint64 maxThumbnails = 96;
 		uint64 interval = glm::max(1000llu, (uint64)duration / maxThumbnails);
 		std::vector<Thumbnail> thumbnails = state->ExtractThumbnails(playerID, width, height, interval);
 

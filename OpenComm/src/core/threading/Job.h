@@ -2,15 +2,13 @@
 
 namespace core
 {
-	class Job
+	struct Job
 	{
-
-	public:
 		/*
 		* Override with thread functionality.
 		*/
 		virtual void Execute() = 0;
 
-	}; // End of class Job.
+	}; // End of struct Job.
 
 }; // End of namespace core.

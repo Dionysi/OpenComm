@@ -118,6 +118,8 @@ namespace app
 
 		// Setup the decoder for the video stream.
 		AVCodecContext* avCodecContext = avcodec_alloc_context3(avCodec);
+		avCodecContext->thread_type = FF_THREAD_FRAME | FF_THREAD_SLICE;
+		avCodecContext->thread_count = std::max(2, (int32)std::thread::hardware_concurrency());
 
 		if (!avCodecContext)
 		{
@@ -453,7 +455,7 @@ namespace app
 			thumbnail.pts = fpts;
 
 			// Create the render texture for the thumbnail and upload pixel data to device.
-			CreateRenderTexture(thumbnail.textureHandle, width, height);
+		 CreateRenderTexture(thumbnail.textureHandle, width, height);
 			UploadFrameToTexture(thumbnail.textureHandle, width, height, pixels);
 
 			// Add thumbnail to list.
@@ -556,9 +558,9 @@ namespace app
 
 
 		// Extract pixels from frame.
-		uint8* dstBufers[4] = { (uint8*)m_VideoPlayerData.pixelsRGBA.data() , nullptr, nullptr, nullptr };
+		uint8* dstBuffers[4] = { (uint8*)m_VideoPlayerData.pixelsRGBA.data() , nullptr, nullptr, nullptr };
 		int32 dstLineSize[4] = { m_VideoPlayerData.frameWidth * 4, 0, 0, 0 };
-		int32 outHSlice = sws_scale(m_FrameDecodingData.swsContext, m_FrameDecodingData.avFrame->data, m_FrameDecodingData.avFrame->linesize, 0, m_FrameDecodingData.avFrame->height, dstBufers, dstLineSize);
+		int32 outHSlice = sws_scale(m_FrameDecodingData.swsContext, m_FrameDecodingData.avFrame->data, m_FrameDecodingData.avFrame->linesize, 0, m_FrameDecodingData.avFrame->height, dstBuffers, dstLineSize);
 
 		return true;
 	}

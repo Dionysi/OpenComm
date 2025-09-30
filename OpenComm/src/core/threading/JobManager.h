@@ -81,6 +81,11 @@ namespace core
 		*/
 		static void ExecuteJobs();
 
+		/*
+		* Retrieve the total number of worker threads.
+		*/
+		static uint32 nbworkerthreads();
+
 	}; // End of class JobManager.
 
 }; // End of namespace core.

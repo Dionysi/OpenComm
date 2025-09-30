@@ -130,5 +130,10 @@ namespace core
 #endif
 	}
 
+	uint32 JobManager::nbworkerthreads()
+	{
+		return s_NumWorkerThreads;
+	}
+
 
 }; // End of namespace core.
