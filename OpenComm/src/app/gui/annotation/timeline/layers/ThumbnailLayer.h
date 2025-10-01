@@ -48,9 +48,26 @@ namespace app
 			ThumbnailLayerData data;
 
 			/*
+			* Indicates if the layer should upload the thumbnail texture pixels to the GPU
+			* on the next DrawGuiInternal() call. This is typically used whenever the
+			* thumbnails are extracted on a background thread to prevent blocking application
+			* flow. 
+			*/
+			bool uploadTextures = false;
+
+			/*
 			* Initialize the ScrubberLayer with the corresponding callback functions.
 			*/
 			ThumbnailLayer(ThumbnailLayerData data, int64 duration);
+
+			/*
+			* Setup the thumbnail layer from a media file.
+			* @param[in] mediaPath				Path to the media file.
+			* @param[in] width					Thumbnail width
+			* @param[in] height					Thumbnail height.
+			* @param[in] interval				Minium time between thumbnails in ms.
+			*/
+			ThumbnailLayer(string mediaPath, int32 width, int32 height, int64 interval);
 
 
 		protected:

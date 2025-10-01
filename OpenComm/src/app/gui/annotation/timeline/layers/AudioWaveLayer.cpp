@@ -1,7 +1,8 @@
 #include "AudioWaveLayer.h"
 #include <ImGui/imgui_internal.h>
 #include "OpenComm.h"
-#include <core/debug/Log.h>
+#include "core/debug/Log.h"
+#include <thread>
 
 namespace app
 {
@@ -12,6 +13,25 @@ namespace app
 		AudioWaveLayer::AudioWaveLayer(AudioWaveLayerData data, int64 duration, float32* volume)
 			: data(data), duration(duration), volume(volume)
 		{
+		}
+
+		AudioWaveLayer::AudioWaveLayer(const AudioData& data, int64 sampleRate, int64 duration, float32* volume)
+			: duration(duration), volume(volume)
+		{
+
+			this->data.maxPeakSamples = {};
+			this->data.minPeakSamples = {};
+			this->data.sqrdSamples = {};
+			this->data.samplerate = sampleRate;
+
+			std::thread bgThread([](AudioWaveLayer* layer, const AudioData& data, int64 sampleRate)
+				{
+					// Extract display data and assign to layer.
+					layer->data = ExtractWaveLayerData(data, sampleRate);
+
+				}, this, data, sampleRate);
+
+			bgThread.detach();
 		}
 
 		void AudioWaveLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
@@ -49,6 +69,13 @@ namespace app
 			ImVec2 fEnd(bb.Max.x, fStart.y);
 
 			drawlist->AddLine(fStart, fEnd, peakColor, 1.0f * window.m_ContentScaleY);
+
+			// Do not draw anything if there are no samples to render.
+			if (data.sqrdSamples.size() == 0)
+			{
+				drawlist->PopClipRect();
+				return;
+			}
 
 			// Draw the audio wave in the gui for each pixel.
 			for (int32 px = 0; px < bbSize.x; px++)
@@ -120,7 +147,7 @@ namespace app
 		{
 			// Calculate the total number of samples that are averaged together.
 			float64 nbSampleScale = float64(data.sampleRate * data.nbChannels) / (float64)sr;
-			uint64 nbSamples = data.samples.size() / (uint64)nbSampleScale;
+			int64 nbSamples = data.samples.size() / (int64)nbSampleScale;
 
 			// Prepare the data struct.
 			AudioWaveLayerData layerData;
@@ -130,7 +157,7 @@ namespace app
 			layerData.maxPeakSamples.resize(nbSamples);
 
 			// Prepare samples.
-			for (uint64 i = 0; i < nbSamples; i++)
+			for (int64 i = 0; i < nbSamples; i++)
 			{
 				// Initialize values.
 				layerData.sqrdSamples[i] = 0;
@@ -141,7 +168,7 @@ namespace app
 				int32 min = int32((float64)i * nbSampleScale);
 				int32 max = ImMin(min + (int32)nbSampleScale, (int32)data.samples.size());
 
-				for (uint64 s = min; s < max; s++)
+				for (int64 s = min; s < max; s++)
 				{
 					int64 sample = (int64)data.samples[s];
 
@@ -151,7 +178,10 @@ namespace app
 				}
 
 				// Finalize the rms samples.
-				layerData.sqrdSamples[i] = ImSqrt(layerData.sqrdSamples[i] / (max - min));
+				int32 range = max - min;
+				layerData.sqrdSamples[i] = range == 0 ?
+					0 :
+					ImSqrt(layerData.sqrdSamples[i] / range);
 			}
 
 

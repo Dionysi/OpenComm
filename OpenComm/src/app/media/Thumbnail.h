@@ -31,14 +31,22 @@ namespace app
 		*/
 		uint32 textureHandle;
 
-	private:
-
-		friend class VideoPlayer;
+		/*
+		* CPU side pixels.
+		*/
+		std::vector<uint32> pixels;
 
 		/*
 		* Extract thumbnails from existing context.
 		*/
 		static std::vector<Thumbnail> Extract(int32 width, int32 height, int64 interval, FrameDecodingData& decoding);
+
+		void CreateTexture();
+
+		void UploadToTexture();
+
+
+	private:
 
 		/*
 		* Convert timebase to milliseconds.
@@ -48,10 +56,6 @@ namespace app
 		* Convert milliseconds to timebase.
 		*/
 		static int64 MsToTb(int64 ts, AVRational timebase);
-
-		static void CreateTexture(uint32& handle, int32 width, int32 height);
-
-		static void UploadToTexture(uint32& handle, uint32 width, uint32 height, std::vector<uint32> pixels);
 	};
 
 }; // End of namespace app.

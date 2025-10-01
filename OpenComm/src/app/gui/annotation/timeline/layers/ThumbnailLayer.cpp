@@ -1,6 +1,7 @@
 #include "ThumbnailLayer.h"
-#include <OpenComm.h>
-
+#include "OpenComm.h"
+#include "app/media/VideoPlayer.h"
+#include <thread>
 
 namespace app
 {
@@ -15,9 +16,48 @@ namespace app
 		{
 		}
 
+		ThumbnailLayer::ThumbnailLayer(string mediaPath, int32 width, int32 height, int64 interval)
+		{
+			std::thread bgThread([](ThumbnailLayer* layer, string path, int32 width, int32 height, int64 interval)
+				{
+
+					FrameDecodingData decoding;
+					VideoPlayerData video; 
+
+					// Whenever we cannot setup the decode, we do nothing. Thumbnail layer remains empty.
+					if (!VideoPlayer::SetupVideoDecoder(path, decoding, video)) return;
+					
+					// Extract thumbnails.
+					layer->data.thumbnails = Thumbnail::Extract(width, height, interval, decoding);
+
+					layer->uploadTextures = true;
+
+				}, this, mediaPath, width, height, interval);
+
+
+			bgThread.detach();
+
+			data.width = width;
+			data.height = height;
+			data.interval = interval;
+			data.thumbnails = {};
+
+			mediaDuration = 0;
+		}
+
 		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
 		{
-			// No user-input in ThumbnailLayer, no need to register to ImGui.
+			// Upload thumbnails to gpu when requested.
+			if (uploadTextures)
+			{
+				for (Thumbnail& thmb : data.thumbnails)
+				{
+					thmb.CreateTexture();
+					thmb.UploadToTexture();
+				}
+
+				uploadTextures = false;
+			}
 
 			// Store size of content area.
 			ImVec2 bbSize = bb.GetSize();
@@ -45,7 +85,7 @@ namespace app
 
 			// Find the first thumbnail that is to be drawn.
 			int64 tidx = 0;
-			for (; tidx < data.thumbnails.size() - 1; tidx++)
+			for (; tidx < (int64)data.thumbnails.size() - 1; tidx++)
 			{
 				if (data.thumbnails[tidx + 1].pts >= ptsOffset) break;
 			}

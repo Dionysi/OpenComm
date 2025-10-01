@@ -1,6 +1,8 @@
  #pragma once
 #include "AppState.h"
 
+#include <thread>
+
 #include "app/project/OCMProject.h"
 #include "app/gui/annotation/timeline/TimelineGui.h"
 #include "app/gui/annotation/timeline/TimelineGuiContext.h"

@@ -301,7 +301,7 @@ namespace app
 		// Check if gui data exists for the actor.
 		if (m_ActorGuiData.find(actorID) != m_ActorGuiData.end())
 		{
-			m_ActorGuiData.erase(m_ActorGuiData.find(actorID));
+			return;
 		}
 
 
@@ -338,10 +338,7 @@ namespace app
 
 		// Setup the actor gui layers.
 		guiData.layers.push_back(SetupActorAudioWaveLayer(actorID));
-		
-		auto thmbLayer = SetupActorThumbnailLayer(actorID);
-		if (thmbLayer) guiData.layers.push_back(std::move(thmbLayer));
-
+		guiData.layers.push_back(SetupActorThumbnailLayer(actorID));
 		guiData.layers.push_back(SetupActorScrubberLayer(actorID));
 		guiData.layers.push_back(SetupActorAnnotationLayer(actorID));
 
@@ -368,23 +365,14 @@ namespace app
 		AudioData audioData;
 		state->GetAudioData(playerID, audioData);
 
-
-		ImGuiEx::AudioWaveLayerData data =
-			ImGuiEx::AudioWaveLayer::ExtractWaveLayerData(audioData, 1000);
-
-
-		return std::make_unique<ImGuiEx::AudioWaveLayer>(data, duration, &m_ActorGuiData[actorID].actorParams.volume);
+		
+		return std::make_unique<ImGuiEx::AudioWaveLayer>(audioData, 1000, duration, &m_ActorGuiData[actorID].actorParams.volume);
 	}
 
 	std::unique_ptr<ImGuiEx::ThumbnailLayer> AnnotationState::SetupActorThumbnailLayer(uint32 actorID)
 	{
-
 		MediaPlayerState* state = RetrieveMediaPlayerState();
 		uint32 playerID = m_Project->FindActor(actorID)->mediaPlayerID;
-
-		// Media player is not a video player.
-		if (!state->IsVideoPlayer(playerID)) return nullptr;
-
 		// Retrieve media duration.
 		int64 duration;
 		state->duration(playerID, duration);
@@ -397,22 +385,12 @@ namespace app
 		uint32 width = uint32((float32)videoData.frameWidth * (ImGuiEx::GetActorTimelineGuiHeight() / (float32)videoData.frameHeight));
 		uint32 height = ImGuiEx::GetActorTimelineGuiHeight();
 
-		// Extract a maximum of 192 thumbnails.
-		constexpr uint64 maxThumbnails = 96;
-		uint64 interval = std::max(1000llu, (uint64)duration / maxThumbnails);
-		std::vector<Thumbnail> thumbnails = state->ExtractThumbnails(playerID, width, height, interval);
+		// Extract a maximum of 96 thumbnails.
+		constexpr int64 maxThumbnails = 96;
+		int64 interval = std::max(1000ll, (int64)duration / maxThumbnails);
 
-		// Failed to extract thumbnails.
-		if (thumbnails.size() == 0) return nullptr;
-
-		ImGuiEx::ThumbnailLayerData thumbnailLayerData;
-		thumbnailLayerData.width = width;
-		thumbnailLayerData.height = height;
-		thumbnailLayerData.interval = interval;
-		thumbnailLayerData.thumbnails = thumbnails;
-
-
-		return std::make_unique<ImGuiEx::ThumbnailLayer>(thumbnailLayerData, duration);
+		// Construct the thumbnail layer.
+		return std::make_unique<ImGuiEx::ThumbnailLayer>(m_Project->FindActor(actorID)->mediaPath, width, height, interval);
 	}
 
 	std::unique_ptr<ImGuiEx::AnnotationOverlayLayer> AnnotationState::SetupActorAnnotationLayer(uint32 actorID)
@@ -1008,6 +986,9 @@ namespace app
 		{
 			// Construct a media player from the media.
 			std::unique_ptr<MediaPlayer> player = MediaPlayer::Create(mediaPath);
+
+			core::Debug::Log("[AnnotationState::OnActorAddCallback] Created video player");
+
 			// Failed to construct media player.
 			if (!player) return false;
 
@@ -1031,6 +1012,8 @@ namespace app
 		SetupTimelineGuiContext();
 		// Fix project gui state.
 		m_ActorGuiData[0].actorParams.muted = mediaPlayerState->allMuted();
+
+		core::Debug::Log("[AnnotationState::OnActorAddCallback] Setup GUI context.");
 
 		return true;
 	}

@@ -48,7 +48,7 @@ namespace app
 
 		// Prepare scaling and re-use buffer.
 		SwsContext* sws = nullptr;
-		const AVPixelFormat srcFormat = static_cast<AVPixelFormat>(decoding.avCodecContext->pix_fmt);
+		//const AVPixelFormat srcFormat = static_cast<AVPixelFormat>(decoding.avCodecContext->pix_fmt);
 		const AVPixelFormat dstFormat = AV_PIX_FMT_RGBA;
 
 		// RGBA target buffer & linesizes; single allocation reused.
@@ -125,7 +125,7 @@ namespace app
 				if (!sws)
 				{
 					sws = sws_getCachedContext(nullptr,
-						frame->width, frame->height, srcFormat,
+						frame->width, frame->height, static_cast<AVPixelFormat>(decoding.avCodecContext->pix_fmt),
 						width, height, dstFormat,
 						SWS_FAST_BILINEAR, nullptr, nullptr, nullptr);
 
@@ -150,10 +150,13 @@ namespace app
 					t.width = width;
 					t.height = height;
 					t.pts = pts;
+					// Copy pixels.
+					t.pixels.resize(pixels.size(), 0);
+					std::copy(pixels.begin(), pixels.end(), t.pixels.begin());
 
-					CreateTexture(t.textureHandle, width, height);
-					UploadToTexture(t.textureHandle, width, height, pixels);
-
+					t.CreateTexture();
+					t.UploadToTexture();
+					
 					thumbnails.push_back(t);
 					nextCapture = pts + interval;
 
@@ -186,10 +189,10 @@ namespace app
 		return av_rescale_q(ts, { 1, 1000 }, timebase);
 	}
 
-	void Thumbnail::CreateTexture(uint32& handle, int32 width, int32 height)
+	void Thumbnail::CreateTexture()
 	{
-		glGenTextures(1, &handle);
-		glBindTexture(GL_TEXTURE_2D, handle);
+		glGenTextures(1, &textureHandle);
+		glBindTexture(GL_TEXTURE_2D, textureHandle);
 
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -200,9 +203,9 @@ namespace app
 		glBindTexture(GL_TEXTURE_2D, 0);
 	}
 
-	void Thumbnail::UploadToTexture(uint32& handle, uint32 width, uint32 height, std::vector<uint32> pixels)
+	void Thumbnail::UploadToTexture()
 	{
-		glBindTexture(GL_TEXTURE_2D, handle);
+		glBindTexture(GL_TEXTURE_2D, textureHandle);
 		glTexSubImage2D(GL_TEXTURE_2D, 0,
 			0, 0, width, height,
 			GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());

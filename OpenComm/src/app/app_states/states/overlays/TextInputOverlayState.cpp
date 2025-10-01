@@ -11,7 +11,7 @@ namespace app
 	{
 		m_Buffer.clear();
 		m_Buffer = m_Params.text;
-		m_Buffer.reserve(m_Params.maxInputLength + 1);
+		m_Buffer.resize(m_Params.maxInputLength + 1);
 	}
 
 	void TextInputOverlayState::OnEnable(void* usrPtr)

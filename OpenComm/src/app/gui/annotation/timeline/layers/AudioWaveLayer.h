@@ -51,6 +51,15 @@ namespace app
 			*/
 			AudioWaveLayer(AudioWaveLayerData data, int64 duration, float32* volume);
 
+			/*
+			* Initializes the audio wave layer. Prepares audio display data from background thread.
+			* @param[in] data				Audio player data.
+			* @param[in] sampleRate			Rate to which the audio should be downsampled to.
+			* @param[in] duration			Duration of the stream in milliseconds.
+			* @param[in] volume				Pointer to the media volume for scaling the rendering.
+			*/
+			AudioWaveLayer(const AudioData& data, int64 sampleRate, int64 duration, float32* volume);
+
 
 			/*
 			* Extract the wave layer data from the audio data of a media player.
