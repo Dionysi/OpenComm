@@ -987,8 +987,6 @@ namespace app
 			// Construct a media player from the media.
 			std::unique_ptr<MediaPlayer> player = MediaPlayer::Create(mediaPath);
 
-			core::Debug::Log("[AnnotationState::OnActorAddCallback] Created video player");
-
 			// Failed to construct media player.
 			if (!player) return false;
 
@@ -1012,8 +1010,6 @@ namespace app
 		SetupTimelineGuiContext();
 		// Fix project gui state.
 		m_ActorGuiData[0].actorParams.muted = mediaPlayerState->allMuted();
-
-		core::Debug::Log("[AnnotationState::OnActorAddCallback] Setup GUI context.");
 
 		return true;
 	}

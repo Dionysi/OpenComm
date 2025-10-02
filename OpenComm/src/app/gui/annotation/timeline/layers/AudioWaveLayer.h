@@ -10,21 +10,27 @@ namespace app
 
 	namespace ImGuiEx
 	{
-		struct AudioWaveLayerData
+
+		struct AudioWaveMipLevel
 		{
-
 			/*
-			* Sampling rate used to downsample the samples.
+			* Total number of samples for which an LOD was created.
 			*/
-			float32 samplerate;
+			int64 samplerate;
 
-			std::vector<int64> sqrdSamples;
-			std::vector<int64> minPeakSamples;
-			std::vector<int64> maxPeakSamples;
+			std::vector<int16> sqrdSamples;
+			std::vector<int16> minPeakSamples;
+			std::vector<int16> maxPeakSamples;
+		};
+
+		struct AudioWaveLOD
+		{
+			std::vector<AudioWaveMipLevel> mips;
 		};
 
 		struct AudioWaveLayer : public TimelineGuiLayer
 		{
+
 			/*
 			* Duration of audio in ms. The total duration is determined as
 			* duration - offset;
@@ -37,19 +43,9 @@ namespace app
 			float32* volume;
 
 			/*
-			* Audio data used for rendering the samples to screen.
-			* Typically an average-based reduction of the original
-			* samples of the corresponding audio stream.
+			* Stores the LODs for the audio visualization.
 			*/
-			AudioWaveLayerData data;
-
-			/*
-			* Initializes the audio wave layer.
-			* @param[in] data				Display data.
-			* @param[in] duration			Duration of the stream in milliseconds.
-			* @param[in] volume				Pointer to the media volume for scaling the rendering.
-			*/
-			AudioWaveLayer(AudioWaveLayerData data, int64 duration, float32* volume);
+			AudioWaveLOD audioWaveLOD;
 
 			/*
 			* Initializes the audio wave layer. Prepares audio display data from background thread.
@@ -62,17 +58,28 @@ namespace app
 
 
 			/*
-			* Extract the wave layer data from the audio data of a media player.
-			* The audio data is downsampled and prepared for rendering. The input
-			* audio data is always treated as 16-bit signed integer samples.
+			* Construct an audio wave mip-map for displaying audio data at different mip-levels.
+			* @param[in] data				Raw audio samples.
+			* @returns						Audio display LODs.
 			*/
-			static AudioWaveLayerData ExtractWaveLayerData(const AudioData& data, uint64 sr);
+			static AudioWaveLOD ExtractAudioWaveLOD(const AudioData& data);
 
 		protected:
+			
 			/*
 			* Draw commands for drawing the GUI for this layer.
 			*/
 			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset) override;
+
+			/*
+			* Constructs the mip-level from the raw audio data for the given display width.
+			*/
+			static AudioWaveMipLevel ConstructMipLevel(const AudioData& data, int64 rate);
+
+			/*
+			* Reduces the mip-level passed to the function to halve the sample rate.
+			*/
+			static AudioWaveMipLevel ReduceMipLevel(const AudioWaveMipLevel& other);
 		};
 
 

@@ -22,15 +22,20 @@ namespace app
 				{
 
 					FrameDecodingData decoding;
-					VideoPlayerData video; 
+					VideoPlayerData video;
 
 					// Whenever we cannot setup the decode, we do nothing. Thumbnail layer remains empty.
 					if (!VideoPlayer::SetupVideoDecoder(path, decoding, video)) return;
-					
-					// Extract thumbnails.
-					layer->data.thumbnails = Thumbnail::Extract(width, height, interval, decoding);
 
-					layer->uploadTextures = true;
+					try
+					{
+						layer->data.thumbnails = Thumbnail::Extract(width, height, interval, decoding);;
+						layer->uploadTextures = true;
+					}
+					catch (std::exception e)
+					{
+
+					}
 
 				}, this, mediaPath, width, height, interval);
 
@@ -103,12 +108,12 @@ namespace app
 
 				// Thumbnail duration in ms.
 				int64 duration = (tidx == (data.thumbnails.size() - 1)) ?
-					(mediaDuration - thmb.pts):							// Calculate duration based on media length.
+					(mediaDuration - thmb.pts) :							// Calculate duration based on media length.
 					(data.thumbnails[tidx + 1].pts - thmb.pts);			// Calculate duration based on next thumbnail.
 
 				// Width of the thumbnail in pixels.
-				float32 pixelWidth = (float32)duration / msPerPixel;
-				
+				float32 nbSamples = (float32)duration / msPerPixel;
+
 				// Calculate start and end of thumbnail in pixels.
 				float32 pxStart = float32((thmb.pts - ptsOffset) / msPerPixel);
 				float32 pxEnd = float32((thmb.pts + duration - ptsOffset) / msPerPixel);
@@ -118,7 +123,7 @@ namespace app
 				//float32 uvend = uvstart + ((float32)pixelWidth / (float32)fwidth);
 
 				float32 uvstart = 0.0f;
-				float32 uvend = ((float32)pixelWidth / (float32)fwidth);
+				float32 uvend = ((float32)nbSamples / (float32)fwidth);
 
 
 				// Create bb.
