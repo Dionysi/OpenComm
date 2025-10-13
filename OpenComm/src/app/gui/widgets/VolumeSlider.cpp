@@ -97,7 +97,7 @@ namespace app
 
 			const ImVec2 lineStart(bb.Min.x, bb.Min.y + bb.GetHeight() * 0.5f);
 			const ImVec2 lineEnd(bb.Max.x, lineStart.y);
-			dl->AddLine(lineStart, lineEnd, colorBg, 1.0f * OpenComm::GetWindow().m_ContentScaleY);
+			dl->AddLine(lineStart, lineEnd, colorBg, 1.0f * OpenComm::Window().m_ContentScaleY);
 
 			// Calculate handle center.
 			const float32 handleRadius = bb.GetHeight() * 0.4f;

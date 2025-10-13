@@ -1,21 +1,55 @@
 #pragma once
+#include "types.h"
+#include <nlohmann/json.hpp>
 
 namespace app
 {
 	namespace ImGuiEx
 	{
 		/*
+		* Represents the style color for the user interface. 
+		* Default values equal the dark color profile.
+		*/
+		struct GuiStyleValues
+		{
+			int32 hueText = 140;
+			int32 satText = 20;
+			int32 valText = 235;
+
+			int32 hueMain = 140;
+			int32 satMain = 200;
+			int32 valMain = 220;
+
+			int32 hueArea = 140;
+			int32 satArea = 255;
+			int32 valArea = 65;
+
+			int32 hueBack = 140;
+			int32 satBack = 59;
+			int32 valBack = 20;
+
+			NLOHMANN_DEFINE_TYPE_INTRUSIVE(GuiStyleValues, hueText, satText, valText, hueMain, satMain, valMain, hueArea, satArea, valArea, hueBack, satBack, valBack)
+		};
+
+
+		/*
 		* Display a window for selecting a style from a hue value.
 		* @returns				True if user pressed button for setting the style variable.
 		*/
-		bool CreateHueStyleWindow(bool* close = nullptr);
+		bool CreateHueStyleGui(GuiStyleValues& styleValues);
 		/*
-		* Adjust the ImGui style values from the hue values set from the window.
+		* Set gui style colors from the style values.
 		*/
-		void AdjustStyleFromHue();
-
-		void SetDarkMode();
-		void SetLightMode();
+		void SetStyleColors(const GuiStyleValues& styleValues);
+		
+		/*
+		* Reset style values to dark mode and update gui values.
+		*/
+		void SetDarkMode(GuiStyleValues& styleValues);
+		/*
+		* Reset style values to light mode and update gui values.
+		*/
+		void SetLightMode(GuiStyleValues& styleValues);
 
 	}; // End of namespace ImGuiEx.
 

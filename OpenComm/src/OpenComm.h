@@ -3,6 +3,7 @@
 #include <fmod/fmod.hpp>
 #include <ImGui/imgui.h>
 #include "app/App.h"
+#include "app/config/Config.h"
 
 /*
 * Serves as an entry point for the Engine and Editor.
@@ -31,19 +32,19 @@ public:
 	/*
 	* Retrieve the application window.
 	*/
-	static core::Window& GetWindow();
+	static core::Window& Window();
 	/*
 	* Retrieve the global FMOD system for playing back sounds.
 	*/
-	static FMOD::System* GetFmodSystem();
-	/*
-	* Retrieve the global ImGuiContext for rendering GUI.
-	*/
-	static ImGuiContext* GetImGuiContext();
+	static FMOD::System* FMOD();
 	/*
 	* Retrieve the currently active state machine.
 	*/
-	static app::AppStateMachine& GetStateMachine();
+	static app::AppStateMachine& StateMachine();
+	/*
+	* Retrieve the global configuration properties.
+	*/
+	static app::Config& Config();
 
 	/*
 	* Flags the system to recreate all audio outputs.
@@ -68,6 +69,10 @@ private:
 	* Application.
 	*/
 	static std::unique_ptr<app::App> s_App;
+	/*
+	* Global app configuration settings.
+	*/
+	static app::Config s_Config;
 
 	/*
 	* Target frame time in seconds, initially set at 60 fps.
@@ -97,7 +102,6 @@ private:
 	* Disable the OpenGL debug information callbacks.
 	*/
 	void DisablelGLDebugInfo();
-
 
 
 }; // End of class Nucleus.

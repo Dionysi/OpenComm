@@ -29,7 +29,7 @@ namespace app
 				bool atEnd =
 					ImAbs(bb.GetHeight() - (params._barsize + params._offset)) < delta;
 
-				params._barsize = ImMax(bb.GetHeight() * (bb.GetHeight() / msgTotalHeight), 15.0f * OpenComm::GetWindow().m_ContentScaleY);
+				params._barsize = ImMax(bb.GetHeight() * (bb.GetHeight() / msgTotalHeight), 15.0f * OpenComm::Window().m_ContentScaleY);
 
 				// Bar was at the end, maintain position.
 				if (atEnd)
@@ -316,8 +316,8 @@ namespace app
 			ImVec2 avail = ImGui::GetContentRegionAvail();
 			ImGuiStyle& style = ImGui::GetStyle();
 
-			ImRect bbTextBox(ImVec2(pos.x, pos.y), ImVec2(pos.x + avail.x - barwidth * OpenComm::GetWindow().m_ContentScaleX, pos.y + avail.y));
-			ImRect bbScrollbar(ImVec2(pos.x + avail.x - barwidth * OpenComm::GetWindow().m_ContentScaleX, pos.y), ImVec2(pos.x + avail.x, pos.y + avail.y));
+			ImRect bbTextBox(ImVec2(pos.x, pos.y), ImVec2(pos.x + avail.x - barwidth * OpenComm::Window().m_ContentScaleX, pos.y + avail.y));
+			ImRect bbScrollbar(ImVec2(pos.x + avail.x - barwidth * OpenComm::Window().m_ContentScaleX, pos.y), ImVec2(pos.x + avail.x, pos.y + avail.y));
 
 			// Compute the total size of the messages that were passed to the logger.
 			float32 msgTotalHeight = 0;

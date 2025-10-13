@@ -1,7 +1,7 @@
 #include "AudioWaveLayer.h"
 #include <ImGui/imgui_internal.h>
 #include "OpenComm.h"
-#include "core/debug/Log.h"
+#include <algorithm>
 #include <thread>
 
 namespace app
@@ -9,16 +9,20 @@ namespace app
 
 	namespace ImGuiEx
 	{
-		AudioWaveLayer::AudioWaveLayer(const AudioData& data, int64 sampleRate, int64 duration, float32* volume)
-			: duration(duration), volume(volume)
+		AudioWaveLayer::AudioWaveLayer(const AudioData& data, int64 duration, float32* volume)
+			: volume(volume), duration(duration)
 		{
-			// Initialize empty vector.
-			this->audioWaveLOD.mips = {};
+			audioWaveLOD = AudioWaveLOD{};
 
 			std::thread bgThread([](AudioWaveLayer* layer, const AudioData& data)
 				{
 					// Extract the audio LODs.
-					layer->audioWaveLOD = ExtractAudioWaveLOD(data);
+					AudioWaveLOD lod = ExtractAudioWaveLOD(data);
+
+					// Synchronize with the main thread logic when assigning data.
+					OpenComm::StateMachine().AcquireBgSyncMutex();
+					layer->audioWaveLOD = lod;
+					OpenComm::StateMachine().ReleaseBgSyncMutex();
 
 				}, this, data);
 
@@ -27,221 +31,268 @@ namespace app
 
 		void AudioWaveLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
 		{
-
-			// Store size of content area.
 			ImVec2 bbSize = bb.GetSize();
-
-			// Internal context information.
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
-
 			ImGuiStyle& style = ImGui::GetStyle();
-			core::Window& window = OpenComm::GetWindow();
+			core::Window& window = OpenComm::Window();
 
 			drawlist->PushClipRect(bb.Min, bb.Max, true);
 
 			ImU32 rmsColor = ImGui::GetColorU32(ImGuiCol_PlotHistogram, 1.25f);
 			ImU32 peakColor = ImGui::GetColorU32(ImGuiCol_PlotHistogramHovered);
 
-			// Draw horizontal flat line.
-			ImVec2 fStart(bb.Min.x, bb.Min.y + bbSize.y * 0.5f);
-			ImVec2 fEnd(bb.Max.x, fStart.y);
+			// midline
+			const float32 midY = bb.Min.y + bbSize.y * 0.5f;
+			drawlist->AddLine(ImVec2(bb.Min.x, midY), ImVec2(bb.Max.x, midY), peakColor, 1.0f * window.m_ContentScaleY);
 
-			drawlist->AddLine(fStart, fEnd, peakColor, 1.0f * window.m_ContentScaleY);
+			if (audioWaveLOD.mips.empty()) { drawlist->PopClipRect(); return; }
 
-			// Do not draw anything if there are no samples to render.
-			if (audioWaveLOD.mips.size() == 0)
+			const int32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx);
+			const float32 msPerPixel = nbVisibleMilliseconds / bbSize.x; // float32 division
+
+			const AudioWaveMipLevel& mip = SelectMipForScale(msPerPixel); // must expose: samplesPerBucket, minPeak, maxPeak, sumSq
+			if (mip.minPeakSamples.empty()) { drawlist->PopClipRect(); return; }
+
+			// presentation offset in ms (layer + playback)
+			const int64 ptsOffsetMs = int64(GetPresentatonTimeOffset(ctx)) + offset;
+
+			// timing helpers
+			const int64 sampleRate = int64(audioWaveLOD.originalSampleRate); // use the rate of the buffer used to build LOD
+			const float64 samplesPerMs = float64(sampleRate) / 1000.0;
+			const float64 samplesPerPixel = samplesPerMs * float64(msPerPixel);
+			const float64 bucketsPerPixel = samplesPerPixel / float64(mip.samplesPerBucket);
+
+			// total duration stop (ms)
+			const int64 durationMs = duration; // existing member: media duration in milliseconds
+
+			// drawing
+			const uint64 bucketCount = mip.minPeakSamples.size();
+			const float32 halfH = bbSize.y * 0.5f;
+			const float32 invI16 = 1.0f / 32768.0f; // handle signed range; clamp inputs
+
+			for (int32 px = 0; px < int32(bbSize.x); ++px)
 			{
-				drawlist->PopClipRect();
-				return;
-			}
+				const int64 pxStartMs = ptsOffsetMs + int64(std::floor(px * msPerPixel));
+				const int64 pxEndMs = ptsOffsetMs + int64(std::floor((px + 1) * msPerPixel));
 
+				if (pxStartMs >= durationMs) break;
+				if (pxEndMs <= 0) continue;
 
-			// Calculate how many ms are represent per pixel.
-			int32 nbVisibleMilliseconds = GetVisibleMilliseconds(ctx);
-			float32 msPerPixel = (float32)nbVisibleMilliseconds / bbSize.x;
+				// convert pixel ms window -> sample indices
+				const int64 sampleStart = std::max<int64>(0, int64(std::floor(float64(pxStartMs) * samplesPerMs)));
+				const int64 sampleEnd = std::max<int64>(sampleStart + 1, int64(std::floor(float64(pxEndMs) * samplesPerMs)));
 
-			int64 idealSampleRate = 1000.0f / msPerPixel;
+				// map to bucket indices [bStart, bEnd)
+				const uint64 bStart = uint64(std::min<int64>(sampleStart / mip.samplesPerBucket, int64(bucketCount)));
+				const uint64 bEndCeil = uint64(std::min<int64>((sampleEnd + mip.samplesPerBucket - 1) / mip.samplesPerBucket, int64(bucketCount)));
+				if (bStart >= bEndCeil || bStart >= bucketCount) continue;
 
+				// accumulate over buckets
+				int16 smin = int16(INT16_MAX);
+				int16 smax = int16(INT16_MIN);
+				int64 ssq = 0;
+				int64 usedBuckets = 0;
 
-			// Query the desired LOD.
-			int32 mipIndex = 0;
-
-			for (int32 i = 1; i < audioWaveLOD.mips.size(); i++)
-			{
-				if (audioWaveLOD.mips[i].samplerate < idealSampleRate) break;
-
-
-				mipIndex = i++;
-			}
-
-			AudioWaveMipLevel& mip = audioWaveLOD.mips[mipIndex];
-
-			// Compute the start in ms of the gui layer. Add the offset of the audio player itself.
-			int32 ptsOffset = GetPresentatonTimeOffset(ctx) + offset;
-
-
-			// Calculate how many audio samples should be displayed per pixel.
-			float32 nbSamplesPerPixel = (msPerPixel * mip.samplerate) / 1000.0f;
-
-
-			// Draw the audio wave in the gui for each pixel.
-			for (int32 px = 0; px < bbSize.x; px++)
-			{
-
-				// Compute the start and end index of the audio samples that should be sampled.
-				int32 msStart = ptsOffset + px * msPerPixel;
-				int32 msEnd = msStart + msPerPixel;
-
-				// Whenever we exceed the duration of the audio we stop drawing the audio to the screen.
-				// We simply check against the duration, not adjusted for the offset, because the offset
-				// is already included in the ptsOffset.
-				if (msStart >= duration)
-					break;
-
-				if (msEnd < 0) continue;
-
-
-				int32 idxStart = ImClamp(int32(float32(msStart * mip.samplerate) * 0.001f), 0, (int32)mip.sqrdSamples.size() - 1);
-				int32 idxEnd = ImClamp(int32(float32(msEnd * mip.samplerate) * 0.001f), 0, (int32)mip.sqrdSamples.size() - 1);
-
-				// Accumulate the samples.
-				int16 smin = 0, smax = 0;
-				int64 ssqrd = 0;
-				for (int32 i = idxStart; i <= idxEnd; i++)
+				for (uint64 b = bStart; b < bEndCeil; ++b)
 				{
-					ssqrd += (int64)mip.sqrdSamples[i];
-					smin = std::min(smin, mip.minPeakSamples[i]);
-					smax = std::max(smax, mip.maxPeakSamples[i]);
+					smin = std::min(smin, mip.minPeakSamples[b]);
+					smax = std::max(smax, mip.maxPeakSamples[b]);
+					ssq += mip.sqrdSamples[b];
+					++usedBuckets;
 				}
 
-				// Scale the samples by the number of samples averaged.
-				float32 vmin = (float32)smin;
-				float32 vmax = (float32)smax;
-				float32 vsqrd = float32((float64)ssqrd / float64(idxEnd - idxStart + 1));
+				// safety
+				if (usedBuckets == 0) continue;
 
-				// Downscale to lie in the range of [0, 1]
-				vmin /= INT16_MAX;
-				vmax /= INT16_MAX;
-				vsqrd /= INT16_MAX;
+				// total samples covered (approx; edge buckets may be partial)
+				const float64 totalSamples = float64(usedBuckets) * float64(mip.samplesPerBucket);
+				const float64 rms = std::sqrt(float64(ssq) / std::max(1.0, totalSamples));
 
-				// Scale by the volume level.
-				vmin *= volume[0] * ctx.masterVolume;
-				vmax *= volume[0] * ctx.masterVolume;
-				vsqrd *= volume[0] * ctx.masterVolume;
+				// normalize peaks and rms to [-1,1]
+				const int16 sminClamped = (smin == std::numeric_limits<int16>::min()) ? int16(-32767) : smin;
+				const int16 smaxClamped = (smax == std::numeric_limits<int16>::min()) ? int16(-32767) : smax;
 
+				float32 vmin = float32(sminClamped) * invI16;
+				float32 vmax = float32(smaxClamped) * invI16;
+				float32 vrms = float32(rms) * invI16;
 
-				// Middle of the line. 
-				ImVec2 center(bb.Min.x + px, bb.Min.y + bbSize.y * 0.5f);
+				// apply gain
+				const float32 gain = volume[0] * ctx.masterVolume;
+				vmin *= gain; vmax *= gain; vrms *= gain;
 
-				// Draw the lines for the peaks.
-				ImVec2 maxLine(center.x, center.y - vmax * bbSize.y * 0.5f);
-				drawlist->AddLine(center, maxLine, peakColor);
+				// draw at pixel center
+				const float32 x = bb.Min.x + px + 0.5f;
+				const float32 cy = midY;
 
-				ImVec2 minLine(center.x, center.y - vmin * bbSize.y * 0.5f);
-				drawlist->AddLine(center, minLine, peakColor);
+				// peak lines
+				drawlist->AddLine(ImVec2(x, cy), ImVec2(x, cy - vmax * halfH), peakColor);
+				drawlist->AddLine(ImVec2(x, cy), ImVec2(x, cy - vmin * halfH), peakColor);
 
-				// Draw the lines for the rms samples.
-				ImVec2 rmsLineTop(center.x, center.y + (vsqrd * bbSize.y * 0.5f));
-				ImVec2 rmsLineBot(center.x, center.y - (vsqrd * bbSize.y * 0.5f));
-				drawlist->AddLine(center, rmsLineTop, rmsColor);
-				drawlist->AddLine(center, rmsLineBot, rmsColor);
+				// rms band (optional)
+				 drawlist->AddLine(ImVec2(x, cy - vrms * halfH), ImVec2(x, cy + vrms * halfH), rmsColor);
 			}
 
 			drawlist->PopClipRect();
 		}
 
+		std::vector<int16> AudioWaveLayer::DownmixToMono(const AudioData& data)
+		{
+			const uint64 frames = data.samples.size() / data.nbChannels;
+			std::vector<int16> mono;
+			mono.resize(frames);
+
+			// Downsample each of the samples.
+			for (uint64 f = 0; f < frames; f++)
+			{
+				int32 acc = 0;
+				for (uint64 c = 0; c < data.nbChannels; c++)
+				{
+					acc += static_cast<int32>(data.samples[f * data.nbChannels + c]);
+				}
+
+				// unbiased rounding: divide by ch with rounding to nearest
+				int32 avg = (acc >= 0) ?
+					(acc + int32(data.nbChannels / 2)) / int32(data.nbChannels) :
+					(acc - int32(data.nbChannels / 2)) / int32(data.nbChannels);
+
+				mono[f] = int16(std::clamp(avg, int32(INT16_MIN), int32(INT16_MAX)));
+			}
+
+			return mono;
+		}
+
+		AudioWaveMipLevel AudioWaveLayer::ConstructMipL0(std::vector<int16> samples, int64 stride)
+		{
+			// Number of buckets (rounded up).
+			const int64 buckets = (samples.size() + stride - 1) / stride;
+
+			// Resize mip.
+			AudioWaveMipLevel mip{};
+			mip.samplesPerBucket = stride;
+			mip.sqrdSamples.resize(buckets);
+			mip.minPeakSamples.resize(buckets);
+			mip.maxPeakSamples.resize(buckets);
+
+			// Accumulate samples per bucket.
+			for (int64 b = 0; b < buckets; b++)
+			{
+				const int64 start = b * stride;
+				const int64 end = std::min<int64>(start + stride, samples.size());
+
+				// Accumulators.
+				int16 smin = INT16_MAX;
+				int16 smax = INT16_MIN;
+				int64 ss = 0;
+
+				// Accumulate.
+				for (int64 s = start; s < end; s++)
+				{
+					int16 sample = samples[s];
+
+					smin = std::min(sample, smin);
+					smax = std::max(sample, smax);
+					ss += int64(sample) * int64(sample);
+				}
+
+				// Set values.
+				mip.sqrdSamples[b] = ss;
+				mip.minPeakSamples[b] = smin;
+				mip.maxPeakSamples[b] = smax;
+			}
+
+			return mip;
+		}
+
+		AudioWaveMipLevel AudioWaveLayer::Refine(const AudioWaveMipLevel& parent)
+		{
+			// Half of the parent buckets.
+			const uint64 parentBuckets = parent.minPeakSamples.size();
+			const uint64 buckets = (parentBuckets + 1) / 1;
+
+			// Resize mip.
+			AudioWaveMipLevel mip{};
+			mip.samplesPerBucket = parent.samplesPerBucket * 2;
+			mip.sqrdSamples.resize(buckets);
+			mip.minPeakSamples.resize(buckets);
+			mip.maxPeakSamples.resize(buckets);
+
+			// Accumulate buckets.
+			for (uint64 b = 0; b < (parentBuckets >> 1); b++)
+			{
+				uint64 pb0 = b * 2 + 0;
+				uint64 pb1 = b * 2 + 1;
+
+				mip.sqrdSamples[b] = parent.sqrdSamples[pb0] + parent.sqrdSamples[pb1];
+				mip.minPeakSamples[b] = std::min(parent.minPeakSamples[pb0], parent.minPeakSamples[pb1]);
+				mip.maxPeakSamples[b] = std::max(parent.maxPeakSamples[pb0], parent.maxPeakSamples[pb1]);
+			}
+
+			// Carry over final sample if uneven number.
+			if (parentBuckets & 1)
+			{
+				mip.sqrdSamples[buckets - 1] = parent.sqrdSamples[parentBuckets - 1];
+				mip.minPeakSamples[buckets - 1] = parent.minPeakSamples[parentBuckets - 1];
+				mip.maxPeakSamples[buckets - 1] = parent.maxPeakSamples[parentBuckets - 1];
+			}
+
+			return mip;
+		}
+
+		const AudioWaveMipLevel& AudioWaveLayer::SelectMipForScale(float32 msPerPixel)
+		{
+			// Target samples per pixel.
+			const float32 target = (msPerPixel * audioWaveLOD.originalSampleRate) * 0.001f;
+
+			// Select the mip level that is closes to the target samples per pixel.
+			uint64 midx = 0;
+			for (uint64 i = 0; i < audioWaveLOD.mips.size(); i++)
+			{
+				// Previous level was closest to target, but still under.
+				if (audioWaveLOD.mips[i].samplesPerBucket > target) break;
+
+				midx = i;
+			}
+
+			return audioWaveLOD.mips[midx];
+		}
 
 		AudioWaveLOD AudioWaveLayer::ExtractAudioWaveLOD(const AudioData& data)
 		{
-			// Construct the output struct.
-			AudioWaveLOD audioWaveLOD{ };
+			AudioWaveLOD lod{};
+			lod.originalSampleRate = data.sampleRate;
+
+			// Downmix samples to mono.
+			std::vector<int16> mono = DownmixToMono(data);
+
+			// No samples to construct LOD.
+			// Return empty LOD.
+			if (mono.size() == 0) return lod;
+
+
+			// 64 samples per bucket in level 0.
+			const int64 baseStride = 64;
+			// 4 seconds worth of audio per bucket.
+			const int64 maxStride = std::max(baseStride, int64(data.sampleRate * 4));
+
 			// Construct the first mip level.
-			audioWaveLOD.mips.push_back(ConstructMipLevel(data, 1 << 14));	// Construct mip level that is the original data.
+			lod.mips.push_back(ConstructMipL0(mono, baseStride));
 
-			do
+			// Refine mip level until the max stride has been reached.
+			while (true)
 			{
-				audioWaveLOD.mips.push_back(ReduceMipLevel(audioWaveLOD.mips.back()));
-			}
-			// Reduce until we are at 1 sample per second.
-			while (audioWaveLOD.mips.back().samplerate > 1);
+				// Retrieve previous mip.
+				const AudioWaveMipLevel& prev = lod.mips.back();
 
+				// Check if finished refining.
+				if (prev.minPeakSamples.size() < 2) break;
+				if (prev.samplesPerBucket >= maxStride) break;
 
-			// Return the lod.
-			return audioWaveLOD;
-		}
-
-		AudioWaveMipLevel AudioWaveLayer::ConstructMipLevel(const AudioData& data, int64 rate)
-		{
-
-			// Calculate the total number of samples that are averaged together.
-			float64 nbSampleScale = float64(data.sampleRate * data.nbChannels) / (float64)rate;
-			int64 nbSamples = data.samples.size() / (int64)nbSampleScale;
-
-			AudioWaveMipLevel mip;
-			mip.samplerate = rate;
-			mip.sqrdSamples.resize(nbSamples);
-			mip.minPeakSamples.resize(nbSamples);
-			mip.maxPeakSamples.resize(nbSamples);
-
-			// Downscale samples for each pixel.
-			for (int32 i = 0; i < nbSamples; i++)
-			{
-				// Sample range.
-				int32 start = int32((float64)i * nbSampleScale);
-				int32 end = ImMin(start + (int32)nbSampleScale, (int32)data.samples.size());
-
-				// Process range.
-				int16 min = INT16_MAX;
-				int16 max = INT16_MIN;
-				int64 sqrd = 0;
-
-				for (int32 s = start; s < end; s++)
-				{
-					min = std::min(min, data.samples[s]);
-					max = std::max(max, data.samples[s]);
-					sqrd += (int64)data.samples[s] * (int64)data.samples[s];
-				}
-
-				// Store min and max values.
-				mip.minPeakSamples[i] = min;
-				mip.maxPeakSamples[i] = max;
-
-				// Scale and store sqrd samples.
-				int64 range = end - start;
-				if (range == 0) range = 1;
-
-				mip.sqrdSamples[i] = int16(sqrd / range);
+				// Refine and add to mip.
+				lod.mips.push_back(Refine(prev));
 			}
 
 
-			return mip;
-		}
-
-		AudioWaveMipLevel AudioWaveLayer::ReduceMipLevel(const AudioWaveMipLevel& other)
-		{
-			AudioWaveMipLevel mip;
-			mip.samplerate = other.samplerate >> 1;
-
-			// Reserve memory for samples.
-			mip.sqrdSamples.resize(other.sqrdSamples.size() >> 1);
-			mip.minPeakSamples.resize(other.minPeakSamples.size() >> 1);
-			mip.maxPeakSamples.resize(other.maxPeakSamples.size() >> 1);
-
-			// Go over all samples and average.
-			int64 i = 0;
-			while (i < mip.sqrdSamples.size() - 1)
-			{
-				int64 first = i * 2;
-				int64 second = i * 2 + 1;
-
-				mip.sqrdSamples[i] = int16(((int32)other.sqrdSamples[first] + (int32)other.sqrdSamples[second]) / 2);
-				mip.minPeakSamples[i] = std::min(other.minPeakSamples[first], other.minPeakSamples[second]);
-				mip.maxPeakSamples[i] = std::max(other.maxPeakSamples[first], other.maxPeakSamples[second]);
-
-				i++;
-			}
-
-			return mip;
+			return lod;
 		}
 
 

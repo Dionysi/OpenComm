@@ -10,6 +10,9 @@
 #include "core/debug/Log.h"
 #include "OpenComm.h"
 
+// Python
+#include <Python.h>
+
 using namespace core;
 
 namespace app
@@ -17,13 +20,21 @@ namespace app
 
 	App::App()
 	{
-		m_LoggerGuiParams.open = true;
-		m_LoggerGuiParams.title = "Logger";
+		InitPython();
 	}
 
 	App::~App()
 	{
+		if (m_PyThreadState)
+		{
+			PyThreadState* state = static_cast<PyThreadState*>(m_PyThreadState);
+			PyEval_RestoreThread(state);
+		}
 
+		if (Py_IsInitialized())
+		{
+			Py_Finalize();
+		}
 	}
 
 	void App::InitializeStateMachine()
@@ -70,14 +81,12 @@ namespace app
 		// Render the gui for the app states.
 		m_AppFSM->Gui(dt);
 
-		ImGuiEx::TextBox(core::Debug::GetLogs(), m_LoggerGuiParams);
-
 		// Render dear imgui into screen
 		ImGui::Render();
 		ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 	}
 
-	AppStateMachine& App::GetStateMachine()
+	AppStateMachine& App::StateMachine()
 	{
 		return *m_AppFSM;
 	}
@@ -85,7 +94,7 @@ namespace app
 
 	void App::GuiDockingWindow()
 	{
-		core::Window& window = OpenComm::GetWindow();
+		core::Window& window = OpenComm::Window();
 
 		// Properties for main docking window.
 		ImGui::SetWindowPos("main", ImVec2(0.0f, 0.0f));
@@ -182,7 +191,7 @@ namespace app
 	{
 		if (ImGui::IsAnyItemActive()) return;
 
-		core::InputHandler& handler = OpenComm::GetWindow().GetInputHandler();
+		core::InputHandler& handler = OpenComm::Window().GetInputHandler();
 
 		for (MenuItemGroup& group : menuItemGroups)
 		{
@@ -201,7 +210,67 @@ namespace app
 				}
 			}
 		}
-		
+
+	}
+
+	void App::InitPython()
+	{
+
+		// Initialize Python whenever it was not yet initialized.
+		if (!Py_IsInitialized())
+		{
+
+			PyStatus status;
+
+			// Prepare python pre-configuration.
+			PyPreConfig preConfig;
+
+			PyPreConfig_InitPythonConfig(&preConfig);
+			preConfig.utf8_mode = 1;
+			status = Py_PreInitialize(&preConfig);
+			if (PyStatus_Exception(status))
+			{
+				core::Debug::Log("[App::InitPython] Failed to initialize Python.");
+				core::Debug::Log("[App::InitPython] %s", status.err_msg);
+				return;
+			}
+
+			// Prepare configuration.
+			PyConfig config;
+			PyConfig_InitPythonConfig(&config);
+			config.isolated = 0;          // Allow normal site initialization.
+			config.use_environment = 1;   // Permit PYTHON* env vars if present.
+			config.parse_argv = 0;        // Manage argv ourselves.
+			config.site_import = 1;
+
+
+			status = PyConfig_SetString(&config, &config.home, L""); // TODO: set from global project settings.
+			if (PyStatus_Exception(status))
+			{
+				core::Debug::Log("[App::InitPython] Failed to set PyConfig.home string.");
+				core::Debug::Log("[App::InitPython] %s", status.err_msg);
+				PyConfig_Clear(&config);
+				return;
+			}
+
+			// Initialize python.
+			status = Py_InitializeFromConfig(&config);
+			if (PyStatus_Exception(status))
+			{
+				core::Debug::Log("[App::InitPython] Failed to initialize Python from config.");
+				core::Debug::Log("[App::InitPython] %s", status.err_msg);
+				PyConfig_Clear(&config);
+				return;
+			}
+			PyConfig_Clear(&config);
+
+			PyRun_SimpleString("import sys, os; p=os.getcwd(); "
+				"sys.path.append(p) if p not in sys.path else None");
+
+			
+			m_PyThreadState = PyEval_SaveThread();
+
+		}
 	}
 
 

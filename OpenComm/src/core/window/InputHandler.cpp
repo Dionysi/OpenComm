@@ -224,7 +224,7 @@ namespace core
 
 	void InputHandler::SetCursorPosition(float32 x, float32 y)
 	{
-		glfwSetCursorPos(OpenComm::GetWindow().GetHandle(), x, y);
+		glfwSetCursorPos(OpenComm::Window().GetHandle(), x, y);
 	}
 
 	glm::ivec2 InputHandler::CursorPosition()

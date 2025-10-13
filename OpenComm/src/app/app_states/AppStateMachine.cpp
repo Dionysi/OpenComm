@@ -7,7 +7,6 @@ namespace app
 {
 	AppStateMachine::AppStateMachine()
 	{
-
 	}
 
 	AppStateMachine::AppStateMachine(std::unique_ptr<AppState> state, void* usrPtr)
@@ -30,13 +29,13 @@ namespace app
 		m_StateStack.back()->OnEnable(usrPtr);
 	}
 
-	void app::AppStateMachine::PopState(void* usrPtr)
+	void AppStateMachine::PopState(void* usrPtr)
 	{
 		m_StateStack.back()->OnDisable(usrPtr);
 		m_StateStack.pop_back();
 	}
 
-	void app::AppStateMachine::ReplaceTop(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
+	void AppStateMachine::ReplaceTop(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
 	{
 		// Pop the previous state from the stack.
 		PopState(usrPtrOld);
@@ -123,8 +122,11 @@ namespace app
 	}
 	
 
-	void app::AppStateMachine::HandleInput(float64 dt)
+	void AppStateMachine::HandleInput(float64 dt)
 	{
+		// Claim synchronization primitive for background threads. 
+		m_BgThreadSyncMtx.lock();
+		
 		// Reset the tick for the appstate.
 		AppState::ResetTick();
 
@@ -139,7 +141,7 @@ namespace app
 		}
 	}
 
-	void app::AppStateMachine::Tick(float64 dt)
+	void AppStateMachine::Tick(float64 dt)
 	{
 		// Handle state logic from top of the stack. 
 		for (int32 i = 0; i < m_StateStack.size(); i++)
@@ -149,7 +151,7 @@ namespace app
 		}
 	}
 
-	void app::AppStateMachine::Draw(float64 dt)
+	void AppStateMachine::Draw(float64 dt)
 	{
 		// Handle drawing logic from bottom of the stack. 
 		for (int32 i = m_StateStack.size() - 1; i >= 0; i--)
@@ -159,7 +161,7 @@ namespace app
 		}
 	}
 
-	void app::AppStateMachine::Gui(float64 dt)
+	void AppStateMachine::Gui(float64 dt)
 	{
 		// Handle drawing logic from bottom of the stack. 
 		for (int32 i = m_StateStack.size() - 1; i >= 0; i--)
@@ -167,6 +169,22 @@ namespace app
 			std::unique_ptr<AppState>& appState = m_StateStack[i];
 			appState->Gui(dt);
 		}
+
+		// Gui is always called last for the tick-functions. 
+		// Unlock mutex and allow background threads to synchronize their state.
+		m_BgThreadSyncMtx.unlock();
+
+	}
+
+
+	void AppStateMachine::AcquireBgSyncMutex()
+	{
+		m_BgThreadSyncMtx.lock();
+	}
+
+	void AppStateMachine::ReleaseBgSyncMutex()
+	{
+		m_BgThreadSyncMtx.unlock();
 	}
 
 }; // End of namespace app.

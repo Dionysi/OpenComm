@@ -22,7 +22,7 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImVec2 avail = ImGui::GetContentRegionAvail();
 
-			const float32 minButtonWidth = 32.0f * OpenComm::GetWindow().m_ContentScaleX;
+			const float32 minButtonWidth = 32.0f * OpenComm::Window().m_ContentScaleX;
 
 			string deselectText(ICON_FA_CIRCLE_CHECK);
 			float32 deselectWidth = ImMax(ImGui::CalcTextSize(deselectText.c_str()).x, minButtonWidth);
@@ -141,7 +141,7 @@ namespace app
 				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
 
 				string desc = annotation.description;
-				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 4.0f)))
+				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 7.0f)))
 				{
 					params.onItemDescriptionChanged(identifier, desc);
 				}

@@ -4,6 +4,7 @@
 #include "MediaPlayerState.h"
 
 #include "app/app_states/AppStateMachine.h"
+#include "app/app_states/states/TranscriptionState.h"
 
 #include "app/utilities/FileDialogUtils.h"
 #include "app/utilities/StringUtils.h"
@@ -35,11 +36,11 @@ namespace app
 
 		if (mps)
 		{
-			OpenComm::GetStateMachine().SwapState<MediaPlayerState>(nullptr);
+			OpenComm::StateMachine().SwapState<MediaPlayerState>(nullptr);
 		}
 
 		// Add media player state to state machine.
-		OpenComm::GetStateMachine().PushState(std::make_unique<MediaPlayerState>());
+		OpenComm::StateMachine().PushState(std::make_unique<MediaPlayerState>());
 		mps = RetrieveMediaPlayerState();
 
 		// Set the general properties for the project.
@@ -117,7 +118,7 @@ namespace app
 
 		// Add actor.
 		MenuItem addActorItem{};
-		addActorItem.label = string(ICON_FA_PERSON_CIRCLE_PLUS) + string(" Add actor");
+		addActorItem.label = string(ICON_FA_PERSON_CIRCLE_PLUS " Add actor");
 		addActorItem.enabled = &s_MenuItemEnabled;
 		addActorItem.selected = nullptr;
 		addActorItem.onClick = [&]() { AddActor(); };
@@ -127,7 +128,7 @@ namespace app
 
 		// Remove actor.
 		MenuItem removeActorItem{};
-		removeActorItem.label = string(ICON_FA_PERSON_CIRCLE_MINUS) + string(" Remove actor");
+		removeActorItem.label = string(ICON_FA_PERSON_CIRCLE_MINUS " Remove actor");
 		removeActorItem.enabled = &s_MenuItemEnabled;
 		removeActorItem.selected = nullptr;
 		removeActorItem.onClick = [&]()
@@ -155,7 +156,7 @@ namespace app
 						RemoveActor(actor->actorID);
 					};
 
-				OpenComm::GetStateMachine().PushState(std::make_unique<DropdownOverlayState>(params));
+				OpenComm::StateMachine().PushState(std::make_unique<DropdownOverlayState>(params));
 			};
 
 		removeActorItem.shortcut = {};
@@ -164,7 +165,7 @@ namespace app
 
 		// View label overview.
 		MenuItem labelOverviewItem{};
-		labelOverviewItem.label = string(ICON_FA_TAG) + string(" View labels");
+		labelOverviewItem.label = string(ICON_FA_TAG " View labels");
 		labelOverviewItem.enabled = &s_MenuItemEnabled;
 		labelOverviewItem.selected = &m_DisplayLabelOverviewGui;
 		labelOverviewItem.onClick = [&]() {};
@@ -174,7 +175,7 @@ namespace app
 
 		// Save project.
 		MenuItem saveProjectItem{};
-		saveProjectItem.label = string(ICON_FA_FLOPPY_DISK) + string(" Save");
+		saveProjectItem.label = string(ICON_FA_FLOPPY_DISK " Save");
 		saveProjectItem.enabled = &s_MenuItemEnabled;
 		saveProjectItem.selected = nullptr;
 		saveProjectItem.onClick = [&]() { m_Project->Save(); };
@@ -184,7 +185,7 @@ namespace app
 
 		// Save project as.
 		MenuItem saveProjectAsItem{};
-		saveProjectItem.label = string(ICON_FA_FLOPPY_DISK) + string(" Save as");
+		saveProjectItem.label = string(ICON_FA_FLOPPY_DISK " Save as");
 		saveProjectItem.enabled = &s_MenuItemEnabled;
 		saveProjectItem.selected = nullptr;
 		saveProjectItem.onClick = [&]() { m_Project->SaveAs(); };
@@ -194,7 +195,7 @@ namespace app
 
 		// Unload project.
 		MenuItem unloadProjectItem{};
-		unloadProjectItem.label = string(ICON_FA_RIGHT_FROM_BRACKET) + string(" Unload project");
+		unloadProjectItem.label = string(ICON_FA_RIGHT_FROM_BRACKET " Unload project");
 		unloadProjectItem.enabled = &s_MenuItemEnabled;
 		unloadProjectItem.selected = nullptr;
 		unloadProjectItem.onClick = [&]() { UnloadProject(); };
@@ -204,7 +205,7 @@ namespace app
 
 		// Add annotation.
 		MenuItem addKeyframeAnnotationItem{};
-		unloadProjectItem.label = string(ICON_FA_DIAMOND) + string(" Add keyframe");
+		unloadProjectItem.label = string(ICON_FA_DIAMOND " Add keyframe");
 		unloadProjectItem.enabled = &s_MenuItemEnabled;
 		unloadProjectItem.selected = nullptr;
 		unloadProjectItem.onClick = [&]() { SetupAddAnnotationState(true); };
@@ -224,7 +225,7 @@ namespace app
 		AddMenuItem(m_ProjectGroupLabel, unloadProjectItem);
 
 		MenuItem addTimespanAnnotationItem{};
-		addTimespanAnnotationItem.label = string(ICON_FA_ARROWS_LEFT_RIGHT_TO_LINE) + string(" Add timespan");
+		addTimespanAnnotationItem.label = string(ICON_FA_ARROWS_LEFT_RIGHT_TO_LINE " Add timespan");
 		addTimespanAnnotationItem.enabled = &s_MenuItemEnabled;
 		addTimespanAnnotationItem.selected = nullptr;
 		addTimespanAnnotationItem.onClick = [&]() { SetupAddAnnotationState(false); };
@@ -364,9 +365,8 @@ namespace app
 
 		AudioData audioData;
 		state->GetAudioData(playerID, audioData);
-
 		
-		return std::make_unique<ImGuiEx::AudioWaveLayer>(audioData, 1000, duration, &m_ActorGuiData[actorID].actorParams.volume);
+		return std::make_unique<ImGuiEx::AudioWaveLayer>(audioData, duration, &m_ActorGuiData[actorID].actorParams.volume);
 	}
 
 	std::unique_ptr<ImGuiEx::ThumbnailLayer> AnnotationState::SetupActorThumbnailLayer(uint32 actorID)
@@ -574,26 +574,6 @@ namespace app
 		uint32 playerID = actor->mediaPlayerID;
 
 		actor->muted ? state->MutePlayer(playerID) : state->UnMutePlayer(playerID);
-
-		//// Retrieve the media player id for the actor.
-		//const OCMActorData* actorData = m_Project->FindActor(actorID);
-		//uint32 playerID = actorData->mediaPlayerID;
-
-		//MediaPlayerState* state = RetrieveMediaPlayerState();
-
-		//bool muted;
-		//if (!state->muted(playerID, muted))
-		//{
-		//	core::Debug::Log("OnToggleMuteCallback::MediaPlayerID does exist.\nActor id: %u, Media player id: %u", actorID, playerID);
-		//	return;
-		//}
-
-		//// Mute/unmute accordingly.
-		//muted ? state->UnMutePlayer(playerID) : state->MutePlayer(playerID);
-
-		//// Update the gui params.
-		//m_ActorGuiData[actorID].actorParams.muted = !muted;
-		//m_ActorGuiData[0].actorParams.muted = state->allMuted();
 	}
 
 	void AnnotationState::OnToggleMuteOthersCallback(uint32 actorID)
@@ -644,55 +624,6 @@ namespace app
 		}
 
 		m_Project->EndCommandChain();
-
-
-		//// Retrieve the media player id for the actor.
-		//const OCMActorData* actorData = m_Project->FindActor(actorID);
-		//uint32 playerID = actorData->mediaPlayerID;
-
-		//MediaPlayerState* state = RetrieveMediaPlayerState();
-
-
-		//// After calling this function, there is always at least one media player that is not muted.
-		//m_ActorGuiData[0].actorParams.muted = false;
-
-		//for (const uint32& pid : state->MediaPlayerIDs())
-		//{
-		//	// Skip the actor's media player.
-		//	if (pid == playerID) continue;
-
-		//	bool muted;
-		//	state->muted(pid, muted);
-
-		//	// If *any* other media player is not muted, we mute all the other 
-		//	// players and unmute the actor's player.
-		//	if (!muted)
-		//	{
-		//		state->MuteAll();
-		//		state->UnMutePlayer(playerID);
-
-		//		// Update the actor gui params.
-		//		for (auto& kv : m_ActorGuiData)
-		//		{
-		//			// Do not mute the project state.
-		//			if (kv.first == 0) continue;
-
-		//			kv.second.actorParams.muted = true;
-		//		}
-
-		//		m_ActorGuiData[actorID].actorParams.muted = false;
-
-
-		//		return;
-		//	}
-		//}
-
-		//// Update the actor gui params.
-		//for (auto& kv : m_ActorGuiData) kv.second.actorParams.muted = false;
-
-
-		//// All media players were muted. Unmute them all.
-		//state->UnMuteAll();
 
 	}
 
@@ -867,7 +798,7 @@ namespace app
 					m_Project->ChangeActorName(m_ActorLabelChangeID, text);
 			};
 
-		OpenComm::GetStateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
+		OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
 	}
 
 
@@ -936,7 +867,7 @@ namespace app
 
 	void AnnotationState::OnToggleSelectedCallback(ObjectIdentifier identifier)
 	{
-		core::InputHandler& handler = OpenComm::GetWindow().GetInputHandler();
+		core::InputHandler& handler = OpenComm::Window().GetInputHandler();
 		bool shft = handler.KeyDown(core::Key::LeftShift) || handler.KeyDown(core::Key::RightShift);
 
 
@@ -1072,7 +1003,7 @@ namespace app
 	MediaPlayerState* AnnotationState::RetrieveMediaPlayerState()
 	{
 		MediaPlayerState* state =
-			OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+			OpenComm::StateMachine().FindState<MediaPlayerState>();
 
 		return state;
 	}
@@ -1084,7 +1015,7 @@ namespace app
 
 		auto onContinueNoSave = [&]()
 			{
-				OpenComm::GetStateMachine().SwapState<AnnotationState>(std::make_unique<DefaultState>());
+				OpenComm::StateMachine().SwapState<AnnotationState>(std::make_unique<DefaultState>());
 			};
 
 		auto onContinueSave = [&]()
@@ -1107,7 +1038,7 @@ namespace app
 			params.onContinueSave = onContinueSave;
 			params.onContinueDiscard = onContinueNoSave;
 
-			OpenComm::GetStateMachine().PushState(std::make_unique<UnsavedChangesOverlayState>(params));
+			OpenComm::StateMachine().PushState(std::make_unique<UnsavedChangesOverlayState>(params));
 
 			return;
 		}
@@ -1121,7 +1052,7 @@ namespace app
 		params.onCancel = onCancel;
 		params.onContinue = onContinueNoSave;
 
-		OpenComm::GetStateMachine().PushState(std::make_unique<ConfirmationOverlayState>(params));
+		OpenComm::StateMachine().PushState(std::make_unique<ConfirmationOverlayState>(params));
 
 	}
 
@@ -1160,7 +1091,7 @@ namespace app
 
 
 		// Check if a media player state currently exists. 
-		AppStateMachine& stateMachine = OpenComm::GetStateMachine();
+		AppStateMachine& stateMachine = OpenComm::StateMachine();
 		MediaPlayerState* mediaState = stateMachine.FindState<MediaPlayerState>();
 
 		// Add if media state does not yet exist.
@@ -1208,11 +1139,15 @@ namespace app
 	void AnnotationState::OnEnable(void* usrPtr)
 	{
 		AppState::OnEnable(nullptr);
+
+		// Add transcription state to state machine.
+		OpenComm::StateMachine().PushState(std::make_unique<TranscriptionState>(m_Project.get()));
 	}
 
 	void AnnotationState::OnDisable(void* usrPtr)
 	{
-
+		// Remove the transcription state.
+		OpenComm::StateMachine().RemoveState<TranscriptionState>();
 	}
 
 
@@ -1227,7 +1162,7 @@ namespace app
 
 		AppState::HandleInput(dt);
 
-		InputHandler& handler = OpenComm::GetWindow().GetInputHandler();
+		InputHandler& handler = OpenComm::Window().GetInputHandler();
 
 		bool ctrl = handler.KeyDown(Key::LeftControl) || handler.KeyDown(Key::RightControl);
 
@@ -1308,7 +1243,7 @@ namespace app
 		{
 			m_ClearAddAnnotationLayers = false;
 			// Remove the layers from the Gui.
-			RemoveLayerFromGui<ImGuiEx::AddAnnotationLayer>();
+			RemoveLayerFromTimeline<ImGuiEx::AddAnnotationLayer>();
 		}
 
 		UpdateMediaGuiState();
@@ -1406,7 +1341,7 @@ namespace app
 					params.onContinue = [&](string text) { m_Project->AddLabel(text); };
 					params.onCancel = [&]() {};
 
-					OpenComm::GetStateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
+					OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
 				};
 
 			// Add overlay for changing label text.
@@ -1422,7 +1357,7 @@ namespace app
 					params.onContinue = [&](string text) { m_Project->RenameLabel(m_Project->labels()[m_LabelModifyIndex], text); };
 					params.onCancel = [&]() {};
 
-					OpenComm::GetStateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
+					OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
 				};
 
 			ImGuiEx::CreateLabelOverviewGui(m_Project->labels(), labelOverviewParams);

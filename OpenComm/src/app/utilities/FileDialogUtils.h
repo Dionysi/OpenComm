@@ -42,6 +42,11 @@ namespace app
 		*/
 		bool SelectSaveFileDialog(string& path, string placeholder, string fileHint, std::vector<string> fileExtensions);
 
+		/*
+		* Retrieve the path to the user's app data folder.
+		*/
+		string GetAppDataDir();
+
 	}; // End of namespace FileDialogUtils
 
 }; // End of namespace app.

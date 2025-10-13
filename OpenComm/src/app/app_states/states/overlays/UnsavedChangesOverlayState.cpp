@@ -54,8 +54,8 @@ namespace app
 		if (ImGui::BeginPopupModal(m_Params.title.c_str(), nullptr,
 			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			ImVec2 textBoxSize(192.0f * OpenComm::GetWindow().m_ContentScaleX,
-				108.0f * OpenComm::GetWindow().m_ContentScaleY);
+			ImVec2 textBoxSize(192.0f * OpenComm::Window().m_ContentScaleX,
+				108.0f * OpenComm::Window().m_ContentScaleY);
 
 			ImGui::PushStyleColor(ImGuiCol_FrameBg, 0x0);
 			InputTextBox(m_Params.text, textBoxSize, true);
@@ -84,7 +84,7 @@ namespace app
 				m_Params.onContinueSave();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::GetStateMachine().PopState();
+				OpenComm::StateMachine().PopState();
 			}
 
 			ImGui::SameLine(0.0f, buttonSpacing);
@@ -94,7 +94,7 @@ namespace app
 				m_Params.onContinueDiscard();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::GetStateMachine().PopState();
+				OpenComm::StateMachine().PopState();
 			}
 			ImGui::SameLine(0.0f, buttonSpacing);
 			if (ImGui::Button(cancelText.c_str()) || ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_Escape))
@@ -102,7 +102,7 @@ namespace app
 				m_Params.onCancel();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::GetStateMachine().PopState();
+				OpenComm::StateMachine().PopState();
 			}
 
 			ImGui::EndPopup();

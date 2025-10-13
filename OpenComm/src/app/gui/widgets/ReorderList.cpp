@@ -151,8 +151,8 @@ namespace app
 				// Reset the hovered item index.
 				internal.hoveredItemIndex = -1;
 
-				if (ImAbs(io.MouseDelta.x) > (2.0f * OpenComm::GetWindow().m_ContentScaleX) || 
-					ImAbs(io.MouseDelta.y) > (2.0f * OpenComm::GetWindow().m_ContentScaleY))
+				if (ImAbs(io.MouseDelta.x) > (2.0f * OpenComm::Window().m_ContentScaleX) || 
+					ImAbs(io.MouseDelta.y) > (2.0f * OpenComm::Window().m_ContentScaleY))
 				{
 					internal.dragging = true;
 				}
@@ -171,7 +171,7 @@ namespace app
 				if (bb.Contains(io.MousePos))
 				{
 					// Draw outline.
-					drawlist->AddRect(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleY);
+					drawlist->AddRect(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), style.FrameRounding, 0, OpenComm::Window().m_ContentScaleY);
 					internal.hoveredItemIndex = index;
 				}
 			}
@@ -229,7 +229,7 @@ namespace app
 			string modifyIcon(ICON_FA_PENCIL);
 
 			// Calculate element sizes.
-			const float32 minButtonWidth = 32.0f * OpenComm::GetWindow().m_ContentScaleX;
+			const float32 minButtonWidth = 32.0f * OpenComm::Window().m_ContentScaleX;
 			float32 deleteIconWidth = ImMax(ImGui::CalcTextSize(deleteIcon.c_str()).x, minButtonWidth);
 			float32 modifyIconWidth = ImMax(ImGui::CalcTextSize(modifyIcon.c_str()).x, minButtonWidth);
 

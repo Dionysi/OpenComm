@@ -90,8 +90,8 @@ namespace app
 		int32 streamIndex = av_find_best_stream(avFormatContext, AVMEDIA_TYPE_VIDEO, -1, -1, &avCodec, 0);
 		if (streamIndex < 0)
 		{
-			avformat_free_context(avFormatContext);
 			avformat_close_input(&avFormatContext);
+			avformat_free_context(avFormatContext);
 			core::Debug::Log("Could not find video stream.");
 			return false;
 		}

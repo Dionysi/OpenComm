@@ -574,7 +574,7 @@ namespace app
 
 							// Only draw cursor half the time.
 							if (params.cursorBlinkTimer < 0.500f)
-								drawlist->AddLine(ImVec2(tbb.Min.x + hoffset, tbb.Min.y), ImVec2(tbb.Min.x + hoffset, tbb.Max.y), ImGui::GetColorU32(ImGuiCol_Text), 1.0f * OpenComm::GetWindow().m_ContentScaleX);
+								drawlist->AddLine(ImVec2(tbb.Min.x + hoffset, tbb.Min.y), ImVec2(tbb.Min.x + hoffset, tbb.Max.y), ImGui::GetColorU32(ImGuiCol_Text), 1.0f * OpenComm::Window().m_ContentScaleX);
 						}
 					}
 

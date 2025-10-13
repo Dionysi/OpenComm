@@ -38,6 +38,11 @@ namespace app
 		*/
 		bool EndsWith(string str, string end);
 
+		/*
+		* Format a string.
+		*/
+		string Format(string fmt, ...);
+
 	}; // End of namespace StringUtils.
 
 }; // End of namespace app.

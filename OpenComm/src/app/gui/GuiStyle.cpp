@@ -3,234 +3,198 @@
 
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
+#include "app/gui/GuiHeader.h"
 
 namespace app
 {
 
-	/* Light profile. */
-	static constexpr int hue_light = 140;
-
-	static constexpr int sat_main_light = 180;
-	static constexpr int val_main_light = 161;
-
-	static constexpr int sat_area_light = 124;
-	static constexpr int val_area_light = 100;
-
-	static constexpr int sat_back_light = 59;
-	static constexpr int val_back_light = 40;
-
-
-	/* Dark profile. */
-
-	static constexpr int hue_dark = 140;
-
-	static constexpr int sat_main_dark = 200;
-	static constexpr int val_main_dark = 220;
-
-	static constexpr int sat_area_dark = 255;
-	static constexpr int val_area_dark = 65;
-
-	static constexpr int sat_back_dark = 59;
-	static constexpr int val_back_dark = 20;
-
-
-	/* Hue values. */
-
-	static int hue = hue_dark;
-
-	static int sat_main = sat_main_dark;
-	static int val_main = val_main_dark;
-
-	static int sat_area = sat_area_dark;
-	static int val_area = val_area_dark;
-
-	static int sat_back = sat_back_dark;
-	static int val_back = val_back_dark;
-
-
 	namespace ImGuiEx
 	{
 
-		bool CreateHueStyleWindow(bool* close)
+		GuiStyleValues lightProfile
 		{
+			140,		// Hue text
+			20,			// Sat text
+			235,		// Val text
+
+			140,		// Hue main
+			255,		// Sat main
+			255,		// Val main
+
+			140,		// Hue area
+			124,		// Sat area
+			100,		// Val area
+
+			140,		// Hue background
+			59,			// Sat background,
+			20			// Val background
+		};
+
+		GuiStyleValues darkProfile
+		{
+			140,		// Hue text
+			20,			// Sat text
+			235,		// Val text
+
+			140,		// Hue main
+			200,		// Sat main
+			220,		// Val main
+
+			140,		// Hue area
+			255,		// Sat area
+			65,			// Val area
+
+			140,		// Hue background
+			59,			// Sat background,
+			20			// Val background
+		};
+
+
+		/*
+		* Construct the GUI for one color value.
+		* @param[in] header				Header text to display above the table.
+		* @param[in] lwidth				Label width (size for left column).
+		* @param[in] cwidth				Total content width.
+		* @param[in, out] hue			Hue value.
+		* @param[in, out] sat			Saturation value.
+		* @param[in, out] val			Color value.
+		* @returns						True if the user interacted with any of the sliders.
+		*/
+		bool CreateColorGui(string header, float32 lwidth, float32 cwidth, int32& hue, int32& sat, int32& val)
+		{
+			// Setup lambda for creating a row.
+			auto Row = [](const char* label, int* v)
+				{
+					ImGui::PushID(label);
+					ImGui::TableNextRow();
+
+					ImGui::TableSetColumnIndex(0);
+					ImGui::AlignTextToFramePadding();
+					ImGui::TextUnformatted(label);
+
+					ImGui::TableSetColumnIndex(1);
+					ImGui::SetNextItemWidth(-FLT_MIN);            // fill remaining width
+					bool changed = ImGui::SliderInt("##v", v, 0, 255);    // unique IDs per row via PushID
+					ImGui::PopID();
+
+					return changed;
+				};
+
+
+			// Retrieve gui style.
 			ImGuiStyle& style = ImGui::GetStyle();
 
+			Header(header, cwidth);
+			if (!ImGui::BeginTable(header.c_str(), 2, ImGuiTableFlags_SizingStretchSame)) return false;
 
-			if (!ImGui::Begin("Hue Style", close, ImGuiWindowFlags_::ImGuiWindowFlags_NoDocking))
-			{
-				ImGui::End();
-				return false;
-			}
+			ImGui::TableSetupColumn("labels", ImGuiTableColumnFlags_WidthFixed, lwidth + style.FramePadding.x * 2.0f);
+			ImGui::TableSetupColumn("sliders", ImGuiTableColumnFlags_WidthStretch);
 
 			bool changed = false;
 
-			ImGui::Text("Master Hue");
-			ImGui::Text("Hue");
-			ImGui::SameLine();
-			changed = changed || ImGui::SliderInt("##master hue", &hue, 0, 255);
-			ImGui::SameLine();
-			if (ImGui::Button("Reset##hue"))
-			{
-				hue = hue_dark;
-				changed = true;
-			}
-			ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+			changed |= Row("hue", &hue);
+			changed |= Row("saturation", &sat);
+			changed |= Row("value", &val);
 
-			ImGui::Text("Main color");
-			ImGui::Text("Sat");
-			ImGui::SameLine();
-			changed = changed || ImGui::SliderInt("##main sat", &sat_main, 0, 255);
-			ImGui::SameLine();
-			if (ImGui::Button("Reset##sat_main"))
-			{
-				sat_main = sat_main_dark;
-				changed = true;
-			}
-			ImGui::Text("Val");
-			ImGui::SameLine();
-			changed = changed || ImGui::SliderInt("##main val", &val_main, 0, 255);
-			ImGui::SameLine();
-			if (ImGui::Button("Reset##val_main"))
-			{
-				val_main = val_main_dark;
-				changed = true;
-			}
 
-			ImGui::Text("Area color");
-			ImGui::Text("Sat");
-			ImGui::SameLine();
-			changed = changed || ImGui::SliderInt("##area sat", &sat_area, 0, 255);
-			ImGui::SameLine();
-			if (ImGui::Button("Reset##sat_area"))
-			{
-				sat_area = sat_area_dark;
-				changed = true;
-			}
-			ImGui::Text("Val");
-			ImGui::SameLine();
-			changed = changed || ImGui::SliderInt("##area val", &val_area, 0, 255);
-			ImGui::SameLine();
-			if (ImGui::Button("Reset##val_area"))
-			{
-				val_area = val_area_dark;
-				changed = true;
-			}
+			ImGui::EndTable();
 
-			ImGui::Text("Background color");
-			ImGui::Text("Sat");
-			ImGui::SameLine();
-			changed = changed || ImGui::SliderInt("##back sat", &sat_back, 0, 255);
-			ImGui::SameLine();
-			if (ImGui::Button("Reset##sat_back"))
-			{
-				sat_back = sat_back_dark;
-				changed = true;
-			}
-			ImGui::Text("Val");
-			ImGui::SameLine();
-			changed = changed || ImGui::SliderInt("##back val", &val_back, 0, 255);
-			ImGui::SameLine();
-			if (ImGui::Button("Reset##val_back"))
-			{
-				val_back = val_back_dark;
-				changed = true;
-			}
 
-			ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y * 4.0f));
-
-			ImVec2 buttonSize(ImGui::GetContentRegionAvail().x * 0.5f - 3.0f * style.ItemSpacing.x, 0.0f);
-
-			if (ImGui::Button("Light", buttonSize))
-			{
-				hue = hue_light;
-
-				sat_main = sat_main_light;
-				val_main = val_main_light;
-
-				sat_area = sat_area_light;
-				val_area = val_area_light;
-
-				sat_back = sat_back_light;
-				val_back = val_back_light;
-
-				changed = true;
-			}
-
-			ImGui::SameLine();
-
-			if (ImGui::Button("Dark", buttonSize))
-			{
-				hue = hue_dark;
-
-				sat_main = sat_main_dark;
-				val_main = val_main_dark;
-
-				sat_area = sat_area_dark;
-				val_area = val_area_dark;
-
-				sat_back = sat_back_dark;
-				val_back = val_back_dark;
-
-				changed = true;
-			}
-
-			ImGui::End();
-
-			if (changed)
-			{
-				AdjustStyleFromHue();
-			}
-
-			return true;
+			return changed;
 		}
 
-		void AdjustStyleFromHue()
+		bool CreateHueStyleGui(GuiStyleValues& styleValues)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
-			//style.WindowRounding = 9.0f;
-			//style.FrameRounding = 3.0f;
+			float32 cwidth = ImGui::GetContentRegionAvail().x;
 
-			ImVec4 col_text = ImColor::HSV(hue / 255.f, 20.f / 255.f, 235.f / 255.f);
-			ImVec4 col_main = ImColor::HSV(hue / 255.f, sat_main / 255.f, val_main / 255.f);
-			ImVec4 col_back = ImColor::HSV(hue / 255.f, sat_back / 255.f, val_back / 255.f);
-			ImVec4 col_area = ImColor::HSV(hue / 255.f, sat_area / 255.f, val_area / 255.f);
+			string hueStr("hue");
+			string satStr("staturation");
+			string valStr("value");
 
-			style.Colors[ImGuiCol_Text] = ImVec4(col_text.x, col_text.y, col_text.z, 1.00f);
-			style.Colors[ImGuiCol_TextDisabled] = ImVec4(col_text.x, col_text.y, col_text.z, 0.58f);
-			style.Colors[ImGuiCol_WindowBg] = ImVec4(col_back.x, col_back.y, col_back.z, 1.00f);
-			style.Colors[ImGuiCol_ChildBg] = ImVec4(col_area.x, col_area.y, col_area.z, 0.00f);
-			style.Colors[ImGuiCol_Border] = ImVec4(col_text.x, col_text.y, col_text.z, 0.30f);
+
+			float32 lwidth = ImMax(ImGui::CalcTextSize(hueStr.c_str()).x, ImGui::CalcTextSize(satStr.c_str()).x);
+			lwidth = ImMax(lwidth, ImGui::CalcTextSize(valStr.c_str()).x);
+			lwidth + style.FramePadding.x * 2.0f + style.ItemSpacing.x * 2.0f;
+
+			bool changed = false;
+			
+			changed |= CreateColorGui("Text color", lwidth, cwidth, styleValues.hueText, styleValues.satText, styleValues.valText);
+			changed |= CreateColorGui("Main color", lwidth, cwidth, styleValues.hueMain, styleValues.satMain, styleValues.valMain);
+			changed |= CreateColorGui("Area color", lwidth, cwidth, styleValues.hueArea, styleValues.satArea, styleValues.valArea);
+			changed |= CreateColorGui("Background color", lwidth, cwidth, styleValues.hueBack, styleValues.satBack, styleValues.valBack);
+
+
+			// Create buttons for setting dark and light mode.
+			string lightProfileText("Light profile");
+			string darkProfileText("Dark profile");
+
+			float32 buttonWidth = style.FramePadding.x * 2.0f + ImMax(ImGui::CalcTextSize(lightProfileText.c_str()).x, ImGui::CalcTextSize(darkProfileText.c_str()).x);
+
+			float32 buttonSpacing = (cwidth - 2.0f * buttonWidth) / 3.0f;
+			ImGui::SetCursorPosX(buttonSpacing);
+			if (ImGui::Button(lightProfileText.c_str(), ImVec2(buttonWidth, 0.0f)))
+			{
+				styleValues = GuiStyleValues(lightProfile);
+				changed |= true;
+			}
+			ImGui::SameLine(0.0f, buttonSpacing);
+			if (ImGui::Button(darkProfileText.c_str(), ImVec2(buttonWidth, 0.0f)))
+			{
+				styleValues = GuiStyleValues(darkProfile);
+				changed |= true;
+			}
+
+			return changed;
+		}
+
+		void SetStyleColors(const GuiStyleValues& styleValues)
+		{
+			ImGuiStyle& style = ImGui::GetStyle();
+			style.WindowRounding = 9.0f;
+			style.FrameRounding = 3.0f;
+
+			ImVec4 textColor = ImColor::HSV(styleValues.hueText / 255.f, styleValues.satText / 255.f, styleValues.valText / 255.f);
+			ImVec4 mainColor = ImColor::HSV(styleValues.hueMain / 255.f, styleValues.satMain / 255.f, styleValues.valMain / 255.f);
+			ImVec4 areaColor = ImColor::HSV(styleValues.hueArea / 255.f, styleValues.satArea / 255.f, styleValues.valArea / 255.f);
+			ImVec4 backgroundColor = ImColor::HSV(styleValues.hueBack / 255.f, styleValues.satBack / 255.f, styleValues.valBack / 255.f);
+
+			style.Colors[ImGuiCol_Text] = ImVec4(textColor.x, textColor.y, textColor.z, 1.00f);
+			style.Colors[ImGuiCol_TextDisabled] = ImVec4(textColor.x, textColor.y, textColor.z, 0.58f);
+			style.Colors[ImGuiCol_WindowBg] = ImVec4(backgroundColor.x, backgroundColor.y, backgroundColor.z, 1.00f);
+			style.Colors[ImGuiCol_ChildBg] = ImVec4(areaColor.x, areaColor.y, areaColor.z, 0.00f);
+			style.Colors[ImGuiCol_Border] = ImVec4(textColor.x, textColor.y, textColor.z, 0.30f);
 			style.Colors[ImGuiCol_BorderShadow] = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-			style.Colors[ImGuiCol_FrameBg] = ImVec4(col_area.x, col_area.y, col_area.z, 1.00f);
-			style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(col_main.x, col_main.y, col_main.z, 0.68f);
-			style.Colors[ImGuiCol_FrameBgActive] = ImVec4(col_main.x, col_main.y, col_main.z, 1.00f);
-			style.Colors[ImGuiCol_TitleBg] = ImVec4(col_main.x, col_main.y, col_main.z, 0.45f);
-			style.Colors[ImGuiCol_TitleBgCollapsed] = ImVec4(col_main.x, col_main.y, col_main.z, 0.35f);
-			style.Colors[ImGuiCol_TitleBgActive] = ImVec4(col_main.x, col_main.y, col_main.z, 0.78f);
-			style.Colors[ImGuiCol_MenuBarBg] = ImVec4(col_area.x, col_area.y, col_area.z, 0.57f);
-			style.Colors[ImGuiCol_ScrollbarBg] = ImVec4(col_area.x, col_area.y, col_area.z, 1.00f);
-			style.Colors[ImGuiCol_ScrollbarGrab] = ImVec4(col_main.x, col_main.y, col_main.z, 0.31f);
-			style.Colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(col_main.x, col_main.y, col_main.z, 0.78f);
-			style.Colors[ImGuiCol_ScrollbarGrabActive] = ImVec4(col_main.x, col_main.y, col_main.z, 1.00f);
-			style.Colors[ImGuiCol_CheckMark] = ImVec4(col_main.x, col_main.y, col_main.z, 0.80f);
-			style.Colors[ImGuiCol_SliderGrab] = ImVec4(col_main.x, col_main.y, col_main.z, 0.24f);
-			style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(col_main.x, col_main.y, col_main.z, 1.00f);
-			style.Colors[ImGuiCol_Button] = ImVec4(col_main.x, col_main.y, col_main.z, 0.44f);
-			style.Colors[ImGuiCol_ButtonHovered] = ImVec4(col_main.x, col_main.y, col_main.z, 0.86f);
-			style.Colors[ImGuiCol_ButtonActive] = ImVec4(col_main.x, col_main.y, col_main.z, 1.00f);
-			style.Colors[ImGuiCol_Header] = ImVec4(col_main.x, col_main.y, col_main.z, 0.76f);
-			style.Colors[ImGuiCol_HeaderHovered] = ImVec4(col_main.x, col_main.y, col_main.z, 0.86f);
-			style.Colors[ImGuiCol_HeaderActive] = ImVec4(col_main.x, col_main.y, col_main.z, 1.00f);
-			style.Colors[ImGuiCol_ResizeGrip] = ImVec4(col_main.x, col_main.y, col_main.z, 0.20f);
-			style.Colors[ImGuiCol_ResizeGripHovered] = ImVec4(col_main.x, col_main.y, col_main.z, 0.78f);
-			style.Colors[ImGuiCol_ResizeGripActive] = ImVec4(col_main.x, col_main.y, col_main.z, 1.00f);
-			style.Colors[ImGuiCol_PlotLines] = ImVec4(col_text.x, col_text.y, col_text.z, 0.63f);
-			style.Colors[ImGuiCol_PlotLinesHovered] = ImVec4(col_main.x, col_main.y, col_main.z, 1.00f);
-			style.Colors[ImGuiCol_PlotHistogram] = ImVec4(col_text.x, col_text.y, col_text.z, 0.63f);
-			style.Colors[ImGuiCol_PlotHistogramHovered] = ImVec4(col_main.x, col_main.y, col_main.z, 1.00f);
-			style.Colors[ImGuiCol_TextSelectedBg] = ImVec4(col_main.x, col_main.y, col_main.z, 0.43f);
-			style.Colors[ImGuiCol_PopupBg] = ImVec4(col_area.x, col_area.y, col_area.z, 0.92f);
-			style.Colors[ImGuiCol_PopupBg] = ImVec4(col_area.x, col_area.y, col_area.z, 0.72f);
+			style.Colors[ImGuiCol_FrameBg] = ImVec4(areaColor.x, areaColor.y, areaColor.z, 1.00f);
+			style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.68f);
+			style.Colors[ImGuiCol_FrameBgActive] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
+			style.Colors[ImGuiCol_TitleBg] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.45f);
+			style.Colors[ImGuiCol_TitleBgCollapsed] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.35f);
+			style.Colors[ImGuiCol_TitleBgActive] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.78f);
+			style.Colors[ImGuiCol_MenuBarBg] = ImVec4(areaColor.x, areaColor.y, areaColor.z, 0.57f);
+			style.Colors[ImGuiCol_ScrollbarBg] = ImVec4(areaColor.x, areaColor.y, areaColor.z, 1.00f);
+			style.Colors[ImGuiCol_ScrollbarGrab] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.31f);
+			style.Colors[ImGuiCol_ScrollbarGrabHovered] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.78f);
+			style.Colors[ImGuiCol_ScrollbarGrabActive] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
+			style.Colors[ImGuiCol_CheckMark] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.80f);
+			style.Colors[ImGuiCol_SliderGrab] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.24f);
+			style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
+			style.Colors[ImGuiCol_Button] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.44f);
+			style.Colors[ImGuiCol_ButtonHovered] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.86f);
+			style.Colors[ImGuiCol_ButtonActive] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
+			style.Colors[ImGuiCol_Header] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.76f);
+			style.Colors[ImGuiCol_HeaderHovered] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.86f);
+			style.Colors[ImGuiCol_HeaderActive] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
+			style.Colors[ImGuiCol_ResizeGrip] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.20f);
+			style.Colors[ImGuiCol_ResizeGripHovered] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.78f);
+			style.Colors[ImGuiCol_ResizeGripActive] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
+			style.Colors[ImGuiCol_PlotLines] = ImVec4(textColor.x, textColor.y, textColor.z, 0.63f);
+			style.Colors[ImGuiCol_PlotLinesHovered] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
+			style.Colors[ImGuiCol_PlotHistogram] = ImVec4(textColor.x, textColor.y, textColor.z, 0.63f);
+			style.Colors[ImGuiCol_PlotHistogramHovered] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
+			style.Colors[ImGuiCol_TextSelectedBg] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.43f);
+			style.Colors[ImGuiCol_PopupBg] = ImVec4(areaColor.x, areaColor.y, areaColor.z, 0.92f);
+			style.Colors[ImGuiCol_PopupBg] = ImVec4(areaColor.x, areaColor.y, areaColor.z, 0.72f);
 			style.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.20f, 0.20f, 0.20f, 0.35f);
 
 			// Color tab-buttons as well.
@@ -240,42 +204,17 @@ namespace app
 			style.Colors[ImGuiCol_TabUnfocused] = ImLerp(style.Colors[ImGuiCol_Tab], style.Colors[ImGuiCol_TitleBg], 0.80f);
 			style.Colors[ImGuiCol_TabUnfocusedActive] = ImLerp(style.Colors[ImGuiCol_TabActive], style.Colors[ImGuiCol_TitleBg], 0.40f);
 
-			style.Colors[ImGuiCol_HeaderHovered] = ImLerp(ImVec4(col_area.x, col_area.y, col_area.z, 0.86f), ImVec4(col_area.x, col_area.y, col_area.z, 0.86f), 0.6f);
-
-
-			//style.Colors[ImGuiCol_FrameBg] = ImVec4(1.0f, 0.0f, 0.0f, 1.00f);
+			style.Colors[ImGuiCol_HeaderHovered] = ImLerp(ImVec4(areaColor.x, areaColor.y, areaColor.z, 0.86f), ImVec4(areaColor.x, areaColor.y, areaColor.z, 0.86f), 0.6f);
 		}
 
-		void SetDarkMode()
+		void SetDarkMode(GuiStyleValues& styleValues)
 		{
-			hue = hue_dark;
-
-			sat_main = sat_main_dark;
-			val_main = val_main_dark;
-
-			sat_area = sat_area_dark;
-			val_area = val_area_dark;
-
-			sat_back = sat_back_dark;
-			val_back = val_back_dark;
-
-			AdjustStyleFromHue();
+			styleValues = GuiStyleValues(darkProfile);
 		}
 
-		void SetLightMode()
+		void SetLightMode(GuiStyleValues& styleValues)
 		{
-			hue = hue_light;
-
-			sat_main = sat_main_light;
-			val_main = val_main_light;
-
-			sat_area = sat_area_light;
-			val_area = val_area_light;
-
-			sat_back = sat_back_light;
-			val_back = val_back_light;
-
-			AdjustStyleFromHue();
+			styleValues = GuiStyleValues(lightProfile);
 		}
 
 

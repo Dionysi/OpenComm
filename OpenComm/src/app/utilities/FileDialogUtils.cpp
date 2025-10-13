@@ -13,6 +13,8 @@ extern "C"
 #include <libavformat/avformat.h>
 } 
 
+#include <optional>
+
 // Delimiters. 
 constexpr const char* replace = "\\", * delimiter = "/";
 
@@ -56,33 +58,6 @@ namespace app
 					}
 				}
 			}
-
-			//// Iterate over output (muxers) as well
-			//void* o = nullptr;
-			//const AVOutputFormat* ofmt = nullptr;
-			//while ((ofmt = av_muxer_iterate(&o))) 
-			//{
-			//	if (ofmt->extensions) 
-			//	{
-			//		string all = ofmt->extensions;
-			//		size_t pos = 0;
-			//		while (pos < all.size()) 
-			//		{
-			//			size_t comma = all.find(',', pos);
-
-			//			if (comma == string::npos) comma = all.size();
-
-			//			string ext = all.substr(pos, comma - pos);
-
-			//			if (!ext.empty()) 
-			//			{
-			//				if (ext[0] != '.') ext = "." + ext;
-			//				exts.insert(ext);
-			//			}
-			//			pos = comma + 1;
-			//		}
-			//	}
-			//}
 
 			return std::vector<string>(exts.begin(), exts.end());
 		}
@@ -295,6 +270,35 @@ namespace app
 			CoUninitialize();
 
 			return true;
+		}
+
+
+		// Helper function for GetAppDirData.
+		static std::optional<string> GetEnvSafe(const char* name) {
+#ifdef _WIN32
+			size_t len = 0;
+			if (getenv_s(&len, nullptr, 0, name) != 0 || len == 0) return std::nullopt;
+			std::string buf(len, '\0');
+			if (getenv_s(&len, buf.data(), len, name) != 0 || len == 0) return std::nullopt;
+			if (!buf.empty() && buf.back() == '\0') buf.pop_back();
+			return buf;
+#else
+			if (const char* p = std::getenv(name)) return std::string(p);
+			return std::nullopt;
+#endif
+		}
+
+		string GetAppDataDir()
+		{
+#ifdef _WIN32
+			if (auto p = GetEnvSafe("LOCALAPPDATA")) return std::filesystem::path(*p).string();
+			if (auto u = GetEnvSafe("USERPROFILE"))  return (std::filesystem::path(*u) / "AppData" / "Local").string();
+			return {};
+#else
+			if (auto x = GetEnvSafe("XDG_CONFIG_HOME")) return std::filesystem::path(*x).string();
+			if (auto h = GetEnvSafe("HOME"))            return (std::filesystem::path(*h) / ".config").string();
+			return {};
+#endif
 		}
 
 

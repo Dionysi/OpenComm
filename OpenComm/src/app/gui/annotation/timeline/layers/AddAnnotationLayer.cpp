@@ -40,7 +40,7 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
 
-			float32 contentScaleX = OpenComm::GetWindow().m_ContentScaleX;
+			float32 contentScaleX = OpenComm::Window().m_ContentScaleX;
 
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
@@ -112,7 +112,7 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
 
-			float32 contentScaleX = OpenComm::GetWindow().m_ContentScaleX;
+			float32 contentScaleX = OpenComm::Window().m_ContentScaleX;
 
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
