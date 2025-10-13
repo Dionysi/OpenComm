@@ -360,7 +360,7 @@ namespace app
 
 		// Construct the fmod sound and store as unique_ptr.
 		FMOD::Sound* pSound;
-		OpenComm::GetFmodSystem()->createSound(
+		OpenComm::FMOD()->createSound(
 			(const char*)m_AudioData.samples.data(),
 			FMOD_OPENMEMORY | FMOD_OPENRAW, &exinfo,
 			&pSound);
@@ -368,7 +368,7 @@ namespace app
 
 		// Construct the fmod audio channel and store as unique_ptr.
 		FMOD::Channel* pAudioChannel;
-		OpenComm::GetFmodSystem()->playSound(m_Sound.get(), nullptr, false, &pAudioChannel);
+		OpenComm::FMOD()->playSound(m_Sound.get(), nullptr, false, &pAudioChannel);
 		m_AudioChannel = std::unique_ptr<FMOD::Channel>(pAudioChannel);
 
 		// Set initially paused.

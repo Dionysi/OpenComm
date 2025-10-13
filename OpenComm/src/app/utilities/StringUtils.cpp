@@ -2,6 +2,9 @@
 #include <algorithm>		// std::transform
 #include <cctype>			// std::tolower
 #include <glm/glm.hpp>
+#include <stdlib.h>
+#include <cstdio>
+#include <cstdarg>
 
 namespace app
 {
@@ -81,6 +84,24 @@ namespace app
 			if (str.size() < end.size()) return false;
 
 			return std::equal(end.rbegin(), end.rend(), str.rbegin());
+		}
+
+		string Format(string fmt, ...)
+		{
+			va_list args;
+			va_start(args, fmt);
+			va_list args_copy;
+			va_copy(args_copy, args);
+
+			int32 needed = std::vsnprintf(nullptr, 0, fmt.c_str(), args_copy);
+			va_end(args_copy);
+			if (needed < 0) { va_end(args); return {}; }
+
+			string out(needed, '\0');
+			std::vsnprintf(out.data(), out.size() + 1, fmt.c_str(), args);
+			va_end(args);
+
+			return out;
 		}
 
 	}; // End of namespace StringUtils.

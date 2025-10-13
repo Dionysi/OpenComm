@@ -10,14 +10,16 @@ namespace app
 	{
 
 
-
-		ThumbnailLayer::ThumbnailLayer(ThumbnailLayerData data, int64 duration)
-			: data(data), mediaDuration(duration)
-		{
-		}
-
 		ThumbnailLayer::ThumbnailLayer(string mediaPath, int32 width, int32 height, int64 interval)
 		{
+			data.width = width;
+			data.height = height;
+			data.interval = interval;
+			data.thumbnails = {};
+			
+			mediaDuration = 0;
+
+
 			std::thread bgThread([](ThumbnailLayer* layer, string path, int32 width, int32 height, int64 interval)
 				{
 
@@ -29,8 +31,14 @@ namespace app
 
 					try
 					{
-						layer->data.thumbnails = Thumbnail::Extract(width, height, interval, decoding);;
+						std::vector<Thumbnail> thumbnails = Thumbnail::Extract(width, height, interval, decoding);
+
+						// Set data only when synchronized with the main gui thread.
+						OpenComm::StateMachine().AcquireBgSyncMutex();
+						layer->data.thumbnails = thumbnails;
+						layer->mediaDuration = video.duration * 1000.0f;
 						layer->uploadTextures = true;
+						OpenComm::StateMachine().ReleaseBgSyncMutex();
 					}
 					catch (std::exception e)
 					{
@@ -41,13 +49,6 @@ namespace app
 
 
 			bgThread.detach();
-
-			data.width = width;
-			data.height = height;
-			data.interval = interval;
-			data.thumbnails = {};
-
-			mediaDuration = 0;
 		}
 
 		void ThumbnailLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
@@ -71,7 +72,7 @@ namespace app
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
 			ImGuiStyle& style = ImGui::GetStyle();
-			core::Window& window = OpenComm::GetWindow();
+			core::Window& window = OpenComm::Window();
 
 
 
@@ -109,7 +110,7 @@ namespace app
 				// Thumbnail duration in ms.
 				int64 duration = (tidx == (data.thumbnails.size() - 1)) ?
 					(mediaDuration - thmb.pts) :							// Calculate duration based on media length.
-					(data.thumbnails[tidx + 1].pts - thmb.pts);			// Calculate duration based on next thumbnail.
+					(data.thumbnails[tidx + 1].pts - thmb.pts);				// Calculate duration based on next thumbnail.
 
 				// Width of the thumbnail in pixels.
 				float32 nbSamples = (float32)duration / msPerPixel;
@@ -117,10 +118,6 @@ namespace app
 				// Calculate start and end of thumbnail in pixels.
 				float32 pxStart = float32((thmb.pts - ptsOffset) / msPerPixel);
 				float32 pxEnd = float32((thmb.pts + duration - ptsOffset) / msPerPixel);
-
-				// Calculate uv-start for the thumbnail.
-				//float32 uvstart = float32(thmb.pts % duration) / (float32)duration;
-				//float32 uvend = uvstart + ((float32)pixelWidth / (float32)fwidth);
 
 				float32 uvstart = 0.0f;
 				float32 uvend = ((float32)nbSamples / (float32)fwidth);

@@ -26,7 +26,7 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
 
-			float32 contentScaleX = OpenComm::GetWindow().m_ContentScaleX;
+			float32 contentScaleX = OpenComm::Window().m_ContentScaleX;
 
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
@@ -97,7 +97,7 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
 
-			float32 contentScaleX = OpenComm::GetWindow().m_ContentScaleX;
+			float32 contentScaleX = OpenComm::Window().m_ContentScaleX;
 
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 
@@ -164,7 +164,7 @@ namespace app
 			// Draw outline.
 			if (selected)
 			{
-				drawlist->AddRect(abb.Min, abb.Max, 0xFFFFFFFF, style.FrameRounding, 0, OpenComm::GetWindow().m_ContentScaleX);
+				drawlist->AddRect(abb.Min, abb.Max, 0xFFFFFFFF, style.FrameRounding, 0, OpenComm::Window().m_ContentScaleX);
 			}
 
 
@@ -393,7 +393,7 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
 
-			float32 contentScaleX = OpenComm::GetWindow().m_ContentScaleX;
+			float32 contentScaleX = OpenComm::Window().m_ContentScaleX;
 
 			TimelineGuiCtxInternal& ctxi = GetInternalCtx(ctx);
 

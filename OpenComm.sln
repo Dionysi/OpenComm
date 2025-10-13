@@ -14,16 +14,21 @@ Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
 		Release|x64 = Release|x64
+		RelWithDebInfo|x64 = RelWithDebInfo|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{5EA08646-5661-4F3A-9609-5222C84D0875}.Debug|x64.ActiveCfg = Debug|x64
 		{5EA08646-5661-4F3A-9609-5222C84D0875}.Debug|x64.Build.0 = Debug|x64
 		{5EA08646-5661-4F3A-9609-5222C84D0875}.Release|x64.ActiveCfg = Release|x64
 		{5EA08646-5661-4F3A-9609-5222C84D0875}.Release|x64.Build.0 = Release|x64
+		{5EA08646-5661-4F3A-9609-5222C84D0875}.RelWithDebInfo|x64.ActiveCfg = RelWithDebInfo|x64
+		{5EA08646-5661-4F3A-9609-5222C84D0875}.RelWithDebInfo|x64.Build.0 = RelWithDebInfo|x64
 		{B57A1BEE-3ADE-4CF8-B6D8-7D078858465B}.Debug|x64.ActiveCfg = Debug|x64
 		{B57A1BEE-3ADE-4CF8-B6D8-7D078858465B}.Debug|x64.Build.0 = Debug|x64
 		{B57A1BEE-3ADE-4CF8-B6D8-7D078858465B}.Release|x64.ActiveCfg = Release|x64
 		{B57A1BEE-3ADE-4CF8-B6D8-7D078858465B}.Release|x64.Build.0 = Release|x64
+		{B57A1BEE-3ADE-4CF8-B6D8-7D078858465B}.RelWithDebInfo|x64.ActiveCfg = RelWithDebInfo|x64
+		{B57A1BEE-3ADE-4CF8-B6D8-7D078858465B}.RelWithDebInfo|x64.Build.0 = RelWithDebInfo|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

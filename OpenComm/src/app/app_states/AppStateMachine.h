@@ -1,5 +1,7 @@
 #pragma once
+#include <mutex>
 #include <vector>
+
 #include "states/AppState.h"
 #include "core/error/Assert.h"
 
@@ -85,6 +87,12 @@ namespace app
 		std::unique_ptr<AppState> SwapState(std::unique_ptr<AppState> state, void* usrPtrOld = nullptr, void* usrPtrNew = nullptr);
 
 		/*
+		* Removes state of type T from the stack. If state exists, it is returned.
+		*/
+		template<typename T>
+		std::unique_ptr<AppState> RemoveState(void* usrPtr = nullptr);
+
+		/*
 		* Retrieves the menu bar items for the current application states.
 		* Merges any groups that have the same group label.
 		*/
@@ -119,12 +127,27 @@ namespace app
 		*/
 		void Gui(float64 dt);
 
+
+		/*
+		* Used for background threads to synchronize their states with the main thread.
+		*/
+		void AcquireBgSyncMutex();
+		/*
+		* Releases the synchronization primitive for synchronizing background thread states with the main thread.
+		*/
+		void ReleaseBgSyncMutex();
+
 	private:
 
 		/*
 		* Stack containing the application states.
 		*/
 		std::vector<std::unique_ptr<AppState>> m_StateStack;
+
+		/*
+		* Synchronization primitive used by background threads to synchronize their state.
+		*/
+		std::mutex m_BgThreadSyncMtx{};
 
 	}; // End of class AppFSM.
 
@@ -200,6 +223,12 @@ namespace app
 
 
 		return nullptr;
+	}
+
+	template<typename T>
+	inline std::unique_ptr<AppState> AppStateMachine::RemoveState(void* usrPtr)
+	{
+		return SwapState<T>(nullptr, usrPtr);
 	}
 
 }; // End of namespace app.

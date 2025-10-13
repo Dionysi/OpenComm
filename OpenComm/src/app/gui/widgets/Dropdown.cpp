@@ -31,6 +31,8 @@ namespace app
 
 			if (selected < 0 || selected >= options.size()) return false;
 
+			if (options.size() == 0) return false;
+
 			if (!ImGui::BeginCombo("##dropdownex_id", options[selected].c_str(), ImGuiComboFlags_NoArrowButton)) return false;
 
 			bool interacted = false;
@@ -40,7 +42,7 @@ namespace app
 				// Check if currently active.
 				bool current = i == selected;
 
-				if (ImGui::Selectable((options[i] + string("##dropdownex_item")).c_str(), current))
+				if (ImGui::Selectable((options[i] + string("##dropdownex_item_") + std::to_string(i)).c_str(), current))
 				{
 					selected = i;
 					interacted = true;

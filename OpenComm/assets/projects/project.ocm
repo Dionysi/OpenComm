@@ -1,0 +1,64 @@
+{
+    "actorData": [
+        [
+            1,
+            {
+                "actorID": 1,
+                "annotations": [],
+                "label": "When you're down and out lesson",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\Gitaar\\When you're down and out lesson.mp4",
+                "mediaPlayerID": 0,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ],
+        [
+            2,
+            {
+                "actorID": 2,
+                "annotations": [],
+                "label": "When you're down and out lesson",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\Gitaar\\When you're down and out lesson.mp4",
+                "mediaPlayerID": 1,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ],
+        [
+            3,
+            {
+                "actorID": 3,
+                "annotations": [],
+                "label": "When you're down and out lesson",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\Gitaar\\When you're down and out lesson.mp4",
+                "mediaPlayerID": 2,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ],
+        [
+            4,
+            {
+                "actorID": 4,
+                "annotations": [],
+                "label": "When you're down and out lesson",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\Gitaar\\When you're down and out lesson.mp4",
+                "mediaPlayerID": 3,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ]
+    ],
+    "annotations": [],
+    "labels": [
+        "None"
+    ],
+    "projectName": "Project",
+    "selectedItems": [],
+    "version": "0.0.0",
+    "volume": 1.0
+}

@@ -13,18 +13,26 @@ namespace app
 
 		struct AudioWaveMipLevel
 		{
-			/*
-			* Total number of samples for which an LOD was created.
-			*/
-			int64 samplerate;
 
-			std::vector<int16> sqrdSamples;
+			/*
+			* Number of samples that accumulated per bucket from the original data.
+			*/
+			int64 samplesPerBucket;
+
+			std::vector<int64> sqrdSamples;
 			std::vector<int16> minPeakSamples;
 			std::vector<int16> maxPeakSamples;
 		};
 
 		struct AudioWaveLOD
 		{
+			/*
+			* Original audio sample rate.
+			*/
+			int64 originalSampleRate;
+			/*
+			* Audio mip levels.
+			*/
 			std::vector<AudioWaveMipLevel> mips;
 		};
 
@@ -32,15 +40,13 @@ namespace app
 		{
 
 			/*
-			* Duration of audio in ms. The total duration is determined as
-			* duration - offset;
-			*/
-			int64 duration;
-
-			/*
 			* Scales the wave visualization by the volume.
 			*/
 			float32* volume;
+			/*
+			* Media duration in ms.
+			*/
+			int64 duration;
 
 			/*
 			* Stores the LODs for the audio visualization.
@@ -50,11 +56,10 @@ namespace app
 			/*
 			* Initializes the audio wave layer. Prepares audio display data from background thread.
 			* @param[in] data				Audio player data.
-			* @param[in] sampleRate			Rate to which the audio should be downsampled to.
-			* @param[in] duration			Duration of the stream in milliseconds.
+			* @param[in] duration			Media duration in ms.
 			* @param[in] volume				Pointer to the media volume for scaling the rendering.
 			*/
-			AudioWaveLayer(const AudioData& data, int64 sampleRate, int64 duration, float32* volume);
+			AudioWaveLayer(const AudioData& data, int64 duration, float32* volume);
 
 
 			/*
@@ -72,14 +77,26 @@ namespace app
 			void DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset) override;
 
 			/*
-			* Constructs the mip-level from the raw audio data for the given display width.
+			* Downmix audio samples to mono.
 			*/
-			static AudioWaveMipLevel ConstructMipLevel(const AudioData& data, int64 rate);
+			static std::vector<int16> DownmixToMono(const AudioData& data);
+			/*
+			* Construct the base mip level from the samples and the stride.
+			* @param[in] samples			Audio samples, sampled to mono.
+			* @param[in] stride				Number of samples per bucket.
+			*/
+			static AudioWaveMipLevel ConstructMipL0(std::vector<int16> samples, int64 stride);
+			/*
+			* Refine the parent mip by halving the number of buckets.
+			*/
+			static AudioWaveMipLevel Refine(const AudioWaveMipLevel& parent);
 
 			/*
-			* Reduces the mip-level passed to the function to halve the sample rate.
+			* Select the right mip level for the current zoom level.
+			* @param[in] msPerPixel				Number of milliseconds represented by a pixel.
+			* @returns							The corresponding mip level for the current zoom level.
 			*/
-			static AudioWaveMipLevel ReduceMipLevel(const AudioWaveMipLevel& other);
+			const AudioWaveMipLevel& SelectMipForScale(float32 msPerPixel);
 		};
 
 

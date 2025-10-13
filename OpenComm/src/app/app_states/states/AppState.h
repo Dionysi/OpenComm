@@ -4,6 +4,7 @@
 #include "core/window/InputHandler.h"
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <map>
+#include "app/gui/textbox/TextBox.h"
 
 namespace app
 {
@@ -31,16 +32,22 @@ namespace app
 		*/
 		static bool s_MenuItemEnabled;
 		/*
-		* Indicates if we should display the 
+		* Indicates if we should display the
 		* adjustment window for the hue gui style.
 		*/
-		static bool s_DisplayHueAdjustWindow;
+		static bool s_DisplayConfigGui;
+
+		/*
+		* Parameters for debug logger window.
+		*/
+		static ImGuiEx::TextBoxParams s_LoggerGuiParams;
 
 		// Default menu item labels
 		string m_FileGroupLabel = string(ICON_FA_FILE) + string(" File");
 		string m_ProjectGroupLabel = string(ICON_FA_PEN) + string(" Project");
 		string m_ViewGroupLabel = string(ICON_FA_EYE) + string(" View");
 		string m_MediaGroupLabel = string(ICON_FA_PLAY) + string(" Media");
+		string m_AnalysisGroupLabel = string(ICON_FA_MAGNIFYING_GLASS_CHART) + string(" Analsysis");
 
 	public:
 

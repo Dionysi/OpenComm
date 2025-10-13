@@ -13,7 +13,6 @@
 #include <ImGui/imgui_impl_glfw.h>
 #include <ImGui/imgui_impl_opengl3.h>
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
-#include "app/gui/GuiStyle.h"
 
 #include <fmod/fmod_errors.h>
 
@@ -25,6 +24,9 @@
 #include "core/window/InputHandler.h"
 
 #include "app/media/AudioPlayer.h"
+
+
+#include "app/gui/GuiStyle.h"
 
 using namespace core;
 
@@ -38,6 +40,9 @@ ImGuiContext* OpenComm::s_ImGuiContext = nullptr;
 FMOD::System* OpenComm::s_FmodSystem = nullptr;
 
 std::unique_ptr<app::App> OpenComm::s_App;
+
+// Initialize the config from disk.
+app::Config OpenComm::s_Config = app::Config::LoadFromDisk();
 
 /*
 * Callback function called by OpenGL when there is new debug information available.
@@ -217,25 +222,27 @@ void OpenComm::Run()
 }
 
 
-core::Window& OpenComm::GetWindow()
+core::Window& OpenComm::Window()
 {
 	return *s_Window;
 }
 
-FMOD::System* OpenComm::GetFmodSystem()
+FMOD::System* OpenComm::FMOD()
 {
 	return s_FmodSystem;
 }
 
-ImGuiContext* OpenComm::GetImGuiContext()
+app::AppStateMachine& OpenComm::StateMachine()
 {
-	return s_ImGuiContext;
+	return s_App->StateMachine();
 }
 
-app::AppStateMachine& OpenComm::GetStateMachine()
+app::Config& OpenComm::Config()
 {
-	return s_App->GetStateMachine();
+	return s_Config;
 }
+
+
 
 void OpenComm::SetAudioOutputRecreateFlag()
 {
@@ -253,7 +260,7 @@ void OpenComm::InitGL()
 	}
 
 	// Initialize the Window, creating the OpenGL context.
-	s_Window = std::make_unique<Window>(1024, 1024, "Nucleus");
+	s_Window = std::make_unique<core::Window>(1024, 1024, "Nucleus");
 
 	// Start maximized.
 	s_Window->Maximize();
@@ -314,8 +321,7 @@ void OpenComm::InitImGui()
 
 	fontConfig.MergeMode = true;
 
-	app::ImGuiEx::SetDarkMode();
-
+	app::ImGuiEx::SetStyleColors(s_Config.guiStyle);
 }
 
 void OpenComm::InitFMOD()

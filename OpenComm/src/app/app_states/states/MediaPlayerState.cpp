@@ -98,7 +98,7 @@ namespace app
 
 		if (m_MediaPlayers.size() == 0) return false;
 
-		core::InputHandler& input = OpenComm::GetWindow().GetInputHandler();
+		core::InputHandler& input = OpenComm::Window().GetInputHandler();
 
 		// Play/Pause
 		if (input.KeyPressed(core::Key::Space))
@@ -176,8 +176,8 @@ namespace app
 		VideoPlayerGui();
 
 		// Render the media controls.
-		ImGuiEx::MediaControlsGui(OpenComm::GetWindow().GetInputHandler(),
-			OpenComm::GetWindow().m_ContentScaleY, m_MediaControlsParams);
+		ImGuiEx::MediaControlsGui(OpenComm::Window().GetInputHandler(),
+			OpenComm::Window().m_ContentScaleY, m_MediaControlsParams);
 	}
 
 

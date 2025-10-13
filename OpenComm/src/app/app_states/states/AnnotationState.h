@@ -19,8 +19,6 @@ namespace app
 {
 
 
-	// Forwad declare.
-	class AppStateMachine;
 	class MediaPlayerState;
 
 	class AnnotationState : public AppState
@@ -117,7 +115,7 @@ namespace app
 		* Removes all gui layers with type T from the gui layer stack.
 		*/
 		template<typename T>
-		void RemoveLayerFromGui();
+		void RemoveLayerFromTimeline();
 
 
 		// GUI state setup functions.
@@ -367,7 +365,7 @@ namespace app
 	}; // End of class AnnotationState.
 
 	template<typename T>
-	inline void AnnotationState::RemoveLayerFromGui()
+	inline void AnnotationState::RemoveLayerFromTimeline()
 	{
 		// Remove layer from gui.
 		ConstMapKeyRange<uint32, ImGuiEx::ActorGuiData> range{ &m_ActorGuiData };

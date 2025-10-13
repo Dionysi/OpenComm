@@ -56,11 +56,6 @@ namespace app
 			bool uploadTextures = false;
 
 			/*
-			* Initialize the ScrubberLayer with the corresponding callback functions.
-			*/
-			ThumbnailLayer(ThumbnailLayerData data, int64 duration);
-
-			/*
 			* Setup the thumbnail layer from a media file.
 			* @param[in] mediaPath				Path to the media file.
 			* @param[in] width					Thumbnail width

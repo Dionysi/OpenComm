@@ -1,0 +1,271 @@
+{
+    "actorData": [
+        [
+            1,
+            {
+                "actorID": 1,
+                "annotations": [
+                    {
+                        "description": " I want to start off by saying that I know I have an accent, and please don't assume it's Russian.",
+                        "end": 6554,
+                        "id": 1,
+                        "label": "None",
+                        "start": 1803
+                    },
+                    {
+                        "description": "More and more people are complaining about the Go transcript test, about our rules, about the low acceptance rates, and to be honest, I've pretty much had it with all this whining.",
+                        "end": 16817,
+                        "id": 2,
+                        "label": "None",
+                        "start": 7296
+                    },
+                    {
+                        "description": "First of all, the tests have",
+                        "end": 19357,
+                        "id": 3,
+                        "label": "None",
+                        "start": 17379
+                    },
+                    {
+                        "description": " we've had so far were easy.",
+                        "end": 21747,
+                        "id": 4,
+                        "label": "None",
+                        "start": 19724
+                    },
+                    {
+                        "description": "All you had to do is listen carefully, read our guidelines and do some research.",
+                        "end": 27737,
+                        "id": 5,
+                        "label": "None",
+                        "start": 22428
+                    },
+                    {
+                        "description": "These things are in the job description.",
+                        "end": 30101,
+                        "id": 6,
+                        "label": "None",
+                        "start": 27757
+                    },
+                    {
+                        "description": "Our clients don't always have good quality files, some may have background noise, some might be in a difficult accent, some might contain terms you've never heard of, but we have to provide 98-99% accuracy for all of our clients.",
+                        "end": 45647,
+                        "id": 7,
+                        "label": "None",
+                        "start": 30522
+                    },
+                    {
+                        "description": " We've tried to make sure that our communication with employees and employers is a good one.",
+                        "end": 51250,
+                        "id": 8,
+                        "label": "None",
+                        "start": 45627
+                    },
+                    {
+                        "description": "We're available on Facebook, Skype, live support, email, phone.",
+                        "end": 55468,
+                        "id": 9,
+                        "label": "None",
+                        "start": 51552
+                    },
+                    {
+                        "description": " We answer all kinds of questions, regardless of how redundant they are, or in some cases even rude.",
+                        "end": 62422,
+                        "id": 10,
+                        "label": "None",
+                        "start": 55972
+                    },
+                    {
+                        "description": "We have at least four ways of explaining how everything works.",
+                        "end": 67270,
+                        "id": 11,
+                        "label": "None",
+                        "start": 63183
+                    },
+                    {
+                        "description": "We tweaked the way we communicate information over and over again, in the hope that it be clear for everyone.",
+                        "end": 74401,
+                        "id": 12,
+                        "label": "None",
+                        "start": 67811
+                    },
+                    {
+                        "description": "And yet, it's not.",
+                        "end": 76444,
+                        "id": 13,
+                        "label": "None",
+                        "start": 74801
+                    },
+                    {
+                        "description": " We're not one of those cold-hearted companies that doesn't give a fuck about its employees.",
+                        "end": 81370,
+                        "id": 14,
+                        "label": "None",
+                        "start": 76424
+                    },
+                    {
+                        "description": "We work with people on a personal level, which is why it's so frustrating for us to see duplicated tests or account selling happening on GT.",
+                        "end": 90280,
+                        "id": 15,
+                        "label": "None",
+                        "start": 81850
+                    },
+                    {
+                        "description": "These things are so disrespectful, I can't even begin to say, you know what, it's wrong on so many levels.",
+                        "end": 98770,
+                        "id": 16,
+                        "label": "None",
+                        "start": 91161
+                    },
+                    {
+                        "description": " I'm not over-dramatic and I'm not over-reacting.",
+                        "end": 101555,
+                        "id": 17,
+                        "label": "None",
+                        "start": 98750
+                    },
+                    {
+                        "description": "These things happen and we can't allow these kinds of behaviors within our company.",
+                        "end": 107245,
+                        "id": 18,
+                        "label": "None",
+                        "start": 101996
+                    },
+                    {
+                        "description": "You know what?",
+                        "end": 108367,
+                        "id": 19,
+                        "label": "None",
+                        "start": 107826
+                    },
+                    {
+                        "description": "Let me tell you a little story.",
+                        "end": 110150,
+                        "id": 20,
+                        "label": "None",
+                        "start": 108788
+                    },
+                    {
+                        "description": "Only three years ago, this company got like three or four orders per week, small ones.",
+                        "end": 116141,
+                        "id": 21,
+                        "label": "None",
+                        "start": 110972
+                    },
+                    {
+                        "description": "We were a handful of transcribers and we didn't have editors.",
+                        "end": 121450,
+                        "id": 22,
+                        "label": "None",
+                        "start": 116802
+                    },
+                    {
+                        "description": " and look where we are now for someone who comes to us for the first time they think like this site always looked like this this always had this many orders they always had these rules this system in place all of our services and nobody had to really work hard to get where they are now well that's bullshit we worked our asses off",
+                        "end": 147285,
+                        "id": 23,
+                        "label": "None",
+                        "start": 121430
+                    },
+                    {
+                        "description": " All you see here today has been done by a programmer and two jacks of all trades.",
+                        "end": 152405,
+                        "id": 24,
+                        "label": "None",
+                        "start": 147721
+                    },
+                    {
+                        "description": "We worked day in and day out.",
+                        "end": 154427,
+                        "id": 25,
+                        "label": "None",
+                        "start": 152866
+                    },
+                    {
+                        "description": "We didn't have time off for months.",
+                        "end": 156168,
+                        "id": 26,
+                        "label": "None",
+                        "start": 154607
+                    },
+                    {
+                        "description": "We added something new every day.",
+                        "end": 158471,
+                        "id": 27,
+                        "label": "None",
+                        "start": 156749
+                    },
+                    {
+                        "description": "We did research.",
+                        "end": 159391,
+                        "id": 28,
+                        "label": "None",
+                        "start": 158531
+                    },
+                    {
+                        "description": "We advertised.",
+                        "end": 160232,
+                        "id": 29,
+                        "label": "None",
+                        "start": 159431
+                    },
+                    {
+                        "description": "We risked all of our savings for the company and it paid out.",
+                        "end": 164015,
+                        "id": 30,
+                        "label": "None",
+                        "start": 160632
+                    },
+                    {
+                        "description": "Now we got from 20 or less transcribers to 2,000.",
+                        "end": 168179,
+                        "id": 31,
+                        "label": "None",
+                        "start": 164836
+                    },
+                    {
+                        "description": "We have over 500 editors.",
+                        "end": 170821,
+                        "id": 32,
+                        "label": "None",
+                        "start": 168680
+                    },
+                    {
+                        "description": "We hire all the time.",
+                        "end": 172603,
+                        "id": 33,
+                        "label": "None",
+                        "start": 171262
+                    },
+                    {
+                        "description": "We don't turn anyone down when they're asking for a chance.",
+                        "end": 177087,
+                        "id": 34,
+                        "label": "None",
+                        "start": 173344
+                    },
+                    {
+                        "description": " But what they do with that chance is up to them.",
+                        "end": 181491,
+                        "id": 35,
+                        "label": "None",
+                        "start": 177995
+                    }
+                ],
+                "label": "transcribing_1",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\transcribing_1.mp3",
+                "mediaPlayerID": 0,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ]
+    ],
+    "annotations": [],
+    "labels": [
+        "None"
+    ],
+    "projectName": "audio-only",
+    "selectedItems": [],
+    "version": "0.0.0",
+    "volume": 1.0
+}

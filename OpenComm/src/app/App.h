@@ -5,7 +5,6 @@
 #include <functional>
 
 #include "app/app_states/AppStateMachine.h"
-#include "gui/textbox/TextBox.h"
 
 namespace app
 {
@@ -52,20 +51,17 @@ namespace app
 		/*
 		* Retrieves the app state machine.
 		*/
-		AppStateMachine& GetStateMachine();
+		AppStateMachine& StateMachine();
 
 	private:
+
+		void* m_PyThreadState = nullptr;
 
 		/*
 		* Stores the callback function that should be called whenever a menu item is clicked.
 		* The callback is queued and executed in the next Tick().
 		*/
 		std::function<void()> m_QueuedMenuItemClick = nullptr;
-
-		/*
-		* Parameters for debug logger window.
-		*/
-		ImGuiEx::TextBoxParams m_LoggerGuiParams;
 
 		/*
 		* FSM for maintaining the application state.
@@ -87,6 +83,12 @@ namespace app
 		* Checks if any of the shortcuts is pressed for the menu items.
 		*/
 		void HandleMenuItemShortcuts(std::vector<MenuItemGroup>& menuItemGroups);
+
+		/*
+		* Initialize python integration.
+		*/
+		void InitPython();
+
 
 	}; // End of class Editor.
 

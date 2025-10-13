@@ -52,7 +52,7 @@ namespace app
 
 
 
-		core::Window& window = OpenComm::GetWindow();
+		core::Window& window = OpenComm::Window();
 		ImGuiStyle& style = ImGui::GetStyle();
 
 		// Construct the pop-up window.
@@ -96,7 +96,7 @@ namespace app
 			{
 				m_Params.onContinue(m_Selected, m_Params.options);
 				ImGui::CloseCurrentPopup();
-				OpenComm::GetStateMachine().PopState();
+				OpenComm::StateMachine().PopState();
 			}
 
 			ImGui::SameLine(0.0f, buttonSpacing);
@@ -104,7 +104,7 @@ namespace app
 			{
 				m_Params.onCancel();
 				ImGui::CloseCurrentPopup();
-				OpenComm::GetStateMachine().PopState();
+				OpenComm::StateMachine().PopState();
 			}
 
 			ImGui::EndPopup();

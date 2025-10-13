@@ -23,7 +23,7 @@ namespace app
 
 		// New project.
 		MenuItem newProjectItem{};
-		newProjectItem.label = string(ICON_FA_SQUARE_PLUS) + string(" New project");
+		newProjectItem.label = string(ICON_FA_SQUARE_PLUS " New project");
 		newProjectItem.enabled = &s_MenuItemEnabled;
 		newProjectItem.selected = nullptr;
 		newProjectItem.onClick = [&]()
@@ -36,7 +36,7 @@ namespace app
 				params.onCancel = []() {};
 				params.onContinue = [&](string name) { CreateNewProject(name); };
 
-				OpenComm::GetStateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
+				OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
 			};
 		newProjectItem.shortcut = core::KeyCombo		// Ctrl + N
 		{
@@ -48,7 +48,7 @@ namespace app
 
 		// Load project.
 		MenuItem loadProjectItem{};
-		loadProjectItem.label = string(ICON_FA_FOLDER_OPEN) + string(" Load project");
+		loadProjectItem.label = string(ICON_FA_FOLDER_OPEN " Load project");
 		loadProjectItem.enabled = &s_MenuItemEnabled;
 		loadProjectItem.selected = nullptr;
 		loadProjectItem.onClick = [&]() { LoadProject(); };
@@ -62,7 +62,7 @@ namespace app
 
 		// Load Media.
 		MenuItem loadMediaItem{};
-		loadMediaItem.label = string(ICON_FA_FILE_VIDEO) + string(" Load media");
+		loadMediaItem.label = string(ICON_FA_FILE_VIDEO " Load media");
 		loadMediaItem.enabled = &s_MenuItemEnabled;
 		loadMediaItem.selected = nullptr;
 		loadMediaItem.onClick = [&]() { LoadMediaPlayer(); };
@@ -75,7 +75,7 @@ namespace app
 
 		// Clear Media.
 		MenuItem clearMediaItem{};
-		clearMediaItem.label = string(ICON_FA_VIDEO_SLASH) + string(" Clear media");
+		clearMediaItem.label = string(ICON_FA_VIDEO_SLASH " Clear media");
 		clearMediaItem.enabled = &s_MenuItemEnabled;
 		clearMediaItem.selected = nullptr;
 		clearMediaItem.onClick = [&]() { ClearMediaPlayers(); };
@@ -123,16 +123,16 @@ namespace app
 	MediaPlayerState* DefaultState::GetOrCreateMediaPlayerState()
 	{
 		// Check if MediaPlayerState exists.
-		MediaPlayerState* state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+		MediaPlayerState* state = OpenComm::StateMachine().FindState<MediaPlayerState>();
 		// State does not yet exist. Create new media player state.
 		if (state == nullptr)
 		{
 			// Create media player state.
 			std::unique_ptr<MediaPlayerState> mediaPlayerState = std::make_unique<MediaPlayerState>();
 			// Add state to state machine.
-			OpenComm::GetStateMachine().PushState(std::move(mediaPlayerState));
+			OpenComm::StateMachine().PushState(std::move(mediaPlayerState));
 
-			state = OpenComm::GetStateMachine().FindState<MediaPlayerState>();
+			state = OpenComm::StateMachine().FindState<MediaPlayerState>();
 		}
 
 		return state;
@@ -184,7 +184,7 @@ namespace app
 		if (!state) return;
 
 		// Swap to annotation state.
-		OpenComm::GetStateMachine().SwapState<DefaultState>(std::move(state), nullptr, nullptr);
+		OpenComm::StateMachine().SwapState<DefaultState>(std::move(state), nullptr, nullptr);
 	}
 
 	void DefaultState::LoadProject()
@@ -197,10 +197,8 @@ namespace app
 		if (!state) return;
 
 		// Swap to annotation state.
-		OpenComm::GetStateMachine().SwapState<DefaultState>(std::move(state), nullptr, nullptr);
+		OpenComm::StateMachine().SwapState<DefaultState>(std::move(state), nullptr, nullptr);
 	}
-
-
 
 
 }; // End of namespace app.

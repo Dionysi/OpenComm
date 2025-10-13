@@ -52,7 +52,7 @@ namespace app
 			ImGui::OpenPopup(id);
 		}
 
-		core::Window& window = OpenComm::GetWindow();
+		core::Window& window = OpenComm::Window();
 
 		// Construct the pop-up window.
 		if (ImGui::BeginPopupModal(m_Params.title.c_str(), nullptr,
@@ -100,7 +100,7 @@ namespace app
 				// Close current popup.
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::GetStateMachine().PopState();
+				OpenComm::StateMachine().PopState();
 
 			}
 			ImGui::EndDisabled();
@@ -110,7 +110,7 @@ namespace app
 			{
 				m_Params.onCancel();
 				ImGui::CloseCurrentPopup();
-				OpenComm::GetStateMachine().PopState();
+				OpenComm::StateMachine().PopState();
 			}
 
 			ImGui::EndPopup();

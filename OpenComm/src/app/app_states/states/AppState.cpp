@@ -1,90 +1,73 @@
 #include "AppState.h"
 #include "OpenComm.h"
-#include "app/gui/GuiStyle.h"
+#include "core/debug/Log.h"
 #include <ImGui/imgui.h>
+#include "app/config/ConfigGui.h"
 
 namespace app
 {
 
 	bool AppState::s_GuiOncePerTick = false;
 	bool AppState::s_MenuItemEnabled = true;
-	bool AppState::s_DisplayHueAdjustWindow = false;
+	bool AppState::s_DisplayConfigGui = false;
+	ImGuiEx::TextBoxParams AppState::s_LoggerGuiParams{ "Logger", true };
 
 
 	void AppState::OnEnable(void* usrPtr)
 	{
-		// Always add an exit item.
-		AddMenuItem
-		(
-			m_FileGroupLabel,
+
+		// Add exit application item.
+		MenuItem exitItem{};
+		exitItem.label = string(ICON_FA_POWER_OFF " Exit");
+		exitItem.enabled = &s_MenuItemEnabled;
+		exitItem.selected = nullptr;
+		exitItem.onClick = [&]() { OpenComm::Window().SignalClose(); };
+		exitItem.shortcut = core::KeyCombo
+		{
 			{
-				string(ICON_FA_POWER_OFF) + string(" Exit"),
-				&s_MenuItemEnabled,
-				nullptr,
-				[&]() { OpenComm::GetWindow().SignalClose(); },
-				core::KeyCombo
-				{
-					{
-						core::Key::LeftControl,
-						core::KeyState::Down
-					},
-					{
-						core::Key::W,
-						core::KeyState::Pressed
-					}
-				}
-			}
-		);
-
-		// Always add the option to adjust the hue.
-				// View hue adjustment window.
-		AddMenuItem
-		(
-			m_ViewGroupLabel,
+				core::Key::LeftControl,
+				core::KeyState::Down
+			},
 			{
-				string(ICON_FA_FILE_VIDEO) + string(" Gui Style"),
-				&s_MenuItemEnabled,
-				&s_DisplayHueAdjustWindow,
-				[&]()
-				{
-
-				},
-				core::KeyCombo
-				{
-
-				}
+				core::Key::W,
+				core::KeyState::Pressed
 			}
-		);
+		};
+		AddMenuItem(m_FileGroupLabel, exitItem);
+
+
+		// Add hue adjustment item.
+		MenuItem configItem{};
+		configItem.label = string(ICON_FA_GEAR " Settings");
+		configItem.enabled = &s_MenuItemEnabled;
+		configItem.selected = &s_DisplayConfigGui;
+		configItem.onClick = []() {};
+		configItem.shortcut = {};
+		AddMenuItem(m_FileGroupLabel, configItem);
+
+
+		// Toggle logger.
+		MenuItem loggerItem{};
+		loggerItem.label = string(ICON_FA_TERMINAL " Logger");
+		loggerItem.enabled = &s_MenuItemEnabled;
+		loggerItem.selected = &s_LoggerGuiParams.open;
+		loggerItem.onClick = []() { };
+		loggerItem.shortcut = {};
+		AddMenuItem(m_ViewGroupLabel, loggerItem);
+
+
 
 
 		// Maximum priority for the file group.
 		SetMenuItemGroupPriority(m_FileGroupLabel, UINT32_MAX);
 		SetMenuItemGroupPriority(m_ProjectGroupLabel, 16);
+		SetMenuItemGroupPriority(m_AnalysisGroupLabel, 15);
+		SetMenuItemGroupPriority(m_MediaGroupLabel, 14);
 		SetMenuItemGroupPriority(m_ViewGroupLabel, 12);
 	}
 
 	bool AppState::HandleInput(float64 dt)
 	{
-
-		//// Do not process any user interaction 
-		//// whenever the user is interacting with
-		//// the GUI.
-		//if (ImGui::IsAnyItemActive()) return false;
-
-		//for (auto& keyval : m_MenuItems)
-		//{
-		//	for (auto& item : keyval.second.menuItems)
-		//	{
-		//		// Skip keystrokes without shortcut.
-		//		if (item.shortcut.keyStrokes.size() == 0) continue;
-
-		//		if (OpenComm::GetWindow().GetInputHandler().MatchesCombo(item.shortcut))
-		//		{
-		//			item.onClick();
-		//		}
-		//	}
-		//}
-
 		return false;
 	}
 
@@ -97,9 +80,14 @@ namespace app
 		s_GuiOncePerTick = true;
 
 		// Display the hue adjustment window.
-		if (s_DisplayHueAdjustWindow)
+		if (s_DisplayConfigGui)
 		{
-			ImGuiEx::CreateHueStyleWindow(&s_DisplayHueAdjustWindow);
+			ImGuiEx::CreateConfigGui(&s_DisplayConfigGui);
+		}
+
+		if (s_LoggerGuiParams.open)
+		{
+			ImGuiEx::TextBox(core::Debug::GetLogs(), s_LoggerGuiParams);
 		}
 	}
 
@@ -118,7 +106,7 @@ namespace app
 		}
 
 		// Check if the menu item exists in the group.
-		if (!OpenComm::GetStateMachine().MenuBarItemExists(group, item))
+		if (!OpenComm::StateMachine().MenuBarItemExists(group, item))
 		{
 			// Add menu item to the group.
 			m_MenuItems[group].menuItems.push_back(item);

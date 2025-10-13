@@ -102,8 +102,8 @@ namespace app
 				ptsString = PTSFormatUtils::MillisecondsToString((uint64)ms);
 
 				// Add text to the draw list.
-				float32 textPosX =  bb.Min.x + linePixelOffset + i * linePixelDistance - ptsStringSize.x / 2.0f + 1.0f * OpenComm::GetWindow().m_ContentScaleX;
-				float32 textPosY = bb.Min.y + 1.0f * OpenComm::GetWindow().m_ContentScaleY;
+				float32 textPosX =  bb.Min.x + linePixelOffset + i * linePixelDistance - ptsStringSize.x / 2.0f + 1.0f * OpenComm::Window().m_ContentScaleX;
+				float32 textPosY = bb.Min.y + 1.0f * OpenComm::Window().m_ContentScaleY;
 
 				drawlist->AddText(io.Fonts->Fonts[0], ptsFontSize, ImVec2(textPosX, textPosY), textColor, ptsString.c_str());
 			}
@@ -114,7 +114,7 @@ namespace app
 				// Compute the position for the line.
 				float32 xpos = bb.Min.x + (ctx.pts - ptsOffset) / msPerPixel;
 
-				drawlist->AddLine(ImVec2(xpos, bb.Min.y), ImVec2(xpos, bb.Max.y), 0xFF0000FF, 1.0 * OpenComm::GetWindow().m_ContentScaleX);
+				drawlist->AddLine(ImVec2(xpos, bb.Min.y), ImVec2(xpos, bb.Max.y), 0xFF0000FF, 1.0 * OpenComm::Window().m_ContentScaleX);
 			}
 
 

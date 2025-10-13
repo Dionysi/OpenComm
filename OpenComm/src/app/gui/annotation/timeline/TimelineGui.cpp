@@ -49,7 +49,7 @@ namespace app
 
 		void EndAnnotationTimelineGui(TimelineGuiCtx& ctx)
 		{
-			core::Window& window = OpenComm::GetWindow();
+			core::Window& window = OpenComm::Window();
 			ImGuiStyle& style = ImGui::GetStyle();
 
 			// Content size.
@@ -372,7 +372,7 @@ namespace app
 			ImVec2 size = ImGui::GetContentRegionAvail();
 
 
-			core::Window& window = OpenComm::GetWindow();
+			core::Window& window = OpenComm::Window();
 			ImVec2 controlRegionSize{ window.m_ContentScaleX * timelineGuiInternal.controlRegionWidth, window.m_ContentScaleY * timelineGuiInternal.actorRegionHeight };
 			ImVec2 layerRegionSize{ 0.0f, window.m_ContentScaleY * timelineGuiInternal.actorRegionHeight };
 
@@ -399,7 +399,7 @@ namespace app
 
 		float32 GetActorTimelineGuiHeight()
 		{
-			return timelineGuiInternal.actorRegionHeight * OpenComm::GetWindow().m_ContentScaleY;
+			return timelineGuiInternal.actorRegionHeight * OpenComm::Window().m_ContentScaleY;
 		}
 
 	}; // End of namespace ImGuiEx.
