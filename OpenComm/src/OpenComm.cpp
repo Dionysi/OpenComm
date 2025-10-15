@@ -16,11 +16,8 @@
 
 #include <fmod/fmod_errors.h>
 
-#include <glm/glm.hpp>
-
 // Compute.
 #include "core/threading/JobManager.h"
-#include "core/compute/Context.h"
 #include "core/window/InputHandler.h"
 
 #include "app/media/AudioPlayer.h"
@@ -141,7 +138,6 @@ OpenComm::OpenComm()
 
 	// Initialize compute.
 	JobManager::StartUp();
-	auto devices = cl::Context::EnumerateDevices();
 
 	InitFMOD();
 }

@@ -13,6 +13,10 @@
 // Python
 #include <Python.h>
 
+
+
+#include "app/AI/LLM/LLama.h";
+
 using namespace core;
 
 namespace app
@@ -20,6 +24,19 @@ namespace app
 
 	App::App()
 	{
+		std::unique_ptr<LLama> llama = LLama::Create();
+		if (!llama)
+		{
+			core::Debug::Log("Failed to setup LLaMa.cpp");
+		}
+		else
+		{
+			// Only add in debug releases.
+			string prompt = "Hello!";
+			string response = llama->Prompt(prompt);
+			core::Debug::Log("Response: %s", response.c_str());
+		}
+
 		InitPython();
 	}
 
@@ -267,7 +284,7 @@ namespace app
 			PyRun_SimpleString("import sys, os; p=os.getcwd(); "
 				"sys.path.append(p) if p not in sys.path else None");
 
-			
+
 			m_PyThreadState = PyEval_SaveThread();
 
 		}

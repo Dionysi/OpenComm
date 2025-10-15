@@ -227,14 +227,14 @@ namespace core
 		glfwSetCursorPos(OpenComm::Window().GetHandle(), x, y);
 	}
 
-	glm::ivec2 InputHandler::CursorPosition()
+	void InputHandler::CursorPosition(int32& x, int32& y)
 	{
-		return glm::ivec2((int32)m_CursorXCurrent, (int32)m_CursorYCurrent);
+		x = (int32)m_CursorXCurrent, y = (int32)m_CursorYCurrent;
 	}
 
-	glm::vec2 InputHandler::CursorMovement()
+	void InputHandler::CursorMovement(float32& x, float32& y)
 	{
-		return glm::vec2(m_CursorXCurrent - m_CursorXPrevious, m_CursorYCurrent - m_CursorYPrevious);
+		x = m_CursorXCurrent - m_CursorXPrevious, y = m_CursorYCurrent - m_CursorYPrevious;
 	}
 
 }; // End of namespace core.

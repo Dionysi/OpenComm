@@ -92,7 +92,7 @@ namespace app
 		{
 			avformat_close_input(&avFormatContext);
 			avformat_free_context(avFormatContext);
-			core::Debug::Log("Could not find video stream.");
+
 			return false;
 		}
 

@@ -81,7 +81,7 @@ namespace app
 			//const ImVec2 scaledTextSize = ImClamp(textSize, bb.GetSize() - style.FramePadding * 2.0f, textSize);
 			const ImVec2 scaledTextSize = bb.GetSize() - style.FramePadding * 2.0f;
 			const ImVec2 textScale = scaledTextSize / textSize;
-			const ImVec2 textPos = bb.Min + (ImVec2(glm::abs(bb.GetSize().y - textSize.y), glm::abs(bb.GetSize().y - textSize.y))) * 0.5f;
+			const ImVec2 textPos = bb.Min + (ImVec2(ImAbs(bb.GetSize().y - textSize.y), ImAbs(bb.GetSize().y - textSize.y))) * 0.5f;
 
 			const ImU32 textColor = ImGui::GetColorU32(ImGuiCol_Text);
 
