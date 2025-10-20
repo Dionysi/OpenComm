@@ -227,10 +227,6 @@ namespace app
 
 			input = input || HandleTyping(container);
 
-
-
-
-
 			return input;
 		}
 
@@ -444,19 +440,38 @@ namespace app
 		}
 
 
-		bool InputTextBox(string& _text, ImVec2 size, bool readOnly)
+		bool InputTextBox(string& _text, ImVec2 size, bool readOnly, bool trueOnType)
 		{
 
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
 			if (window->SkipItems) return false;
 
 			ImGuiID wid = ImGui::GetID("##input_text_box_child_window");
+			ImGuiIO& io = ImGui::GetIO();
+			ImGuiStyle& style = ImGui::GetStyle();
 
-			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
-			if (!ImGui::BeginChild(wid, size))
+			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
+			float32 lineheight = ImGui::GetTextLineHeight();
+			float32 fontscale = lineheight / ImGui::GetFontSize(); // font->FontSize;
+			float32 fontsize = ImGui::GetFontSize();
+
+
+			// Wrap around text if no size passed.
+			float32 width = size.x, height = size.y;
+			if (width == 0)
+			{
+				width = ImGui::GetContentRegionAvail().x;
+			}
+			if (height == 0)
+			{ 
+				float32 nbLines = (float32)SplitTextInVisibleLines(_text, font, fontsize, width - style.FramePadding.x * 2.0f).size();
+				height = nbLines * (lineheight + style.FramePadding.y) + style.FramePadding.y * 3.0f;
+			}
+
+			
+			if (!ImGui::BeginChild(wid, ImVec2(width, height)))
 			{
 				ImGui::EndChild();
-				ImGui::PopStyleColor();
 				return false;
 			}
 
@@ -465,13 +480,10 @@ namespace app
 			ImVec2 avail = ImGui::GetContentRegionAvail();
 			ImRect bb(wpos, wpos + avail);
 
-			ImGuiIO& io = ImGui::GetIO();
-			ImGuiStyle& style = ImGui::GetStyle();
 			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
 
 			ImGui::Dummy(style.FramePadding);
 
-			//ImGui::SetCursorPosY(style.FramePadding.y);
 
 			bool edited = false;
 
@@ -500,10 +512,6 @@ namespace app
 			string& text = ImGui::IsWindowFocused() ? params.text : _text;
 
 			// Line height. 
-			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
-			float32 lineheight = ImGui::GetTextLineHeight();
-			float32 fontscale = lineheight / ImGui::GetFontSize(); // font->FontSize;
-			float32 fontsize = ImGui::GetFontSize();
 			float32 wrapwidth = avail.x - style.FramePadding.x * 2.0f;
 
 			// Split text into visible lines.
@@ -598,6 +606,7 @@ namespace app
 							params.cursorPos =
 							current + GetCharacterPosition(line, font, lineheight, fontsize, fontscale, tbb.Min, io.MousePos, wrapwidth);
 						ImGui::MarkItemEdited(lineID);
+						ImGui::SetActiveID(wid, ImGui::GetCurrentWindow());
 					}
 					else if (held)
 					{
@@ -621,13 +630,14 @@ namespace app
 			{
 				params.selecting = false;
 				ImGui::MarkItemEdited(lineID);
+				ImGui::SetActiveID(0, ImGui::GetCurrentWindow());
 			}
 
 
 			// Handle user keyboard input.
 			if (!ImGui::IsWindowFocused())
 			{
-				ImGui::PopStyleColor();
+				//ImGui::PopStyleColor();
 				ImGui::EndChild();
 
 				return false;
@@ -645,9 +655,15 @@ namespace app
 					// Clear selection.
 					params.charStart = params.charEnd = -1;
 					ImGui::MarkItemEdited(wid);
+
+					if (trueOnType)
+					{
+						edited = true;
+						_text = params.text;
+					}
 				}
 
-				if (!io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter) && params.text != _text)
+				if (!trueOnType && !io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter) && params.text != _text)
 				{
 					edited = true;
 					_text = params.text;
@@ -656,7 +672,7 @@ namespace app
 			}
 
 
-			ImGui::PopStyleColor();
+			//ImGui::PopStyleColor();
 			ImGui::EndChild();
 
 			return edited;

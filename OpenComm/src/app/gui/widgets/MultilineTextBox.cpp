@@ -12,7 +12,7 @@ namespace app
 
 	namespace ImGuiEx
 	{
-		struct MultilineTextBoxParams
+		struct ActiveMultilineTextBoxParams
 		{
 			ImGuiID activeWidgetID = 0;
 
@@ -88,11 +88,11 @@ namespace app
 
 			ImGuiID wid = ImGui::GetID("##multi_text_box_child_window");
 
-			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
+			//ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
 			if (!ImGui::BeginChild(wid, size))
 			{
 				ImGui::EndChild();
-				ImGui::PopStyleColor();
+				//ImGui::PopStyleColor();
 				return;
 			}
 
@@ -105,7 +105,6 @@ namespace app
 			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
 
 			ImGui::Dummy(style.FramePadding);
-			//ImGui::SetCursorPosY(style.FramePadding.y);
 
 			// Check if window just dissappeared.
 			if (!ImGui::IsWindowFocused() && params.activeWidgetID == wid)
@@ -260,25 +259,28 @@ namespace app
 			}
 
 
-			// Select all.
-			bool ctrl = ImGui::IsKeyDown(ImGuiKey_ModCtrl);
-			if (ImGui::IsKeyReleased(ImGuiKey_A) && ctrl)
+			if (ImGui::IsWindowFocused())
 			{
-				params.lineStart = 0;
-				params.lineEnd = lines.size() - 1;
+				// Select all.
+				bool ctrl = ImGui::IsKeyDown(ImGuiKey_ModCtrl);
+				if (ImGui::IsKeyReleased(ImGuiKey_A) && ctrl)
+				{
+					params.lineStart = 0;
+					params.lineEnd = lines.size() - 1;
 
-				params.charStart = 0;
-				params.charEnd = lines.back().size();
+					params.charStart = 0;
+					params.charEnd = lines.back().size();
+				}
+
+				// Copy.
+				if (ImGui::IsKeyReleased(ImGuiKey_C) && ctrl)
+				{
+					CopySelectionToClipboard(lines, lineStart, charStart, lineEnd, charEnd);
+					params.reset();
+				}
 			}
 
-			// Copy.
-			if (ImGui::IsKeyReleased(ImGuiKey_C) && ctrl)
-			{
-				CopySelectionToClipboard(lines, lineStart, charStart, lineEnd, charEnd);
-				params.reset();
-			}
-
-			ImGui::PopStyleColor();
+			//ImGui::PopStyleColor();
 			ImGui::EndChild();
 		}
 

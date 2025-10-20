@@ -204,6 +204,9 @@
     <ClCompile Include="src\app\gui\widgets\MultilineTextBox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\app\gui\chatbox\Chatbox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\profiling\HighResolutionTimer.h">
@@ -428,7 +431,7 @@
     <ClInclude Include="src\app\gui\widgets\MultilineTextBox.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\gui\chat.h">
+    <ClInclude Include="src\app\gui\chatbox\Chatbox.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -14,7 +14,8 @@
 #include <core/debug/Log.h>
 
 #include "overlays/TextInputOverlayState.h"
-#include "LLMState.h"
+#include "app/gui/chatbox/Chatbox.h"
+
 
 namespace app
 {

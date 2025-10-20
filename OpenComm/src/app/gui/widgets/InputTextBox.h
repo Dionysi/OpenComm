@@ -16,16 +16,18 @@ namespace app
 		* Only when the user finishes editing the text, does the widget
 		* return true. The edited text is then passed through the text 
 		* parameter.
-		* @param[in, out] text				Text to be (initially) displayed
-		*									in the widget. When the user edited
-		*									the text, the container is updated
-		*									with the edited text.
-		* @param[in, optional] size			Size for the widget.
-		* @param[in, optional] readOnly		Creates a read-only textbox when true.
-		* @returns							True if the text was edited. False 
-		*									otherwise.
+		* @param[in, out] text						Text to be (initially) displayed
+		*											in the widget. When the user edited
+		*											the text, the container is updated
+		*											with the edited text.
+		* @param[in, optional] size					Size for the widget.
+		* @param[in, optional] readOnly				Creates a read-only textbox when true.
+		* @param[in, optional] trueOnType			Returns true whenever the user types, 
+		*											rather than when they press enter.
+		* @returns									True if the text was edited. False 
+		*											otherwise.
 		*/
-		bool InputTextBox(string& text, ImVec2 size = ImVec2(0, 0), bool readOnly = false);
+		bool InputTextBox(string& text, ImVec2 size = ImVec2(0, 0), bool readOnly = false, bool trueOnType = false);
 
 
 	}; // End of namespace ImGuiEx.

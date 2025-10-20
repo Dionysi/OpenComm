@@ -164,6 +164,7 @@
     <ClCompile Include="src\app\gui\annotation\overview\LabelOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.cpp" />
+    <ClCompile Include="src\app\gui\chatbox\Chatbox.cpp" />
     <ClCompile Include="src\app\gui\GuiHeader.cpp" />
     <ClCompile Include="src\app\gui\widgets\Dropdown.cpp" />
     <ClCompile Include="src\app\gui\annotation\overview\AnnotationOverviewGui.cpp" />
@@ -228,7 +229,7 @@
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.h" />
     <ClInclude Include="src\app\config\ConfigGui.h" />
-    <ClInclude Include="src\app\gui\chat.h" />
+    <ClInclude Include="src\app\gui\chatbox\Chatbox.h" />
     <ClInclude Include="src\app\gui\GuiHeader.h" />
     <ClInclude Include="src\app\gui\widgets\Dropdown.h" />
     <ClInclude Include="src\app\gui\annotation\overview\AnnotationOverviewGui.h" />

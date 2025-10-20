@@ -90,7 +90,9 @@ namespace app
 		{
 			if (ImGui::Begin(ICON_FA_TERMINAL " Logger", &s_DisplayLoggerGui))
 			{
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
 				ImGuiEx::MultilineTextBox(core::Debug::GetLogs());
+				ImGui::PopStyleColor();
 			}
 			ImGui::End();
 		}

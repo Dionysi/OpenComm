@@ -141,10 +141,13 @@ namespace app
 				ImGui::SameLine(0.0f, (maxTextWidth - descriptionTextWidth) + style.ItemSpacing.x);
 
 				string desc = annotation.description;
+
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
 				if (InputTextBox(desc, ImVec2(width, ImGui::GetTextLineHeight() * 7.0f)))
 				{
 					params.onItemDescriptionChanged(identifier, desc);
 				}
+				ImGui::PopStyleColor();
 
 				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
 
