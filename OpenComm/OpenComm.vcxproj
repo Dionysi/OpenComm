@@ -153,6 +153,7 @@
     <ClCompile Include="src\app\AI\LLM\LLamaBackendSelecter.cpp" />
     <ClCompile Include="src\app\AI\LLM\LLamaSampler.cpp" />
     <ClCompile Include="src\app\AI\TTS\TextToSpeech.cpp" />
+    <ClCompile Include="src\app\app_states\states\LLMState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\ConfirmationOverlayState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\DropdownOverlayState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\NotificationOverlay.cpp" />
@@ -171,6 +172,7 @@
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.cpp" />
     <ClCompile Include="src\app\gui\RoundedRect.cpp" />
     <ClCompile Include="src\app\gui\widgets\InputTextBox.cpp" />
+    <ClCompile Include="src\app\gui\widgets\MultilineTextBox.cpp" />
     <ClCompile Include="src\app\gui\widgets\ReorderList.cpp" />
     <ClCompile Include="src\app\gui\widgets\ResizableScrollBar.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.cpp" />
@@ -208,7 +210,6 @@
     <ClCompile Include="src\app\media\VideoPlayer.cpp" />
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.cpp" />
-    <ClCompile Include="src\app\gui\textbox\TextBox.cpp" />
     <ClCompile Include="src\app\app_states\states\TranscriptionState.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -217,6 +218,7 @@
     <ClInclude Include="src\app\AI\LLM\LLamaBackendSelecter.h" />
     <ClInclude Include="src\app\AI\LLM\LLamaSampler.h" />
     <ClInclude Include="src\app\AI\TTS\TextToSpeech.h" />
+    <ClInclude Include="src\app\app_states\states\LLMState.h" />
     <ClInclude Include="src\app\config\Config.h" />
     <ClInclude Include="src\app\app_states\states\overlays\ConfirmationOverlayState.h" />
     <ClInclude Include="src\app\app_states\states\overlays\DropdownOverlayState.h" />
@@ -226,6 +228,7 @@
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.h" />
     <ClInclude Include="src\app\config\ConfigGui.h" />
+    <ClInclude Include="src\app\gui\chat.h" />
     <ClInclude Include="src\app\gui\GuiHeader.h" />
     <ClInclude Include="src\app\gui\widgets\Dropdown.h" />
     <ClInclude Include="src\app\gui\annotation\overview\AnnotationOverviewGui.h" />
@@ -233,6 +236,7 @@
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.h" />
     <ClInclude Include="src\app\gui\RoundedRect.h" />
     <ClInclude Include="src\app\gui\widgets\InputTextBox.h" />
+    <ClInclude Include="src\app\gui\widgets\MultilineTextBox.h" />
     <ClInclude Include="src\app\gui\widgets\ReorderList.h" />
     <ClInclude Include="src\app\gui\widgets\ResizableScrollBar.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.h" />
@@ -282,7 +286,6 @@
     <ClInclude Include="src\app\media\VideoPlayer.h" />
     <ClInclude Include="src\app\utilities\StringUtils.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.h" />
-    <ClInclude Include="src\app\gui\textbox\TextBox.h" />
     <ClInclude Include="src\app\app_states\states\overlays\UnsavedChangesOverlayState.h" />
     <ClInclude Include="src\app\app_states\states\TranscriptionState.h" />
   </ItemGroup>

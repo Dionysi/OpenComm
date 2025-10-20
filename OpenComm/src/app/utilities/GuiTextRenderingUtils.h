@@ -27,7 +27,7 @@ namespace app
 		* @param[in] text				The text to split into visible lines.
 		* @param[in] wrapwidth			Text wrapping width. Ignored if 0.
 		*/
-		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 lineheight, float32 fontsize, float32 wrapwidth);
+		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 fontsize, float32 wrapwidth);
 
 		/*
 		* Calculate the position of the selected character in the string.

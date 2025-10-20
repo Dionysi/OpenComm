@@ -123,9 +123,6 @@
     <ClCompile Include="src\app\gui\annotation\timeline\TimelineGuiLayer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\gui\textbox\TextBox.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\app\gui\RoundedRect.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -199,6 +196,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\AI\LLM\LLamaSampler.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\app_states\states\LLMState.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\gui\widgets\MultilineTextBox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -347,9 +350,6 @@
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\gui\textbox\TextBox.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\app\gui\RoundedRect.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -420,6 +420,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\AI\LLM\LLamaSampler.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\app_states\states\LLMState.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\widgets\MultilineTextBox.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\gui\chat.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

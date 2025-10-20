@@ -13,10 +13,6 @@
 // Python
 #include <Python.h>
 
-
-
-#include "app/AI/LLM/LLama.h";
-
 using namespace core;
 
 namespace app
@@ -24,19 +20,6 @@ namespace app
 
 	App::App()
 	{
-		std::unique_ptr<LLama> llama = LLama::Create();
-		if (!llama)
-		{
-			core::Debug::Log("Failed to setup LLaMa.cpp");
-		}
-		else
-		{
-			// Only add in debug releases.
-			string prompt = "Hello!";
-			string response = llama->Prompt(prompt);
-			core::Debug::Log("Response: %s", response.c_str());
-		}
-
 		InitPython();
 	}
 

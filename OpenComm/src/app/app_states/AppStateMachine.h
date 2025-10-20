@@ -4,6 +4,7 @@
 
 #include "states/AppState.h"
 #include "core/error/Assert.h"
+#include "core/debug/Log.h"
 
 namespace app
 {
@@ -189,6 +190,16 @@ namespace app
 	template<typename T>
 	inline std::unique_ptr<AppState> AppStateMachine::SwapState(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
 	{
+		if (state)
+		{
+			core::Debug::Log("[SwapState] %s --> %s", typeid(T).name(), typeid(*state).name());
+		}
+		else
+		{
+
+			core::Debug::Log("[RemoveState] %s", typeid(T).name());
+		}
+
 		// Search for state of type T. 
 		for (uint32 i = 0; i < m_StateStack.size(); i++)
 		{
@@ -216,8 +227,8 @@ namespace app
 				return std::move(oldState);
 			}
 		}
-		
-		
+
+
 		// No state of type T found. Push new state to the top of the stack.
 		if (state) PushState(std::move(state), usrPtrNew);
 
@@ -228,6 +239,7 @@ namespace app
 	template<typename T>
 	inline std::unique_ptr<AppState> AppStateMachine::RemoveState(void* usrPtr)
 	{
+
 		return SwapState<T>(nullptr, usrPtr);
 	}
 

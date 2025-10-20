@@ -469,7 +469,9 @@ namespace app
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
 
-			ImGui::SetCursorPosY(style.FramePadding.y);
+			ImGui::Dummy(style.FramePadding);
+
+			//ImGui::SetCursorPosY(style.FramePadding.y);
 
 			bool edited = false;
 
@@ -505,8 +507,7 @@ namespace app
 			float32 wrapwidth = avail.x - style.FramePadding.x * 2.0f;
 
 			// Split text into visible lines.
-			std::vector<string> visibleLines =
-				SplitTextInVisibleLines(text, font, lineheight, fontsize, wrapwidth);
+			std::vector<string> visibleLines = SplitTextInVisibleLines(text, font, fontsize, wrapwidth);
 
 			ImGuiID lineID = ImGui::GetID("##text_box_input_line_id");
 
@@ -517,12 +518,14 @@ namespace app
 			for (const string& line : visibleLines)
 			{
 				// Add spacing to the widget.
-				ImGui::SetCursorPosX(style.FramePadding.x);
+				ImGui::Dummy(ImVec2(style.FramePadding.x, 0.0f));
+				ImGui::SameLine();
 
 				// Add the line's bb.
 				ImVec2 tpos = ImGui::GetCursorScreenPos();
 				ImVec2 tsize = ImVec2(wrapwidth, lineheight);
-				//ImVec2 tsize = ImGui::CalcTextSize(line.c_str(), 0, false, wrapwidth);
+
+				float32 twidth = ImGui::CalcTextSize(line.c_str()).x;
 				ImRect tbb(tpos, tpos + ImVec2(wrapwidth, lineheight));
 
 				ImGui::ItemSize(tsize);
@@ -580,48 +583,41 @@ namespace app
 
 				} // End of if ImGui::IsWindowFocused().
 
+				// Handle selection.
+				if (tbb.Contains(io.MousePos) && ImGui::IsWindowFocused())
+				{
+					bool held = io.MouseDown[0];
+
+					if (held && !params.selecting)
+					{
+						params.Reset();
+						params.selecting = true;
+
+						params.charStart =
+							params.charEnd =
+							params.cursorPos =
+							current + GetCharacterPosition(line, font, lineheight, fontsize, fontscale, tbb.Min, io.MousePos, wrapwidth);
+						ImGui::MarkItemEdited(lineID);
+					}
+					else if (held)
+					{
+						params.charEnd = params.cursorPos =
+							current + GetCharacterPosition(line, font, lineheight, fontsize, fontscale, tbb.Min, io.MousePos, wrapwidth);
+						ImGui::MarkItemEdited(lineID);
+					}
+				}
+
 				// Draw text to screen.
 				drawlist->AddText(font, fontsize, tpos, ImGui::GetColorU32(ImGuiCol_Text), line.c_str());
 
 				// Increment the character offset.
 				current += line.size();
-				voffset += lineheight;
+				voffset += lineheight + style.FramePadding.y;
 
 			} // End of visible line rendering.
 
-
-			// Handle user text selection using the mouse.
-			//ImRect tbb(wpos, wpos + ImVec2(wrapwidth, visibleLines.size() * lineheight));				// This line only uses text bb.
-			ImRect tbb = ImRect(wpos, wpos + ImVec2(avail.x, visibleLines.size() * lineheight));		// This line uses window bb.
-			ImGui::ItemAdd(tbb, lineID);
-
-			// Handle user-interaction for selecting text.
-			ImGuiButtonFlags bflags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
-			bool hovered, held;
-			bool released = ImGui::ButtonBehavior(tbb, lineID, &hovered, &held, bflags);
-
-			if (held && !params.selecting)
-			{
-				params.Reset();
-
-				params.selecting = true;
-
-				params.charStart =
-					params.charEnd =
-					params.cursorPos =
-					GetCharacterPosition(text, font, lineheight, fontsize, fontscale, tbb.Min, io.MousePos, wrapwidth);
-
-				ImGui::MarkItemEdited(lineID);
-			}
-			else if (held)// && tbb.Contains(io.MousePos))
-			{
-				params.charEnd = params.cursorPos =
-					GetCharacterPosition(text, font, lineheight, fontsize, fontscale, tbb.Min, io.MousePos, wrapwidth);
-
-
-				ImGui::MarkItemEdited(lineID);
-			}
-			else if (released)
+			// Handle text selection finished.
+			if (params.selecting && ImGui::IsWindowFocused() && !io.MouseDown[0])
 			{
 				params.selecting = false;
 				ImGui::MarkItemEdited(lineID);

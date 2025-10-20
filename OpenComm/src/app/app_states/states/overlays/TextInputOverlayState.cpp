@@ -100,7 +100,8 @@ namespace app
 				// Close current popup.
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<TextInputOverlayState>(nullptr);
+
 
 			}
 			ImGui::EndDisabled();
@@ -110,7 +111,7 @@ namespace app
 			{
 				m_Params.onCancel();
 				ImGui::CloseCurrentPopup();
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<TextInputOverlayState>(nullptr);
 			}
 
 			ImGui::EndPopup();

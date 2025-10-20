@@ -84,7 +84,7 @@ namespace app
 				m_Params.onContinueSave();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<UnsavedChangesOverlayState>(nullptr);
 			}
 
 			ImGui::SameLine(0.0f, buttonSpacing);
@@ -94,7 +94,7 @@ namespace app
 				m_Params.onContinueDiscard();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<UnsavedChangesOverlayState>(nullptr);
 			}
 			ImGui::SameLine(0.0f, buttonSpacing);
 			if (ImGui::Button(cancelText.c_str()) || ImGui::IsKeyPressed(ImGuiKey::ImGuiKey_Escape))
@@ -102,7 +102,7 @@ namespace app
 				m_Params.onCancel();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<UnsavedChangesOverlayState>(nullptr);
 			}
 
 			ImGui::EndPopup();

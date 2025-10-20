@@ -14,6 +14,7 @@
 #include <core/debug/Log.h>
 
 #include "overlays/TextInputOverlayState.h"
+#include "LLMState.h"
 
 namespace app
 {

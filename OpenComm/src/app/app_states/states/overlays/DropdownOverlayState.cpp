@@ -96,7 +96,7 @@ namespace app
 			{
 				m_Params.onContinue(m_Selected, m_Params.options);
 				ImGui::CloseCurrentPopup();
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<DropdownOverlayState>(nullptr);
 			}
 
 			ImGui::SameLine(0.0f, buttonSpacing);
@@ -104,7 +104,7 @@ namespace app
 			{
 				m_Params.onCancel();
 				ImGui::CloseCurrentPopup();
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<DropdownOverlayState>(nullptr);
 			}
 
 			ImGui::EndPopup();

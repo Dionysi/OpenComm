@@ -67,7 +67,7 @@ namespace app
 			return width;
 		}
 
-		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 lineheight, float32 fontsize, float32 wrapwidth)
+		std::vector<string> SplitTextInVisibleLines(const string& text, ImFont* font, float32 fontsize, float32 wrapwidth)
 		{
 			std::vector<string> splits = StringUtils::SplitString(text, string("\n"), true);
 
@@ -118,7 +118,7 @@ namespace app
 		int32 GetCharacterPosition(const string& text, ImFont* font, float32 lineheight, float32 fontsize, float32 fontscale, ImVec2 pos, ImVec2 mouse, float32 wrapwidth)
 		{
 			// Split the text into visible lines.
-			std::vector<string> lines = SplitTextInVisibleLines(text, font, lineheight, fontsize, wrapwidth);
+			std::vector<string> lines = SplitTextInVisibleLines(text, font, fontsize, wrapwidth);
 
 			// Calculate the - visible - line that the cursor is currently on.
 			int32 lineIndex = int32((mouse.y - pos.y) / lineheight);
