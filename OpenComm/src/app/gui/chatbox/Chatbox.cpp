@@ -9,11 +9,11 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg)
+		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, bool inputEnabled, bool* open)
 		{
 			bool interaction = false;
 
-			if (!ImGui::Begin(title.c_str()))
+			if (!ImGui::Begin(title.c_str(), open))
 			{
 				ImGui::End();
 				return interaction;
@@ -69,14 +69,15 @@ namespace app
 			// Display Input textbox at the bottom of the widget.
 			ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 16.0f);
 			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
-			InputTextBox(msg, ImVec2(inputWidth, inputHeight), false, true);
+			ImGui::BeginDisabled(!inputEnabled);
+			InputTextBox(msg, ImVec2(inputWidth, inputHeight), !inputEnabled, true);
 			ImGui::SameLine(0.0f, style.ItemSpacing.x);
 
 			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 16.0f);
 			interaction = ImGui::Button(ICON_FA_PAPER_PLANE, ImVec2(avail.x - inputWidth - style.ItemSpacing.x, inputHeight));
+			ImGui::EndDisabled();
 			ImGui::PopStyleColor();
 			ImGui::PopStyleVar(2);
-
 
 			ImGui::End();
 			return interaction;

@@ -2,6 +2,7 @@
 #include "types.h"
 #include "AppState.h"
 #include "app/AI/LLM/LLama.h"
+#include "app/gui/chatbox/Chatbox.h"
 
 namespace app
 {
@@ -14,6 +15,25 @@ namespace app
 		std::unique_ptr<LLama> m_LLama;
 
 		LLMState(std::unique_ptr<LLama> llama);
+
+		/*
+		* Stores the chat-messages between the user and the LLM.
+		*/
+		std::vector<ImGuiEx::ChatMessage> m_Messages;
+		/*
+		* Current user-message.
+		*/
+		string m_CurrentMessage;
+
+		/*
+		* Indicates if the chatbox should be displayed.
+		*/
+		bool m_DisplayChatboxWindow = true;
+
+		/*
+		* Send a prompt to the network.
+		*/
+		void SendPrompt();
 
 	public:
 

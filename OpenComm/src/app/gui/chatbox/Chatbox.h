@@ -43,7 +43,7 @@ namespace app
 		* @returns							True whenever the user presses enter, 
 		*									committing the chat message.
 		*/
-		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg);
+		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, bool inputEnabled = true, bool* open = nullptr);
 
 
 

@@ -24,11 +24,8 @@ namespace app
 			{
 				"\xef\x80\x91 Toggle Video",
 				&s_MenuItemEnabled,
-				nullptr,
-				[&]()
-				{
-					m_DisplayVideoPlayer = !m_DisplayVideoPlayer;
-				},
+				& m_DisplayVideoPlayer,
+				[&]() {},
 				core::KeyCombo
 				{
 					{
