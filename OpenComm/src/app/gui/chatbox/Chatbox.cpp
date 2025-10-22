@@ -67,17 +67,35 @@ namespace app
 			float32 inputWidth = avail.x * 0.9f;
 
 			// Display Input textbox at the bottom of the widget.
+			// Set style variables.
 			ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 16.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 16.0f);
 			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
+
+			// Create input text box.
 			ImGui::BeginDisabled(!inputEnabled);
 			InputTextBox(msg, ImVec2(inputWidth, inputHeight), !inputEnabled, true);
 			ImGui::SameLine(0.0f, style.ItemSpacing.x);
 
-			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 16.0f);
-			interaction = ImGui::Button(ICON_FA_PAPER_PLANE, ImVec2(avail.x - inputWidth - style.ItemSpacing.x, inputHeight));
-			ImGui::EndDisabled();
+			// Create confirmation button.
+			ImGui::BeginDisabled(msg.empty()); // Disable button whenever text message is empty.
+			interaction |= ImGui::Button(ICON_FA_PAPER_PLANE, ImVec2(avail.x - inputWidth - style.ItemSpacing.x, inputHeight));
+			ImGui::EndDisabled(); // End disabled for button empty text.
+			
+			ImGui::EndDisabled(); // End disabled for input not enabled.
+
+			// Pop style variables.
 			ImGui::PopStyleColor();
 			ImGui::PopStyleVar(2);
+
+			// Check for user pressed enter.
+			interaction |= (ImGui::IsKeyPressed(ImGuiKey_Enter, false) && inputEnabled && !msg.empty());
+
+			// Remove focus from chatbox.
+			if (interaction)
+			{
+				ImGui::SetWindowFocus(0);
+			}
 
 			ImGui::End();
 			return interaction;

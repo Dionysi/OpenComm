@@ -4,7 +4,15 @@
             1,
             {
                 "actorID": 1,
-                "annotations": [],
+                "annotations": [
+                    {
+                        "description": "",
+                        "end": 1461,
+                        "id": 1,
+                        "label": "Label#2",
+                        "start": 830
+                    }
+                ],
                 "label": "Actor #1",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\SampleVideo_1280x720_1mb.mp4",
                 "mediaPlayerID": 0,
@@ -43,7 +51,15 @@
             4,
             {
                 "actorID": 4,
-                "annotations": [],
+                "annotations": [
+                    {
+                        "description": "",
+                        "end": 2399,
+                        "id": 2,
+                        "label": "Label#2",
+                        "start": 2399
+                    }
+                ],
                 "label": "Actor #4",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\SampleVideo_1280x720_1mb.mp4",
                 "mediaPlayerID": 3,
@@ -55,7 +71,9 @@
     ],
     "annotations": [],
     "labels": [
-        "None"
+        "None",
+        "Label#1",
+        "Label#2"
     ],
     "projectName": "Bunnies",
     "selectedItems": [],

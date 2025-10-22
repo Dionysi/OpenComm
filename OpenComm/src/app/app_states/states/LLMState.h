@@ -12,9 +12,20 @@ namespace app
 	{
 	private:
 
+		/*
+		* Inference object.
+		*/
 		std::unique_ptr<LLama> m_LLama;
-
+		
+		/*
+		* Non-blocking initializer.
+		*/
 		LLMState(std::unique_ptr<LLama> llama);
+
+		/*
+		* Add states corresponding menu items to the menu bar.
+		*/
+		void AddMenuItems();
 
 		/*
 		* Stores the chat-messages between the user and the LLM.
@@ -25,6 +36,12 @@ namespace app
 		*/
 		string m_CurrentMessage;
 
+
+		/*
+		* Indicates if LLaMa is currently initialized.
+		*/
+		bool m_LLamaInitialized = false;;
+
 		/*
 		* Indicates if the chatbox should be displayed.
 		*/
@@ -33,14 +50,22 @@ namespace app
 		/*
 		* Send a prompt to the network.
 		*/
-		void SendPrompt();
+		void SendPrompt(string prompt);
 
 	public:
 
 		/*
-		* Tries to create the LLMState by initializing the LLama backend.
-		* On proper initialization, returns a unique pointer to the app
-		* state. Nullptr when faild to initialize llama.
+		* Initializes the state in a background thread in a non-blocking manner.
+		* Whenever LLaMa is initialized correctly, all functionalities of the 
+		* app state become available. If initialization fails, the state removes 
+		* itself from the state machine.
+		*/
+		LLMState();
+
+		/*
+		* Tries to initialize LLaMa in a blocking way. Whenever
+		* LLaMa is initialized properly, it is returned. If 
+		* initialization fails, a nullptr is returned.
 		*/
 		static std::unique_ptr<LLMState> Create();
 

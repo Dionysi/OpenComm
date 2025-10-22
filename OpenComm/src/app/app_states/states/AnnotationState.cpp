@@ -1142,16 +1142,14 @@ namespace app
 	{
 		AppState::OnEnable(nullptr);
 
-		// Add transcription state to state machine.
+		// Add depending states to state machine.
 		OpenComm::StateMachine().PushState(std::make_unique<TranscriptionState>(m_Project.get()));
-
-		std::unique_ptr<LLMState> llmState = LLMState::Create();
-		if (llmState) OpenComm::StateMachine().PushState(std::move(llmState));
+		OpenComm::StateMachine().PushState(std::make_unique<LLMState>());
 	}
 
 	void AnnotationState::OnDisable(void* usrPtr)
 	{
-		// Remove the transcription state.
+		// Remove depending states to state machine.
 		OpenComm::StateMachine().RemoveState<TranscriptionState>();
 		OpenComm::StateMachine().RemoveState<LLMState>();
 	}

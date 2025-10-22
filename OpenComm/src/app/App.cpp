@@ -197,6 +197,9 @@ namespace app
 		{
 			for (MenuItem& item : group.menuItems)
 			{
+				// Check if item active.
+				if (!item.enabled) continue;
+
 				// Skip if no keystroke.
 				if (item.shortcut.keyStrokes.size() == 0) continue;
 
