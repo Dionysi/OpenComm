@@ -4,6 +4,8 @@
 #include "app/AI/LLM/LLama.h"
 #include "app/gui/chatbox/Chatbox.h"
 
+#include <mutex>
+
 namespace app
 {
 
@@ -40,16 +42,24 @@ namespace app
 		* Stores the detokenized response characters for "smooth" pasting characters.
 		*/
 		string m_ResponseBuffer;
+		/*
+		* Counter indicating how long ago the last characters were updated in the chat response.
+		*/
+		float32 m_ResponseUpdateCounter = 0.0f;
 
 		/*
 		* Indicates if LLaMa is currently initialized.
 		*/
 		bool m_LLamaInitialized = false;;
-
 		/*
 		* Indicates if the chatbox should be displayed.
 		*/
 		bool m_DisplayChatboxWindow = true;
+
+		/*
+		* Used for updating the chat responses.
+		*/
+		std::mutex m_ChatUpdateMutex;
 
 		/*
 		* Send a prompt to the network.

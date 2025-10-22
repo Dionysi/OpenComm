@@ -4,6 +4,7 @@
 #include "core/debug/Log.h"
 #include "app/gui/widgets/MultilineTextBox.h"
 #include <thread>
+#include <cmath>
 
 
 namespace app
@@ -45,12 +46,15 @@ namespace app
 
 		// Process prompt.
 		m_LLama->Prompt(
-			prompt, 
+			prompt,
 			[](string sub, void* data)
 			{
 				LLMState* state = static_cast<LLMState*>(data);
-				state->m_Messages.back().text.append(sub.begin(), sub.end());
+
+				state->m_ChatUpdateMutex.lock();
+				//state->m_Messages.back().text.append(sub.begin(), sub.end());
 				state->m_ResponseBuffer.append(sub.begin(), sub.end());
+				state->m_ChatUpdateMutex.unlock();
 			},
 			this);
 	}
@@ -126,6 +130,25 @@ namespace app
 
 	void LLMState::Tick(float64 dt)
 	{
+		if (m_ResponseBuffer.size() > 0)
+		{
+			// Update the response counter.
+			m_ResponseUpdateCounter += dt;
+			if (m_ResponseUpdateCounter > 0.062f)
+			{
+				m_ResponseUpdateCounter = std::fmod(m_ResponseUpdateCounter, 0.062f);
+				
+				// Copy character to buffer. 
+				m_ChatUpdateMutex.lock();
+				
+				uint64 nbCharacters = std::min(2llu, m_ResponseBuffer.size());
+				m_Messages.back().text.append(m_ResponseBuffer.begin(), m_ResponseBuffer.begin() + nbCharacters);
+				m_ResponseBuffer.erase(0, nbCharacters);
+
+				m_ChatUpdateMutex.unlock();
+			}
+
+		}
 	}
 
 	void LLMState::Draw(float64 dt)
