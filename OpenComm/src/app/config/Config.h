@@ -3,6 +3,7 @@
 #include "version.h"
 #include "app/gui/GuiStyle.h"
 #include <nlohmann/json.hpp>
+#include "app/AI/LLM/LLamaBackendSelecter.h"
 
 #define APP_NAME "OpenComm"
 
@@ -45,6 +46,15 @@ namespace app
 		*/
 		string modelpath;
 		/*
+		* Compute device for solving inference.
+		*/
+		LLamaBackend backend = LLamaBackend::CPU;
+		/*
+		* Define a custom prompt format for specific models.
+		* Use c-printf style formatting.
+		*/
+		string promptFormatting;
+		/*
 		* RNG seed for sampling; fixes reproducibility.
 		*/
 		uint64 seed = 123456789u;
@@ -79,6 +89,10 @@ namespace app
 		Larger window = broader memory of what to avoid; 0 disables.
 		*/
 		uint32 repeatLastN = 64;
+		/*
+		* Upper bound on new tokens the model may generate after the prompt.
+		*/
+		uint32 max_new = 256;
 
 		// IO.
 
@@ -101,8 +115,8 @@ namespace app
 
 
 		// Register for json serialization.
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(Config, version, guiStyle, pythonHome, modelpath, seed, temperature, top_k, top_p, min_p, repeatPenalty, repeatLastN)
-
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Config, version, guiStyle, pythonHome, modelpath, backend, promptFormatting, seed, temperature, top_k, top_p, min_p, repeatPenalty, repeatLastN, max_new)
+			
 	};
 
 

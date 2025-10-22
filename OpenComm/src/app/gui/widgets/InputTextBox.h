@@ -27,7 +27,7 @@ namespace app
 		* @returns									True if the text was edited. False 
 		*											otherwise.
 		*/
-		bool InputTextBox(string& text, ImVec2 size = ImVec2(0, 0), bool readOnly = false, bool trueOnType = false);
+		bool InputTextBox(string& text, ImVec2 size = ImVec2(0, 0), bool readOnly = false, bool trueOnType = false, ImGuiCol backgroundCol = ImGuiCol_FrameBg);
 
 
 	}; // End of namespace ImGuiEx.

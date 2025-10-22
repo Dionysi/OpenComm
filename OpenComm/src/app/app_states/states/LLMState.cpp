@@ -34,7 +34,34 @@ namespace app
 		if (!m_LLamaInitialized) return;
 		// Do nothing if the prompt is empty.
 		if (prompt.empty()) return;
+		// Prompt already running.
+		if (m_LLama->InferenceActive()) return;
 
+		// Add new text message to the chat.
+		m_Messages.push_back({ prompt, ImGuiEx::ChatMessageOwner::Self });
+
+		// Create a message for the LLM.
+		m_Messages.push_back({ string(), ImGuiEx::ChatMessageOwner::Other });
+
+		// Process prompt.
+		m_LLama->Prompt(
+			prompt, 
+			[](string sub, void* data)
+			{
+				LLMState* state = static_cast<LLMState*>(data);
+				state->m_Messages.back().text.append(sub.begin(), sub.end());
+				state->m_ResponseBuffer.append(sub.begin(), sub.end());
+			},
+			this);
+	}
+
+	void LLMState::PromptCallback(string sub, void* _state)
+	{
+		// Cast back to state.
+		LLMState* state = static_cast<LLMState*>(_state);
+
+		// Append to the message.
+		state->m_Messages.back().text.append(sub, sub.size());
 	}
 
 	LLMState::LLMState()
@@ -113,7 +140,7 @@ namespace app
 		// Create the chat window.
 		if (m_DisplayChatboxWindow)
 		{
-			if (ImGuiEx::CreateChatBox(ICON_FA_MICROCHIP " LLaMa.cpp", m_Messages, m_CurrentMessage, true, &m_DisplayChatboxWindow))
+			if (ImGuiEx::CreateChatBox(ICON_FA_MICROCHIP " LLaMa.cpp", m_Messages, m_CurrentMessage, !m_LLama->InferenceActive(), &m_DisplayChatboxWindow))
 			{
 				// Send a new prompt to the LLM.
 				SendPrompt(m_CurrentMessage);

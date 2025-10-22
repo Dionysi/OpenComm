@@ -5,6 +5,9 @@
 
 #include "app/gui/GuiStyle.h"
 #include "app/gui/GuiHeader.h"
+#include "app/gui/widgets/Dropdown.h"
+#include "app/gui/widgets/InputTextBox.h"
+
 #include "app/utilities/FileDialogUtils.h"
 
 namespace app
@@ -19,6 +22,10 @@ namespace app
 
 			// Indicates if the user was changing the gui appearance in the previous frame.
 			bool isChangingAppearance = false;
+
+			// Selection for LLaMa inference backend.
+			int32 backendIndex = 0;
+			std::vector<string> availableLLamaBackends;
 
 		} configGuiParams;
 
@@ -122,6 +129,35 @@ namespace app
 				} // End of model path.
 
 
+				// Backend.
+				{
+					NewRow("Backend", "Compute backend for running inference.");
+
+					ImGui::PushID("##backend_dropdown");
+					if (Dropdown(configGuiParams.availableLLamaBackends, configGuiParams.backendIndex))
+					{
+						// Set backend and save to disk.
+						cnfg.backend = StringToBackend(configGuiParams.availableLLamaBackends[configGuiParams.backendIndex]);
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of backend.
+
+
+				// Prompt formatting.
+				{
+					NewRow("Prompt format", "Define a custom prompt format for specific models. Use c - printf style formatting.");
+
+					if (InputTextBox(cnfg.promptFormatting, ImVec2(0.0f, (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					{
+						cnfg.SaveToDisk();
+					}
+
+
+				} // End of prompt formatting.
+
+
 				// Seed
 				{
 					NewRow("Seed", "RNG seed for sampling; fixes reproducibility.");
@@ -165,7 +201,7 @@ namespace app
 
 				// Top P
 				{
-					NewRow("Top P", "Nucleus sampling; keep smallest set whose cumulative prob ≤ p; 1 disables.");
+					NewRow("Top P", "Nucleus sampling; keep smallest set whose cumulative prob <= p; 1 disables.");
 					if (ImGui::InputFloat("##top_p_input", &cnfg.top_p, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
 					{
 						cnfg.SaveToDisk();
@@ -175,7 +211,7 @@ namespace app
 
 				// Min P
 				{
-					NewRow("Min P", "Nucleus sampling; keep smallest set whose cumulative prob ≤ p; 1 disables.");
+					NewRow("Min P", "Nucleus sampling; keep smallest set whose cumulative prob <= p; 1 disables.");
 					if (ImGui::InputFloat("##min_p_input", &cnfg.min_p, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
 					{
 						cnfg.SaveToDisk();
@@ -204,6 +240,20 @@ namespace app
 					);
 					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
 					if (ImGui::InputScalar("##repeat_last_n_input", ImGuiDataType_U32, &cnfg.repeatLastN, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of repeat last n.
+
+				// Max new.
+				{
+					NewRow("Max new tokens",
+						"Upper bound on new tokens the model may generate after the prompt.\n"
+						"One token typically equals 3 to 4 characters."
+					);
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##max_new_input", ImGuiDataType_U32, &cnfg.max_new, 0, 0, "%u", flags))
 					{
 						cnfg.SaveToDisk();
 					}
@@ -247,6 +297,19 @@ namespace app
 			{
 				ImGui::End();
 				return;
+			}
+
+			// Check if window is appearing.
+			if (ImGui::IsWindowAppearing())
+			{
+				configGuiParams.availableLLamaBackends.clear();
+
+				std::vector<LLamaBackend> backends = LLamaBackendSelecter::AvailableBackends();
+				for (const LLamaBackend& backend : backends)
+				{
+					configGuiParams.availableLLamaBackends.push_back(BackendToString(backend));
+				}
+				configGuiParams.backendIndex = 0;
 			}
 
 			// Retrieve the global configuration state.

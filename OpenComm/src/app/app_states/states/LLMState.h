@@ -36,6 +36,10 @@ namespace app
 		*/
 		string m_CurrentMessage;
 
+		/*
+		* Stores the detokenized response characters for "smooth" pasting characters.
+		*/
+		string m_ResponseBuffer;
 
 		/*
 		* Indicates if LLaMa is currently initialized.
@@ -51,6 +55,12 @@ namespace app
 		* Send a prompt to the network.
 		*/
 		void SendPrompt(string prompt);
+		/*
+		* Callback function for when part of the prompt has been processed.
+		* @param[in] sub				Substring that became available.
+		* @param[in] state				Calling object.
+		*/
+		static void PromptCallback(string sub, void* state);
 
 	public:
 

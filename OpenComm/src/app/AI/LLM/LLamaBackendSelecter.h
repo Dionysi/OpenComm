@@ -1,6 +1,10 @@
 #pragma once
 #include "types.h"
 #include <vector>
+#include <nlohmann/json.hpp>
+
+using nlohmann::json;
+
 
 namespace app
 {
@@ -11,6 +15,24 @@ namespace app
 		CUDA,
 		VULKAN
 	};
+
+	NLOHMANN_JSON_SERIALIZE_ENUM(LLamaBackend,
+		{
+			{LLamaBackend::CPU, "CPU"},
+			{LLamaBackend::CUDA,  "CUDA"},
+			{LLamaBackend::VULKAN,  "Vulkan"},
+		});
+
+	inline string BackendToString(LLamaBackend backend)
+	{
+		return json(backend).get<string>();
+	};
+
+	inline LLamaBackend StringToBackend(const string& s)
+	{
+		return json(s).get<LLamaBackend>();
+	}
+
 
 	class LLamaBackendSelecter
 	{

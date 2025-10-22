@@ -440,7 +440,7 @@ namespace app
 		}
 
 
-		bool InputTextBox(string& _text, ImVec2 size, bool readOnly, bool trueOnType)
+		bool InputTextBox(string& _text, ImVec2 size, bool readOnly, bool trueOnType, ImGuiCol backgroundCol)
 		{
 
 			ImGuiWindow* window = ImGui::GetCurrentWindow();
@@ -465,13 +465,17 @@ namespace app
 			if (height == 0)
 			{ 
 				float32 nbLines = (float32)SplitTextInVisibleLines(_text, font, fontsize, width - style.FramePadding.x * 2.0f).size();
-				height = nbLines * (lineheight + style.FramePadding.y) + style.FramePadding.y * 3.0f;
+				height = nbLines * (lineheight + style.FramePadding.y) + style.FramePadding.y * 4.0f;
 			}
+
+
+			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(backgroundCol));
 
 			
 			if (!ImGui::BeginChild(wid, ImVec2(width, height)))
 			{
 				ImGui::EndChild();
+				ImGui::PopStyleColor();
 				return false;
 			}
 
@@ -637,7 +641,7 @@ namespace app
 			// Handle user keyboard input.
 			if (!ImGui::IsWindowFocused())
 			{
-				//ImGui::PopStyleColor();
+				ImGui::PopStyleColor();
 				ImGui::EndChild();
 
 				return false;
@@ -672,7 +676,7 @@ namespace app
 			}
 
 
-			//ImGui::PopStyleColor();
+			ImGui::PopStyleColor();
 			ImGui::EndChild();
 
 			return edited;

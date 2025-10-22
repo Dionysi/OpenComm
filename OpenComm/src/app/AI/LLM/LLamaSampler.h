@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <numeric>
 #include <limits>
-#include "LLama.h"
+#include "LLamaLib.h"
 
 
 namespace app
