@@ -82,6 +82,7 @@ namespace app
 		return std::unique_ptr <LLMState>(new LLMState(std::move(llama)));
 	}
 
+
 	void LLMState::OnEnable(void* usrPtr)
 	{
 	}
@@ -89,6 +90,7 @@ namespace app
 	void LLMState::OnDisable(void* usrPtr)
 	{
 	}
+
 
 	bool LLMState::HandleInput(float64 dt)
 	{

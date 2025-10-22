@@ -18,7 +18,7 @@
                 "mediaPlayerID": 0,
                 "muted": false,
                 "playbackOffset": 1001,
-                "volume": 1.0
+                "volume": 3.264150857925415
             }
         ],
         [
@@ -31,7 +31,7 @@
                 "mediaPlayerID": 1,
                 "muted": false,
                 "playbackOffset": -807,
-                "volume": 1.0
+                "volume": 3.094339609146118
             }
         ],
         [
@@ -44,7 +44,7 @@
                 "mediaPlayerID": 2,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 1.0
+                "volume": 3.132075548171997
             }
         ],
         [
@@ -65,7 +65,7 @@
                 "mediaPlayerID": 3,
                 "muted": false,
                 "playbackOffset": 3213,
-                "volume": 1.0
+                "volume": 3.301886796951294
             }
         ]
     ],
@@ -78,5 +78,5 @@
     "projectName": "Bunnies",
     "selectedItems": [],
     "version": "0.0.0",
-    "volume": 1.0
+    "volume": 4.0
 }

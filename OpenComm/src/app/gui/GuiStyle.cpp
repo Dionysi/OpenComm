@@ -73,8 +73,8 @@ namespace app
 					ImGui::TextUnformatted(label);
 
 					ImGui::TableSetColumnIndex(1);
-					ImGui::SetNextItemWidth(-FLT_MIN);            // fill remaining width
-					bool changed = ImGui::SliderInt("##v", v, 0, 255);    // unique IDs per row via PushID
+					ImGui::SetNextItemWidth(-FLT_MIN);						// fill remaining width
+					bool changed = ImGui::SliderInt("##v", v, 0, 255);      // unique IDs per row via PushID
 					ImGui::PopID();
 
 					return changed;

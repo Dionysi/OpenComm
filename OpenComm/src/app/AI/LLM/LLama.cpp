@@ -3,8 +3,8 @@
 #include "core/error/Assert.h"
 #include "core/error/FatalError.h"
 #include "core/debug/Log.h"
-#include "LLamaSampler.h"
-
+#include "OpenComm.h"
+#include "app/utilities/FileDialogUtils.h"
 
 namespace app
 {
@@ -13,6 +13,41 @@ namespace app
 	LLama::LLama(std::unique_ptr<LLamaLib> lib, llama_model* model, llama_context* context, const llama_vocab* vocab)
 		: m_Lib(std::move(lib)), m_Model(model), m_Context(context), m_Vocab(vocab)
 	{
+	}
+
+	std::vector<llama_token> LLama::Tokenize(string prompt)
+	{
+		const int32 nPrompt = -m_Lib->p_tokenize(m_Vocab, prompt.c_str(), (int32)prompt.size(), nullptr, 0, true, true);
+		if (nPrompt < 0) return {};
+
+		std::vector<llama_token> tokens(nPrompt);
+		m_Lib->p_tokenize(m_Vocab, prompt.c_str(), prompt.size(), tokens.data(), nPrompt, true, true);
+
+		return tokens;
+
+	}
+
+	bool LLama::Prefill(std::vector<llama_token> tokens, llama_batch& batch)
+	{
+		batch = m_Lib->p_batch_get_one(tokens.data(), (int32)tokens.size());
+		m_Lib->p_decode(m_Context, batch) == 0;
+	}
+
+	LLamaSampler LLama::SamplerFromConfig()
+	{
+		// Load config from global properties.
+		const Config& config = OpenComm::Config();
+
+		SamplerConfig cnfg{};
+		cnfg.seed = config.seed;
+		cnfg.temperature = config.temperature;
+		cnfg.top_k = config.top_k;
+		cnfg.top_p = config.top_p;
+		cnfg.min_p = config.min_p;
+		cnfg.repeat_penalty = config.repeatPenalty;
+		cnfg.repeat_last_n = config.repeatLastN;
+
+		return LLamaSampler(cnfg);
 	}
 
 	std::unique_ptr<LLama> LLama::Create()
@@ -39,16 +74,26 @@ namespace app
 		llama_model_params mp = lib->p_model_default_params();
 		llama_model* model = nullptr;
 
-		// TODO: add to settings or browse.
-		//std::string mpath = "C:\\Users\\Dionysis\\Documents\\models\\qwen2.5-0.5b-instruct-q4_k_m.gguf";
-		std::string mpath = "C:\\Users\\Dionysis\\Documents\\models\\gemma-3-1b-it-q4_0.gguf";
+		// Load from global config.
+		Config& config = OpenComm::Config();
+		if (config.modelpath.empty())
+		{
+			if (FileDialogUtils::SelectSingleFileDialog(config.modelpath, "Model", { "*.gguf" }))
+			{
+				config.SaveToDisk();
+			}
+			else
+			{
+				return nullptr;
+			}
+		}
 
 		// Model runs on CPU.
 		if (backend == LLamaBackend::CPU)
 		{
 			mp.n_gpu_layers = 0;
 
-			model = lib->p_load_model_from_file(mpath.c_str(), mp);
+			model = lib->p_load_model_from_file(config.modelpath.c_str(), mp);
 		}
 		// Find largest memory requirements for cpu memory. 
 		else if (backend == LLamaBackend::VULKAN)
@@ -62,7 +107,7 @@ namespace app
 				mp.tensor_split = nullptr;
 				mp.devices = nullptr;
 
-				model = lib->p_load_model_from_file(mpath.c_str(), mp);
+				model = lib->p_load_model_from_file(config.modelpath.c_str(), mp);
 
 				// Unable to make the number of layers smaller.
 				if (nGpuLayers == 0) break;
@@ -73,7 +118,7 @@ namespace app
 		}
 		else if (backend == LLamaBackend::CUDA)
 		{
-			model = lib->p_load_model_from_file(mpath.c_str(), mp);
+			model = lib->p_load_model_from_file(config.modelpath.c_str(), mp);
 		}
 
 		if (!model) return nullptr;
@@ -112,63 +157,23 @@ namespace app
 
 	string LLama::Prompt(string prompt)
 	{
-#if 0
-		const int32 nPredict = 256;
-
-		// Tokenize prompt.
-		const int32 nPrompt = -m_Lib->p_tokenize(m_Vocab, prompt.c_str(), prompt.size(), nullptr, 0, true, true);
-		std::vector<llama_token> pTokens(nPrompt);
-		m_Lib->p_tokenize(m_Vocab, prompt.c_str(), prompt.size(), pTokens.data(), pTokens.size(), true, true);
-
-		llama_batch batch = m_Lib->p_batch_get_one(pTokens.data(), pTokens.size());
-		string out;
-
-		for (int32 nPos = 0; nPos + batch.n_tokens < nPrompt + nPredict;)
-		{
-			m_Lib->p_decode(m_Context, batch);
-			llama_sampler* sampler = m_Lib->p_sampler_init_greedy();
-			llama_token new_token_id = m_Lib->p_sampler_sample(sampler, m_Context, -1);
-			if (m_Lib->p_vocab_is_eog(m_Vocab, new_token_id)) break;
-
-			char buf[128];
-			int32 n = m_Lib->p_token_to_piece(m_Vocab, new_token_id, buf, sizeof(buf), 0, true);
-			out.append(buf, n);
-
-			batch = m_Lib->p_batch_get_one(&new_token_id, 1);
-		}
-
-		return out;
-#else
-		// Tokenize prompt.
-		const int32 nPrompt = -m_Lib->p_tokenize(m_Vocab, prompt.c_str(), (int32)prompt.size(), nullptr, 0, true, true);
-		if (nPrompt < 0) return string();
-
-		std::vector<llama_token> tokens(nPrompt);
-		m_Lib->p_tokenize(m_Vocab, prompt.c_str(), prompt.size(), tokens.data(), nPrompt, true, true);
+		std::vector<llama_token> tokens = Tokenize(prompt);
+		if (tokens.size() == 0) return string();
 
 		// Prefill.
-		llama_batch batch = m_Lib->p_batch_get_one(tokens.data(), nPrompt);
-		if (m_Lib->p_decode(m_Context, batch) != 0) return string();
+		llama_batch batch;
+		if (!Prefill(tokens, batch)) return string();
 
-
-		// TODO: load config from global properties.
-		SamplerConfig cnfg{};
-		cnfg.seed = 123456789u;
-		cnfg.temperature = 0.7f;
-		cnfg.top_k = 40;
-		cnfg.top_p = 0.95f;
-		cnfg.min_p = 0.05f;
-		cnfg.repeat_penalty = 1.1f;
-		cnfg.repeat_last_n = 64;
-
-		LLamaSampler sampler(cnfg);
-
+		// Create the sampler.
+		LLamaSampler sampler = SamplerFromConfig();
 
 		// history for repeat penalty
 		std::vector<llama_token> recent;
 		int32 flushed = 0;                  // index of last flushed token
 
-		recent.reserve((size_t)cnfg.repeat_last_n + tokens.size());
+
+		const Config& config = OpenComm::Config();
+		recent.reserve((size_t)config.repeatLastN + tokens.size());
 		recent.insert(recent.end(), tokens.begin(), tokens.end());
 
 
@@ -214,9 +219,9 @@ namespace app
 			appendToken(token);
 
 			recent.push_back(token);
-			if ((int32)recent.size() > cnfg.repeat_last_n)
+			if ((int32)recent.size() > config.repeatLastN)
 			{
-				recent.erase(recent.begin(), recent.begin() + (recent.size() - cnfg.repeat_last_n));
+				recent.erase(recent.begin(), recent.begin() + (recent.size() - config.repeatLastN));
 			}
 
 			// Step.
@@ -228,7 +233,11 @@ namespace app
 		}
 
 		return output;
-#endif
+	}
+
+	void LLama::Prompt(string prompt, std::function<void(string, void*)> callback)
+	{
+
 	}
 
 
