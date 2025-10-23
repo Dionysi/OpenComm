@@ -437,6 +437,12 @@ namespace app
 				}
 			}
 
+			// Escape clears selection.
+			if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+			{
+				params.charStart = params.charEnd = -1;
+			}
+
 		}
 
 
@@ -455,30 +461,27 @@ namespace app
 			float32 fontscale = lineheight / ImGui::GetFontSize(); // font->FontSize;
 			float32 fontsize = ImGui::GetFontSize();
 
-
 			// Wrap around text if no size passed.
 			float32 width = size.x, height = size.y;
 			if (width == 0)
 			{
-				width = ImGui::GetContentRegionAvail().x;
+				width = ImGui::GetContentRegionAvail().x - style.FramePadding.x * 2.0f - style.WindowPadding.x * 4.0f;
 			}
 			if (height == 0)
-			{ 
+			{
 				float32 nbLines = (float32)SplitTextInVisibleLines(_text, font, fontsize, width - style.FramePadding.x * 2.0f).size();
-				height = nbLines * (lineheight + style.FramePadding.y) + style.FramePadding.y * 4.0f;
+				height = nbLines * (lineheight + style.FramePadding.y + 1.0f /* Apparantly there is one pixel offset per line eing drawn. */) 
+					+ style.FramePadding.y * 2.0f + style.WindowPadding.y * 2.0f;
 			}
 
 
 			ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(backgroundCol));
-
-			
 			if (!ImGui::BeginChild(wid, ImVec2(width, height)))
 			{
 				ImGui::EndChild();
 				ImGui::PopStyleColor();
 				return false;
 			}
-
 
 			ImVec2 wpos = ImGui::GetCursorScreenPos();
 			ImVec2 avail = ImGui::GetContentRegionAvail();

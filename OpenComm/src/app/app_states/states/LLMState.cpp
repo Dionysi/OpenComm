@@ -64,6 +64,16 @@ namespace app
 		// Cast back to state.
 		LLMState* state = static_cast<LLMState*>(_state);
 
+		// Trim newlines and spaces from the end of the string.
+		while (sub.size() > 0)
+		{
+			const char c = sub.back();
+			if (c != '\n' || c != '\r' || c != '\t' || c != ' ') break;
+
+			// Remove last character.
+			sub.pop_back();
+		}
+
 		// Append to the message.
 		state->m_Messages.back().text.append(sub, sub.size());
 	}
@@ -134,9 +144,9 @@ namespace app
 		{
 			// Update the response counter.
 			m_ResponseUpdateCounter += dt;
-			if (m_ResponseUpdateCounter > 0.062f)
+			if (m_ResponseUpdateCounter > 0.02f)
 			{
-				m_ResponseUpdateCounter = std::fmod(m_ResponseUpdateCounter, 0.062f);
+				m_ResponseUpdateCounter = std::fmod(m_ResponseUpdateCounter, 0.02f);
 				
 				// Copy character to buffer. 
 				m_ChatUpdateMutex.lock();

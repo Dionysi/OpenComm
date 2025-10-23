@@ -40,20 +40,13 @@ namespace app
 				{
 					ImGui::PushID(index++);
 
-					(message.owner == ChatMessageOwner::Self) ?
-						ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg, 0.6f)) :
-						ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.6f));
-
-
-
 					if (message.owner == ChatMessageOwner::Self)
 					{
 						ImGui::Dummy(ImVec2(indent, 0.0f));
 						ImGui::SameLine();
 					}
-					InputTextBox(message.text, ImVec2(msgWidth, 0.0f), true);
+					InputTextBox(message.text, ImVec2(msgWidth, 0.0f), true, false);
 
-					ImGui::PopStyleColor();
 					ImGui::PopID();
 
 					ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y * 2.0f));
