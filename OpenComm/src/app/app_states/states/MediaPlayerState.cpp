@@ -13,24 +13,6 @@
 
 namespace app
 {
-#ifdef VIDEO_PLAYER_MULTI_THREADED
-	struct VideoPlayerDecodeJob : public core::Job
-	{
-		uint64 pts = 0;
-		VideoPlayer* player;
-
-		VideoPlayerDecodeJob(VideoPlayer* player, uint64 pts)
-			: player(player), pts(pts)
-		{
-
-		}
-
-		void Execute() override
-		{
-			player->UpdateMultiThreaded(pts);
-		}
-	};
-#endif
 
 
 	MediaPlayerState::MediaPlayerState()
@@ -42,11 +24,8 @@ namespace app
 			{
 				"\xef\x80\x91 Toggle Video",
 				&s_MenuItemEnabled,
-				nullptr,
-				[&]()
-				{
-					m_DisplayVideoPlayer = !m_DisplayVideoPlayer;
-				},
+				& m_DisplayVideoPlayer,
+				[&]() {},
 				core::KeyCombo
 				{
 					{
@@ -127,41 +106,6 @@ namespace app
 	{
 		if (m_Paused) return;
 
-		// Perform multi-threaded video update.
-#ifdef VIDEO_PLAYER_MULTI_THREADED
-
-		// Multi-threaded update of video players.
-		std::vector<VideoPlayerDecodeJob> jobs;
-
-		uint64 pts = (uint64)m_fPresentationTime;
-		for (auto& kv : m_MediaPlayers)
-		{
-
-			VideoPlayer* player = dynamic_cast<VideoPlayer*>(kv.second.get());
-
-			if (player)
-			{
-				jobs.push_back(VideoPlayerDecodeJob(player, pts));
-			}
-			else
-			{
-				kv.second->Update(pts);
-			}
-		}
-
-		// Execute update jobs.
-		if (jobs.size() > 0)
-		{
-
-			for (uint64 i = 0; i < jobs.size(); i++)
-			{
-				core::JobManager::QueueJob(&jobs[i]);
-			}
-
-			core::JobManager::ExecuteJobs();
-		}
-#endif
-
 	}
 
 	void MediaPlayerState::Gui(float64 dt)
@@ -204,17 +148,19 @@ namespace app
 		ResetMediaPlayerGuiParams();
 	}
 
-	std::unique_ptr<MediaPlayer> MediaPlayerState::RemoveMediaPlayer(uint32 playerID)
+	void MediaPlayerState::RemoveMediaPlayer(uint32 playerID)
 	{
 		// Check if media player exists.
 		if (m_MediaPlayers.find(playerID) == m_MediaPlayers.end())
 		{
-			return nullptr;
+			return;
 		}
 
 		// Fetch and remove MediaPlayer from map.
 		std::unique_ptr<MediaPlayer> player = std::move(m_MediaPlayers[playerID]);
 		m_MediaPlayers.erase(playerID);
+
+		player->Pause();
 
 		// Call callback functions.
 		for (auto& keyval : m_OnMediaPlayerRemovedCallbacks)
@@ -228,8 +174,6 @@ namespace app
 
 		ResetMediaPlayerGuiParams();
 
-		// Return the removed player.
-		return std::move(player);
 	}
 
 	bool MediaPlayerState::MediaPlayerExists(uint32 playerID)

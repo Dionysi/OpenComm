@@ -197,6 +197,9 @@ namespace app
 		{
 			for (MenuItem& item : group.menuItems)
 			{
+				// Check if item active.
+				if (!item.enabled) continue;
+
 				// Skip if no keystroke.
 				if (item.shortcut.keyStrokes.size() == 0) continue;
 
@@ -267,7 +270,7 @@ namespace app
 			PyRun_SimpleString("import sys, os; p=os.getcwd(); "
 				"sys.path.append(p) if p not in sys.path else None");
 
-			
+
 			m_PyThreadState = PyEval_SaveThread();
 
 		}

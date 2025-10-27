@@ -4,7 +4,6 @@
 #include <glew/glew.h>
 #include <glfw/glfw3.h>
 
-#include <glm/glm.hpp>
 #include <vector>
 
 namespace core
@@ -287,11 +286,11 @@ namespace core
 		/*
 		* Retrieve the current cursor position in screen coordinates.
 		*/
-		glm::ivec2 CursorPosition();
+		void CursorPosition(int32& x, int32& y);
 		/*
 		* Retrieve the cursor movement between the current and previous frame.
 		*/
-		glm::vec2 CursorMovement();
+		void CursorMovement(float32& x, float32& y);
 	};
 
 

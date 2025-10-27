@@ -3,7 +3,6 @@
 #include "app/utilities/FileDialogUtils.h"
 #include "core/error/Assert.h"
 #include "core/error/FatalError.h"
-#include <glm/common.hpp>
 #include "core/debug/Log.h"
 #include "version.h"
 #include <fstream>

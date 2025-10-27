@@ -78,7 +78,7 @@ namespace app
 				m_Params.onContinue();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<NotificationOverlayState>(nullptr);
 			}
 
 			ImGui::EndPopup();

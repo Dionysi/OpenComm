@@ -2,7 +2,7 @@
 #include "types.h"
 #include "AppState.h"
 #include "app/project/OCMProject.h"
-#include "app/analysis/text_to_speech/TextToSpeech.h"
+#include "app/AI/TTS/TextToSpeech.h"
 
 namespace app
 {

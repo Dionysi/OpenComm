@@ -83,7 +83,7 @@ namespace app
 				m_Params.onContinue();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<ConfirmationOverlayState>();
 			}
 
 			ImGui::SameLine(0.0f, buttonSpacing);
@@ -92,7 +92,7 @@ namespace app
 				m_Params.onCancel();
 				ImGui::CloseCurrentPopup();
 
-				OpenComm::StateMachine().PopState();
+				OpenComm::StateMachine().RemoveState<ConfirmationOverlayState>();
 			}
 
 			ImGui::EndPopup();

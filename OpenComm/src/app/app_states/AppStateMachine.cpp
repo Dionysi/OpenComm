@@ -1,7 +1,6 @@
 #include "AppStateMachine.h"
 #include <map>
 #include <iterator>
-#include <core/debug/Log.h>
 
 namespace app
 {
@@ -25,18 +24,24 @@ namespace app
 
 	void AppStateMachine::PushState(std::unique_ptr<AppState> state, void* usrPtr)
 	{
+		core::Debug::Log("[PushState] %s", typeid(*state).name());
+
 		m_StateStack.push_back(std::move(state));
 		m_StateStack.back()->OnEnable(usrPtr);
 	}
 
 	void AppStateMachine::PopState(void* usrPtr)
 	{
+		core::Debug::Log("[PopState] %s", typeid(*m_StateStack.back()).name());
+
 		m_StateStack.back()->OnDisable(usrPtr);
 		m_StateStack.pop_back();
 	}
 
 	void AppStateMachine::ReplaceTop(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
 	{
+		core::Debug::Log("[ReplaceTop] %s --> %s", typeid(*m_StateStack.back()).name(), typeid(*state).name());
+
 		// Pop the previous state from the stack.
 		PopState(usrPtrOld);
 		// Push the new state on top of the stack.
@@ -45,6 +50,9 @@ namespace app
 
 	void AppStateMachine::ReplaceStack(std::unique_ptr<AppState> state, void* usrPtrOld, void* usrPtrNew)
 	{
+		core::Debug::Log("[ReplaceStack] %s", typeid(*state).name());
+
+
 		// Pop all previous states on the stack.
 		while (m_StateStack.size() > 0)
 		{
@@ -167,6 +175,9 @@ namespace app
 		for (int32 i = m_StateStack.size() - 1; i >= 0; i--)
 		{
 			std::unique_ptr<AppState>& appState = m_StateStack[i];
+
+			if (!appState) break;
+
 			appState->Gui(dt);
 		}
 

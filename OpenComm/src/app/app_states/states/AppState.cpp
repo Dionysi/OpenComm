@@ -3,6 +3,7 @@
 #include "core/debug/Log.h"
 #include <ImGui/imgui.h>
 #include "app/config/ConfigGui.h"
+#include "app/gui/widgets/MultilineTextBox.h"
 
 namespace app
 {
@@ -10,7 +11,7 @@ namespace app
 	bool AppState::s_GuiOncePerTick = false;
 	bool AppState::s_MenuItemEnabled = true;
 	bool AppState::s_DisplayConfigGui = false;
-	ImGuiEx::TextBoxParams AppState::s_LoggerGuiParams{ "Logger", true };
+	bool AppState::s_DisplayLoggerGui = true;
 
 
 	void AppState::OnEnable(void* usrPtr)
@@ -50,7 +51,7 @@ namespace app
 		MenuItem loggerItem{};
 		loggerItem.label = string(ICON_FA_TERMINAL " Logger");
 		loggerItem.enabled = &s_MenuItemEnabled;
-		loggerItem.selected = &s_LoggerGuiParams.open;
+		loggerItem.selected = &s_DisplayLoggerGui;
 		loggerItem.onClick = []() { };
 		loggerItem.shortcut = {};
 		AddMenuItem(m_ViewGroupLabel, loggerItem);
@@ -85,9 +86,15 @@ namespace app
 			ImGuiEx::CreateConfigGui(&s_DisplayConfigGui);
 		}
 
-		if (s_LoggerGuiParams.open)
+		if (s_DisplayLoggerGui)
 		{
-			ImGuiEx::TextBox(core::Debug::GetLogs(), s_LoggerGuiParams);
+			if (ImGui::Begin(ICON_FA_TERMINAL " Logger", &s_DisplayLoggerGui))
+			{
+				ImGui::PushStyleColor(ImGuiCol_ChildBg, ImGui::GetColorU32(ImGuiCol_FrameBg));
+				ImGuiEx::MultilineTextBox(core::Debug::GetLogs());
+				ImGui::PopStyleColor();
+			}
+			ImGui::End();
 		}
 	}
 
@@ -111,7 +118,6 @@ namespace app
 			// Add menu item to the group.
 			m_MenuItems[group].menuItems.push_back(item);
 		}
-
 	}
 
 	void AppState::SetMenuItemGroupPriority(string group, uint32 priority)

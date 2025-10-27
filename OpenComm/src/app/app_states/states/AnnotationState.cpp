@@ -2,6 +2,8 @@
 
 #include "OpenComm.h"
 #include "MediaPlayerState.h"
+#include "DefaultState.h"
+#include "LLMState.h"
 
 #include "app/app_states/AppStateMachine.h"
 #include "app/app_states/states/TranscriptionState.h"
@@ -20,7 +22,7 @@
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <iostream>
 
-#include "DefaultState.h"
+
 #include "overlays/UnsavedChangesOverlayState.h"
 #include "overlays/ConfirmationOverlayState.h"
 #include "overlays/DropdownOverlayState.h"
@@ -1140,14 +1142,16 @@ namespace app
 	{
 		AppState::OnEnable(nullptr);
 
-		// Add transcription state to state machine.
+		// Add depending states to state machine.
 		OpenComm::StateMachine().PushState(std::make_unique<TranscriptionState>(m_Project.get()));
+		OpenComm::StateMachine().PushState(std::make_unique<LLMState>());
 	}
 
 	void AnnotationState::OnDisable(void* usrPtr)
 	{
-		// Remove the transcription state.
+		// Remove depending states to state machine.
 		OpenComm::StateMachine().RemoveState<TranscriptionState>();
+		OpenComm::StateMachine().RemoveState<LLMState>();
 	}
 
 

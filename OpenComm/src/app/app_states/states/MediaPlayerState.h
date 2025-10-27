@@ -65,9 +65,8 @@ namespace app
 		void AddMediaPlayer(std::unique_ptr<MediaPlayer> mediaPlayer);
 		/*
 		* Remove a media player from the playing state.
-		* @returns				The unique ptr to the player.
 		*/
-		std::unique_ptr<MediaPlayer> RemoveMediaPlayer(uint32 playerID);
+		void RemoveMediaPlayer(uint32 playerID);
 		/*
 		* Check if a media player with the given id exists.
 		*/

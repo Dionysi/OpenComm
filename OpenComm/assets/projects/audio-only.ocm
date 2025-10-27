@@ -265,7 +265,12 @@
         "None"
     ],
     "projectName": "audio-only",
-    "selectedItems": [],
+    "selectedItems": [
+        {
+            "actorID": 1,
+            "id": 2
+        }
+    ],
     "version": "0.0.0",
     "volume": 1.0
 }

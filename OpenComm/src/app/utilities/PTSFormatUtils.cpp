@@ -2,7 +2,6 @@
 
 
 #include <ImGui/imgui_internal.h>
-#include <glm/common.hpp>
 
 namespace app
 {
@@ -11,8 +10,8 @@ namespace app
 		string MillisecondsToString(int64 pts)
 		{
 			bool negative = pts < 0;
-
-			pts = glm::abs(pts);
+			
+			pts = ImAbs((int32)pts);
 
 			int64 ms = pts % 1000;
 			int64 ss = (pts / 1000) % 60;

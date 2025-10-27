@@ -5,7 +5,10 @@
 
 #include "app/gui/GuiStyle.h"
 #include "app/gui/GuiHeader.h"
-#include <core/debug/Log.h>
+#include "app/gui/widgets/Dropdown.h"
+#include "app/gui/widgets/InputTextBox.h"
+
+#include "app/utilities/FileDialogUtils.h"
 
 namespace app
 {
@@ -20,14 +23,50 @@ namespace app
 			// Indicates if the user was changing the gui appearance in the previous frame.
 			bool isChangingAppearance = false;
 
+			// Selection for LLaMa inference backend.
+			int32 backendIndex = 0;
+			std::vector<string> availableLLamaBackends;
+
 		} configGuiParams;
+
+		/*
+		* Sets up the table for displaying the gui items.
+		*/
+		void SetupTable(float32 labelWidth)
+		{
+			ImGui::TableSetupColumn("labels", ImGuiTableColumnFlags_WidthFixed, labelWidth);
+			ImGui::TableSetupColumn("input", ImGuiTableColumnFlags_WidthStretch);
+
+		}
+
+		/*
+		* Prepares a new row with a label, tooltip and setup for 
+		* the input column.
+		*/
+		void NewRow(string label, string tooltip)
+		{
+
+			ImGui::TableNextRow();
+			ImGui::TableSetColumnIndex(0);
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextUnformatted(label.c_str());
+			if (!tooltip.empty() && ImGui::IsItemHovered())
+			{
+				ImGui::SetTooltip(tooltip.c_str());
+			}
+
+
+			ImGui::TableSetColumnIndex(1);
+			ImGui::SetNextItemWidth(-FLT_MIN);	// fill remaining width
+		}
 
 		// Construct the GUI for the ai properties.
 		void GeneralConfigGui(Config& cnfg)
 		{
-
-			float32 contentWidth = ImGui::GetContentRegionAvail().x;
 			ImGuiStyle& style = ImGui::GetStyle();
+			float32 contentWidth = ImGui::GetContentRegionAvail().x;
+			float32 lwidth = ImGui::CalcTextSize("Repeat penalty").x + style.FramePadding.x * 2.0f;
+			ImGuiIO& io = ImGui::GetIO();
 
 			ImGui::BeginGroup();
 			ImGui::Text("Application version: " OCM_VERSION_STR);
@@ -36,27 +75,192 @@ namespace app
 
 			Header("Python", contentWidth, 1.25f);
 
-			string pythonHomeStr("Python home");
-			float32 pythonLabelWidth = ImGui::CalcTextSize(pythonHomeStr.c_str()).x;
-
-			// Python home (where the dlls can be found).
-			ImGui::BeginGroup();
-			ImGui::Text("Python home");
-			ImGui::SetNextItemWidth(contentWidth - pythonLabelWidth - style.ItemSpacing.x * 1.0f);
-			ImGui::SameLine(pythonLabelWidth + style.ItemSpacing.x * 1.0f);
-			ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_EscapeClearsAll;
-			if (ImGui::InputText("##python_home_input", cnfg.pythonHome.data(), cnfg.pythonHome.capacity(), flags))
+			if (ImGui::BeginTable("python", 2, ImGuiTableFlags_SizingStretchSame))
 			{
-				cnfg.SaveToDisk();
+				// Setup the table.
+				SetupTable(lwidth);
+
+				// Python home.
+				{
+					// Display label in table.
+					NewRow("Python home",
+						"Path where we may find the Python.dlls on the user's device.\n"
+						"Leave empty whenever Python was added to the system path.\n"
+						"Application requires restart for changes to take effect.");
+
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_EscapeClearsAll;
+					if (ImGui::InputText("##python_home_input", cnfg.pythonHome.data(), cnfg.pythonHome.capacity(), flags))
+					{
+						cnfg.SaveToDisk();
+					};
+
+				} // End of Python home.
+
+				ImGui::EndTable();
 			}
-			ImGui::EndGroup();
 
-			if (ImGui::IsItemHovered())
+
+			Header("LLM", contentWidth, 1.25f);
+
+			if (ImGui::BeginTable("Large language model", 2, ImGuiTableFlags_SizingStretchSame))
 			{
-				ImGui::SetTooltip(
-					"Path where we may find the Python.dlls on the user's device.\n"
-					"Leave empty whenever Python was added to the system path.\n"
-					"Application requires restart for changes to take effect.");
+				SetupTable(lwidth);
+
+				// Model path.
+				{
+					NewRow("Model path",
+						"Path to the LLM model. "
+						"If left empty, the user will be prompted to select a model when one is required.");
+					
+					// Button.
+					ImGui::PushStyleVarX(ImGuiStyleVar_ButtonTextAlign, 0);
+					ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(ImGuiCol_FrameBg));
+					if (ImGui::Button(cnfg.modelpath.c_str(), ImVec2(-FLT_MIN, 0)))
+					{
+						// Select model from disk.
+						if (FileDialogUtils::SelectSingleFileDialog(cnfg.modelpath, "Model", { "*.gguf" }))
+						{
+							cnfg.SaveToDisk();
+						}
+					}
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar();
+
+				} // End of model path.
+
+
+				// Backend.
+				{
+					NewRow("Backend", "Compute backend for running inference.");
+
+					ImGui::PushID("##backend_dropdown");
+					if (Dropdown(configGuiParams.availableLLamaBackends, configGuiParams.backendIndex))
+					{
+						// Set backend and save to disk.
+						cnfg.backend = StringToBackend(configGuiParams.availableLLamaBackends[configGuiParams.backendIndex]);
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of backend.
+
+
+				// Prompt formatting.
+				{
+					NewRow("Prompt format", "Define a custom prompt format for specific models. Use c - printf style formatting.");
+
+					if (InputTextBox(cnfg.promptFormatting, ImVec2(0.0f, (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					{
+						cnfg.SaveToDisk();
+					}
+
+
+				} // End of prompt formatting.
+
+
+				// Seed
+				{
+					NewRow("Seed", "RNG seed for sampling; fixes reproducibility.");
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##seed_input", ImGuiDataType_U64, &cnfg.seed, 0, 0, "%llu", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+
+				} // End of seed.
+
+
+				// Temperature
+				{
+					NewRow("Temperature", 
+						"Softens / sharpens logits.\n"
+						"T < 1 sharpens: increases gaps between token probabilities, more deterministic.\n"
+						"T > 1 softens: flattens probabilities, more randomness.\n"
+						"T = 0 = greedy(always pick argmax; no sampling).");
+
+					if (ImGui::InputFloat("##temperature_input", &cnfg.temperature, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of temperature.
+
+				// Top k
+				{
+					NewRow("Top K",
+						"Keep only the k highest - logit tokens before sampling; 0 disables.\n"
+						"Lower k = safer, less diverse.");
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##top_k_input", ImGuiDataType_U32, &cnfg.top_k, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of top k.
+
+				// Top P
+				{
+					NewRow("Top P", "Nucleus sampling; keep smallest set whose cumulative prob <= p; 1 disables.");
+					if (ImGui::InputFloat("##top_p_input", &cnfg.top_p, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of top p.
+
+				// Min P
+				{
+					NewRow("Min P", "Nucleus sampling; keep smallest set whose cumulative prob <= p; 1 disables.");
+					if (ImGui::InputFloat("##min_p_input", &cnfg.min_p, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of min p.
+
+				// Repeat penalty
+				{
+					NewRow("Repeat penalty", 
+						"Penalizes tokens that appeared recently to reduce loops.\n"
+						"Larger penalty, stronger anti - repetition."
+					);
+					if (ImGui::InputFloat("##repeat_penalty_input", &cnfg.repeatPenalty, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of repeat penalty.
+
+				// Repeat last n.
+				{
+					NewRow("Repeat last N",
+						"Size of the recent-history window (in tokens) used by the repeat penalty.\n"
+						"Larger window = broader memory of what to avoid; 0 disables."
+					);
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##repeat_last_n_input", ImGuiDataType_U32, &cnfg.repeatLastN, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of repeat last n.
+
+				// Max new.
+				{
+					NewRow("Max new tokens",
+						"Upper bound on new tokens the model may generate after the prompt.\n"
+						"One token typically equals 3 to 4 characters."
+					);
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##max_new_input", ImGuiDataType_U32, &cnfg.max_new, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of repeat last n.
+
+				ImGui::EndTable();
 			}
 		}
 
@@ -93,6 +297,19 @@ namespace app
 			{
 				ImGui::End();
 				return;
+			}
+
+			// Check if window is appearing.
+			if (ImGui::IsWindowAppearing())
+			{
+				configGuiParams.availableLLamaBackends.clear();
+
+				std::vector<LLamaBackend> backends = LLamaBackendSelecter::AvailableBackends();
+				for (const LLamaBackend& backend : backends)
+				{
+					configGuiParams.availableLLamaBackends.push_back(BackendToString(backend));
+				}
+				configGuiParams.backendIndex = 0;
 			}
 
 			// Retrieve the global configuration state.

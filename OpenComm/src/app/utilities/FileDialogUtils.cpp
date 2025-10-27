@@ -242,7 +242,8 @@ namespace app
 			// Get the selected file item from the dialog.
 			IShellItem* selectedFile;
 			sysHr = fileDialog->GetResult(&selectedFile);
-			if (FAILED(sysHr)) {
+			if (FAILED(sysHr)) 
+			{
 				fileDialog->Release();
 				CoUninitialize();
 				return false;

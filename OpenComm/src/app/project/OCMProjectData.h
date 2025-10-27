@@ -69,7 +69,8 @@ namespace app
 		*/
 		uint32 actorID;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(ObjectIdentifier, id, actorID)
+		
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(ObjectIdentifier, id, actorID)
 	};
 
 	struct Annotation
@@ -102,7 +103,7 @@ namespace app
 		*/
 		string description;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(Annotation, id, start, end, label, description)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Annotation, id, start, end, label, description)
 	};
 
 
@@ -147,7 +148,7 @@ namespace app
 		*/
 		std::vector<Annotation> annotations;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(OCMActorData, label, actorID, mediaPath, playbackOffset, volume, muted, mediaPlayerID, annotations)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(OCMActorData, label, actorID, mediaPath, playbackOffset, volume, muted, mediaPlayerID, annotations)
 	};
 
 	struct OCMProjectData
@@ -185,7 +186,7 @@ namespace app
 		*/
 		std::vector<ObjectIdentifier> selectedItems;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE(OCMProjectData, projectName, volume, actorData, labels, annotations, selectedItems)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(OCMProjectData, projectName, volume, actorData, labels, annotations, selectedItems)
 
 	}; // End of struct ProjectData.
 

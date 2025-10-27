@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|x64">
@@ -75,21 +75,21 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions);NOMINMAX;IMGUI_DEFINE_MATH_OPERATORS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)vendor;$(ProjectDir)src;$(SolutionDir);C:\Program Files\Python312\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)vendor\include;$(ProjectDir)src;$(SolutionDir);C:\Program Files\Python312\include</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glew32.lib;glfw3.lib;OpenCL.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;Python3_d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)vendor\lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;Python3_d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
       </Command>
     </PostBuildEvent>
     <PreBuildEvent>
-      <Command>copy /y /d "$(ProjectDir)*.dll" "$(OutDir)"</Command>
+      <Command>xcopy "$(SolutionDir)vendor\bin\*.dll" "$(OutDir)" /D /S /I /Y</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -100,7 +100,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);NOMINMAX;IMGUI_DEFINE_MATH_OPERATORS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)vendor;$(ProjectDir)src;$(SolutionDir);C:\Program Files\Python312\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)vendor\include;$(ProjectDir)src;$(SolutionDir);C:\Program Files\Python312\include</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
@@ -108,15 +108,15 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glew32.lib;glfw3.lib;OpenCL.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;Python3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)vendor\lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;Python3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
       </Command>
     </PostBuildEvent>
     <PreBuildEvent>
-      <Command>copy /y /d "$(ProjectDir)*.dll" "$(OutDir)"</Command>
+      <Command>xcopy "$(SolutionDir)vendor\bin\*.dll" "$(OutDir)" /D /S /I /Y</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='RelWithDebInfo|x64'">
@@ -125,9 +125,9 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions);NOMINMAX;IMGUI_DEFINE_MATH_OPERATORS</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;RDEBUG;_CONSOLE;%(PreprocessorDefinitions);NOMINMAX;IMGUI_DEFINE_MATH_OPERATORS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>$(SolutionDir)vendor;$(ProjectDir)src;$(SolutionDir);C:\Program Files\Python312\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)vendor\include;$(ProjectDir)src;$(SolutionDir);C:\Program Files\Python312\include</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <Optimization>Disabled</Optimization>
     </ClCompile>
@@ -136,19 +136,24 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glew32.lib;glfw3.lib;OpenCL.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;Python3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(SolutionDir)vendor\lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;Python3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
       </Command>
     </PostBuildEvent>
     <PreBuildEvent>
-      <Command>copy /y /d "$(ProjectDir)*.dll" "$(OutDir)"</Command>
+      <Command>xcopy "$(SolutionDir)vendor\bin\*.dll" "$(OutDir)" /D /S /I /Y</Command>
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\app\analysis\text_to_speech\TextToSpeech.cpp" />
+    <ClCompile Include="src\app\AI\LLM\LLama.cpp" />
+    <ClCompile Include="src\app\AI\LLM\LLamaLib.cpp" />
+    <ClCompile Include="src\app\AI\LLM\LLamaBackendSelecter.cpp" />
+    <ClCompile Include="src\app\AI\LLM\LLamaSampler.cpp" />
+    <ClCompile Include="src\app\AI\TTS\TextToSpeech.cpp" />
+    <ClCompile Include="src\app\app_states\states\LLMState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\ConfirmationOverlayState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\DropdownOverlayState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\NotificationOverlay.cpp" />
@@ -159,6 +164,7 @@
     <ClCompile Include="src\app\gui\annotation\overview\LabelOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.cpp" />
+    <ClCompile Include="src\app\gui\chatbox\Chatbox.cpp" />
     <ClCompile Include="src\app\gui\GuiHeader.cpp" />
     <ClCompile Include="src\app\gui\widgets\Dropdown.cpp" />
     <ClCompile Include="src\app\gui\annotation\overview\AnnotationOverviewGui.cpp" />
@@ -167,6 +173,7 @@
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.cpp" />
     <ClCompile Include="src\app\gui\RoundedRect.cpp" />
     <ClCompile Include="src\app\gui\widgets\InputTextBox.cpp" />
+    <ClCompile Include="src\app\gui\widgets\MultilineTextBox.cpp" />
     <ClCompile Include="src\app\gui\widgets\ReorderList.cpp" />
     <ClCompile Include="src\app\gui\widgets\ResizableScrollBar.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.cpp" />
@@ -191,7 +198,6 @@
     <ClCompile Include="src\app\app_states\AppStateMachine.cpp" />
     <ClCompile Include="src\app\gui\GuiStyle.cpp" />
     <ClCompile Include="src\app\utilities\PythonUtils.cpp" />
-    <ClCompile Include="src\core\compute\Context.cpp" />
     <ClCompile Include="src\core\window\InputHandler.cpp" />
     <ClCompile Include="src\app\App.cpp" />
     <ClCompile Include="src\core\debug\Log.cpp" />
@@ -205,11 +211,15 @@
     <ClCompile Include="src\app\media\VideoPlayer.cpp" />
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.cpp" />
-    <ClCompile Include="src\app\gui\textbox\TextBox.cpp" />
     <ClCompile Include="src\app\app_states\states\TranscriptionState.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\app\analysis\text_to_speech\TextToSpeech.h" />
+    <ClInclude Include="src\app\AI\LLM\LLama.h" />
+    <ClInclude Include="src\app\AI\LLM\LLamaLib.h" />
+    <ClInclude Include="src\app\AI\LLM\LLamaBackendSelecter.h" />
+    <ClInclude Include="src\app\AI\LLM\LLamaSampler.h" />
+    <ClInclude Include="src\app\AI\TTS\TextToSpeech.h" />
+    <ClInclude Include="src\app\app_states\states\LLMState.h" />
     <ClInclude Include="src\app\config\Config.h" />
     <ClInclude Include="src\app\app_states\states\overlays\ConfirmationOverlayState.h" />
     <ClInclude Include="src\app\app_states\states\overlays\DropdownOverlayState.h" />
@@ -219,6 +229,7 @@
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.h" />
     <ClInclude Include="src\app\config\ConfigGui.h" />
+    <ClInclude Include="src\app\gui\chatbox\Chatbox.h" />
     <ClInclude Include="src\app\gui\GuiHeader.h" />
     <ClInclude Include="src\app\gui\widgets\Dropdown.h" />
     <ClInclude Include="src\app\gui\annotation\overview\AnnotationOverviewGui.h" />
@@ -226,6 +237,7 @@
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.h" />
     <ClInclude Include="src\app\gui\RoundedRect.h" />
     <ClInclude Include="src\app\gui\widgets\InputTextBox.h" />
+    <ClInclude Include="src\app\gui\widgets\MultilineTextBox.h" />
     <ClInclude Include="src\app\gui\widgets\ReorderList.h" />
     <ClInclude Include="src\app\gui\widgets\ResizableScrollBar.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.h" />
@@ -256,8 +268,6 @@
     <ClInclude Include="src\app\project\OCMProjectData.h" />
     <ClInclude Include="src\app\gui\GuiStyle.h" />
     <ClInclude Include="src\app\utilities\PythonUtils.h" />
-    <ClInclude Include="src\core\compute\clError.h" />
-    <ClInclude Include="src\core\compute\Context.h" />
     <ClInclude Include="src\app\app_states\states\AppState.h" />
     <ClInclude Include="src\core\window\InputHandler.h" />
     <ClInclude Include="src\app\App.h" />
@@ -277,7 +287,6 @@
     <ClInclude Include="src\app\media\VideoPlayer.h" />
     <ClInclude Include="src\app\utilities\StringUtils.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.h" />
-    <ClInclude Include="src\app\gui\textbox\TextBox.h" />
     <ClInclude Include="src\app\app_states\states\overlays\UnsavedChangesOverlayState.h" />
     <ClInclude Include="src\app\app_states\states\TranscriptionState.h" />
   </ItemGroup>

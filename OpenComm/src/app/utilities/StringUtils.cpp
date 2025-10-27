@@ -1,7 +1,6 @@
 #include "StringUtils.h"
 #include <algorithm>		// std::transform
 #include <cctype>			// std::tolower
-#include <glm/glm.hpp>
 #include <stdlib.h>
 #include <cstdio>
 #include <cstdarg>

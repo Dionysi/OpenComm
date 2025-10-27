@@ -465,7 +465,7 @@ namespace app
 			{
 				if (annotation.label == label)
 				{
-					annotation.label.clear();
+					annotation.label = projectData.labels[0];
 
 					identifiers.push_back({ annotation.id, kv.first });
 				}
@@ -477,7 +477,7 @@ namespace app
 		{
 			if (annotation.label == label)
 			{
-				annotation.label.clear();
+				annotation.label = projectData.labels[0];
 				identifiers.push_back({ annotation.id, 0 });
 			}
 		}
