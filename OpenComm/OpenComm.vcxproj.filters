@@ -186,16 +186,16 @@
     <ClCompile Include="src\app\gui\GuiHeader.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\AI\LLM\LLamaLib.cpp">
+    <ClCompile Include="src\app\AI\LLM\llama\LLamaLib.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\AI\LLM\LLamaBackendSelecter.cpp">
+    <ClCompile Include="src\app\AI\LLM\llama\LLamaBackendSelecter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\AI\LLM\LLama.cpp">
+    <ClCompile Include="src\app\AI\LLM\llama\LLama.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\AI\LLM\LLamaSampler.cpp">
+    <ClCompile Include="src\app\AI\LLM\llama\LLamaSampler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\app_states\states\LLMState.cpp">
@@ -205,6 +205,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\gui\chatbox\Chatbox.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\AI\LLM\HttpClient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\app\AI\LLM\openai\OpenAIBackend.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -413,16 +419,16 @@
     <ClInclude Include="src\app\gui\GuiHeader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\LLama.h">
+    <ClInclude Include="src\app\AI\LLM\llama\LLama.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\LLamaLib.h">
+    <ClInclude Include="src\app\AI\LLM\llama\LLamaLib.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\LLamaBackendSelecter.h">
+    <ClInclude Include="src\app\AI\LLM\llama\LLamaBackendSelecter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\LLamaSampler.h">
+    <ClInclude Include="src\app\AI\LLM\llama\LLamaSampler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\app_states\states\LLMState.h">
@@ -432,6 +438,21 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\chatbox\Chatbox.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\AI\LLM\LLM.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\AI\LLM\HttpClient.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\AI\LLM\llama\LLamaConfig.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\AI\LLM\openai\OpenAIBackend.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\AI\LLM\openai\OpenAIConfig.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -4,11 +4,12 @@
 #include "LLamaSampler.h"
 #include <mutex>
 #include <functional>
+#include "app/AI/LLM/LLM.h"
 
 namespace app
 {
 
-	class LLama
+	class LLama : public LLM
 	{
 	private:
 
@@ -32,16 +33,19 @@ namespace app
 
 	public:
 
-		static std::unique_ptr<LLama> Create();
+		/*
+		* Tries to initialize and creates the LLM inference object.
+		* On success, a unique_ptr is construct that is returned as
+		* an l-value. On faillure it returns a nullptr.
+		*/
+		static std::unique_ptr<LLM> Create();
 
 		~LLama();
 
 		/*
 		* Retrieve whether an inference is currently running.
 		*/
-		bool InferenceActive();
-
-
+		bool InferenceActive() override;
 
 		/*
 		* Process a prompt in a non-blocking way. Each time new tokens become available, they 
@@ -52,7 +56,7 @@ namespace app
 		* @param[in] onFinish				Callback when the model finishes processing the prompt.
 		* @param[in] data					User data passed to the callback. Typically calling object.
 		*/
-		void Prompt(string prompt, std::function<void(string, void*)> callback, void* data);
+		void Prompt(string prompt, std::function<void(string, void*)> callback, void* data) override;
 	};
 
 

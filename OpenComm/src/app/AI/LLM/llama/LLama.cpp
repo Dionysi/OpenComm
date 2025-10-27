@@ -17,9 +17,9 @@ namespace app
 	{
 	}
 	
-	std::unique_ptr<LLama> LLama::Create()
+	std::unique_ptr<LLM> LLama::Create()
 	{
-		Config& config = OpenComm::Config();
+		LLamaConfig& config = OpenComm::Config().llamaConfig;
 
 		// Retrieve the available backends for LLaMa.
 		std::vector<LLamaBackend> backends = LLamaBackendSelecter::AvailableBackends();
@@ -56,7 +56,7 @@ namespace app
 		{
 			if (FileDialogUtils::SelectSingleFileDialog(config.modelpath, "Model", { "*.gguf" }))
 			{
-				config.SaveToDisk();
+				OpenComm::Config().SaveToDisk();
 			}
 			else
 			{
@@ -156,7 +156,7 @@ namespace app
 			[](LLama* llama, string prompt, std::function<void(string, void*)> callback, void* data)
 			{
 				// Load config from global properties.
-				const Config& config = OpenComm::Config();
+				const LLamaConfig& config = OpenComm::Config().llamaConfig;
 
 				// Format prompt if available.
 				if (!config.promptFormatting.empty())

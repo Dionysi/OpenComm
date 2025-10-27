@@ -479,7 +479,7 @@ namespace app
 			{
 				float32 nbLines = (float32)SplitTextInVisibleLines(_text, font, fontsize, width - style.FramePadding.x * 2.0f).size();
 				height = nbLines * (lineheight + style.FramePadding.y + 1.0f /* Apparantly there is one pixel offset per line eing drawn. */)
-					+ style.FramePadding.y * 2.0f + style.WindowPadding.y * 2.0f;
+					/*+ style.FramePadding.y * 2.0f*/ + style.WindowPadding.y * 1.0f;
 			}
 
 

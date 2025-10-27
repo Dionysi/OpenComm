@@ -1,6 +1,6 @@
 #include "LLMState.h"
 #include "OpenComm.h"
-#include "app/AI/LLM/LLama.h"
+#include "app/AI/LLM/llama/LLama.h"
 #include "core/debug/Log.h"
 #include "app/gui/widgets/MultilineTextBox.h"
 #include "app/utilities/FileDialogUtils.h"
@@ -16,8 +16,8 @@ namespace app
 
 
 
-	LLMState::LLMState(std::unique_ptr<LLama> llama)
-		: m_LLama(std::move(llama)), m_LLamaInitialized(true)
+	LLMState::LLMState(std::unique_ptr<LLM> llama)
+		: m_LLM(std::move(llama)), m_LLamaInitialized(true)
 	{
 		AddMenuItems();
 	}
@@ -48,7 +48,7 @@ namespace app
 		// Do nothing if the prompt is empty.
 		if (prompt.empty()) return;
 		// Prompt already running.
-		if (m_LLama->InferenceActive()) return;
+		if (m_LLM->InferenceActive()) return;
 
 		// Add new text message to the chat.
 		m_Messages.push_back({ prompt, ImGuiEx::ChatActor::Self });
@@ -57,7 +57,7 @@ namespace app
 		m_Messages.push_back({ string(), ImGuiEx::ChatActor::Other });
 
 		// Process prompt.
-		m_LLama->Prompt(
+		m_LLM->Prompt(
 			prompt,
 			[](string sub, void* data)
 			{
@@ -93,7 +93,7 @@ namespace app
 	void LLMState::ExportChat()
 	{
 		// Can't export chat when LLM is currently working.
-		if (m_LLama->InferenceActive()) return;
+		if (m_LLM->InferenceActive()) return;
 
 		string path;
 		if (!FileDialogUtils::SelectSaveFileDialog(path, string(), "Chat", { "*.json" })) return;
@@ -121,14 +121,14 @@ namespace app
 		(
 			[](LLMState* state)
 			{
-				std::unique_ptr<LLama> ptr = LLama::Create();
+				std::unique_ptr<LLM> ptr = LLama::Create();
 
 				// Succes: set member and signal any state that LLaMa is
 				// now ready to be used.
 				if (ptr)
 				{
 					OpenComm::StateMachine().AcquireBgSyncMutex();
-					state->m_LLama = std::move(ptr);
+					state->m_LLM = std::move(ptr);
 					state->m_LLamaInitialized = true;
 					OpenComm::StateMachine().ReleaseBgSyncMutex();
 				}
@@ -148,10 +148,11 @@ namespace app
 
 	std::unique_ptr<LLMState> LLMState::Create()
 	{
-		std::unique_ptr<LLama> llama = LLama::Create();
+		// TODO: select back-end based on global project settings.
+		std::unique_ptr<LLM> backend = LLama::Create();
 
-		if (!llama) return nullptr;
-		return std::unique_ptr <LLMState>(new LLMState(std::move(llama)));
+		if (!backend) return nullptr;
+		return std::unique_ptr <LLMState>(new LLMState(std::move(backend)));
 	}
 
 
@@ -204,7 +205,7 @@ namespace app
 		// Create the chat window.
 		if (m_DisplayChatboxWindow)
 		{
-			if (ImGuiEx::CreateChatBox(ICON_FA_COMMENTS " LLaMa.cpp", m_Messages, m_CurrentMessage, m_ResponseBuffer.empty() && !m_LLama->InferenceActive(), &m_DisplayChatboxWindow))
+			if (ImGuiEx::CreateChatBox(ICON_FA_COMMENTS " LLaMa.cpp", m_Messages, m_CurrentMessage, m_ResponseBuffer.empty() && !m_LLM->InferenceActive(), &m_DisplayChatboxWindow))
 			{
 				// Send a new prompt to the LLM.
 				SendPrompt(m_CurrentMessage);
