@@ -3,8 +3,12 @@
 #include "app/AI/LLM/LLama.h"
 #include "core/debug/Log.h"
 #include "app/gui/widgets/MultilineTextBox.h"
+#include "app/utilities/FileDialogUtils.h"
+#include "app/utilities/StringUtils.h"
+
 #include <thread>
 #include <cmath>
+#include <fstream>
 
 
 namespace app
@@ -21,12 +25,20 @@ namespace app
 	void LLMState::AddMenuItems()
 	{
 		MenuItem chatboxItem{};
-		chatboxItem.label = string(ICON_FA_MICROCHIP " LLM chat");
+		chatboxItem.label = string(ICON_FA_COMMENTS " LLM chat");
 		chatboxItem.enabled = &m_LLamaInitialized;			// Depends on whether LLaMa has been initialized.
 		chatboxItem.selected = &m_DisplayChatboxWindow;
 		chatboxItem.onClick = [&]() {};
 		chatboxItem.shortcut = {};
 		AddMenuItem(m_ViewGroupLabel, chatboxItem);
+
+		MenuItem exportItem{};
+		exportItem.label = string(ICON_FA_FILE_EXPORT " Export chat");
+		exportItem.enabled = &m_LLamaInitialized;			// Depends on whether LLaMa has been initialized.
+		exportItem.selected = nullptr;
+		exportItem.onClick = [&]() { ExportChat(); };
+		exportItem.shortcut = {};
+		AddMenuItem(m_AnalysisGroupLabel, exportItem);
 	}
 
 	void LLMState::SendPrompt(string prompt)
@@ -39,10 +51,10 @@ namespace app
 		if (m_LLama->InferenceActive()) return;
 
 		// Add new text message to the chat.
-		m_Messages.push_back({ prompt, ImGuiEx::ChatMessageOwner::Self });
+		m_Messages.push_back({ prompt, ImGuiEx::ChatActor::Self });
 
 		// Create a message for the LLM.
-		m_Messages.push_back({ string(), ImGuiEx::ChatMessageOwner::Other });
+		m_Messages.push_back({ string(), ImGuiEx::ChatActor::Other });
 
 		// Process prompt.
 		m_LLama->Prompt(
@@ -76,6 +88,26 @@ namespace app
 
 		// Append to the message.
 		state->m_Messages.back().text.append(sub, sub.size());
+	}
+
+	void LLMState::ExportChat()
+	{
+		// Can't export chat when LLM is currently working.
+		if (m_LLama->InferenceActive()) return;
+
+		string path;
+		if (!FileDialogUtils::SelectSaveFileDialog(path, string(), "Chat", { "*.json" })) return;
+
+		// Add file extension if it was not already added.
+		if (!StringUtils::EndsWith(path, ".json")) path.append(".json");
+
+		// Open file.
+		std::ofstream file(path, std::ios::trunc);
+		if (!file) return;
+
+		// Write to file.
+		file << json(m_Messages).dump(4);
+		file.close();
 	}
 
 	LLMState::LLMState()
@@ -114,7 +146,6 @@ namespace app
 	}
 
 
-
 	std::unique_ptr<LLMState> LLMState::Create()
 	{
 		std::unique_ptr<LLama> llama = LLama::Create();
@@ -144,9 +175,9 @@ namespace app
 		{
 			// Update the response counter.
 			m_ResponseUpdateCounter += dt;
-			if (m_ResponseUpdateCounter > 0.02f)
+			if (m_ResponseUpdateCounter > 0.025f)
 			{
-				m_ResponseUpdateCounter = std::fmod(m_ResponseUpdateCounter, 0.02f);
+				m_ResponseUpdateCounter = std::fmod(m_ResponseUpdateCounter, 0.025f);
 				
 				// Copy character to buffer. 
 				m_ChatUpdateMutex.lock();
@@ -173,7 +204,7 @@ namespace app
 		// Create the chat window.
 		if (m_DisplayChatboxWindow)
 		{
-			if (ImGuiEx::CreateChatBox(ICON_FA_MICROCHIP " LLaMa.cpp", m_Messages, m_CurrentMessage, !m_LLama->InferenceActive(), &m_DisplayChatboxWindow))
+			if (ImGuiEx::CreateChatBox(ICON_FA_COMMENTS " LLaMa.cpp", m_Messages, m_CurrentMessage, m_ResponseBuffer.empty() && !m_LLama->InferenceActive(), &m_DisplayChatboxWindow))
 			{
 				// Send a new prompt to the LLM.
 				SendPrompt(m_CurrentMessage);

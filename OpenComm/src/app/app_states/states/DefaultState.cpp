@@ -90,6 +90,7 @@ namespace app
 	void DefaultState::OnEnable(void* usrPtr)
 	{
 		AppState::OnEnable(nullptr);
+
 		OpenComm::StateMachine().PushState(std::make_unique<LLMState>());
 	}
 

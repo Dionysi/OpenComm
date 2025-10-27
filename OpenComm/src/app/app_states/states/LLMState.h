@@ -72,6 +72,12 @@ namespace app
 		*/
 		static void PromptCallback(string sub, void* state);
 
+		/*
+		* Export the current chat to CSV file.
+		*/
+		void ExportChat();
+
+
 	public:
 
 		/*

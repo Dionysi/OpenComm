@@ -2,12 +2,33 @@
 #include <ImGui/imgui.h>
 #include "app/gui/widgets/InputTextBox.h"
 #include "OpenComm.h"
+#include <ImGui/imgui_internal.h>
 
 namespace app
 {
 
 	namespace ImGuiEx
 	{
+
+		struct ChatBoxParams
+		{
+			ImGuiID activeWidgetID = 0;
+			/*
+			* Previous maximum scroll y value.
+			*/
+			float32 pScrollMax = 0.0f;
+			/*
+			* Previous current scroll value.
+			*/
+			float32 pScrollCur = 0.0f;
+
+			void Reset()
+			{
+				pScrollMax = ImGui::GetScrollMaxY();
+				pScrollCur = ImGui::GetScrollY();
+			}
+
+		} params;
 
 		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, bool inputEnabled, bool* open)
 		{
@@ -31,16 +52,32 @@ namespace app
 			float32 inputHeight = 4.0f * (ImGui::GetTextLineHeight() + style.FramePadding.y);
 			float32 messagesHeight = avail.y - inputHeight - 3.0f * style.ItemSpacing.y;
 
-			if (ImGui::BeginChild("##chatbox_messages", ImVec2(avail.x, messagesHeight)))
+			ImGuiID chatWindowID = ImGui::GetID("##chatbox_messages");
+			if (ImGui::BeginChild(chatWindowID, ImVec2(avail.x, messagesHeight)))
 			{
 				int32 index = 1;
 				ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 12.0f);
+				
+
+				// Check if window just dissappeared.
+				if (!ImGui::IsWindowFocused() && params.activeWidgetID == chatWindowID)
+				{
+					params.activeWidgetID = 0;
+					params.Reset();
+				}
+
+				// Check if window is appearing.
+				if ((ImGui::IsWindowFocused() || ImGui::IsWindowAppearing()) && params.activeWidgetID == 0)
+				{
+					params.activeWidgetID = chatWindowID;
+					params.Reset();
+				}
 
 				for (ChatMessage& message : messages)
 				{
 					ImGui::PushID(index++);
 
-					if (message.owner == ChatMessageOwner::Self)
+					if (message.actor == ChatActor::Self)
 					{
 						ImGui::Dummy(ImVec2(indent, 0.0f));
 						ImGui::SameLine();
@@ -53,8 +90,30 @@ namespace app
 				}
 				ImGui::PopStyleVar();
 
+
+				// Check if the scroll bar is currently active:
+				ImGuiID scrollID = ImGui::GetWindowScrollbarID(ImGui::GetCurrentWindow(), ImGuiAxis_Y);
+				bool scrollActive = (ImGui::GetActiveID() == scrollID) && (scrollID != 0);
+
+				// Auto scroll window to end. 
+				float32 scrollCur = ImGui::GetScrollY();
+				float32 scrollMax = ImGui::GetScrollMaxY();
+
+				if (!scrollActive)
+				{
+					if ((params.pScrollMax - params.pScrollCur) <= (ImGui::GetTextLineHeight() + (style.FramePadding.y + style.ItemSpacing.y) * 2.0f) &&
+						params.pScrollMax < scrollMax)
+					{
+						ImGui::SetScrollY(scrollMax);
+					}
+				}
+
+				params.pScrollCur = scrollCur;
+				params.pScrollMax = scrollMax;
+
+
 			}
-			ImGui::EndChild();
+			ImGui::EndChild(); // End of chat messages window.
 
 
 			float32 inputWidth = avail.x * 0.9f;
@@ -82,7 +141,8 @@ namespace app
 			ImGui::PopStyleVar(2);
 
 			// Check for user pressed enter.
-			interaction |= (ImGui::IsKeyPressed(ImGuiKey_Enter, false) && inputEnabled && !msg.empty());
+			interaction |= (ImGui::IsKeyPressed(ImGuiKey_Enter, false) && inputEnabled && !msg.empty() 
+				&& !ImGui::IsKeyDown(ImGuiKey_ModShift) && !ImGui::IsKeyDown(ImGuiKey_ModCtrl));
 
 			// Remove focus from chatbox.
 			if (interaction)
@@ -93,6 +153,7 @@ namespace app
 			ImGui::End();
 			return interaction;
 		}
+
 	}; // End of namespace ImGuiEx.
 
 

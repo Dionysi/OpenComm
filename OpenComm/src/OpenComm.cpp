@@ -10,6 +10,8 @@
 #include <Windows.h>
 #endif
 
+#define IMGUI_USE_WCHAR32
+#define IMGUI_ENABLE_FREETYPE
 #include <ImGui/imgui_impl_glfw.h>
 #include <ImGui/imgui_impl_opengl3.h>
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
@@ -308,7 +310,7 @@ void OpenComm::InitImGui()
 	ImFontConfig fontConfig;
 	io.Fonts->AddFontDefault(&fontConfig);
 
-	// merge in icons from Font Awesome
+	// merge in icons from Font Awesome and Emojis.
 	static const ImWchar icons_ranges[] = { ICON_MIN_FA, ICON_MAX_16_FA, 0 };
 	fontConfig.MergeMode = true;
 	fontConfig.PixelSnapH = true;

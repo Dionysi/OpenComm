@@ -1,8 +1,9 @@
 #include "InputTextBox.h"
-#include <ImGui/imgui_internal.h>
+#include "OpenComm.h"
+#include "core/debug/Log.h"
 #include "app/utilities/GuiTextRenderingUtils.h"
-#include <core/debug/Log.h>
-#include <OpenComm.h>
+#include <map>
+#include <ImGui/imgui_internal.h>
 
 namespace app
 {
@@ -16,21 +17,21 @@ namespace app
 			/*
 			* Indicates if the user is currently selecting.
 			*/
-			bool selecting;
+			bool selecting = false;
 
 			/*
 			* Index of the character from which the user started dragging.
 			*/
-			int32 charStart;
+			int32 charStart = -1;
 			/*
 			* Index of the character that the user ended dragging on.
 			*/
-			int32 charEnd;
+			int32 charEnd = -1;
 
 			/*
 			* Current cursor position.
 			*/
-			int32 cursorPos;
+			int32 cursorPos = 0;
 
 			/*
 			* Stores the text for the InputTextBox whenever it becomes active.
@@ -43,12 +44,21 @@ namespace app
 			/*
 			* Blinking timer for the carret.
 			*/
-			float32 cursorBlinkTimer;
+			float32 cursorBlinkTimer = 0.0f;
 
 			/*
 			* Stores the currently active widget id.
 			*/
 			ImGuiID activeWidgetID = 0;
+
+			/*
+			* Previous maximum scroll y value.
+			*/
+			float32 pScrollMax = 0.0f;
+			/*
+			* Previous current scroll value.
+			*/
+			float32 pScrollCur = 0.0f;
 
 			void Reset()
 			{
@@ -57,6 +67,8 @@ namespace app
 				charEnd = -1;
 				cursorPos = 0;
 				cursorBlinkTimer = 0.0f;
+				pScrollMax = ImGui::GetScrollMaxY();
+				pScrollCur = ImGui::GetScrollY();
 			}
 
 			bool hasSelection() const
@@ -65,7 +77,6 @@ namespace app
 			}
 
 		} params;
-
 
 		void ClearSelection(string& container)
 		{
@@ -110,13 +121,12 @@ namespace app
 		bool HandleTyping(string& container)
 		{
 			ImGuiIO& io = ImGui::GetIO();
+			bool input = false;
 
 			if (io.InputQueueCharacters.size() == 0)
 			{
-				return false;
+				return input;
 			}
-
-			bool input = false;
 
 			// Text input for unicode codepoints.
 			for (int32 n = 0; n < io.InputQueueCharacters.size(); n++)
@@ -127,7 +137,6 @@ namespace app
 				// Ignore control characters (handle newline separately).
 				if (c < 32)
 				{
-					core::Debug::Log("Control character detected: %c", c);
 					continue;
 				}
 
@@ -155,9 +164,8 @@ namespace app
 			bool input = false;
 
 			// Handle newline.
-			if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter, true))
+			if (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Enter, true))
 			{
-
 				InsertText(container, string("\n"));
 				input = true;
 			}
@@ -220,8 +228,8 @@ namespace app
 			{
 				if (const char* clip = ImGui::GetClipboardText())
 				{
-
 					InsertText(container, string(clip));
+					input = true;
 				}
 			}
 
@@ -470,7 +478,7 @@ namespace app
 			if (height == 0)
 			{
 				float32 nbLines = (float32)SplitTextInVisibleLines(_text, font, fontsize, width - style.FramePadding.x * 2.0f).size();
-				height = nbLines * (lineheight + style.FramePadding.y + 1.0f /* Apparantly there is one pixel offset per line eing drawn. */) 
+				height = nbLines * (lineheight + style.FramePadding.y + 1.0f /* Apparantly there is one pixel offset per line eing drawn. */)
 					+ style.FramePadding.y * 2.0f + style.WindowPadding.y * 2.0f;
 			}
 
@@ -482,6 +490,11 @@ namespace app
 				ImGui::PopStyleColor();
 				return false;
 			}
+
+
+			// Check if the scroll bar is currently active:
+			ImGuiID scrollID = ImGui::GetWindowScrollbarID(ImGui::GetCurrentWindow(), ImGuiAxis_Y);
+			bool scrollActive = (ImGui::GetActiveID() == scrollID) && (scrollID != 0);
 
 			ImVec2 wpos = ImGui::GetCursorScreenPos();
 			ImVec2 avail = ImGui::GetContentRegionAvail();
@@ -599,7 +612,7 @@ namespace app
 				} // End of if ImGui::IsWindowFocused().
 
 				// Handle selection.
-				if (tbb.Contains(io.MousePos) && ImGui::IsWindowFocused())
+				if (tbb.Contains(io.MousePos) && ImGui::IsWindowFocused() && !scrollActive)
 				{
 					bool held = io.MouseDown[0];
 
@@ -670,13 +683,32 @@ namespace app
 					}
 				}
 
-				if (!trueOnType && !io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter) && params.text != _text)
+				if (!trueOnType && !ImGui::IsKeyDown(ImGuiKey_ModCtrl) && !ImGui::IsKeyDown(ImGuiKey_ModShift) && ImGui::IsKeyPressed(ImGuiKey_Enter) && params.text != _text)
 				{
 					edited = true;
 					_text = params.text;
 					ImGui::FocusWindow(nullptr);
 				}
 			}
+
+
+			// Auto scroll to end.
+			float32 scrollCur = ImGui::GetScrollY();
+			float32 scrollMax = ImGui::GetScrollMaxY();
+
+			if (!scrollActive)
+			{
+				if ((params.pScrollMax - params.pScrollCur) <= (lineheight + style.FramePadding.y * 2.0f) &&
+					//(scrollMax - scrollCur) <= (lineheight + style.FramePadding.y * 2.0f) &&
+					params.pScrollMax < scrollMax)
+				{
+					ImGui::SetScrollY(scrollMax);
+				}
+			}
+
+			params.pScrollCur = scrollCur;
+			params.pScrollMax = scrollMax;
+
 
 
 			ImGui::PopStyleColor();

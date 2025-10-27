@@ -3,13 +3,16 @@
 #include <vector>
 #include <functional>
 
+#include <nlohmann/json.hpp>
+using nlohmann::json;
+
 namespace app
 {
 
 	namespace ImGuiEx
 	{
 
-		enum ChatMessageOwner
+		enum ChatActor
 		{
 			/*
 			* Chat message is owned by self.
@@ -21,13 +24,31 @@ namespace app
 			Other
 		};
 
+		NLOHMANN_JSON_SERIALIZE_ENUM(ChatActor,
+			{
+				{ChatActor::Self, "Self"},
+				{ChatActor::Other,  "Other"}
+			});
+
+		inline string ChatActorToString(ChatActor actor)
+		{
+			return json(actor).get<string>();
+		};
+
+		inline ChatActor StringToChatActor(const string& s)
+		{
+			return json(s).get<ChatActor>();
+		}
+
 		/*
 		* Represents a single message in the chatbox.
 		*/
 		struct ChatMessage
 		{
 			string text;
-			ChatMessageOwner owner;
+			ChatActor actor;
+
+			NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(ChatMessage, text, actor)
 		};
 
 		
