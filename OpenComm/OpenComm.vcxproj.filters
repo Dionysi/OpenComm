@@ -192,7 +192,7 @@
     <ClCompile Include="src\app\AI\LLM\llama\LLamaBackendSelecter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\AI\LLM\llama\LLama.cpp">
+    <ClCompile Include="src\app\AI\LLM\llama\LLamaClient.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\AI\LLM\llama\LLamaSampler.cpp">
@@ -207,10 +207,7 @@
     <ClCompile Include="src\app\gui\chatbox\Chatbox.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\AI\LLM\HttpClient.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\app\AI\LLM\openai\OpenAIBackend.cpp">
+    <ClCompile Include="src\app\utilities\HttpClient.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -419,7 +416,7 @@
     <ClInclude Include="src\app\gui\GuiHeader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\llama\LLama.h">
+    <ClInclude Include="src\app\AI\LLM\llama\LLamaClient.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\AI\LLM\llama\LLamaLib.h">
@@ -440,19 +437,16 @@
     <ClInclude Include="src\app\gui\chatbox\Chatbox.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\LLM.h">
+    <ClInclude Include="src\app\AI\LLM\LLMClient.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\HttpClient.h">
+    <ClInclude Include="src\app\utilities\HttpClient.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\AI\LLM\llama\LLamaConfig.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\openai\OpenAIBackend.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\AI\LLM\openai\OpenAIConfig.h">
+    <ClInclude Include="src\app\AI\LLM\gemini\GeminiConfig.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

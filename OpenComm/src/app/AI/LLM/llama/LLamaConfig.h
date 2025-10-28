@@ -20,10 +20,14 @@ namespace app
 		*/
 		LLamaBackend backend = LLamaBackend::CPU;
 		/*
-		* Define a custom prompt format for specific models.
-		* Use c-printf style formatting.
+		* Expected model turn format.
+		* Use c-style prinft formatting ('%s' for where the prompt is inserted).
 		*/
-		string promptFormatting;
+		string turnFormat;
+		/*
+		* Token that indicates the end of a turn.
+		*/
+		string endOfTurnToken;
 		/*
 		* RNG seed for sampling; fixes reproducibility.
 		*/
@@ -62,9 +66,13 @@ namespace app
 		/*
 		* Upper bound on new tokens the model may generate after the prompt.
 		*/
-		uint32 max_new = 256;
+		uint32 maxResponseTokens = 256;
+		/*
+		* Maximum number of tokens used by the context. This includes the generated response.
+		*/
+		uint32 maxContextTokens = 2048;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(LLamaConfig, modelpath, backend, promptFormatting, seed, temperature, top_k, top_p, min_p, repeatPenalty, repeatLastN, max_new)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(LLamaConfig, modelpath, backend, turnFormat, endOfTurnToken, seed, temperature, top_k, top_p, min_p, repeatPenalty, repeatLastN, maxResponseTokens, maxContextTokens)
 
 	}; // End of struct LLamaConfig.
 

@@ -129,6 +129,7 @@ namespace app
 
 		}
 
+		// Construct gui for LLaMa.cpp configuration.
 		void LLamaConfigGui(Config& cnfg)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
@@ -181,19 +182,34 @@ namespace app
 				} // End of backend.
 
 
-				// Prompt formatting.
+				// Turn formatting.
 				{
-					NewRow("Prompt format", "Define a custom prompt format for specific models. Use c - printf style formatting.");
+					NewRow("Turn format", "Expected model turn format.\n"
+						"Use c - style prinft formatting ('%s' for where the prompt is inserted).");
 
-					ImGui::PushID("##prompt_format_llama");
-					if (InputTextBox(cnfg.llamaConfig.promptFormatting, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					ImGui::PushID("##turn_format_llama");
+					if (InputTextBox(cnfg.llamaConfig.turnFormat, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
 					{
 						cnfg.SaveToDisk();
 					}
 					ImGui::PopID();
 
 
-				} // End of prompt formatting.
+				} // End of turn formatting.
+
+				// End of turn formatting.
+				{
+					NewRow("End of turn", "Token that indicates the end of a turn.");
+
+					ImGui::PushID("##end_of_turn_format_llama");
+					if (InputTextBox(cnfg.llamaConfig.endOfTurnToken, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+
+				} // End of end of turn formatting.
 
 
 				// Seed
@@ -291,12 +307,26 @@ namespace app
 						"One token typically equals 3 to 4 characters."
 					);
 					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
-					if (ImGui::InputScalar("##max_new_input", ImGuiDataType_U32, &cnfg.llamaConfig.max_new, 0, 0, "%u", flags))
+					if (ImGui::InputScalar("##max_new_input", ImGuiDataType_U32, &cnfg.llamaConfig.maxResponseTokens, 0, 0, "%u", flags))
 					{
 						cnfg.SaveToDisk();
 					}
 
-				} // End of repeat last n.
+				} // End of max new.
+
+
+				// Max context tokens.
+				{
+					NewRow("Max context tokens",
+						"Maximum number of tokens used by the context. This includes the generated response."
+					);
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##max_context_tokens", ImGuiDataType_U32, &cnfg.llamaConfig.maxContextTokens, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of max context tokens..
 
 				ImGui::EndTable();
 			}

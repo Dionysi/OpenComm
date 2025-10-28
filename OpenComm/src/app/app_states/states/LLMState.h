@@ -1,7 +1,7 @@
 #pragma once
 #include "types.h"
 #include "AppState.h"
-#include "app/AI/LLM/LLM.h"
+#include "app/AI/LLM/LLMClient.h"
 #include "app/gui/chatbox/Chatbox.h"
 
 #include <mutex>
@@ -17,12 +17,12 @@ namespace app
 		/*
 		* Inference object.
 		*/
-		std::unique_ptr<LLM> m_LLM;
+		std::unique_ptr<LLMClient> m_LLM;
 		
 		/*
 		* Non-blocking initializer.
 		*/
-		LLMState(std::unique_ptr<LLM> llm);
+		LLMState(std::unique_ptr<LLMClient> llm);
 
 		/*
 		* Add states corresponding menu items to the menu bar.

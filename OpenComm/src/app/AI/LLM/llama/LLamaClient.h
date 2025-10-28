@@ -4,19 +4,23 @@
 #include "LLamaSampler.h"
 #include <mutex>
 #include <functional>
-#include "app/AI/LLM/LLM.h"
+#include "app/AI/LLM/LLMClient.h"
 
 namespace app
 {
 
-	class LLama : public LLM
+	class LLamaClient : public LLMClient
 	{
 	private:
 
+		// LLaMa specific members.
 		llama_model* m_Model;
 		llama_context* m_Context;
 		const llama_vocab* m_Vocab;
 
+		/*
+		* Dynamic library.
+		*/
 		std::unique_ptr<LLamaLib> m_Lib = nullptr;
 
 		/*
@@ -25,11 +29,15 @@ namespace app
 		*/
 		std::mutex m_Mutex;
 
-
 		/*
 		* Initializes the LLama object with a properly initialized LLaMa library.
 		*/
-		LLama(std::unique_ptr<LLamaLib> lib, llama_model* model, llama_context* context, const llama_vocab* vocab);
+		LLamaClient(std::unique_ptr<LLamaLib> lib, llama_model* model, llama_context* context, const llama_vocab* vocab);
+
+		/*
+		* Add a small guard such that we can never exceed the maximum number of context tokens.
+		*/
+		const uint64 m_TokenGuard = 4;
 
 	public:
 
@@ -38,9 +46,9 @@ namespace app
 		* On success, a unique_ptr is construct that is returned as
 		* an l-value. On faillure it returns a nullptr.
 		*/
-		static std::unique_ptr<LLM> Create();
+		static std::unique_ptr<LLMClient> Create();
 
-		~LLama();
+		~LLamaClient();
 
 		/*
 		* Retrieve whether an inference is currently running.
@@ -48,7 +56,7 @@ namespace app
 		bool InferenceActive() override;
 
 		/*
-		* Process a prompt in a non-blocking way. Each time new tokens become available, they 
+		* Process a prompt in a non-blocking way. Each time new tokens become available, they
 		* are returned through the callback function. If an inference is already running, the
 		* function returns without executing.
 		* @param[in] prompt					User prompt.

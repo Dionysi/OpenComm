@@ -148,12 +148,11 @@
     </PreBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\app\AI\LLM\HttpClient.cpp" />
-    <ClCompile Include="src\app\AI\LLM\llama\LLama.cpp" />
+    <ClCompile Include="src\app\utilities\HttpClient.cpp" />
+    <ClCompile Include="src\app\AI\LLM\llama\LLamaClient.cpp" />
     <ClCompile Include="src\app\AI\LLM\llama\LLamaLib.cpp" />
     <ClCompile Include="src\app\AI\LLM\llama\LLamaBackendSelecter.cpp" />
     <ClCompile Include="src\app\AI\LLM\llama\LLamaSampler.cpp" />
-    <ClCompile Include="src\app\AI\LLM\openai\OpenAIBackend.cpp" />
     <ClCompile Include="src\app\AI\TTS\TextToSpeech.cpp" />
     <ClCompile Include="src\app\app_states\states\LLMState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\ConfirmationOverlayState.cpp" />
@@ -216,15 +215,14 @@
     <ClCompile Include="src\app\app_states\states\TranscriptionState.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="src\app\AI\LLM\openai\OpenAIBackend.h" />
-    <ClInclude Include="src\app\AI\LLM\HttpClient.h" />
-    <ClInclude Include="src\app\AI\LLM\llama\LLama.h" />
+    <ClInclude Include="src\app\AI\LLM\gemini\GeminiConfig.h" />
+    <ClInclude Include="src\app\utilities\HttpClient.h" />
+    <ClInclude Include="src\app\AI\LLM\llama\LLamaClient.h" />
     <ClInclude Include="src\app\AI\LLM\llama\LLamaConfig.h" />
     <ClInclude Include="src\app\AI\LLM\llama\LLamaLib.h" />
     <ClInclude Include="src\app\AI\LLM\llama\LLamaBackendSelecter.h" />
     <ClInclude Include="src\app\AI\LLM\llama\LLamaSampler.h" />
-    <ClInclude Include="src\app\AI\LLM\LLM.h" />
-    <ClInclude Include="src\app\AI\LLM\openai\OpenAIConfig.h" />
+    <ClInclude Include="src\app\AI\LLM\LLMClient.h" />
     <ClInclude Include="src\app\AI\TTS\TextToSpeech.h" />
     <ClInclude Include="src\app\app_states\states\LLMState.h" />
     <ClInclude Include="src\app\config\Config.h" />

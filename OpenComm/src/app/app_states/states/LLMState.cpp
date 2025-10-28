@@ -1,6 +1,6 @@
 #include "LLMState.h"
 #include "OpenComm.h"
-#include "app/AI/LLM/llama/LLama.h"
+#include "app/AI/LLM/llama/LLamaClient.h"
 #include "core/debug/Log.h"
 #include "app/gui/widgets/MultilineTextBox.h"
 #include "app/utilities/FileDialogUtils.h"
@@ -16,7 +16,7 @@ namespace app
 
 
 
-	LLMState::LLMState(std::unique_ptr<LLM> llama)
+	LLMState::LLMState(std::unique_ptr<LLMClient> llama)
 		: m_LLM(std::move(llama)), m_LLamaInitialized(true)
 	{
 		AddMenuItems();
@@ -121,7 +121,7 @@ namespace app
 		(
 			[](LLMState* state)
 			{
-				std::unique_ptr<LLM> ptr = LLama::Create();
+				std::unique_ptr<LLMClient> ptr = LLamaClient::Create();
 
 				// Succes: set member and signal any state that LLaMa is
 				// now ready to be used.
@@ -149,7 +149,7 @@ namespace app
 	std::unique_ptr<LLMState> LLMState::Create()
 	{
 		// TODO: select back-end based on global project settings.
-		std::unique_ptr<LLM> backend = LLama::Create();
+		std::unique_ptr<LLMClient> backend = LLamaClient::Create();
 
 		if (!backend) return nullptr;
 		return std::unique_ptr <LLMState>(new LLMState(std::move(backend)));

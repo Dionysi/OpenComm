@@ -3,7 +3,7 @@
 #ifdef _WIN32
 #include <Windows.h>
 #endif
-#include <llama.cpp/llama.h>
+#include <llama.cpp/LLama.h>
 #include "LLamaBackendSelecter.h"
 
 namespace app
@@ -40,6 +40,15 @@ namespace app
 		decltype(&llama_vocab_is_eog)                 p_vocab_is_eog;
 		decltype(&llama_sampler_init_greedy)          p_sampler_init_greedy;
 		
+		decltype(&llama_n_ctx)						  p_n_ctx;
+		decltype(&llama_get_memory)					  p_get_memory;
+		decltype(&llama_memory_seq_rm)				  p_memory_seq_rm;
+
+		decltype(&llama_set_n_threads)			      p_set_n_threads;
+
+		decltype(&llama_memory_seq_pos_min)			  p_memory_seq_pos_min;
+		decltype(&llama_memory_seq_pos_max)			  p_memory_seq_pos_max;
+
 		/*
 		* Resolve a function address from a loaded module; throws if the symbol is absent.
 		* @param[in] m          Handle to a loaded module returned by LoadLibrary/LoadLibraryEx.

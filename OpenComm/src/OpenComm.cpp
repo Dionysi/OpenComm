@@ -15,6 +15,7 @@
 #include <ImGui/imgui_impl_glfw.h>
 #include <ImGui/imgui_impl_opengl3.h>
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
+#include "app/gui/GuiStyle.h"
 
 #include <fmod/fmod_errors.h>
 
@@ -25,7 +26,8 @@
 #include "app/media/AudioPlayer.h"
 
 
-#include "app/gui/GuiStyle.h"
+// Curl http.
+#include <curl/curl.h>
 
 using namespace core;
 
@@ -141,6 +143,9 @@ OpenComm::OpenComm()
 	// Initialize compute.
 	JobManager::StartUp();
 
+	// Initialize libcurl.
+	curl_global_init(CURL_GLOBAL_DEFAULT);
+
 	InitFMOD();
 }
 
@@ -157,6 +162,8 @@ OpenComm::~OpenComm()
 	// Terminate compute.
 	JobManager::ShutDown();
 
+	// Terminate curl.
+	curl_global_cleanup();
 
 	// Initialize the logger.
 	core::Debug::Shutdown();

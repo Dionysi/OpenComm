@@ -8,7 +8,7 @@ namespace app
 	/*
 	* Represents a back-end with default calls for a large language model.
 	*/
-	class LLM
+	class LLMClient
 	{
 
 	public:

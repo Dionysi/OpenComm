@@ -7,6 +7,7 @@
 #define OCM_STR_HELPER(x) #x
 #define OCM_STR(x) OCM_STR_HELPER(x)
 #define OCM_VERSION_STR  OCM_STR(OCM_VERSION_MAJOR) "." OCM_STR(OCM_VERSION_MINOR) "." OCM_STR(OCM_VERSION_PATCH) "\0"
+#define OCM_VERSION_STR_NSTOP OCM_STR(OCM_VERSION_MAJOR) "." OCM_STR(OCM_VERSION_MINOR) "." OCM_STR(OCM_VERSION_PATCH)
 
 
 // Check if the given version is older than the current version.
