@@ -24,8 +24,12 @@ namespace app
 			bool isChangingAppearance = false;
 
 			// Selection for LLaMa inference backend.
-			int32 backendIndex = 0;
+			int32 llamaBackendIndex = 0;
 			std::vector<string> availableLLamaBackends;
+
+			// Selection for LLM backend.
+			int32 llmBackendIndex = 0;
+			std::vector<string> availableLLMBackends;
 
 		} configGuiParams;
 
@@ -40,7 +44,7 @@ namespace app
 		}
 
 		/*
-		* Prepares a new row with a label, tooltip and setup for 
+		* Prepares a new row with a label, tooltip and setup for
 		* the input column.
 		*/
 		void NewRow(string label, string tooltip)
@@ -60,12 +64,13 @@ namespace app
 			ImGui::SetNextItemWidth(-FLT_MIN);	// fill remaining width
 		}
 
+
 		// Construct the GUI for the ai properties.
 		void GeneralConfigGui(Config& cnfg)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 			float32 contentWidth = ImGui::GetContentRegionAvail().x;
-			float32 lwidth = ImGui::CalcTextSize("Python").x + style.FramePadding.x * 2.0f;
+			float32 lwidth = ImGui::CalcTextSize("LLM Backend").x + style.FramePadding.x * 2.0f;
 			ImGuiIO& io = ImGui::GetIO();
 
 			ImGui::BeginGroup();
@@ -75,7 +80,7 @@ namespace app
 
 			Header("Python", contentWidth, 1.25f);
 
-			if (ImGui::BeginTable("python", 2, ImGuiTableFlags_SizingStretchSame))
+			if (ImGui::BeginTable("python config table", 2, ImGuiTableFlags_SizingStretchSame))
 			{
 				// Setup the table.
 				SetupTable(lwidth);
@@ -99,8 +104,30 @@ namespace app
 				ImGui::EndTable();
 			}
 
+			Header("AI", contentWidth, 1.25f);
 
-			
+			if (ImGui::BeginTable("ai config table", 2, ImGuiTableFlags_SizingStretchSame))
+			{
+
+				SetupTable(lwidth);
+
+				// AI client.
+				{
+
+					NewRow("LLM backend", "The backend to use for LLM interactions.");
+					ImGui::PushID("##ai_settings_llm_backend");
+					if (Dropdown(configGuiParams.availableLLMBackends, configGuiParams.llmBackendIndex))
+					{
+						cnfg.llmBackend = static_cast<LLMBackend>(configGuiParams.llmBackendIndex);
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of AI client.
+
+				ImGui::EndTable();
+			}
+
 		}
 
 		// Construct GUI for changing gui appearance.
@@ -139,7 +166,7 @@ namespace app
 
 			Header("LLaMa configuration", contentWidth, 1.25f);
 
-			if (ImGui::BeginTable("Large language model", 2, ImGuiTableFlags_SizingStretchSame))
+			if (ImGui::BeginTable("LLaMaConfigTable", 2, ImGuiTableFlags_SizingStretchSame))
 			{
 				SetupTable(lwidth);
 
@@ -171,10 +198,10 @@ namespace app
 					NewRow("Backend", "Compute backend for running inference.");
 
 					ImGui::PushID("##backend_dropdown");
-					if (Dropdown(configGuiParams.availableLLamaBackends, configGuiParams.backendIndex))
+					if (Dropdown(configGuiParams.availableLLamaBackends, configGuiParams.llamaBackendIndex))
 					{
 						// Set backend and save to disk.
-						cnfg.llamaConfig.backend = StringToBackend(configGuiParams.availableLLamaBackends[configGuiParams.backendIndex]);
+						cnfg.llamaConfig.backend = StringToLLamaBackend(configGuiParams.availableLLamaBackends[configGuiParams.llamaBackendIndex]);
 						cnfg.SaveToDisk();
 					}
 					ImGui::PopID();
@@ -332,6 +359,164 @@ namespace app
 			}
 		}
 
+		// Construct gui for Gemini configuration.
+		void GeminiConfigGui(Config& cnfg)
+		{
+			ImGuiStyle& style = ImGui::GetStyle();
+			float32 contentWidth = ImGui::GetContentRegionAvail().x;
+			float32 lwidth = ImGui::CalcTextSize("Max output tokens").x + style.FramePadding.x * 2.0f;
+			ImGuiIO& io = ImGui::GetIO();
+
+			Header("Gemini configuration", contentWidth, 1.25f);
+
+			if (ImGui::BeginTable("Gemini config table", 2, ImGuiTableFlags_SizingStretchSame))
+			{
+				SetupTable(lwidth);
+
+				GeminiConfig& config = cnfg.geminiConfig;
+
+				// Model name.
+				{
+					NewRow("Model name", "Name of the gemini model for running inference.");
+
+					ImGui::PushID("##model_name_gemini");
+					if (InputTextBox(config.modelName))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of model name.
+
+
+				// API key.
+				{
+					NewRow("API key", "Personal API key.\n" "https://aistudio.google.com/app/api-keys");
+
+					ImGui::PushID("##gemini_api_key");
+					if (InputTextBox(config.apiKey))
+					{
+						// Set backend and save to disk.
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of API key.
+
+
+				// Max turn history.
+				{
+					NewRow("Turn history", "Maximum number of turns that are prefixed to a prompt request.");
+
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##gemini_turn_history", ImGuiDataType_S32, &config.maxTurnHistory, 0, 0, "%d", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of max turn history.
+
+
+				// Base url.
+				{
+
+					NewRow("Base URL", "REST API base url.");
+					ImGui::PushID("##gemini_base_url");
+					if (InputTextBox(config.baseUrl))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of base url.
+
+
+				// Timeout.
+				{
+					NewRow("Timeout (sec)", "Request timeout in seconds.");
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##gemini_request_timeout", ImGuiDataType_S32, &config.timeoutSec, 0, 0, "%d", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of timeout in seconds.
+
+
+				// User name.
+				{
+					NewRow("User name", "User agent name.");
+					ImGui::PushID("##gemini_user_agent");
+					if (InputTextBox(config.userAgent))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of user name.
+
+
+				// Temperature.
+				{
+
+					NewRow("Temperate",
+						"Softens/sharpens logits [0, 2]\n"
+						"T < 1 sharpens: increases gaps between token probabilities, more deterministic.\n"
+						"T > 1 softens: flattens probabilities, more randomness.\n"
+						"T = 0 = greedy (always pick argmax; no sampling)."
+					);
+
+					if (ImGui::InputFloat("##gemini_temperature", &config.temperature, 0.0f, 0.0f, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+				} // End of temperature.
+
+
+				// Top p.
+				{
+					NewRow("Top P", "Nucleus sampling; keep smallest set whose cumulative prob ≤ p; 1 disables [0, 1].");
+					if (ImGui::InputFloat("##gemini_top_p", &config.topP, 0.0f, 0.0f, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of top p.
+
+
+				// Top k.
+				{
+					NewRow("Top K",
+						"Keep only the k highest-logit tokens before sampling; 0 disables.\n"
+						"Lower k = safer, less diverse.");
+
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##gemini_top_k", ImGuiDataType_S32, &config.topK, 0, 0, "%d", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of top k.
+
+
+				// Max output tokens.
+				{
+					NewRow("Max output tokens",
+						"Maximum number of tokens generated per prompt.\n"
+						"Server may cap this value.");
+
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##gemini_max_output_tokens", ImGuiDataType_S32, &config.maxOutputTokens, 0, 0, "%d", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+				} // End of max output tokens.
+
+				ImGui::EndTable();
+			}
+		}
+
+
 		void CreateConfigGui(bool* open)
 		{
 			if (!ImGui::Begin("Configuration settings", open))
@@ -340,22 +525,40 @@ namespace app
 				return;
 			}
 
+			// Retrieve the global configuration state.
+			Config& cnfg = OpenComm::Config();
+
 			// Check if window is appearing.
 			if (ImGui::IsWindowAppearing())
 			{
+				// Setup LLaMa backend options.
 				configGuiParams.availableLLamaBackends.clear();
 
-				std::vector<LLamaBackend> backends = LLamaBackendSelecter::AvailableBackends();
-				for (const LLamaBackend& backend : backends)
+				std::vector<LLamaBackend> llamaBackends = LLamaBackendSelecter::AvailableBackends();
+
+				int32 i = 0;
+
+				configGuiParams.llamaBackendIndex = 0;
+				for (const LLamaBackend& backend : llamaBackends)
 				{
-					configGuiParams.availableLLamaBackends.push_back(BackendToString(backend));
+					configGuiParams.availableLLamaBackends.push_back(LLamaBackendToString(backend));
+					
+					// Set correct index.
+					if (backend == cnfg.llamaConfig.backend) configGuiParams.llamaBackendIndex = i;
+					i++;
 				}
-				configGuiParams.backendIndex = 0;
+
+
+				// Setup LLM client backend options.
+				configGuiParams.availableLLMBackends.clear();
+				for (int32 i = 0; i < static_cast<int32>(LLMBackend::LLMBackend_SIZE); i++)
+				{
+					configGuiParams.availableLLMBackends.push_back(LLMBackendToString(static_cast<LLMBackend>(i)));
+				}
+				configGuiParams.llmBackendIndex = std::clamp(static_cast<int32>(cnfg.llmBackend), 0, static_cast<int32>(LLMBackend::LLMBackend_SIZE));
 			}
 
-			// Retrieve the global configuration state.
-			Config& cnfg = OpenComm::Config();
-			static const char* options[] = { "General", "Appearance", "LLaMa" };
+			static const char* options[] = { "General", "Appearance", "LLaMa", "Gemini" };
 
 			// Construct configuration window.
 
@@ -410,6 +613,11 @@ namespace app
 				case 2: // LLaMa options.
 				{
 					LLamaConfigGui(cnfg);
+					break;
+				}
+				case 3: // Gemini options.
+				{
+					GeminiConfigGui(cnfg);
 					break;
 				}
 				}

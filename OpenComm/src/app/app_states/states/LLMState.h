@@ -17,7 +17,7 @@ namespace app
 		/*
 		* Inference object.
 		*/
-		std::unique_ptr<LLMClient> m_LLM;
+		std::unique_ptr<LLMClient> m_Client;
 		
 		/*
 		* Non-blocking initializer.
@@ -50,7 +50,7 @@ namespace app
 		/*
 		* Indicates if LLaMa is currently initialized.
 		*/
-		bool m_LLamaInitialized = false;;
+		bool m_Initialized = false;;
 		/*
 		* Indicates if the chatbox should be displayed.
 		*/

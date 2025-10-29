@@ -1,6 +1,7 @@
 #pragma once
 #include "types.h"
 #include <functional>
+#include <mutex>
 
 namespace app
 {
@@ -10,6 +11,13 @@ namespace app
 	*/
 	class LLMClient
 	{
+
+	protected:
+
+		/*
+		* Used for synchronization and background processing.
+		*/
+		std::mutex m_Mutex;
 
 	public:
 
@@ -22,8 +30,9 @@ namespace app
 		* @param[in] prompt					User prompt.
 		* @param[in] callback				Callback function that is called whenever part of the result is returned.
 		* @param[in] data					User defined data passed to the callback function. Typically the calling object.
+		* @returns							True if prompt is send for processing.
 		*/
-		virtual void Prompt(string prompt, std::function<void(string, void*)> callback, void* data) = 0;
+		virtual bool Prompt(string prompt, std::function<void(string, void*)> callback, void* data) = 0;
 	};
 
 

@@ -1,10 +1,14 @@
 #include "LLMState.h"
 #include "OpenComm.h"
-#include "app/AI/LLM/llama/LLamaClient.h"
 #include "core/debug/Log.h"
-#include "app/gui/widgets/MultilineTextBox.h"
+
+#include "app/AI/LLM/llama/LLamaClient.h"
+#include "app/AI/LLM/gemini/GeminiClient.h"
+
 #include "app/utilities/FileDialogUtils.h"
 #include "app/utilities/StringUtils.h"
+
+#include "app/gui/widgets/MultilineTextBox.h"
 
 #include <thread>
 #include <cmath>
@@ -16,8 +20,8 @@ namespace app
 
 
 
-	LLMState::LLMState(std::unique_ptr<LLMClient> llama)
-		: m_LLM(std::move(llama)), m_LLamaInitialized(true)
+	LLMState::LLMState(std::unique_ptr<LLMClient> client)
+		: m_Client(std::move(client)), m_Initialized(true)
 	{
 		AddMenuItems();
 	}
@@ -26,7 +30,7 @@ namespace app
 	{
 		MenuItem chatboxItem{};
 		chatboxItem.label = string(ICON_FA_COMMENTS " LLM chat");
-		chatboxItem.enabled = &m_LLamaInitialized;			// Depends on whether LLaMa has been initialized.
+		chatboxItem.enabled = &m_Initialized;			// Depends on whether LLaMa has been initialized.
 		chatboxItem.selected = &m_DisplayChatboxWindow;
 		chatboxItem.onClick = [&]() {};
 		chatboxItem.shortcut = {};
@@ -34,7 +38,7 @@ namespace app
 
 		MenuItem exportItem{};
 		exportItem.label = string(ICON_FA_FILE_EXPORT " Export chat");
-		exportItem.enabled = &m_LLamaInitialized;			// Depends on whether LLaMa has been initialized.
+		exportItem.enabled = &m_Initialized;			// Depends on whether LLaMa has been initialized.
 		exportItem.selected = nullptr;
 		exportItem.onClick = [&]() { ExportChat(); };
 		exportItem.shortcut = {};
@@ -44,20 +48,20 @@ namespace app
 	void LLMState::SendPrompt(string prompt)
 	{
 		// Do nothing if LLaMa is not yet initialized.
-		if (!m_LLamaInitialized) return;
+		if (!m_Initialized) return;
 		// Do nothing if the prompt is empty.
 		if (prompt.empty()) return;
 		// Prompt already running.
-		if (m_LLM->InferenceActive()) return;
+		if (m_Client->InferenceActive()) return;
 
 		// Add new text message to the chat.
 		m_Messages.push_back({ prompt, ImGuiEx::ChatActor::Self });
 
 		// Create a message for the LLM.
-		m_Messages.push_back({ string(), ImGuiEx::ChatActor::Other });
+		m_Messages.push_back({ string(""), ImGuiEx::ChatActor::Other});
 
 		// Process prompt.
-		m_LLM->Prompt(
+		m_Client->Prompt(
 			prompt,
 			[](string sub, void* data)
 			{
@@ -80,7 +84,7 @@ namespace app
 		while (sub.size() > 0)
 		{
 			const char c = sub.back();
-			if (c != '\n' || c != '\r' || c != '\t' || c != ' ') break;
+			if (c != '\n' && c != '\r' && c != '\t' && c != ' ') break;
 
 			// Remove last character.
 			sub.pop_back();
@@ -93,7 +97,7 @@ namespace app
 	void LLMState::ExportChat()
 	{
 		// Can't export chat when LLM is currently working.
-		if (m_LLM->InferenceActive()) return;
+		if (m_Client->InferenceActive()) return;
 
 		string path;
 		if (!FileDialogUtils::SelectSaveFileDialog(path, string(), "Chat", { "*.json" })) return;
@@ -111,7 +115,7 @@ namespace app
 	}
 
 	LLMState::LLMState()
-		: m_LLamaInitialized(false)
+		: m_Initialized(false)
 	{
 		AddMenuItems();
 
@@ -121,15 +125,25 @@ namespace app
 		(
 			[](LLMState* state)
 			{
-				std::unique_ptr<LLMClient> ptr = LLamaClient::Create();
+				std::unique_ptr<LLMClient> client;
+
+				switch (OpenComm::Config().llmBackend)
+				{
+				case LLMBackend::LLaMa:
+					client = LLamaClient::Create();
+					break;
+				case LLMBackend::Gemini:
+					client = std::make_unique<GeminiClient>();
+					break;
+				}
 
 				// Succes: set member and signal any state that LLaMa is
 				// now ready to be used.
-				if (ptr)
+				if (client)
 				{
 					OpenComm::StateMachine().AcquireBgSyncMutex();
-					state->m_LLM = std::move(ptr);
-					state->m_LLamaInitialized = true;
+					state->m_Client = std::move(client);
+					state->m_Initialized = true;
 					OpenComm::StateMachine().ReleaseBgSyncMutex();
 				}
 				// Faillure: remove the state from the state machine.
@@ -148,11 +162,22 @@ namespace app
 
 	std::unique_ptr<LLMState> LLMState::Create()
 	{
-		// TODO: select back-end based on global project settings.
-		std::unique_ptr<LLMClient> backend = LLamaClient::Create();
+		// Select back-end based on global project settings.
 
-		if (!backend) return nullptr;
-		return std::unique_ptr <LLMState>(new LLMState(std::move(backend)));
+		std::unique_ptr<LLMClient> client; 
+
+		switch (OpenComm::Config().llmBackend)
+		{
+		case LLMBackend::LLaMa:
+			client = LLamaClient::Create();
+			break;
+		case LLMBackend::Gemini:
+			client = std::make_unique<GeminiClient>();
+			break;
+		}
+
+		if (!client) return nullptr;
+		return std::unique_ptr <LLMState>(new LLMState(std::move(client)));
 	}
 
 
@@ -190,6 +215,16 @@ namespace app
 				m_ChatUpdateMutex.unlock();
 			}
 
+			// Clear any newlines at the start of the last message.
+			ImGuiEx::ChatMessage& msg = m_Messages.back();
+			while (msg.text.size() > 0)
+			{
+				const char c = msg.text[0];
+
+				if (c != '\n' && c != '\r' && c != ' ' && c != '\t') break;
+
+				msg.text = msg.text.erase(0, 1);
+			}
 		}
 	}
 
@@ -200,12 +235,12 @@ namespace app
 	void LLMState::Gui(float64 dt)
 	{
 		// Draw nothing whenever LLaMa is not yet initialized.
-		if (!m_LLamaInitialized) return;
+		if (!m_Initialized) return;
 
 		// Create the chat window.
 		if (m_DisplayChatboxWindow)
 		{
-			if (ImGuiEx::CreateChatBox(ICON_FA_COMMENTS " LLaMa.cpp", m_Messages, m_CurrentMessage, m_ResponseBuffer.empty() && !m_LLM->InferenceActive(), &m_DisplayChatboxWindow))
+			if (ImGuiEx::CreateChatBox(ICON_FA_COMMENTS " LLaMa.cpp", m_Messages, m_CurrentMessage, m_ResponseBuffer.empty() && !m_Client->InferenceActive(), &m_DisplayChatboxWindow))
 			{
 				// Send a new prompt to the LLM.
 				SendPrompt(m_CurrentMessage);

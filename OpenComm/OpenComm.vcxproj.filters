@@ -210,6 +210,9 @@
     <ClCompile Include="src\app\utilities\HttpClient.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\app\AI\LLM\gemini\GeminiClient.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\profiling\HighResolutionTimer.h">
@@ -447,6 +450,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\AI\LLM\gemini\GeminiConfig.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\app\AI\LLM\gemini\GeminiClient.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

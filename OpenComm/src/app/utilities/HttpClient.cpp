@@ -115,6 +115,61 @@ namespace app
         return Request(requestData);
 	}
 
+    bool HttpClient::StreamSse(const RequestData& r, const std::function<void(const string& line)>& onLine)
+    {
+        CURL* curl = curl_easy_init();
+        if (!curl) return false;
+
+        Response tmp; // to capture status
+        struct curl_slist* hdrList = nullptr;
+
+        // Mandatory SSE Accept header
+        hdrList = curl_slist_append(hdrList, "Accept: text/event-stream");
+        // Optional content type
+        if (!r.contentType.empty())
+        {
+            string ct = "Content-Type: " + r.contentType;
+            hdrList = curl_slist_append(hdrList, ct.c_str());
+        }
+        for (const auto& kv : r.headers)
+        {
+            string line = kv.first + ": " + kv.second;
+            hdrList = curl_slist_append(hdrList, line.c_str());
+        }
+
+        curl_easy_setopt(curl, CURLOPT_URL, r.url.c_str());
+        curl_easy_setopt(curl, CURLOPT_HTTPHEADER, hdrList);
+        curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, HttpMethodToString(r.method).c_str());
+
+        if (!r.body.empty())
+        {
+            curl_easy_setopt(curl, CURLOPT_POSTFIELDS, r.body.data());
+            curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, static_cast<long>(r.body.size()));
+        }
+
+        // Timeouts and TLS
+        if (r.timeout > 0) curl_easy_setopt(curl, CURLOPT_TIMEOUT, static_cast<long>(r.timeout));
+        curl_easy_setopt(curl, CURLOPT_TCP_KEEPALIVE, r.tcpKeepAlive ? 1L : 0L);
+        curl_easy_setopt(curl, CURLOPT_HTTP_VERSION, CURL_HTTP_VERSION_2TLS);
+        curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, r.verifyPeer ? 1L : 0L);
+        curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, r.verifyHost ? 2L : 0L);
+        if (!r.caBundlePath.empty()) curl_easy_setopt(curl, CURLOPT_CAINFO, r.caBundlePath.c_str());
+        if (!r.proxyUrl.empty()) curl_easy_setopt(curl, CURLOPT_PROXY, r.proxyUrl.c_str());
+
+        // Streaming sink
+        SseBuffer sb;
+        sb.onLine = onLine;
+        curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &SseWrite);
+        curl_easy_setopt(curl, CURLOPT_WRITEDATA, &sb);
+
+        CURLcode cc = curl_easy_perform(curl);
+        long code = 0;
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &code);
+        curl_slist_free_all(hdrList);
+        curl_easy_cleanup(curl);
+        return (cc == CURLE_OK) && (code == 200);
+    }
+
 
     inline string HttpClient::HttpMethodToString(HttpClient::Method method)
     {
@@ -127,7 +182,28 @@ namespace app
     }
 
 
-	uint64 HttpClient::WriteToVector(char* p, uint64 s, uint64 n, void* u)
+    uint64 HttpClient::SseWrite(char* p, uint64 s, uint64 n, void* u)
+    {
+        auto* sb = reinterpret_cast<SseBuffer*>(u);
+        uint64 total = s * n;
+        sb->carry.append(p, total);
+
+        uint64 pos = 0;
+        while (true)
+        {
+            uint64 nl = sb->carry.find('\n', pos);
+            if (nl == string::npos) break;
+            string line = sb->carry.substr(pos, nl - pos);
+            // Trim trailing '\r'
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (sb->onLine) sb->onLine(line);
+            pos = nl + 1;
+        }
+        if (pos > 0) sb->carry.erase(0, pos);
+        return total;
+    }
+
+    uint64 HttpClient::WriteToVector(char* p, uint64 s, uint64 n, void* u)
 	{
 		auto* out = reinterpret_cast<std::vector<uint8>*>(u);
 		const uint64 total = s * n;

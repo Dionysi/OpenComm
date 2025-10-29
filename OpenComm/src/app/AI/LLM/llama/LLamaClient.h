@@ -2,7 +2,6 @@
 #include "types.h"
 #include "LLamaLib.h"
 #include "LLamaSampler.h"
-#include <mutex>
 #include <functional>
 #include "app/AI/LLM/LLMClient.h"
 
@@ -22,12 +21,6 @@ namespace app
 		* Dynamic library.
 		*/
 		std::unique_ptr<LLamaLib> m_Lib = nullptr;
-
-		/*
-		* Used for thread synchronization/check if inference
-		* is currently running.
-		*/
-		std::mutex m_Mutex;
 
 		/*
 		* Initializes the LLama object with a properly initialized LLaMa library.
@@ -64,7 +57,7 @@ namespace app
 		* @param[in] onFinish				Callback when the model finishes processing the prompt.
 		* @param[in] data					User data passed to the callback. Typically calling object.
 		*/
-		void Prompt(string prompt, std::function<void(string, void*)> callback, void* data) override;
+		bool Prompt(string prompt, std::function<void(string, void*)> callback, void* data) override;
 	};
 
 

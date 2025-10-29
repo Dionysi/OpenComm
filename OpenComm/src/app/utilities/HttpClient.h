@@ -108,8 +108,34 @@ namespace app
 		static Response Post(const string& url, const string& contentType, const std::vector<uint8>& body, 
 			const std::vector<std::pair<string, string>>& headers = {}, int32 timeout = 60);
 
+		/*
+		* Perform a streaming HTTP(S) request using Server-Sent Events (SSE).
+		* Establishes a persistent connection and continuously reads data lines
+		* until the server closes the stream or a transport error occurs.
+		* Each complete '\n'-terminated line received is passed to `onLine`.
+		* Designed for real-time APIs such as Gemini's `streamGenerateContent`.
+		*
+		* Behavior:
+		* - Uses libcurl in blocking mode; caller typically spawns a worker thread.
+		* - Automatically adds "Accept: text/event-stream" to the request headers.
+		* - Treats each received line as UTF-8 text (no binary safety guarantees).
+		* - Returns false on transport failure or non-200 HTTP status.
+		* - Caller must parse "data:" lines and detect stream completion.
+		*
+		* @param[in] r        Fully specified HTTP request (URL, method, headers, body, etc.).
+		* @param[in] onLine   Callback invoked once per complete line of text from the stream.
+		* @returns            True if the stream completed cleanly with HTTP 200, false otherwise.
+		*/
+		static bool StreamSse(const RequestData& r, const std::function<void(const string& line)>& onLine);
 
 	private:
+
+		struct SseBuffer
+		{
+			string carry;
+			std::function<void(const string&)> onLine;
+		};
+
 
 		/*
 		* Converts a HttpMethod enum type to a string.
@@ -119,6 +145,24 @@ namespace app
 		* Converts a string to a HttpMethod enum type.
 		*/
 		static inline Method StringToHttpMethod(const string& s);
+		/*
+		* Libcurl body callback for Server-Sent Events (SSE). Accumulates incoming bytes,
+		* splits on '\n', trims trailing '\r', and invokes the provided line handler for
+		* each complete line. Incomplete tail bytes are retained in the carry buffer.
+		*
+		* Semantics:
+		* - Expects `u` to be a SseBuffer* holding a string `carry` and a callback `onLine`.
+		* - Processes arbitrary chunk boundaries; safe for partial lines.
+		* - Emits keep-alives and empty lines unmodified; caller may filter.
+		* - Thread affinity: called on the libcurl thread performing the transfer.
+		*
+		* @param[in] p  Pointer to received data.
+		* @param[in] s  Element size in bytes.
+		* @param[in] n  Element count; total bytes = s * n.
+		* @param[in] u  User data; expected to be SseBuffer*.
+		* @returns      Number of bytes consumed (s * n) to signal success to libcurl.
+		*/
+		static uint64 SseWrite(char* p, uint64 s, uint64 n, void* u);
 
 		/*
 		* libcurl write callback. Appends incoming data to a byte vector supplied via `u`.

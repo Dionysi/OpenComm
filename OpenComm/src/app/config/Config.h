@@ -2,13 +2,44 @@
 #include "types.h"
 #include "version.h"
 #include "app/gui/GuiStyle.h"
+
 #include <nlohmann/json.hpp>
+using nlohmann::json;
+
 #include "app/AI/LLM/llama/LLamaConfig.h"
+#include "app/AI/LLM/gemini/GeminiConfig.h"
 
 #define APP_NAME "OpenComm"
 
 namespace app
 {
+	/*
+	* Used to discriminate between AI clients to use.
+	*/
+	enum class LLMBackend
+	{
+		LLaMa,
+		Gemini,
+		LLMBackend_SIZE
+	};
+
+	NLOHMANN_JSON_SERIALIZE_ENUM(LLMBackend,
+		{
+			{LLMBackend::LLaMa, "LLaMa"},
+			{LLMBackend::Gemini,  "Gemini"}
+		});
+
+	inline string LLMBackendToString(const LLMBackend& backend)
+	{
+		return json(backend).get<string>();
+	};
+	
+
+	inline LLMBackend StringToLLMBackend(const string& s)
+	{
+		return json(s).get<LLMBackend>();
+	};
+
 
 	struct Config
 	{
@@ -37,8 +68,15 @@ namespace app
 		string pythonHome;
 
 
+		// LLM Config.
+		LLMBackend llmBackend;
+
+
 		// LLaMa.cpp configuration.
 		LLamaConfig llamaConfig;
+
+		// Gemini configuration.
+		GeminiConfig geminiConfig;
 
 
 		// IO.
@@ -62,7 +100,7 @@ namespace app
 
 
 		// Register for json serialization.
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Config, version, guiStyle, pythonHome, llamaConfig)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Config, version, guiStyle, pythonHome, llmBackend, llamaConfig, geminiConfig)
 			
 	};
 

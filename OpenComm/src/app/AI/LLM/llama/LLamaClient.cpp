@@ -150,13 +150,13 @@ namespace app
 		return !locked;
 	}
 
-	void LLamaClient::Prompt(string prompt, std::function<void(string, void*)> callback, void* data)
+	bool LLamaClient::Prompt(string prompt, std::function<void(string, void*)> callback, void* data)
 	{	
 		// If we cannot claim the mutex, an inference is currently already running.
 		if (!m_Mutex.try_lock())
 		{
-			core::Debug::Log("[LLamaClient::PromptNonBlocking] Inference already active.");
-			return;
+			core::Debug::Log("[LLamaClient::Prompt] Inference already active.");
+			return false;
 		}
 
 		std::thread inference
@@ -335,10 +335,12 @@ namespace app
 				llama->m_Mutex.unlock();
 			},
 			this, prompt, callback, data
-		);
+		); // End of std::thread inference.
 
 		// Detach the thread such that it runs even after it goes out-of-scope.
 		inference.detach();
+
+		return true;
 
 	}
 
