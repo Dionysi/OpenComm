@@ -24,8 +24,12 @@ namespace app
 			bool isChangingAppearance = false;
 
 			// Selection for LLaMa inference backend.
-			int32 backendIndex = 0;
+			int32 llamaBackendIndex = 0;
 			std::vector<string> availableLLamaBackends;
+
+			// Selection for LLM backend.
+			int32 llmBackendIndex = 0;
+			std::vector<string> availableLLMBackends;
 
 		} configGuiParams;
 
@@ -40,7 +44,7 @@ namespace app
 		}
 
 		/*
-		* Prepares a new row with a label, tooltip and setup for 
+		* Prepares a new row with a label, tooltip and setup for
 		* the input column.
 		*/
 		void NewRow(string label, string tooltip)
@@ -60,12 +64,13 @@ namespace app
 			ImGui::SetNextItemWidth(-FLT_MIN);	// fill remaining width
 		}
 
+
 		// Construct the GUI for the ai properties.
 		void GeneralConfigGui(Config& cnfg)
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 			float32 contentWidth = ImGui::GetContentRegionAvail().x;
-			float32 lwidth = ImGui::CalcTextSize("Repeat penalty").x + style.FramePadding.x * 2.0f;
+			float32 lwidth = ImGui::CalcTextSize("LLM Backend").x + style.FramePadding.x * 2.0f;
 			ImGuiIO& io = ImGui::GetIO();
 
 			ImGui::BeginGroup();
@@ -75,7 +80,7 @@ namespace app
 
 			Header("Python", contentWidth, 1.25f);
 
-			if (ImGui::BeginTable("python", 2, ImGuiTableFlags_SizingStretchSame))
+			if (ImGui::BeginTable("python config table", 2, ImGuiTableFlags_SizingStretchSame))
 			{
 				// Setup the table.
 				SetupTable(lwidth);
@@ -99,169 +104,30 @@ namespace app
 				ImGui::EndTable();
 			}
 
+			Header("AI", contentWidth, 1.25f);
 
-			Header("LLM", contentWidth, 1.25f);
-
-			if (ImGui::BeginTable("Large language model", 2, ImGuiTableFlags_SizingStretchSame))
+			if (ImGui::BeginTable("ai config table", 2, ImGuiTableFlags_SizingStretchSame))
 			{
+
 				SetupTable(lwidth);
 
-				// Model path.
+				// AI client.
 				{
-					NewRow("Model path",
-						"Path to the LLM model. "
-						"If left empty, the user will be prompted to select a model when one is required.");
-					
-					// Button.
-					ImGui::PushStyleVarX(ImGuiStyleVar_ButtonTextAlign, 0);
-					ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(ImGuiCol_FrameBg));
-					if (ImGui::Button(cnfg.modelpath.c_str(), ImVec2(-FLT_MIN, 0)))
+
+					NewRow("LLM backend", "The backend to use for LLM interactions.");
+					ImGui::PushID("##ai_settings_llm_backend");
+					if (Dropdown(configGuiParams.availableLLMBackends, configGuiParams.llmBackendIndex))
 					{
-						// Select model from disk.
-						if (FileDialogUtils::SelectSingleFileDialog(cnfg.modelpath, "Model", { "*.gguf" }))
-						{
-							cnfg.SaveToDisk();
-						}
-					}
-					ImGui::PopStyleColor();
-					ImGui::PopStyleVar();
-
-				} // End of model path.
-
-
-				// Backend.
-				{
-					NewRow("Backend", "Compute backend for running inference.");
-
-					ImGui::PushID("##backend_dropdown");
-					if (Dropdown(configGuiParams.availableLLamaBackends, configGuiParams.backendIndex))
-					{
-						// Set backend and save to disk.
-						cnfg.backend = StringToBackend(configGuiParams.availableLLamaBackends[configGuiParams.backendIndex]);
+						cnfg.llmBackend = static_cast<LLMBackend>(configGuiParams.llmBackendIndex);
 						cnfg.SaveToDisk();
 					}
 					ImGui::PopID();
 
-				} // End of backend.
-
-
-				// Prompt formatting.
-				{
-					NewRow("Prompt format", "Define a custom prompt format for specific models. Use c - printf style formatting.");
-
-					if (InputTextBox(cnfg.promptFormatting, ImVec2(0.0f, (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
-					{
-						cnfg.SaveToDisk();
-					}
-
-
-				} // End of prompt formatting.
-
-
-				// Seed
-				{
-					NewRow("Seed", "RNG seed for sampling; fixes reproducibility.");
-					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
-					if (ImGui::InputScalar("##seed_input", ImGuiDataType_U64, &cnfg.seed, 0, 0, "%llu", flags))
-					{
-						cnfg.SaveToDisk();
-					}
-
-
-				} // End of seed.
-
-
-				// Temperature
-				{
-					NewRow("Temperature", 
-						"Softens / sharpens logits.\n"
-						"T < 1 sharpens: increases gaps between token probabilities, more deterministic.\n"
-						"T > 1 softens: flattens probabilities, more randomness.\n"
-						"T = 0 = greedy(always pick argmax; no sampling).");
-
-					if (ImGui::InputFloat("##temperature_input", &cnfg.temperature, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
-					{
-						cnfg.SaveToDisk();
-					}
-
-				} // End of temperature.
-
-				// Top k
-				{
-					NewRow("Top K",
-						"Keep only the k highest - logit tokens before sampling; 0 disables.\n"
-						"Lower k = safer, less diverse.");
-					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
-					if (ImGui::InputScalar("##top_k_input", ImGuiDataType_U32, &cnfg.top_k, 0, 0, "%u", flags))
-					{
-						cnfg.SaveToDisk();
-					}
-
-				} // End of top k.
-
-				// Top P
-				{
-					NewRow("Top P", "Nucleus sampling; keep smallest set whose cumulative prob <= p; 1 disables.");
-					if (ImGui::InputFloat("##top_p_input", &cnfg.top_p, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
-					{
-						cnfg.SaveToDisk();
-					}
-
-				} // End of top p.
-
-				// Min P
-				{
-					NewRow("Min P", "Nucleus sampling; keep smallest set whose cumulative prob <= p; 1 disables.");
-					if (ImGui::InputFloat("##min_p_input", &cnfg.min_p, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
-					{
-						cnfg.SaveToDisk();
-					}
-
-				} // End of min p.
-
-				// Repeat penalty
-				{
-					NewRow("Repeat penalty", 
-						"Penalizes tokens that appeared recently to reduce loops.\n"
-						"Larger penalty, stronger anti - repetition."
-					);
-					if (ImGui::InputFloat("##repeat_penalty_input", &cnfg.repeatPenalty, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
-					{
-						cnfg.SaveToDisk();
-					}
-
-				} // End of repeat penalty.
-
-				// Repeat last n.
-				{
-					NewRow("Repeat last N",
-						"Size of the recent-history window (in tokens) used by the repeat penalty.\n"
-						"Larger window = broader memory of what to avoid; 0 disables."
-					);
-					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
-					if (ImGui::InputScalar("##repeat_last_n_input", ImGuiDataType_U32, &cnfg.repeatLastN, 0, 0, "%u", flags))
-					{
-						cnfg.SaveToDisk();
-					}
-
-				} // End of repeat last n.
-
-				// Max new.
-				{
-					NewRow("Max new tokens",
-						"Upper bound on new tokens the model may generate after the prompt.\n"
-						"One token typically equals 3 to 4 characters."
-					);
-					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
-					if (ImGui::InputScalar("##max_new_input", ImGuiDataType_U32, &cnfg.max_new, 0, 0, "%u", flags))
-					{
-						cnfg.SaveToDisk();
-					}
-
-				} // End of repeat last n.
+				} // End of AI client.
 
 				ImGui::EndTable();
 			}
+
 		}
 
 		// Construct GUI for changing gui appearance.
@@ -290,6 +156,366 @@ namespace app
 
 		}
 
+		// Construct gui for LLaMa.cpp configuration.
+		void LLamaConfigGui(Config& cnfg)
+		{
+			ImGuiStyle& style = ImGui::GetStyle();
+			float32 contentWidth = ImGui::GetContentRegionAvail().x;
+			float32 lwidth = ImGui::CalcTextSize("Repeat penalty").x + style.FramePadding.x * 2.0f;
+			ImGuiIO& io = ImGui::GetIO();
+
+			Header("LLaMa configuration", contentWidth, 1.25f);
+
+			if (ImGui::BeginTable("LLaMaConfigTable", 2, ImGuiTableFlags_SizingStretchSame))
+			{
+				SetupTable(lwidth);
+
+				// Model path.
+				{
+					NewRow("Model path",
+						"Path to the LLM model. "
+						"If left empty, the user will be prompted to select a model when one is required.");
+
+					// Button.
+					ImGui::PushStyleVarX(ImGuiStyleVar_ButtonTextAlign, 0);
+					ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetColorU32(ImGuiCol_FrameBg));
+					if (ImGui::Button(cnfg.llamaConfig.modelpath.c_str(), ImVec2(-FLT_MIN, 0)))
+					{
+						// Select model from disk.
+						if (FileDialogUtils::SelectSingleFileDialog(cnfg.llamaConfig.modelpath, "Model", { "*.gguf" }))
+						{
+							cnfg.SaveToDisk();
+						}
+					}
+					ImGui::PopStyleColor();
+					ImGui::PopStyleVar();
+
+				} // End of model path.
+
+
+				// Backend.
+				{
+					NewRow("Backend", "Compute backend for running inference.");
+
+					ImGui::PushID("##backend_dropdown");
+					if (Dropdown(configGuiParams.availableLLamaBackends, configGuiParams.llamaBackendIndex))
+					{
+						// Set backend and save to disk.
+						cnfg.llamaConfig.backend = StringToLLamaBackend(configGuiParams.availableLLamaBackends[configGuiParams.llamaBackendIndex]);
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of backend.
+
+
+				// Turn formatting.
+				{
+					NewRow("Turn format", "Expected model turn format.\n"
+						"Use c - style prinft formatting ('%s' for where the prompt is inserted).");
+
+					ImGui::PushID("##turn_format_llama");
+					if (InputTextBox(cnfg.llamaConfig.turnFormat, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+
+				} // End of turn formatting.
+
+				// End of turn formatting.
+				{
+					NewRow("End of turn", "Token that indicates the end of a turn.");
+
+					ImGui::PushID("##end_of_turn_format_llama");
+					if (InputTextBox(cnfg.llamaConfig.endOfTurnToken, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+
+				} // End of end of turn formatting.
+
+
+				// Seed
+				{
+					NewRow("Seed", "RNG seed for sampling; fixes reproducibility.");
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##seed_input", ImGuiDataType_U64, &cnfg.llamaConfig.seed, 0, 0, "%llu", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+
+				} // End of seed.
+
+
+				// Temperature
+				{
+					NewRow("Temperature",
+						"Softens / sharpens logits.\n"
+						"T < 1 sharpens: increases gaps between token probabilities, more deterministic.\n"
+						"T > 1 softens: flattens probabilities, more randomness.\n"
+						"T = 0 = greedy(always pick argmax; no sampling).");
+
+					if (ImGui::InputFloat("##temperature_input", &cnfg.llamaConfig.temperature, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of temperature.
+
+				// Top k
+				{
+					NewRow("Top K",
+						"Keep only the k highest - logit tokens before sampling; 0 disables.\n"
+						"Lower k = safer, less diverse.");
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##top_k_input", ImGuiDataType_U32, &cnfg.llamaConfig.top_k, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of top k.
+
+				// Top P
+				{
+					NewRow("Top P", "Nucleus sampling; keep smallest set whose cumulative prob <= p; 1 disables.");
+					if (ImGui::InputFloat("##top_p_input", &cnfg.llamaConfig.top_p, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of top p.
+
+				// Min P
+				{
+					NewRow("Min P", "Nucleus sampling; keep smallest set whose cumulative prob <= p; 1 disables.");
+					if (ImGui::InputFloat("##min_p_input", &cnfg.llamaConfig.min_p, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of min p.
+
+				// Repeat penalty
+				{
+					NewRow("Repeat penalty",
+						"Penalizes tokens that appeared recently to reduce loops.\n"
+						"Larger penalty, stronger anti - repetition."
+					);
+					if (ImGui::InputFloat("##repeat_penalty_input", &cnfg.llamaConfig.repeatPenalty, 0, 0, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of repeat penalty.
+
+				// Repeat last n.
+				{
+					NewRow("Repeat last N",
+						"Size of the recent-history window (in tokens) used by the repeat penalty.\n"
+						"Larger window = broader memory of what to avoid; 0 disables."
+					);
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##repeat_last_n_input", ImGuiDataType_U32, &cnfg.llamaConfig.repeatLastN, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of repeat last n.
+
+				// Max new.
+				{
+					NewRow("Max new tokens",
+						"Upper bound on new tokens the model may generate after the prompt.\n"
+						"One token typically equals 3 to 4 characters."
+					);
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##max_new_input", ImGuiDataType_U32, &cnfg.llamaConfig.maxResponseTokens, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of max new.
+
+
+				// Max context tokens.
+				{
+					NewRow("Max context tokens",
+						"Maximum number of tokens used by the context. This includes the generated response."
+					);
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##max_context_tokens", ImGuiDataType_U32, &cnfg.llamaConfig.maxContextTokens, 0, 0, "%u", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of max context tokens..
+
+				ImGui::EndTable();
+			}
+		}
+
+		// Construct gui for Gemini configuration.
+		void GeminiConfigGui(Config& cnfg)
+		{
+			ImGuiStyle& style = ImGui::GetStyle();
+			float32 contentWidth = ImGui::GetContentRegionAvail().x;
+			float32 lwidth = ImGui::CalcTextSize("Max output tokens").x + style.FramePadding.x * 2.0f;
+			ImGuiIO& io = ImGui::GetIO();
+
+			Header("Gemini configuration", contentWidth, 1.25f);
+
+			if (ImGui::BeginTable("Gemini config table", 2, ImGuiTableFlags_SizingStretchSame))
+			{
+				SetupTable(lwidth);
+
+				GeminiConfig& config = cnfg.geminiConfig;
+
+				// Model name.
+				{
+					NewRow("Model name", "Name of the gemini model for running inference.");
+
+					ImGui::PushID("##model_name_gemini");
+					if (InputTextBox(config.modelName))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of model name.
+
+
+				// API key.
+				{
+					NewRow("API key", "Personal API key.\n" "https://aistudio.google.com/app/api-keys");
+
+					ImGui::PushID("##gemini_api_key");
+					if (InputTextBox(config.apiKey))
+					{
+						// Set backend and save to disk.
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of API key.
+
+
+				// Max turn history.
+				{
+					NewRow("Turn history", "Maximum number of turns that are prefixed to a prompt request.");
+
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##gemini_turn_history", ImGuiDataType_S32, &config.maxTurnHistory, 0, 0, "%d", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of max turn history.
+
+
+				// Base url.
+				{
+
+					NewRow("Base URL", "REST API base url.");
+					ImGui::PushID("##gemini_base_url");
+					if (InputTextBox(config.baseUrl))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of base url.
+
+
+				// Timeout.
+				{
+					NewRow("Timeout (sec)", "Request timeout in seconds.");
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##gemini_request_timeout", ImGuiDataType_S32, &config.timeoutSec, 0, 0, "%d", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of timeout in seconds.
+
+
+				// User name.
+				{
+					NewRow("User name", "User agent name.");
+					ImGui::PushID("##gemini_user_agent");
+					if (InputTextBox(config.userAgent))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of user name.
+
+
+				// Temperature.
+				{
+
+					NewRow("Temperate",
+						"Softens/sharpens logits [0, 2]\n"
+						"T < 1 sharpens: increases gaps between token probabilities, more deterministic.\n"
+						"T > 1 softens: flattens probabilities, more randomness.\n"
+						"T = 0 = greedy (always pick argmax; no sampling)."
+					);
+
+					if (ImGui::InputFloat("##gemini_temperature", &config.temperature, 0.0f, 0.0f, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+				} // End of temperature.
+
+
+				// Top p.
+				{
+					NewRow("Top P", "Nucleus sampling; keep smallest set whose cumulative prob ≤ p; 1 disables [0, 1].");
+					if (ImGui::InputFloat("##gemini_top_p", &config.topP, 0.0f, 0.0f, "%.3f", ImGuiInputTextFlags_EnterReturnsTrue))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of top p.
+
+
+				// Top k.
+				{
+					NewRow("Top K",
+						"Keep only the k highest-logit tokens before sampling; 0 disables.\n"
+						"Lower k = safer, less diverse.");
+
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##gemini_top_k", ImGuiDataType_S32, &config.topK, 0, 0, "%d", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+
+				} // End of top k.
+
+
+				// Max output tokens.
+				{
+					NewRow("Max output tokens",
+						"Maximum number of tokens generated per prompt.\n"
+						"Server may cap this value.");
+
+					ImGuiInputTextFlags flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CharsDecimal;
+					if (ImGui::InputScalar("##gemini_max_output_tokens", ImGuiDataType_S32, &config.maxOutputTokens, 0, 0, "%d", flags))
+					{
+						cnfg.SaveToDisk();
+					}
+				} // End of max output tokens.
+
+				ImGui::EndTable();
+			}
+		}
+
 
 		void CreateConfigGui(bool* open)
 		{
@@ -299,22 +525,40 @@ namespace app
 				return;
 			}
 
+			// Retrieve the global configuration state.
+			Config& cnfg = OpenComm::Config();
+
 			// Check if window is appearing.
 			if (ImGui::IsWindowAppearing())
 			{
+				// Setup LLaMa backend options.
 				configGuiParams.availableLLamaBackends.clear();
 
-				std::vector<LLamaBackend> backends = LLamaBackendSelecter::AvailableBackends();
-				for (const LLamaBackend& backend : backends)
+				std::vector<LLamaBackend> llamaBackends = LLamaBackendSelecter::AvailableBackends();
+
+				int32 i = 0;
+
+				configGuiParams.llamaBackendIndex = 0;
+				for (const LLamaBackend& backend : llamaBackends)
 				{
-					configGuiParams.availableLLamaBackends.push_back(BackendToString(backend));
+					configGuiParams.availableLLamaBackends.push_back(LLamaBackendToString(backend));
+					
+					// Set correct index.
+					if (backend == cnfg.llamaConfig.backend) configGuiParams.llamaBackendIndex = i;
+					i++;
 				}
-				configGuiParams.backendIndex = 0;
+
+
+				// Setup LLM client backend options.
+				configGuiParams.availableLLMBackends.clear();
+				for (int32 i = 0; i < static_cast<int32>(LLMBackend::LLMBackend_SIZE); i++)
+				{
+					configGuiParams.availableLLMBackends.push_back(LLMBackendToString(static_cast<LLMBackend>(i)));
+				}
+				configGuiParams.llmBackendIndex = std::clamp(static_cast<int32>(cnfg.llmBackend), 0, static_cast<int32>(LLMBackend::LLMBackend_SIZE));
 			}
 
-			// Retrieve the global configuration state.
-			Config& cnfg = OpenComm::Config();
-			static const char* options[] = { "General", "Appearance" };
+			static const char* options[] = { "General", "Appearance", "LLaMa", "Gemini" };
 
 			// Construct configuration window.
 
@@ -356,7 +600,7 @@ namespace app
 
 				switch (configGuiParams.propertiesIndex)
 				{
-				case 0:	// AI options.
+				case 0:	// General options.
 				{
 					GeneralConfigGui(cnfg);
 					break;
@@ -364,6 +608,16 @@ namespace app
 				case 1:	// Style options.
 				{
 					AppearanceConfigGui(cnfg);
+					break;
+				}
+				case 2: // LLaMa options.
+				{
+					LLamaConfigGui(cnfg);
+					break;
+				}
+				case 3: // Gemini options.
+				{
+					GeminiConfigGui(cnfg);
 					break;
 				}
 				}

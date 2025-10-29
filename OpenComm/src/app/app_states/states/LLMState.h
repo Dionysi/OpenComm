@@ -1,7 +1,7 @@
 #pragma once
 #include "types.h"
 #include "AppState.h"
-#include "app/AI/LLM/LLama.h"
+#include "app/AI/LLM/LLMClient.h"
 #include "app/gui/chatbox/Chatbox.h"
 
 #include <mutex>
@@ -17,12 +17,12 @@ namespace app
 		/*
 		* Inference object.
 		*/
-		std::unique_ptr<LLama> m_LLama;
+		std::unique_ptr<LLMClient> m_Client;
 		
 		/*
 		* Non-blocking initializer.
 		*/
-		LLMState(std::unique_ptr<LLama> llama);
+		LLMState(std::unique_ptr<LLMClient> llm);
 
 		/*
 		* Add states corresponding menu items to the menu bar.
@@ -50,7 +50,7 @@ namespace app
 		/*
 		* Indicates if LLaMa is currently initialized.
 		*/
-		bool m_LLamaInitialized = false;;
+		bool m_Initialized = false;;
 		/*
 		* Indicates if the chatbox should be displayed.
 		*/

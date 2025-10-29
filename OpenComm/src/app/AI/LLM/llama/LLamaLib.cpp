@@ -88,6 +88,14 @@ namespace app
 		p_vocab_is_eog = reinterpret_cast<decltype(p_vocab_is_eog)> (sym(module, "llama_vocab_is_eog"));
 		p_sampler_init_greedy = reinterpret_cast<decltype(p_sampler_init_greedy)> (sym(module, "llama_sampler_init_greedy"));
 
+
+		p_n_ctx = reinterpret_cast<decltype(p_n_ctx)> (sym(module, "llama_n_ctx"));
+		p_get_memory = reinterpret_cast<decltype(p_get_memory)> (sym(module, "llama_get_memory"));
+		p_memory_seq_rm = reinterpret_cast<decltype(p_memory_seq_rm)> (sym(module, "llama_memory_seq_rm"));
+		p_set_n_threads = reinterpret_cast<decltype(p_set_n_threads)> (sym(module, "llama_set_n_threads"));
+
+		p_memory_seq_pos_min = reinterpret_cast<decltype(p_memory_seq_pos_min)> (sym(module, "llama_memory_seq_pos_min"));
+		p_memory_seq_pos_max = reinterpret_cast<decltype(p_memory_seq_pos_max)> (sym(module, "llama_memory_seq_pos_max"));
 	}
 
 	LLamaLib::~LLamaLib()

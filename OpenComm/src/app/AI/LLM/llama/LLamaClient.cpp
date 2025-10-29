@@ -1,4 +1,4 @@
-#include "LLama.h"
+#include "LLamaClient.h"
 #include "LLamaBackendSelecter.h"
 #include "core/error/Assert.h"
 #include "core/error/FatalError.h"
@@ -8,18 +8,20 @@
 #include "app/utilities/StringUtils.h"
 #include "app/utilities/FileDialogUtils.h"
 
+#include <thread>
+
 namespace app
 {
 
 
-	LLama::LLama(std::unique_ptr<LLamaLib> lib, llama_model* model, llama_context* context, const llama_vocab* vocab)
+	LLamaClient::LLamaClient(std::unique_ptr<LLamaLib> lib, llama_model* model, llama_context* context, const llama_vocab* vocab)
 		: m_Lib(std::move(lib)), m_Model(model), m_Context(context), m_Vocab(vocab)
 	{
 	}
 	
-	std::unique_ptr<LLama> LLama::Create()
+	std::unique_ptr<LLMClient> LLamaClient::Create()
 	{
-		Config& config = OpenComm::Config();
+		LLamaConfig& config = OpenComm::Config().llamaConfig;
 
 		// Retrieve the available backends for LLaMa.
 		std::vector<LLamaBackend> backends = LLamaBackendSelecter::AvailableBackends();
@@ -56,7 +58,7 @@ namespace app
 		{
 			if (FileDialogUtils::SelectSingleFileDialog(config.modelpath, "Model", { "*.gguf" }))
 			{
-				config.SaveToDisk();
+				OpenComm::Config().SaveToDisk();
 			}
 			else
 			{
@@ -70,6 +72,7 @@ namespace app
 			mp.n_gpu_layers = 0;
 
 			model = lib->p_load_model_from_file(config.modelpath.c_str(), mp);
+
 		}
 		// Find largest memory requirements for cpu memory. 
 		else if (backend == LLamaBackend::VULKAN)
@@ -101,7 +104,7 @@ namespace app
 
 		// Create context.
 		llama_context_params cp = lib->p_context_default_params();
-		cp.n_ctx = 4096;
+		cp.n_ctx = config.maxContextTokens;
 
 		llama_context* context = lib->p_new_context_with_model(model, cp);
 		if (!context)
@@ -119,18 +122,23 @@ namespace app
 			return nullptr;
 		}
 
+		// Set the number of threads.
+		if (backend == LLamaBackend::CPU)
+		{
+			lib->p_set_n_threads(context, std::thread::hardware_concurrency(), std::thread::hardware_concurrency());
+		}
 
 		// Everything is setup properly. Initialize LLama object and return.
-		return std::unique_ptr<LLama>(new LLama(std::move(lib), model, context, vocab));
+		return std::unique_ptr<LLamaClient>(new LLamaClient(std::move(lib), model, context, vocab));
 	}
 
-	LLama::~LLama()
+	LLamaClient::~LLamaClient()
 	{
 		m_Lib->p_free(m_Context);
 		m_Lib->p_free_model(m_Model);
 	}
 
-	bool LLama::InferenceActive()
+	bool LLamaClient::InferenceActive()
 	{
 		// Check if we can lock the mutex.
 		bool locked = m_Mutex.try_lock();
@@ -142,45 +150,97 @@ namespace app
 		return !locked;
 	}
 
-	void LLama::Prompt(string prompt, std::function<void(string, void*)> callback, void* data)
+	bool LLamaClient::Prompt(string prompt, std::function<void(string, void*)> callback, void* data)
 	{	
 		// If we cannot claim the mutex, an inference is currently already running.
 		if (!m_Mutex.try_lock())
 		{
-			core::Debug::Log("[LLama::PromptNonBlocking] Inference already active.");
-			return;
+			core::Debug::Log("[LLamaClient::Prompt] Inference already active.");
+			return false;
 		}
 
 		std::thread inference
 		(
-			[](LLama* llama, string prompt, std::function<void(string, void*)> callback, void* data)
+			[](LLamaClient* llama, string prompt, std::function<void(string, void*)> callback, void* data)
 			{
 				// Load config from global properties.
-				const Config& config = OpenComm::Config();
+				const LLamaConfig& config = OpenComm::Config().llamaConfig;
 
 				// Format prompt if available.
-				if (!config.promptFormatting.empty())
+				if (!config.turnFormat.empty())
 				{
-					prompt = StringUtils::Format(config.promptFormatting, prompt.c_str());
+					prompt = StringUtils::Format(config.turnFormat, prompt.c_str());
 				}
 
-				bool addBos = config.promptFormatting.empty();			// Add special start of prompt token.
-				bool allowSpecial = !config.promptFormatting.empty();	// Allow for special formatting tokens.
+				// Calculate how many tokens we may prepend to the context.
+				int32 nCtx = llama->m_Lib->p_n_ctx(llama->m_Context);
 
-				// Tokenize prompt.
-				const int32 nPrompt = -llama->m_Lib->p_tokenize(llama->m_Vocab, prompt.c_str(), (int32)prompt.size(), nullptr, 0, addBos, allowSpecial);
-				if (nPrompt < 0)
+				llama_memory_t mem = llama->m_Lib->p_get_memory(llama->m_Context);
+				llama_pos pmin = llama->m_Lib->p_memory_seq_pos_min(mem, 0);
+				llama_pos pmax = llama->m_Lib->p_memory_seq_pos_max(mem, 0);
+
+				bool addBos = pmin < 0 || pmax < 0;			// Add special start of prompt token.
+				bool allowSpecial = true;					// Allow for special formatting tokens.
+
+
+				// Tokenize prompt that we are going to append to the chat tokens.
+				const int32 nPromptTokens = -llama->m_Lib->p_tokenize(llama->m_Vocab, prompt.c_str(), (int32)prompt.size(), nullptr, 0, addBos, allowSpecial);
+				if (nPromptTokens < 0)
 				{
 					llama->m_Mutex.unlock();
-					return string();
+					return;
 				}
 
-				std::vector<llama_token> tokens(nPrompt);
-				llama->m_Lib->p_tokenize(llama->m_Vocab, prompt.c_str(), prompt.size(), tokens.data(), nPrompt, addBos, allowSpecial);
+				std::vector<llama_token> tokens(nPromptTokens);
+				llama->m_Lib->p_tokenize(llama->m_Vocab, prompt.c_str(), prompt.size(), tokens.data(), nPromptTokens, addBos, allowSpecial);
+
+				
+				// Check for kv slot overflow.
+				int32 kvsize = (pmax - pmin) + nPromptTokens + config.maxResponseTokens;
+
+				if (kvsize - llama->m_TokenGuard > nCtx)
+				{
+					// Check for the maximum number of tokens to keep.
+					int32 keep = nCtx - (nPromptTokens + config.maxResponseTokens + llama->m_TokenGuard);
+
+					// Clear memory.
+					if (!llama->m_Lib->p_memory_seq_rm(mem, 0, pmin, pmax - keep))
+					{
+						core::Debug::Log("[LLamaClient::PromptNonBlocking] p_memory_seq_rm(mem, 0, %d, %d) failed to clear memory.\npmin: %d, pmax: %d, keep: %d", pmin, pmax - keep, pmin, pmax, keep);
+					}
+				}
+
+
 
 				// Prefill.
-				llama_batch batch = llama->m_Lib->p_batch_get_one(tokens.data(), nPrompt);
-				if (llama->m_Lib->p_decode(llama->m_Context, batch) != 0) return string();
+				llama_batch batch = llama->m_Lib->p_batch_get_one(tokens.data(), (int32)tokens.size());
+				int32 r_p_decode = llama->m_Lib->p_decode(llama->m_Context, batch);
+				if (r_p_decode != 0)
+				{
+					string msg;
+					switch (r_p_decode)
+					{
+					case 1:
+						msg = string("Could not find a KV slot for the batch (try reducing the size of the batch or increase the context).");
+						break;
+					case 2:
+						msg = string("Aborted (processed ubatches will remain in the context's memory).");
+						break;
+					case -1:
+						msg = string("Invalid input batch.");
+						break;
+					default:
+						msg = string("Fatal error (processed ubatches will remain in the context's memory.");
+						break;
+					}
+					string fullErrorMessage(StringUtils::Format("[LLamaClient::PromptNonBlocking] p_decode(context, batch) failed with code %d\n%s", r_p_decode, msg.c_str()));
+					core::Debug::Log(fullErrorMessage.c_str());
+
+					callback(fullErrorMessage, data);
+
+					llama->m_Mutex.unlock();
+					return;
+				}
 
 				SamplerConfig cnfg{};
 				cnfg.seed = config.seed;
@@ -194,7 +254,7 @@ namespace app
 				LLamaSampler sampler(cnfg);
 
 				// Generate.
-				const int32 maxNew = config.max_new;
+				const int32 maxNew = config.maxResponseTokens;
 
 				string output;
 				output.reserve(prompt.size() + maxNew * 4);
@@ -209,8 +269,10 @@ namespace app
 				// incremental detokenization of the delta (preserves spaces properly)
 				std::vector<llama_token> generated;
 				int32 flushed = 0;
-				auto flush_delta = [&]() {
-					const bool remove_special = addBos;		// strip BOS/EOS if configured
+				
+				auto flush_delta = [&]() 
+					{
+					const bool remove_special = true;		// strip BOS/EOS if configured
 					const bool unparse_special = true;		// keep <end_of_turn> so we can stop on it
 					int32 count = (int32)(generated.size() - flushed);
 
@@ -227,7 +289,6 @@ namespace app
 					if (wrote > 0)
 					{
 						buf.resize(wrote);
-						output.append(buf.data(), (uint64)wrote);
 						flushed = (int32)generated.size();
 
 						// Pass buffer to callback.
@@ -236,35 +297,50 @@ namespace app
 					};
 
 
-				// generation loop (add tokens to generated, then flush)
-				for (int32 t = 0; t < maxNew; ++t) 
+				// Generation loop (add tokens to generated, then flush)
+				string stop = config.endOfTurnToken;
+				for (int32 t = 0; t < config.maxResponseTokens; t++) 
 				{
 					const float32* logits = llama->m_Lib->p_get_logits(llama->m_Context);
-					llama_token tok = sampler(logits, recent, llama->m_Vocab, llama->m_Lib.get());
-					// stop on explicit end-of-turn marker once it appears in output
-					if (llama->m_Lib->p_token_is_eog && llama->m_Lib->p_token_is_eog(llama->m_Vocab, tok)) break;
-
-					// skip pure control tokens, but DO push normal ones
-					if (!(llama->m_Lib->p_token_is_control && llama->m_Lib->p_token_is_control(llama->m_Vocab, tok)))
+					if (!logits)
 					{
-						generated.push_back(tok);
-						flush_delta();
-						if (output.find("<end_of_turn>") != string::npos) break;
+						break;
 					}
 
-					recent.push_back(tok);
-					llama_batch step = llama->m_Lib->p_batch_get_one(&tok, 1);
-					if (llama->m_Lib->p_decode(llama->m_Context, step) != 0) break;
-				}
+					llama_token token = sampler(logits, recent, llama->m_Vocab, llama->m_Lib.get());
+					if (llama->m_Lib->p_token_is_eog && llama->m_Lib->p_token_is_eog(llama->m_Vocab, token))
+					{
+						break;
+					}
 
+					if (!(llama->m_Lib->p_token_is_control && llama->m_Lib->p_token_is_control(llama->m_Vocab, token))) 
+					{
+						generated.push_back(token);
+						flush_delta();
+					}
+
+					recent.push_back(token);
+					if ((int32)recent.size() > cnfg.repeat_last_n) 
+					{
+						recent.erase(recent.begin(), recent.begin() + (recent.size() - cnfg.repeat_last_n));
+					}
+
+					llama_batch step = llama->m_Lib->p_batch_get_one(&token, 1);
+					if (llama->m_Lib->p_decode(llama->m_Context, step) != 0)
+					{
+						break;
+					}
+				}
 
 				llama->m_Mutex.unlock();
 			},
 			this, prompt, callback, data
-		);
+		); // End of std::thread inference.
 
 		// Detach the thread such that it runs even after it goes out-of-scope.
 		inference.detach();
+
+		return true;
 
 	}
 

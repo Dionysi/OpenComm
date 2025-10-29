@@ -1,12 +1,15 @@
 #include "Config.h"
 #include "app/utilities/FileDialogUtils.h"
 #include "core/debug/Log.h"
+#include "version.h"
 
 #include <fstream>
 #include <filesystem>
 #include <sys/stat.h>
 	
 using json = nlohmann::json;
+
+#define FILE_NAME "config_" OCM_VERSION_STR_NSTOP ".json"
 
 namespace app
 {
@@ -22,6 +25,10 @@ namespace app
 		pythonHome.resize(512, '\0');
 	}
 
+	string FileName()
+	{
+		return string("config_" OCM_VERSION_STR_NSTOP ".json");
+	}
 
 	void Config::CreateDefault()
 	{
@@ -35,7 +42,7 @@ namespace app
 		}
 
 		// Check if config file exists. 
-		string path = dir + string("\\config.json");
+		string path = dir + string("\\" FILE_NAME);
 
 		// Open config file for reading.
 		std::ifstream f(path, std::ios::in);
@@ -66,7 +73,7 @@ namespace app
 		}
 
 		// Check if config file exists. 
-		string path = dir + string("\\config.json");
+		string path = dir + string("\\" FILE_NAME);
 
 		// Open config file for reading.
 		std::ifstream f(path, std::ios::in);
@@ -104,7 +111,7 @@ namespace app
 	bool Config::SaveToDisk()
 	{
 		// Retrieve path to the directory.
-		string path = FileDialogUtils::GetAppDataDir() + string("\\" APP_NAME "\\config.json");
+		string path = FileDialogUtils::GetAppDataDir() + string("\\" APP_NAME "\\" FILE_NAME);
 
 		// Open config file for reading.
 		std::ofstream f(path, std::ios::trunc);

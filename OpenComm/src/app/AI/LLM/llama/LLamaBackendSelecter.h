@@ -23,12 +23,12 @@ namespace app
 			{LLamaBackend::VULKAN,  "Vulkan"},
 		});
 
-	inline string BackendToString(LLamaBackend backend)
+	inline string LLamaBackendToString(LLamaBackend backend)
 	{
 		return json(backend).get<string>();
 	};
 
-	inline LLamaBackend StringToBackend(const string& s)
+	inline LLamaBackend StringToLLamaBackend(const string& s)
 	{
 		return json(s).get<LLamaBackend>();
 	}
