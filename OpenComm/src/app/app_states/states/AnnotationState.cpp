@@ -16,12 +16,13 @@
 #include "app/gui/annotation/overview/AnnotationOverviewGui.h"
 #include "app/gui/annotation/overview/LabelOverviewGui.h"
 
+#include "core/error/Message.h"
 #include "core/error/FatalError.h"
 #include "core/debug/Log.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include <iostream>
-
+#include <filesystem>
 
 #include "overlays/UnsavedChangesOverlayState.h"
 #include "overlays/ConfirmationOverlayState.h"
@@ -51,6 +52,16 @@ namespace app
 		// Go over each actor in the project. 
 		for (OCMActorData& actor : project.Actors())
 		{
+			// Check if media path exists. Otherwise, have user select media file.
+			if (!std::filesystem::exists(actor.mediaPath))
+			{
+				core::DisplayMessage("Missing file", "File not found for actor %s\n%s\nSelect file from disk.", actor.label.c_str(), actor.mediaPath.c_str());
+				if (!FileDialogUtils::SelectSingleFileDialog(actor.mediaPath, "File", FileDialogUtils::GetSupportedMediaExtensions()))
+				{
+					return false;
+				}
+			}
+			
 			// Add a media player for each actor.
 			std::unique_ptr<MediaPlayer> player = MediaPlayer::Create(actor.mediaPath);
 

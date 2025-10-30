@@ -84,7 +84,7 @@ void GLAPIENTRY GLDebugMessageCallback(GLenum source, GLenum type, GLuint id, GL
 
 }
 
-FMOD_RESULT F_CALLBACK FMODErrorCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBACK_TYPE type, void* commanddata1, void* commanddata2, void* userdata)
+FMOD_RESULT /*F_CALLBACK*/ FMODErrorCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBACK_TYPE type, void* commanddata1, void* commanddata2, void* userdata)
 {
 	// Somehow a different callback type was hooked to this function.
 	if (type != FMOD_SYSTEM_CALLBACK_ERROR) return FMOD_OK;
@@ -103,7 +103,7 @@ FMOD_RESULT F_CALLBACK FMODErrorCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBA
 	return FMOD_OK;
 }
 
-FMOD_RESULT F_CALLBACK FMODAudioRebuildCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBACK_TYPE type, void* commanddata1, void* commanddata2, void* userdata)
+FMOD_RESULT /*F_CALLBACK*/ FMODAudioRebuildCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBACK_TYPE type, void* commanddata1, void* commanddata2, void* userdata)
 {
 	// Somehow a different callback type was hooked to this function.
 	if (!(type & FMOD_SYSTEM_CALLBACK_DEVICELISTCHANGED | FMOD_SYSTEM_CALLBACK_DEVICELOST)) return FMOD_OK;
