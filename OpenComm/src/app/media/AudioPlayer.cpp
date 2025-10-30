@@ -1,7 +1,8 @@
 #include "AudioPlayer.h"
 #include "OpenComm.h"
 
-extern "C" {
+extern "C" 
+{
 #include <libavformat/avformat.h>		// avformat_open_input, av_read_frame
 #include <libavcodec/avcodec.h>			// avcodec_send_packet, avcodec_receive_frame
 #include <libswresample/swresample.h>	// swr_alloc_set_opts, swr_convert

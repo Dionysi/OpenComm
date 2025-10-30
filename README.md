@@ -11,6 +11,22 @@ Note that the tool is currently in a very early stage. As such it has been devel
 
 The project is currently a Visual Studio C++ project for Windows OS only. In this section we describe how to setup your development environment to work on the project.
 
+### FMOD setup
+
+FMOD is a **commercial** library that is used for playing back audio in the [AudioPlayer](./OpenComm/src/app/media/AudioPlayer.h) object. Please refer to the FMOD website to read their licensing when redistributing the software in any way. 
+
+The user must supply the project with their own binaries and include files. Go to the [FMOD download page](https://www.fmod.com/download#fmodengine) and download the binaries for the FMOD Engine. Extract the files by double-clicking the installer, and selecting only the FMOD Studio API. Go to the location of the extracted files. Copy the following:
+
+- **"FMOD Studio API Windows/api/core/lib/x64/fmod.dll"** to [./vendor/bin/](./vendor/bin)
+    
+    
+- **"FMOD Studio API Windows/api/core/lib/x64/fmod_vc.lib"** to [./vendor/lib/](./vendor/lib/)
+    
+    
+- **"FMOD Studio API Windows/api/core/inc/*"** to [./vendor/include/fmod/](./vendor/include/fmod)
+
+We may move in the future to free-to-use open-source audio libraries such as [libopenshot-audio](https://github.com/OpenShot/libopenshot-audio). 
+
 
 ### WhisperX setup
 OpenComm uses [WhisperX](https://github.com/m-bain/whisperX) with [Python](https://www.python.org/) for speech transcriptions. Although the user is able to build and run the project without WhisperX, it is required to utilize the speech-to-text functionalities. 
@@ -90,14 +106,15 @@ cmake --build build-vk --config Release --target llama
 
 # Third party libraries
 
-OpenComm depends on various third-party libraries. They are listed below in alphabetical order:
+OpenComm depends on various third-party libraries. We thank the developers and contributors for their work that enables this, and many other, projects. They are listed below in alphabetical order:
 
 * [Curl:](https://curl.se/) http(s) requests.
 * [Dear ImGui:](https://github.com/ocornut/imgui) GUI interaction and rendering. 
-* [ffmpeg:](https://www.ffmpeg.org/) media loading, encoding, and decoding.
+* [ffmpeg:](https://www.ffmpeg.org/) This software uses libraries from the FFmpeg project under the LGPLv2.1.
 * [FMOD:](https://www.fmod.com/) audio playback. **! Note that FMOD is a commercial product !** Please read their licensing options carefully whenever you redistribute this software in any way.
 * [Glew:](https://glew.sourceforge.net/) OpenGL loading.
 * [GLFW:](https://www.glfw.org/) window creation.
 * [IconFontCpp:](https://github.com/juliettef/IconFontCppHeaders) loading FontAwesome icon fonts.
 * [Nlohmann:](https://github.com/nlohmann/json) json parsing.
 
+**We do not own any of these libraries nor do we claim to have developed them. The corresponding licenses are included in the ./vendor/include folders.**
