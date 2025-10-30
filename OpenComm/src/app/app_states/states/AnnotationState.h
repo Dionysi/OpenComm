@@ -1,4 +1,4 @@
- #pragma once
+#pragma once
 #include "AppState.h"
 
 #include <thread>
@@ -81,10 +81,10 @@ namespace app
 
 		/*
 		* Setup the media player state after an existing project is loaded from disk.
-		* If no MediaPlayerState currently exists, one is created. For each actor we 
-		* check if any existing media player matches their media player path. 
-		* (a) Whenever a media player is missing for an actor, the user is prompted to 
-		* load the corresponding file. 
+		* If no MediaPlayerState currently exists, one is created. For each actor we
+		* check if any existing media player matches their media player path.
+		* (a) Whenever a media player is missing for an actor, the user is prompted to
+		* load the corresponding file.
 		* (b) Whenever a media player does not match any of the actors, it is removed
 		* from the MediaPlayerState.
 		*
@@ -193,7 +193,7 @@ namespace app
 		* Callback function for when the user toggles the displaying of the video player.
 		*/
 		void OnToggleVideoPlayerCallback(uint32 actorID);
-		
+
 		/*
 		* Callback function for when the user changes the volume through the gui.
 		*/
@@ -206,7 +206,7 @@ namespace app
 		/*
 		* Callback function for when the user interacts with the offset change gui.
 		* @param[in] actorID				Unique actor identifier.
-		* @param[in] delta					Offset delta in milliseconds. 
+		* @param[in] delta					Offset delta in milliseconds.
 		* @returns							Updated playback offset in milliseconds.
 		*/
 		int64 OnPlaybackOffsetChangeCallback(uint32 actorID, int64 delta);
@@ -218,7 +218,7 @@ namespace app
 		*/
 		int64 OnPlaybackOffsetChangeEndCallback(uint32 actorID, int64 delta);
 
-		
+
 		/*
 		* Callback function for when the user presses the label of an
 		* actor in the timeline gui.
@@ -231,8 +231,8 @@ namespace app
 		void OnToggleMuteAllCallback();
 
 		/*
-		* Callback function for when the user "seeks" in the 
-		* timeline, but we do not actually want to seek in 
+		* Callback function for when the user "seeks" in the
+		* timeline, but we do not actually want to seek in
 		* the media players.
 		*/
 		void OnNoSeekCallback(int64 pts);
@@ -263,7 +263,7 @@ namespace app
 		* @param[in] end					End of annotation in ms.
 		*/
 		void OnAnnotationAddCallback(uint32 actorID, int64 start, int64 end);
-		
+
 
 		/*
 		* Callback function for when an actor is added to the project.
@@ -310,6 +310,20 @@ namespace app
 		*/
 		void SetupAddAnnotationState(bool keyframe);
 
+
+	protected:
+
+		/*
+		* Is called when the app switches to the app state.
+		* @param[in, optional] usrPtr			State-specific data.
+		*/
+		void OnEnable(void* usrPtr = nullptr) override;
+		/*
+		* Is called when the app switches to a different app-state.
+		* @param[in, optional] usrPtr			State-specific data.
+		*/
+		void OnDisable(void* usrPtr = nullptr) override;
+
 	public:
 
 		/*
@@ -324,17 +338,6 @@ namespace app
 		*/
 		static std::unique_ptr<AnnotationState> LoadFromDisk();
 
-
-		/*
-		* Is called when the app switches to the app state.
-		* @param[in, optional] usrPtr			State-specific data.
-		*/
-		void OnEnable(void* usrPtr = nullptr) override;
-		/*
-		* Is called when the app switches to a different app-state.
-		* @param[in, optional] usrPtr			State-specific data.
-		*/
-		void OnDisable(void* usrPtr = nullptr) override;
 
 		/*
 		* Handles user-input for the state.

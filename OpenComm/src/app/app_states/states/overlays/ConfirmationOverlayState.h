@@ -41,11 +41,7 @@ namespace app
 		*/
 		bool m_PopupOpen = false;
 
-
-	public:
-
-		ConfirmationOverlayState(ConfirmationOverlayStateParams params);
-
+	protected:
 		/*
 		* Is called when the app switches to the app state.
 		* @param[in, optional] usrPtr			State-specific data.
@@ -56,6 +52,11 @@ namespace app
 		* @param[in, optional] usrPtr			State-specific data.
 		*/
 		void OnDisable(void* usrPtr = nullptr) override;
+
+
+	public:
+
+		ConfirmationOverlayState(ConfirmationOverlayStateParams params);
 
 		/*
 		* Handles user-input for the state.

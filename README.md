@@ -1,7 +1,19 @@
 # OpenComm: open-source research annotation tool for social interactions
 
-## WhisperX installation
-OpenComm uses [WhisperX](https://github.com/m-bain/whisperX) with [Python](https://www.python.org/) for speech transcriptions. To use this functionality, the user must install this software on their system. Note that the installation instructions below are for Windows users, although installation steps for other platforms may be similar.
+OpenComm is a research tool designed for annotating key-frames and time-spans in audio- and video data. The tool integrates AI features for performing speech-to-text transcriptions using [WhisperX](https://github.com/m-bain/whisperXhttps://github.com/m-bain/whisperX), and enables the user to interact with large-language models running on the local device through [LLaMa.cpp](https://github.com/ggml-org/llama.cpp) or via the network using [Google's Gemini](https://aistudio.google.com/welcome?gad_campaignid=21341690381). The tool includes basic features for the automated analysis of children's verbal communication patterns, related to their social emotional skills.
+
+Development of the tool was funded by the research group [Thriving Health and Youth](https://www.uu.nl/en/research/dynamics-of-youth/research/communities/thriving-healthy-youth) at Utrecht University. The first version was developed by Dionysis Alexandridis.
+
+Note that the tool is currently in a very early stage. As such it has been developed for Windows only as a C++ Visual Studio project. Future goals include converting the project into a CMake project and enabling builds for MacOS and Linux. Please refer to the issues page for future enhancements.
+
+
+## Development environment
+
+The project is currently a Visual Studio C++ project for Windows OS only. In this section we describe how to setup your development environment to work on the project.
+
+
+### WhisperX setup
+OpenComm uses [WhisperX](https://github.com/m-bain/whisperX) with [Python](https://www.python.org/) for speech transcriptions. Although the user is able to build and run the project without WhisperX, it is required to utilize the speech-to-text functionalities. 
 
 * **Step 0** (optional): for users with an NVIDIA GPU that wish to use GPU acceleration for faster speech transcriptions, install the [CUDA toolkit 12.8](https://developer.nvidia.com/cuda-12-8-1-download-archive) before installing WhisperX. 
 
@@ -27,12 +39,23 @@ pip install torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https
 pip install whisperx
 ```
 
+### LLaMa.cpp build
 
-## LLaMa.cpp build
+[LLaMa.cpp](https://github.com/ggml-org/llama.cpp) is used to run large-language-models on the local device for text-generation. The project includes three builds for different back-ends: CPU only, CUDA, and Vulkan. LLaMA.cpp is included as a dynamic link library (dll) such that the application can query for the supported back-ends at run-time and include the back-ends accordingly. 
 
-* **Step 1:** clone llama.cpp repository from GitHub: https://github.com/ggml-org/llama.cpp
+Each build is included in ./vendor/bin/llama-[back-end]. If the user desires to include their own builds in their projects, they can either replace the files in these folders. To include support for additional back-ends, it is recommended to include separate folders that follow a similar pattern as described previously:
+    
+    - ./vendor/bin/llama-[back-end]/
+        - ggml.dll
+        - ggml-base.dll
+        - ggml-cpu.dll
+        - ggml-[back-end].dll
+        - llama.dll
 
-* **Step 2:** build a dynamic link library for the CPU, CUDA and Vulkan back-ends.
+Please refer to [LLamaLib.h](./OpenComm/src/app/AI/LLM/llama/LLamaLib.h) and [LLamaBackendSelecter.h](./OpenComm/src/app/AI/LLM/llama/LLamaLib.h) for adding any additional back-ends to the project.
+
+
+The builds included in this project were build with the following CMAKE commands:
 
 ```bash
 # CPU build commands
@@ -65,5 +88,16 @@ cmake -S . -B build-vk -G "Visual Studio 17 2022" -A x64 ^
 cmake --build build-vk --config Release --target llama
 ```
 
+# Third party libraries
 
+OpenComm depends on various third-party libraries. They are listed below:
+
+* [Dear ImGui:](https://github.com/ocornut/imgui) GUI interaction and rendering. 
+* [Glew:](https://glew.sourceforge.net/) OpenGL loading.
+* [GLFW:](https://www.glfw.org/) window creation.
+* [ffmpeg:](https://www.ffmpeg.org/) media loading, encoding, and decoding.
+* [IconFontCpp:](https://github.com/juliettef/IconFontCppHeaders) loading FontAwesome icon fonts.
+* [Nlohmann:](https://github.com/nlohmann/json) json parsing.
+* [FMOD:](https://www.fmod.com/) audio playback.
+* [Curl:](https://curl.se/) http(s) requests.
 

@@ -49,10 +49,7 @@ namespace app
 		*/
 		static void OnAddAsAnnotationsCallback(uint32 actorID, string label, OCMProject* project, Transcription transcription);
 
-	public:
-
-		// Default construcotor.
-		TranscriptionState(OCMProject* project);
+	protected:
 
 		/*
 		* Is called when the app switches to the app state.
@@ -64,6 +61,12 @@ namespace app
 		* @param[in, optional] usrPtr			State-specific data.
 		*/
 		void OnDisable(void* usrPtr = nullptr) override;
+
+	public:
+
+		// Default construcotor.
+		TranscriptionState(OCMProject* project);
+
 
 		/*
 		* Handles user-input for the state.

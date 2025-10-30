@@ -60,10 +60,8 @@ namespace app
 		*/
 		int32 m_Selected = -1;
 
-	public:
 
-		DropdownOverlayState(DropdownOverlayStateParams params);
-
+	protected:
 		/*
 		* Is called when the app switches to the app state.
 		* @param[in, optional] usrPtr			State-specific data.
@@ -74,6 +72,11 @@ namespace app
 		* @param[in, optional] usrPtr			State-specific data.
 		*/
 		void OnDisable(void* usrPtr = nullptr) override;
+
+
+	public:
+
+		DropdownOverlayState(DropdownOverlayStateParams params);
 
 		/*
 		* Handles user-input for the state.

@@ -13,6 +13,8 @@ namespace app
 
 	private:
 
+		friend class AppStateMachine;
+
 		/*
 		* Indicate that the GUI drawing function should only be executed once per tick.
 		* This value is reset through the ResetTick() function by the app state machine.
@@ -47,7 +49,7 @@ namespace app
 		string m_MediaGroupLabel = string(ICON_FA_PLAY) + string(" Media");
 		string m_AnalysisGroupLabel = string(ICON_FA_MAGNIFYING_GLASS_CHART) + string(" Analsysis");
 
-	public:
+
 
 		/*
 		* Is called when the app switches to the app state.
@@ -59,6 +61,8 @@ namespace app
 		* @param[in, optional] usrPtr			State-specific data.
 		*/
 		virtual void OnDisable(void* usrPtr = nullptr) = 0;
+
+	public:
 
 		/*
 		* Handles user-input for the state.

@@ -22,16 +22,6 @@ namespace app
 		*/
 		DefaultState();
 
-		/*
-		* Is called when the app switches to the app state.
-		* @param[in, optional] usrPtr			State-specific data.
-		*/
-		void OnEnable(void* usrPtr = nullptr) override;
-		/*
-		* Is called when the app switches to a different app-state.
-		* @param[in, optional] usrPtr			State-specific data.
-		*/
-		void OnDisable(void* usrPtr = nullptr) override;
 
 		/*
 		* Handles user-input for the state.
@@ -60,6 +50,20 @@ namespace app
 		void Gui(float64 dt) override;
 
 
+	protected:
+
+		/*
+		* Is called when the app switches to the app state.
+		* @param[in, optional] usrPtr			State-specific data.
+		*/
+		void OnEnable(void* usrPtr = nullptr) override;
+		/*
+		* Is called when the app switches to a different app-state.
+		* @param[in, optional] usrPtr			State-specific data.
+		*/
+		void OnDisable(void* usrPtr = nullptr) override;
+
+
 	private:
 
 		/*
@@ -67,6 +71,7 @@ namespace app
 		* required data for creating a new project.
 		*/
 		bool m_DisplayCreateProjectOverlay = false;
+
 
 		/*
 		* Retrieve the MediaPlayerState from the AppStateMachine.

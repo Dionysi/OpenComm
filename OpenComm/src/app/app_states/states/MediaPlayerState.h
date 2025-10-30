@@ -8,10 +8,10 @@
 #include "app/gui/media/MediaControlsGui.h"
 #include "app/utilities/IteratorUtils.h"
 
-namespace app 
+namespace app
 {
 
-	class MediaPlayerState : public AppState 
+	class MediaPlayerState : public AppState
 	{
 
 	public:
@@ -20,17 +20,6 @@ namespace app
 		* Initializes the app state with the corresponding menu-items.
 		*/
 		MediaPlayerState();
-
-		/*
-		* Is called when the app switches to the app state.
-		* @param[in, optional] usrPtr			State-specific data.
-		*/
-		void OnEnable(void* usrPtr = nullptr) override;
-		/*
-		* Is called when the app switches to a different app-state.
-		* @param[in, optional] usrPtr			State-specific data.
-		*/
-		void OnDisable(void* usrPtr = nullptr) override;
 
 		/*
 		* Handles user-input for the state.
@@ -58,7 +47,7 @@ namespace app
 		*/
 		void Gui(float64 dt) override;
 
-		
+
 		/*
 		* Add a video player to the video player state.
 		*/
@@ -96,11 +85,11 @@ namespace app
 		*/
 		int64 maxPts();
 		/*
-		* Set the presentation time without seeking. Automatically 
+		* Set the presentation time without seeking. Automatically
 		* pauses the media player. This function is used by GUIs
 		* that scrub the pts, but do not want to immediately seek
 		* to the pts while scrubbing.
-		* @param[in] pts			New pts. 
+		* @param[in] pts			New pts.
 		*/
 		void SetPtsNoSeek(int64 pts);
 
@@ -170,7 +159,7 @@ namespace app
 		*/
 		bool duration(uint32 playerID, int64& duration);
 
-		
+
 		/*
 		* Sets the volume for a player.
 		* @param[in] playerID				Media player id.
@@ -216,7 +205,7 @@ namespace app
 		* @param[in] ptr			Pointer used to identify the callback. Typically
 		*							a pointer to the object registering the callback.
 		*							Used for removing the callback.
-		* @param[in] callback		Callback function that is called whenever a 
+		* @param[in] callback		Callback function that is called whenever a
 		*							media player is removed from the app state.
 		*							The unique media player id is passed as parameter.
 		*/
@@ -240,7 +229,7 @@ namespace app
 		* @returns					True if audio player. False if does not exists or not audio player.
 		*/
 		bool IsAudioPlayer(uint32 playerID);
-		
+
 		/*
 		* Retrieve the audio data for a media player.
 		*/
@@ -262,6 +251,20 @@ namespace app
 		ConstMapUniquePtrRange<uint32, MediaPlayer>						MediaPlayers() const;
 
 
+	protected:
+
+		/*
+		* Is called when the app switches to the app state.
+		* @param[in, optional] usrPtr			State-specific data.
+		*/
+		void OnEnable(void* usrPtr = nullptr) override;
+		/*
+		* Is called when the app switches to a different app-state.
+		* @param[in, optional] usrPtr			State-specific data.
+		*/
+		void OnDisable(void* usrPtr = nullptr) override;
+
+
 	private:
 
 		/*
@@ -277,7 +280,7 @@ namespace app
 		struct MediaPlayerDisplayData
 		{
 			/*
-			* Indicates if the video should be displayed in the 
+			* Indicates if the video should be displayed in the
 			* GUI. Value is ignored for audio players.
 			*/
 			bool displayVideo;
@@ -288,7 +291,7 @@ namespace app
 		std::map<uint32, MediaPlayerDisplayData> m_MediaPlayerDisplayData;
 		/*
 		* Indicates if the next time that the Video gui is being rendered,
-		* the grid-layout should be reconstructed. For example when a 
+		* the grid-layout should be reconstructed. For example when a
 		* video player is being enabled/disabled or when the gui in its
 		* entirety gets toggled.
 		*/
@@ -317,7 +320,8 @@ namespace app
 		/*
 		* Parameters to be passed to the media controls gui constructor.
 		*/
-		ImGuiEx::MediaControlsParams m_MediaControlsParams; 
+		ImGuiEx::MediaControlsParams m_MediaControlsParams;
+
 
 		/*
 		* Construct the GUI for displaying the video feeds of the media players.

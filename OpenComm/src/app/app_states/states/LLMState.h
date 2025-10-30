@@ -78,6 +78,20 @@ namespace app
 		void ExportChat();
 
 
+	protected:
+
+		/*
+		* Is called when the app switches to the app state.
+		* @param[in, optional] usrPtr			State-specific data.
+		*/
+		virtual void OnEnable(void* usrPtr = nullptr) override;
+		/*
+		* Is called when the app switches to a different app-state.
+		* @param[in, optional] usrPtr			State-specific data.
+		*/
+		virtual void OnDisable(void* usrPtr = nullptr) override;
+
+
 	public:
 
 		/*
@@ -94,17 +108,6 @@ namespace app
 		* initialization fails, a nullptr is returned.
 		*/
 		static std::unique_ptr<LLMState> Create();
-
-		/*
-		* Is called when the app switches to the app state.
-		* @param[in, optional] usrPtr			State-specific data.
-		*/
-		virtual void OnEnable(void* usrPtr = nullptr) override;
-		/*
-		* Is called when the app switches to a different app-state.
-		* @param[in, optional] usrPtr			State-specific data.
-		*/
-		virtual void OnDisable(void* usrPtr = nullptr) override;
 
 		/*
 		* Handles user-input for the state.
