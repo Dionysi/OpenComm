@@ -1,5 +1,6 @@
 #include "GuiTextRenderingUtils.h"
 #include "StringUtils.h"
+#include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
 #include <ImGui/imstb_truetype.h>
 
@@ -9,13 +10,13 @@ namespace app
 	namespace ImGuiEx
 	{
 
-		// per-codepoint advance without ImFont internals
-		static float32 GetCharAdvanceCompat(ImWchar c)
+		// Per-codepoint advance without ImFont internals
+		static float32 GetCharAdvanceCompat(ImWchar c, ImFont* font, float32 fontscale)
 		{
 			// make a tiny UTF-8 string for the codepoint and measure it
 			char buf[5];
 			int32 n = ImTextCharToUtf8(buf, c);
-			ImVec2 sz = ImGui::CalcTextSize(buf, buf + n, false); // no wrap
+			ImVec2 sz = font->CalcTextSizeA(ImGui::GetFontSize() * fontscale, FLT_MAX, FLT_MAX, buf, buf + n, NULL);
 			return sz.x;
 		}
 
@@ -42,19 +43,13 @@ namespace app
 
 				if (adv == 0)
 				{
-					// Note to self: this may be erroneous. 
-					// If this function fails and debugging
-					// does not lead to any clear errors,
-					// try replacing this if-body with a
-					// break rather than continue.
 					current++;
 					continue;
 				}
 
+
 				// Retrieve the corresponding glyph for the font. 
-				//const ImFontGlyph* g = font->FindGlyph(cp);
-				//float32 a = (g ? g->AdvanceX : font->GetCharAdvance('?')) * fontscale;
-				float32 a = font->IsGlyphInFont((ImWchar)cp) ? GetCharAdvanceCompat((ImWchar)cp) * fontscale : GetCharAdvanceCompat((ImWchar)'?') * fontscale;
+				float32 a = font->IsGlyphInFont((ImWchar)cp) ? GetCharAdvanceCompat((ImWchar)cp, font, fontscale) : GetCharAdvanceCompat((ImWchar)'?', font, fontscale);
 
 				// Increment offset or width based on whether we passed the starting character.
 				int32(current - begin) < cstart ? offset += a : width += a;
@@ -167,7 +162,7 @@ namespace app
 				// Retrieve the corresponding glyph for the font. 
 				//const ImFontGlyph* g = font->FindGlyph(cp);
 				//float32 a = (g ? g->AdvanceX : font->GetCharAdvance('?')) * fontscale;
-				float32 a = font->IsGlyphInFont((ImWchar)cp) ? GetCharAdvanceCompat((ImWchar)cp) * fontscale : GetCharAdvanceCompat((ImWchar)'?') * fontscale;
+				float32 a = font->IsGlyphInFont((ImWchar)cp) ? GetCharAdvanceCompat((ImWchar)cp, font, fontscale) : GetCharAdvanceCompat((ImWchar)'?', font, fontscale);
 
 
 				// Check if we found the correct character.

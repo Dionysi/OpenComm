@@ -73,7 +73,7 @@ namespace app
 
 			bool hasSelection() const
 			{
-				return charStart >= 0 && charEnd >= 0;
+				return charStart >= 0 && charEnd >= 0 && charStart != charEnd;
 			}
 
 		} params;
@@ -175,7 +175,7 @@ namespace app
 			{
 				if (params.hasSelection())
 				{
-
+					// Erase selection.
 					ClearSelection(container);
 				}
 				else
@@ -466,7 +466,7 @@ namespace app
 
 			ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
 			float32 lineheight = ImGui::GetTextLineHeight();
-			float32 fontscale = lineheight / ImGui::GetFontSize(); // font->FontSize;
+			float32 fontscale = lineheight / ImGui::GetFontSize();
 			float32 fontsize = ImGui::GetFontSize();
 
 			// Wrap around text if no size passed.
