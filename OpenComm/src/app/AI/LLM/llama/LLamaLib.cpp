@@ -76,24 +76,15 @@ namespace app
 		p_get_logits = reinterpret_cast<decltype(p_get_logits)>(sym(module, "llama_get_logits"));
 		p_model_get_vocab = reinterpret_cast<decltype(p_model_get_vocab)>(sym(module, "llama_model_get_vocab"));
 		p_vocab_n_tokens = reinterpret_cast<decltype(p_vocab_n_tokens)> (sym(module, "llama_vocab_n_tokens"));
-		p_token_to_piece = reinterpret_cast<decltype(p_token_to_piece)> (sym(module, "llama_token_to_piece"));
-		p_token_eos = reinterpret_cast<decltype(p_token_eos)> (sym(module, "llama_token_eos"));
 		p_log_set = reinterpret_cast<decltype(p_log_set)> (sym(module, "llama_log_set"));
 		p_token_is_eog = reinterpret_cast<decltype(p_token_is_eog)> (sym(module, "llama_token_is_eog"));
 		p_token_is_control = reinterpret_cast<decltype(p_token_is_control)> (sym(module, "llama_token_is_control"));
 		p_detokenize = reinterpret_cast<decltype(p_detokenize)> (sym(module, "llama_detokenize"));
-
 		p_batch_get_one = reinterpret_cast<decltype(p_batch_get_one)> (sym(module, "llama_batch_get_one"));
-		p_sampler_sample = reinterpret_cast<decltype(p_sampler_sample)> (sym(module, "llama_sampler_sample"));
-		p_vocab_is_eog = reinterpret_cast<decltype(p_vocab_is_eog)> (sym(module, "llama_vocab_is_eog"));
-		p_sampler_init_greedy = reinterpret_cast<decltype(p_sampler_init_greedy)> (sym(module, "llama_sampler_init_greedy"));
-
-
 		p_n_ctx = reinterpret_cast<decltype(p_n_ctx)> (sym(module, "llama_n_ctx"));
 		p_get_memory = reinterpret_cast<decltype(p_get_memory)> (sym(module, "llama_get_memory"));
 		p_memory_seq_rm = reinterpret_cast<decltype(p_memory_seq_rm)> (sym(module, "llama_memory_seq_rm"));
 		p_set_n_threads = reinterpret_cast<decltype(p_set_n_threads)> (sym(module, "llama_set_n_threads"));
-
 		p_memory_seq_pos_min = reinterpret_cast<decltype(p_memory_seq_pos_min)> (sym(module, "llama_memory_seq_pos_min"));
 		p_memory_seq_pos_max = reinterpret_cast<decltype(p_memory_seq_pos_max)> (sym(module, "llama_memory_seq_pos_max"));
 	}

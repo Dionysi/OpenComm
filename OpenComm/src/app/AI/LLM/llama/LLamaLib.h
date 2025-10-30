@@ -28,24 +28,15 @@ namespace app
 		decltype(&llama_get_logits)                   p_get_logits;
 		decltype(&llama_model_get_vocab)              p_model_get_vocab;
 		decltype(&llama_vocab_n_tokens)               p_vocab_n_tokens;
-		decltype(&llama_token_to_piece)               p_token_to_piece;
-		decltype(&llama_token_eos)                    p_token_eos;
 		decltype(&llama_log_set)                      p_log_set;
 		decltype(&llama_token_is_eog)                 p_token_is_eog;
 		decltype(&llama_token_is_control)             p_token_is_control;
 		decltype(&llama_detokenize)                   p_detokenize;
-
 		decltype(&llama_batch_get_one)                p_batch_get_one;
-		decltype(&llama_sampler_sample)               p_sampler_sample;
-		decltype(&llama_vocab_is_eog)                 p_vocab_is_eog;
-		decltype(&llama_sampler_init_greedy)          p_sampler_init_greedy;
-		
 		decltype(&llama_n_ctx)						  p_n_ctx;
 		decltype(&llama_get_memory)					  p_get_memory;
 		decltype(&llama_memory_seq_rm)				  p_memory_seq_rm;
-
 		decltype(&llama_set_n_threads)			      p_set_n_threads;
-
 		decltype(&llama_memory_seq_pos_min)			  p_memory_seq_pos_min;
 		decltype(&llama_memory_seq_pos_max)			  p_memory_seq_pos_max;
 
