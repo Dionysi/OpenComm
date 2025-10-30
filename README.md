@@ -90,14 +90,14 @@ cmake --build build-vk --config Release --target llama
 
 # Third party libraries
 
-OpenComm depends on various third-party libraries. They are listed below:
+OpenComm depends on various third-party libraries. They are listed below in alphabetical order:
 
+* [Curl:](https://curl.se/) http(s) requests.
 * [Dear ImGui:](https://github.com/ocornut/imgui) GUI interaction and rendering. 
+* [ffmpeg:](https://www.ffmpeg.org/) media loading, encoding, and decoding.
+* [FMOD:](https://www.fmod.com/) audio playback. **! Note that FMOD is a commercial product !** Please read their licensing options carefully whenever you redistribute this software in any way.
 * [Glew:](https://glew.sourceforge.net/) OpenGL loading.
 * [GLFW:](https://www.glfw.org/) window creation.
-* [ffmpeg:](https://www.ffmpeg.org/) media loading, encoding, and decoding.
 * [IconFontCpp:](https://github.com/juliettef/IconFontCppHeaders) loading FontAwesome icon fonts.
 * [Nlohmann:](https://github.com/nlohmann/json) json parsing.
-* [FMOD:](https://www.fmod.com/) audio playback.
-* [Curl:](https://curl.se/) http(s) requests.
 

@@ -2,6 +2,7 @@
 !include/
 OpenComm/assets/media/*
 vendor/include/fmod/*
+vendor/lib/fmod_vc.lib
 
 # Markdown monster temporary file.
 *.bak
