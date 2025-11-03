@@ -34,6 +34,16 @@ namespace app
 		int32 m_OutputOptionIndex = 0;
 		int32 m_AnnotationLabelIndex = 0;
 
+		/*
+		* Maximum word duration in milliseconds. Words can have long trailing empty spaces.
+		* They are cropped to fit within a 650ms timespan.
+		*/
+		int32 m_MaxWordDuration = 650;
+		/*
+		* Minimum gap between two words to be considered a new segment.
+		*/
+		int32 m_MinSegmentGap = 1000;
+
 		const std::vector<string> m_TranscriptionOutputOptions{ "Add as annotations", "Save to file", "Output to logger" };
 
 		/*
@@ -48,6 +58,15 @@ namespace app
 		* Callback function for when the user wants to add the transcription as annotations to the project.
 		*/
 		static void OnAddAsAnnotationsCallback(uint32 actorID, string label, OCMProject* project, Transcription transcription);
+
+		/*
+		* Post-process the transcription for long end-of-word boundaries, etc. 
+		*/
+		static Transcription PostProcess(const Transcription& inTranscription, int32 maxWordDuration, int32 minSegmentGap);
+		/*
+		* Starts the transcription and post-processes the returned segments and words.
+		*/
+		static Transcription Transcribe(const TranscriptionParams& params, const AudioData& audioData, int32 maxWordDuration, int32 minSegmentGap);
 
 	protected:
 

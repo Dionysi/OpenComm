@@ -33,6 +33,7 @@ namespace app
 					PTSFormatUtils::MillisecondsToString(segment.end).c_str(),
 					segment.text.c_str());
 			}
+
 			OpenComm::StateMachine().ReleaseBgSyncMutex();
 		}
 		catch (std::exception e) {}
@@ -132,6 +133,67 @@ namespace app
 
 	}
 
+	Transcription TranscriptionState::PostProcess(const Transcription& inTranscription, int32 maxWordDuration, int32 minSegmentGap)
+	{
+		// No transcription.
+		if (inTranscription.size() == 0) return inTranscription;
+
+		// Collect each word in a flat container.
+		std::vector<Word> words;
+
+		for (const Segment& s : inTranscription)
+		{
+			for (const Word& w : s.words)
+			{
+				int64 start = w.start;
+				int64 end = (w.end - w.start) <= maxWordDuration ? w.end : w.start + maxWordDuration; // Crop word to maximum duration. 
+				string word = w.word;
+
+				words.emplace_back(start, end, string(word));
+			}
+		}
+
+
+		// Output transcription.
+		Transcription outTranscription;
+
+		// First word.
+		std::vector<Word>::iterator current = words.begin();
+
+		// Prepare initial segment.
+		Segment segment{ current->start, current->end, current->word, { current[0] } };
+
+
+		// Stitch words together into segments.
+		while (++current < words.end())
+		{
+			// Check if exceeded word gap.
+			if (current->start - segment.end > minSegmentGap)
+			{
+				outTranscription.push_back(segment);
+				segment = Segment{ current->start, current->end, current->word, { current[0] } };
+				continue;
+			}
+
+			// Append word to segment.
+			segment.end = current->end;
+			segment.text += string(" ") + current->word;
+			segment.words.push_back(current[0]);
+		}
+
+		// We always end with the final segment needed to be added to the transcription.
+		outTranscription.push_back(segment);
+
+
+		return outTranscription;
+	}
+
+	Transcription TranscriptionState::Transcribe(const TranscriptionParams& params, const AudioData& audioData, int32 maxWordDuration, int32 minSegmentGap)
+	{
+		Transcription transcription = TextToSpeech::Transcribe(audioData, params);
+		return PostProcess(transcription, maxWordDuration, minSegmentGap);
+	}
+
 	void TranscriptionState::OnEnable(void* usrPtr)
 	{
 
@@ -178,6 +240,9 @@ namespace app
 				string outputTypeLabel("Output as");
 				string addAnnotationLabel("Add label");
 
+				string maxWordDurationLabel("Max word duration");
+				string minSegmentGapLabel("Max word gap");
+
 				float32 maxLabelWidth = ImGui::CalcTextSize(languageLabel.c_str()).x;
 				maxLabelWidth = std::max(maxLabelWidth, ImGui::CalcTextSize(modelLabel.c_str()).x);
 				maxLabelWidth = std::max(maxLabelWidth, ImGui::CalcTextSize(batchSizeLabel.c_str()).x);
@@ -188,6 +253,8 @@ namespace app
 				maxLabelWidth = std::max(maxLabelWidth, ImGui::CalcTextSize(actorLabel.c_str()).x);
 				maxLabelWidth = std::max(maxLabelWidth, ImGui::CalcTextSize(outputTypeLabel.c_str()).x);
 				maxLabelWidth = std::max(maxLabelWidth, ImGui::CalcTextSize(addAnnotationLabel.c_str()).x);
+				maxLabelWidth = std::max(maxLabelWidth, ImGui::CalcTextSize(maxWordDurationLabel.c_str()).x);
+				maxLabelWidth = std::max(maxLabelWidth, ImGui::CalcTextSize(minSegmentGapLabel.c_str()).x);
 
 				ImGuiWindow* window = ImGui::GetCurrentWindow();
 				ImDrawList* drawlist = window->DrawList;
@@ -300,6 +367,40 @@ namespace app
 					ImGui::SetTooltip("Use CUDA backend for accelerated transcription times.\nOnly works on devices with NVIDIA gpu's.");
 				}
 
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y + style.FramePadding.y));
+				headerPos = ImGui::GetCursorScreenPos();
+				headerSize = ImGui::CalcTextSize("Post processing") + style.FramePadding * 2.0f;
+				drawlist->AddRectFilled(headerPos, headerPos + headerSize, ImGui::GetColorU32(ImGuiCol_Header), style.FrameRounding);
+				ImGui::Text("Post processing");
+				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y + style.FramePadding.y));
+
+				ImGui::BeginGroup();
+				ImGui::PushID(maxWordDurationLabel.c_str());
+				ImGui::Text(maxWordDurationLabel.c_str());
+				ImGui::SameLine(maxLabelWidth);
+				ImGui::InputInt("", &m_MaxWordDuration, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue);
+				ImGui::PopID();
+				ImGui::EndGroup();
+				if (ImGui::IsItemHovered())
+				{
+					ImGui::SetTooltip(
+						"Maximum word duration in milliseconds. Words can have long trailing empty spaces."
+						"They are cropped to fit within a 650ms timespan."
+					);
+				}
+
+				ImGui::BeginGroup();
+				ImGui::PushID(minSegmentGapLabel.c_str());
+				ImGui::Text(minSegmentGapLabel.c_str());
+				ImGui::SameLine(maxLabelWidth);
+				ImGui::InputInt("", &m_MinSegmentGap, 0, 0, ImGuiInputTextFlags_EnterReturnsTrue);
+				ImGui::PopID();
+				ImGui::EndGroup();
+				if (ImGui::IsItemHovered())
+				{
+					ImGui::SetTooltip("Minimum gap between two words to be considered a new segment.");
+				}
+
 
 				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y + style.FramePadding.y));
 				headerPos = ImGui::GetCursorScreenPos();
@@ -393,14 +494,14 @@ namespace app
 					{
 						// Create and detatch thread from main thread.
 						std::thread(
-							[](AudioData audioData, TranscriptionParams params, uint32 actorID, string label, OCMProject* project)
+							[](AudioData audioData, TranscriptionParams params, uint32 actorID, string label, OCMProject* project, int32 maxWordDuration, int32 minSegmentGap)
 							{
 								// Transcribe audio.
-								Transcription transcription = TextToSpeech::Transcribe(audioData, params);
+								Transcription transcription = Transcribe(params, audioData, maxWordDuration, minSegmentGap);
 								// Add data to project.
 								OnAddAsAnnotationsCallback(actorID, label, project, transcription);
 							},
-							audioData, params, actorID, m_Project->labels()[m_AnnotationLabelIndex], m_Project).detach();
+							audioData, params, actorID, m_Project->labels()[m_AnnotationLabelIndex], m_Project, m_MaxWordDuration, m_MinSegmentGap).detach();
 					}
 					else if (m_OutputOptionIndex == 1)			// Output to file.
 					{
@@ -411,28 +512,28 @@ namespace app
 
 						// Create and detatch thread from main thread.
 						std::thread(
-							[](AudioData audioData, TranscriptionParams params, string path)
+							[](AudioData audioData, TranscriptionParams params, string path, int32 maxWordDuration, int32 minSegmentGap)
 							{
 								// Transcribe audio.
-								Transcription transcription = TextToSpeech::Transcribe(audioData, params);
+								Transcription transcription = Transcribe(params, audioData, maxWordDuration, minSegmentGap);
 								// Add data to project.
 								OnSaveToDiskCallback(path, transcription);
 							},
-							audioData, params, path).detach();
+							audioData, params, path, m_MaxWordDuration, m_MinSegmentGap).detach();
 
 					}
 					else if (m_OutputOptionIndex == 2)			// Output to disk.
 					{
 						// Create and detatch thread from main thread.
 						std::thread(
-							[](AudioData audioData, TranscriptionParams params)
+							[](AudioData audioData, TranscriptionParams params, int32 maxWordDuration, int32 minSegmentGap)
 							{
 								// Transcribe audio.
-								Transcription transcription = TextToSpeech::Transcribe(audioData, params);
+								Transcription transcription = Transcribe(params, audioData, maxWordDuration, minSegmentGap);
 								// Add data to project.
 								OnLogCallback(transcription);
 							},
-							audioData, params).detach();
+							audioData, params, m_MaxWordDuration, m_MinSegmentGap).detach();
 					}
 
 					NotificationOverlayStateParams overlayParams{};

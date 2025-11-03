@@ -17,6 +17,12 @@ namespace app
 		int64 start;
 		int64 end;
 		string word;
+
+		Word(int64 start, int64 end, string word)
+			: start(start), end(end), word(word)
+		{
+
+		}
 	};
 
 	struct Segment
@@ -26,6 +32,12 @@ namespace app
 		string text;
 
 		std::vector<Word> words;
+
+		Segment(int64 start, int64 end, string text, std::vector<Word> words)
+			: start(start), end(end), text(text), words(words.begin(), words.end())
+		{
+
+		}
 	};
 
 	typedef std::vector<Segment> Transcription;

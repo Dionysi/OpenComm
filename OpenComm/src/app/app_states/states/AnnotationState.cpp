@@ -1155,14 +1155,14 @@ namespace app
 
 		// Add depending states to state machine.
 		OpenComm::StateMachine().PushState(std::make_unique<TranscriptionState>(m_Project.get()));
-		OpenComm::StateMachine().PushState(std::make_unique<LLMState>());
+		//OpenComm::StateMachine().PushState(std::make_unique<LLMState>());
 	}
 
 	void AnnotationState::OnDisable(void* usrPtr)
 	{
 		// Remove depending states to state machine.
 		OpenComm::StateMachine().RemoveState<TranscriptionState>();
-		OpenComm::StateMachine().RemoveState<LLMState>();
+		//OpenComm::StateMachine().RemoveState<LLMState>();
 	}
 
 

@@ -1,7 +1,7 @@
 #include "AudioPlayer.h"
 #include "OpenComm.h"
 
-extern "C" 
+extern "C"
 {
 #include <libavformat/avformat.h>		// avformat_open_input, av_read_frame
 #include <libavcodec/avcodec.h>			// avcodec_send_packet, avcodec_receive_frame
@@ -73,7 +73,7 @@ namespace app
 
 		if (audioStreamIndex == -1)
 		{
-			core::Debug::Log("No audio stream found.");
+			core::Debug::Log("[AudioPlayer::DecodeAudio] No audio stream found.");
 			return false;
 		}
 
@@ -81,21 +81,24 @@ namespace app
 		if (!avCodecContext)
 		{
 			avcodec_free_context(&avCodecContext);
-			core::Debug::Log("Failed to allocate AVCodecContext for audio stream.");
+			avformat_close_input(&fmtCtx);
+			core::Debug::Log("[AudioPlayer::DecodeAudio] Failed to allocate AVCodecContext for audio stream.");
 			return false;
 		}
 
 		if (avcodec_parameters_to_context(avCodecContext, codecParams) < 0)
 		{
 			avcodec_free_context(&avCodecContext);
-			core::Debug::Log("Failed to extract parameters from context.");
+			avformat_close_input(&fmtCtx);
+			core::Debug::Log("[AudioPlayer::DecodeAudio] Failed to extract parameters from context.");
 			return false;
 		}
 
 		if (avcodec_open2(avCodecContext, avCodec, NULL) < 0)
 		{
 			avcodec_free_context(&avCodecContext);
-			core::Debug::Log("Could not open codec\n");
+			avformat_close_input(&fmtCtx);
+			core::Debug::Log("[AudioPlayer::DecodeAudio] Could not open codec\n");
 			return false;
 		}
 
@@ -105,28 +108,83 @@ namespace app
 		if (!avResampler)
 		{
 			avcodec_free_context(&avCodecContext);
-			core::Debug::Log("Failed to allocate the resampler context.\n");
+			avformat_close_input(&fmtCtx);
+			core::Debug::Log("[AudioPlayer::DecodeAudio] Failed to allocate the resampler context.\n");
 			return false;
 		}
 
-		// Set resampling parameters.
-		av_opt_set_int(avResampler, "in_channel_layout", avCodecContext->ch_layout.u.mask, 0); // In this case ch_layout.u.mask is the channel_layout value for AV_CH_LAYOUT_STEREO
-		av_opt_set_int(avResampler, "in_sample_rate", avCodecContext->sample_rate, 0);
-		av_opt_set_sample_fmt(avResampler, "in_sample_fmt", avCodecContext->sample_fmt, 0);
-
-		av_opt_set_int(avResampler, "out_channel_layout", AV_CH_LAYOUT_STEREO, 0);	// Always format to stereo.
-		av_opt_set_int(avResampler, "out_sample_rate", avCodecContext->sample_rate, 0);
-		av_opt_set_sample_fmt(avResampler, "out_sample_fmt", AV_SAMPLE_FMT_S16, 0); // Resample to signed 16-bit values.
-
-		const int32 nbChannels = 2; // We always resample to stereo.
-
-		// Initialize the resampler.
-		int32 errorCode = swr_init(avResampler);
-		if (errorCode < 0)
+		// No audio channels. 
+		if (avCodecContext->ch_layout.nb_channels == 0)
 		{
 			avcodec_free_context(&avCodecContext);
+			avformat_close_input(&fmtCtx);
+			return false;
+		}
+
+		// Create audio input channel layout.
+		// Prefer the decoder provided layout if valid.
+		AVChannelLayout inputLayout;
+
+		if (avCodecContext->ch_layout.order != AV_CHANNEL_ORDER_UNSPEC ||
+			avCodecContext->ch_layout.u.mask != 0 ||
+			avCodecContext->ch_layout.nb_channels == 1) // Mono is valid.
+		{
+			if (av_channel_layout_copy(&inputLayout, &avCodecContext->ch_layout) != 0)
+			{
+				avcodec_free_context(&avCodecContext);
+				avformat_close_input(&fmtCtx);
+				return false;
+			}
+		}
+		else
+		{
+			av_channel_layout_default(&inputLayout, avCodecContext->ch_layout.nb_channels);
+		}
+
+		// Create audio output channel layout.
+		AVChannelLayout outputLayout;
+		const int32 nbChannels = 2; // We always resample to stereo.
+		av_channel_layout_default(&outputLayout, nbChannels);
+
+
+		int32 errorCode = swr_alloc_set_opts2
+		(
+			&avResampler,
+			&outputLayout, AV_SAMPLE_FMT_S16, avCodecContext->sample_rate,
+			&inputLayout, avCodecContext->sample_fmt, avCodecContext->sample_rate,
+			0, nullptr
+		);
+
+		if (errorCode < 0 || !avResampler)
+		{
+			av_channel_layout_uninit(&inputLayout);
+			av_channel_layout_uninit(&outputLayout);
+			avcodec_free_context(&avCodecContext);
+			avformat_close_input(&fmtCtx);
+			core::Debug::Log("[AudioPlayer::DecodeAudio] Failed to initialize the resampler (%d)\n", errorCode);
+			return false;
+		}
+
+		//// Set resampling parameters.
+		//av_opt_set_int(avResampler, "in_channel_layout", avCodecContext->ch_layout.u.mask, 0); // In this case ch_layout.u.mask is the channel_layout value for AV_CH_LAYOUT_STEREO
+		//av_opt_set_int(avResampler, "in_sample_rate", avCodecContext->sample_rate, 0);
+		//av_opt_set_sample_fmt(avResampler, "in_sample_fmt", avCodecContext->sample_fmt, 0);
+
+		//av_opt_set_int(avResampler, "out_channel_layout", AV_CH_LAYOUT_STEREO, 0);	// Always format to stereo.
+		//av_opt_set_int(avResampler, "out_sample_rate", avCodecContext->sample_rate, 0);
+		//av_opt_set_sample_fmt(avResampler, "out_sample_fmt", AV_SAMPLE_FMT_S16, 0); // Resample to signed 16-bit values.
+
+
+		// Initialize the resampler.
+		errorCode = swr_init(avResampler);
+		if (errorCode < 0)
+		{
+			av_channel_layout_uninit(&inputLayout);
+			av_channel_layout_uninit(&outputLayout);
+			avcodec_free_context(&avCodecContext);
+			avformat_close_input(&fmtCtx);
 			swr_free(&avResampler);
-			core::Debug::Log("Failed to initialize the resampler (%d)\n", errorCode);
+			core::Debug::Log("[AudioPlayer::DecodeAudio] Failed to initialize the resampler (%d)\n", errorCode);
 			return false;
 		}
 
@@ -150,10 +208,15 @@ namespace app
 			if (response < 0)
 			{
 				int8 msg[64]; av_make_error_string((char*)msg, sizeof(msg), response);
+				av_channel_layout_uninit(&inputLayout);
+				av_channel_layout_uninit(&outputLayout);
+				swr_free(&avResampler);
+				av_frame_unref(avFrame);
 				av_packet_unref(avPacket);
+				av_frame_free(&avFrame);
 				av_packet_free(&avPacket);
 				avcodec_free_context(&avCodecContext);
-				core::Debug::Log("Could not decode packet.\n%s", msg);
+				core::Debug::Log("[AudioPlayer::DecodeAudio] Could not decode packet.\n%s", msg);
 				return false;
 			}
 
@@ -171,12 +234,15 @@ namespace app
 				// Error which is not end of file.
 				if (response < 0)
 				{
-					av_packet_unref(avPacket);
-					av_packet_free(&avPacket);
+					av_channel_layout_uninit(&inputLayout);
+					av_channel_layout_uninit(&outputLayout);
+					swr_free(&avResampler);
 					av_frame_unref(avFrame);
+					av_packet_unref(avPacket);
 					av_frame_free(&avFrame);
+					av_packet_free(&avPacket);
 					avcodec_free_context(&avCodecContext);
-					core::Debug::Log("Failed to receive frame from packet\n");
+					core::Debug::Log("[AudioPlayer::DecodeAudio] Failed to receive frame from packet\n");
 					return false;
 				}
 
@@ -190,7 +256,16 @@ namespace app
 				int32 ret = av_samples_alloc(dstData, NULL, nbChannels, maxDstSamples, AV_SAMPLE_FMT_S16, 0);
 				if (ret < 0)
 				{
-					core::Debug::Log("av_samples_alloc failed");
+					av_channel_layout_uninit(&inputLayout);
+					av_channel_layout_uninit(&outputLayout);
+					swr_free(&avResampler);
+					av_frame_unref(avFrame);
+					av_packet_unref(avPacket);
+					av_frame_free(&avFrame);
+					av_packet_free(&avPacket);
+					avcodec_free_context(&avCodecContext);
+					av_freep(&dstData[0]);
+					core::Debug::Log("[AudioPlayer::DecodeAudio] av_samples_alloc failed");
 					return false;
 				}
 
@@ -199,8 +274,17 @@ namespace app
 
 				if (numDstSamples < 0)
 				{
+					int8 msg[64]; av_make_error_string((char*)msg, sizeof(msg), numDstSamples);
+					av_channel_layout_uninit(&inputLayout);
+					av_channel_layout_uninit(&outputLayout);
+					swr_free(&avResampler);
+					av_frame_unref(avFrame);
+					av_packet_unref(avPacket);
+					av_frame_free(&avFrame);
+					av_packet_free(&avPacket);
+					avcodec_free_context(&avCodecContext);
 					av_freep(&dstData[0]);
-					core::Debug::Log("swr_convert failed");
+					core::Debug::Log("[AudioPlayer::DecodeAudio] swr_convert failed\n%s", msg);
 					return false;
 				}
 
@@ -226,6 +310,9 @@ namespace app
 		memcpy(audioData.samples.data(), samples.data(), samples.size() * sizeof(int16));
 
 		// Free any allocated memory.
+		av_channel_layout_uninit(&inputLayout);
+		av_channel_layout_uninit(&outputLayout);
+		swr_free(&avResampler);
 		av_frame_unref(avFrame);
 		av_packet_unref(avPacket);
 		av_frame_free(&avFrame);

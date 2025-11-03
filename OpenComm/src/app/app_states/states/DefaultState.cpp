@@ -14,7 +14,6 @@
 #include <core/debug/Log.h>
 
 #include "overlays/TextInputOverlayState.h"
-#include "LLMState.h"
 
 
 namespace app
@@ -90,13 +89,11 @@ namespace app
 	void DefaultState::OnEnable(void* usrPtr)
 	{
 		AppState::OnEnable(nullptr);
-
-		OpenComm::StateMachine().PushState(std::make_unique<LLMState>());
 	}
 
 	void DefaultState::OnDisable(void* usrPtr)
 	{
-		OpenComm::StateMachine().RemoveState<LLMState>();
+
 	}
 
 

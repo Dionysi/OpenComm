@@ -14,6 +14,7 @@ extern "C"
 } 
 
 #include <optional>
+#include <unordered_map>
 
 // Delimiters. 
 constexpr const char* replace = "\\", * delimiter = "/";
@@ -24,37 +25,123 @@ namespace app
 	namespace FileDialogUtils
 	{
 
+		static void AddExt(std::set<string>& out, const string& raw)
+		{
+			if (raw.empty())
+				return;
+
+			string s = raw;
+			std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+
+			if (s[0] == '.')
+				s = string("*") + s;
+			if (s[0] != '.')
+				s = string("*.") + s;
+
+			out.insert(s);            // ".wav"
+			// Optional Windows-friendly uppercase twin:
+			string up = s;
+			std::transform(up.begin(), up.end(), up.begin(), [](unsigned char c) { return (char)std::toupper(c); });
+			out.insert(up);           // ".WAV"
+		}
+
+		static void AddCsvExts(std::set<string>& out, const char* csv)
+		{
+			if (!csv || !*csv)
+				return;
+
+			string all = csv; // comma-separated list without dots
+			uint64 pos = 0;
+			while (pos < (uint64)all.size())
+			{
+				uint64 comma = (uint64)all.find(',', (uint64)pos);
+				if (comma == (uint64)std::string::npos)
+					comma = (uint64)all.size();
+				string ext = all.substr((uint64)pos, (uint64)(comma - pos));
+				// trim whitespace
+				while (!ext.empty() && std::isspace((unsigned char)ext.front())) ext.erase(ext.begin());
+				while (!ext.empty() && std::isspace((unsigned char)ext.back()))  ext.pop_back();
+				if (!ext.empty())
+					AddExt(out, ext);
+				pos = comma + 1;
+			}
+		}
 
 		std::vector<string> GetSupportedMediaExtensions()
 		{
-			std::set<string> exts; // use set to deduplicate
+			std::set<string> exts;
 
-			// Iterate over input (demuxers)
-			void* i = nullptr;
+			// Optional, harmless if not using networked formats
+			avformat_network_init();
+
+			// Minimal mime→extension hints for formats that often omit `extensions`
+			std::unordered_map<string, std::vector<string>> mimeToExt = {
+				{ "audio/wav",        { "wav", "wave" } },
+				{ "audio/x-wav",      { "wav", "wave" } },
+				{ "audio/aiff",       { "aif", "aiff", "aifc" } },
+				{ "audio/mpeg",       { "mp3" } },
+				{ "audio/flac",       { "flac" } },
+				{ "audio/ogg",        { "ogg", "oga" } },
+				{ "video/ogg",        { "ogv" } },
+				{ "application/ogg",  { "ogg" } }
+			};
+
+			// Demuxer short-name fallback list where short name is a canonical extension
+			std::unordered_map<string, std::vector<string>> shortNameFallback = {
+				{ "wav",   { "wav", "wave" } },
+				{ "aiff",  { "aif", "aiff", "aifc" } },
+				{ "flac",  { "flac" } },
+				{ "mp3",   { "mp3" } },
+				{ "ogg",   { "ogg", "oga", "ogv" } },
+				{ "matroska,webm", { "mkv", "webm" } }, // combined short name
+				{ "matroska", { "mkv" } },
+				{ "webm",    { "webm" } }
+			};
+
+			void* it = nullptr;
 			const AVInputFormat* ifmt = nullptr;
-			while ((ifmt = av_demuxer_iterate(&i))) 
+			while ((ifmt = av_demuxer_iterate(&it)))
 			{
-				if (ifmt->extensions) 
+				// 1) Preferred: explicit extensions
+				if (ifmt->extensions && ifmt->extensions[0] != '\0')
+					AddCsvExts(exts, ifmt->extensions);
+
+				// 2) Mime hint → extensions
+				if (ifmt->mime_type && ifmt->mime_type[0] != '\0')
 				{
-
-					string all = ifmt->extensions; // comma separated
-					uint64 pos = 0;
-
-					while (pos < all.size()) 
+					string mime = ifmt->mime_type;
+					std::transform(mime.begin(), mime.end(), mime.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+					auto itMime = mimeToExt.find(mime);
+					if (itMime != mimeToExt.end())
 					{
-						uint64 comma = all.find(',', pos);
+						for (const auto& e : itMime->second)
+							AddExt(exts, e);
+					}
+				}
 
-						if (comma == string::npos) comma = all.size();
-
-						string ext = all.substr(pos, comma - pos);
-
-						if (!ext.empty()) 
-						{
-							if (ext[0] != '.') ext = string("*.") + ext;
-							else ext = string("*") + ext;
-							exts.insert(ext);
-						}
-						pos = comma + 1;
+				// 3) Short-name fallback (covers cases where `extensions` is empty)
+				if (ifmt->name && ifmt->name[0] != '\0')
+				{
+					string shortName = ifmt->name;
+					// Some inputs expose comma-joined aliases (e.g., "matroska,webm")
+					auto itShort = shortNameFallback.find(shortName);
+					if (itShort != shortNameFallback.end())
+					{
+						for (const auto& e : itShort->second)
+							AddExt(exts, e);
+					}
+					else
+					{
+						// If short name itself is a plausible extension, use it as last resort
+						// Keep this conservative: letters/digits only and length in [2..6]
+						bool plausible = true;
+						if (shortName.size() < 2 || shortName.size() > 6)
+							plausible = false;
+						for (char c : shortName)
+							if (!std::isalnum((unsigned char)c))
+								plausible = false;
+						if (plausible)
+							AddExt(exts, shortName);
 					}
 				}
 			}
