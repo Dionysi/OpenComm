@@ -155,7 +155,7 @@
     <ClCompile Include="src\app\AI\LLM\llama\LLamaBackendSelecter.cpp" />
     <ClCompile Include="src\app\AI\LLM\llama\LLamaSampler.cpp" />
     <ClCompile Include="src\app\AI\TTS\TextToSpeech.cpp" />
-    <ClCompile Include="src\app\app_states\states\LLMState.cpp" />
+    <ClCompile Include="src\app\app_states\states\LLMChatState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\ConfirmationOverlayState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\DropdownOverlayState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\NotificationOverlay.cpp" />
@@ -184,7 +184,6 @@
     <ClCompile Include="src\app\gui\widgets\VolumeSlider.cpp" />
     <ClCompile Include="src\app\media\Thumbnail.cpp" />
     <ClCompile Include="src\app\project\OCMProjectCommands.cpp" />
-    <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp" />
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp" />
     <ClCompile Include="src\app\utilities\GuiTextRenderingUtils.cpp" />
     <ClCompile Include="src\app\utilities\GuiTextScaleUtils.cpp" />
@@ -226,7 +225,7 @@
     <ClInclude Include="src\app\AI\LLM\llama\LLamaSampler.h" />
     <ClInclude Include="src\app\AI\LLM\LLMClient.h" />
     <ClInclude Include="src\app\AI\TTS\TextToSpeech.h" />
-    <ClInclude Include="src\app\app_states\states\LLMState.h" />
+    <ClInclude Include="src\app\app_states\states\LLMChatState.h" />
     <ClInclude Include="src\app\config\Config.h" />
     <ClInclude Include="src\app\app_states\states\overlays\ConfirmationOverlayState.h" />
     <ClInclude Include="src\app\app_states\states\overlays\DropdownOverlayState.h" />
@@ -255,7 +254,6 @@
     <ClInclude Include="src\app\gui\widgets\VolumeSlider.h" />
     <ClInclude Include="src\app\media\Thumbnail.h" />
     <ClInclude Include="src\app\project\OCMProjectCommands.h" />
-    <ClInclude Include="src\app\utilities\GuiCircleUtils.h" />
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h" />
     <ClInclude Include="src\app\utilities\GuiTextRenderingUtils.h" />
     <ClInclude Include="src\app\utilities\GuiTextScaleUtils.h" />

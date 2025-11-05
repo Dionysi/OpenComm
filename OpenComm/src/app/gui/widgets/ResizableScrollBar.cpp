@@ -47,7 +47,7 @@ namespace app
 			}
 
 			// Construct left handle.
-			ImVec2 handleSize(bb.GetHeight(), bb.GetHeight());
+			ImVec2 handleSize(bb.GetHeight() * 0.5f, bb.GetHeight());
 
 			ImVec2 posLeft = bbBar.Min;
 			ImRect bbLeft(posLeft, posLeft + handleSize);

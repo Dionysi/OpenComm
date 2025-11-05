@@ -20,6 +20,10 @@ namespace app
 		* Indicates if the window for displaying the overlay window should be displayed.
 		*/
 		bool m_DisplayAnnotationSettings = false;
+		/*
+		* Displays the import settings window for importing speech segments from disk.
+		*/
+		bool m_DisplayImportSettings = false;
 
 
 		int32 m_LanguageIndex = 0;

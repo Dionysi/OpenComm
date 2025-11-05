@@ -171,14 +171,14 @@ namespace app
 			}
 
 			// Handle backspace.
-			if (ImGui::IsKeyPressed(ImGuiKey_Backspace, true) && params.cursorPos > 0)
+			if (ImGui::IsKeyPressed(ImGuiKey_Backspace, true))
 			{
 				if (params.hasSelection())
 				{
 					// Erase selection.
 					ClearSelection(container);
 				}
-				else
+				else if (params.cursorPos > 0)
 				{
 					container.erase(params.cursorPos - 1, 1);
 					params.cursorPos--;
@@ -470,16 +470,13 @@ namespace app
 			float32 fontsize = ImGui::GetFontSize();
 
 			// Wrap around text if no size passed.
-			float32 width = size.x, height = size.y;
-			if (width == 0)
-			{
-				width = ImGui::GetContentRegionAvail().x - style.FramePadding.x * 2.0f - style.WindowPadding.x * 4.0f;
-			}
+			float32 width = size.x == 0.0f ? ImGui::GetContentRegionAvail().x : size.x;
+			float32 height = size.y;
 			if (height == 0)
 			{
 				float32 nbLines = (float32)SplitTextInVisibleLines(_text, font, fontsize, width - style.FramePadding.x * 2.0f).size();
-				height = nbLines * (lineheight + style.FramePadding.y + 1.0f /* Apparantly there is one pixel offset per line eing drawn. */)
-					/*+ style.FramePadding.y * 2.0f*/ + style.WindowPadding.y * 1.0f;
+				height = nbLines * (lineheight + style.FramePadding.y + 1.0f /* Apparantly there is one pixel offset per line being drawn. */)
+					+ style.WindowPadding.y * 1.0f;
 			}
 
 
@@ -490,7 +487,11 @@ namespace app
 				ImGui::PopStyleColor();
 				return false;
 			}
-
+			
+			if (ImGui::IsWindowHovered())
+			{
+				ImGui::SetMouseCursor(ImGuiMouseCursor_TextInput);
+			}
 
 			// Check if the scroll bar is currently active:
 			ImGuiID scrollID = ImGui::GetWindowScrollbarID(ImGui::GetCurrentWindow(), ImGuiAxis_Y);
@@ -510,6 +511,14 @@ namespace app
 			// Check if window just dissappeared.
 			if (!ImGui::IsWindowFocused() && params.activeWidgetID == wid)
 			{
+				//// If text was edited and users deactivates the widget by clicking another window,
+				//// we process the text changes for the user.
+				//if (params.text != _text)
+				//{
+				//	edited = true;
+				//	_text = params.text;
+				//}
+
 				params.activeWidgetID = 0;
 				params.Reset();
 			}
@@ -660,7 +669,7 @@ namespace app
 				ImGui::PopStyleColor();
 				ImGui::EndChild();
 
-				return false;
+				return edited;
 			}
 
 			// Handle text selection via arrow keys.

@@ -22,15 +22,21 @@ namespace app
 			*/
 			float32 pScrollCur = 0.0f;
 
+			/*
+			* Display the context menu.
+			*/
+			bool displayContextMenu = false;
+
 			void Reset()
 			{
 				pScrollMax = ImGui::GetScrollMaxY();
 				pScrollCur = ImGui::GetScrollY();
+				displayContextMenu = false;
 			}
 
 		} params;
 
-		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, bool inputEnabled, bool* open)
+		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, std::vector<ChatBoxContextItem> contextItems, bool inputEnabled, bool* open)
 		{
 			bool interaction = false;
 
@@ -117,6 +123,7 @@ namespace app
 
 
 			float32 inputWidth = avail.x * 0.9f;
+			float32 buttonWidth = (avail.x - inputWidth) * 0.5f;
 
 			// Display Input textbox at the bottom of the widget.
 			// Set style variables.
@@ -126,12 +133,57 @@ namespace app
 
 			// Create input text box.
 			ImGui::BeginDisabled(!inputEnabled);
+
 			InputTextBox(msg, ImVec2(inputWidth, inputHeight), !inputEnabled, true);
+			ImGui::SameLine(0.0f, style.ItemSpacing.x);
+
+
+			ImGui::BeginDisabled(contextItems.size() == 0);
+			// Create context button.
+			if (ImGui::Button(ICON_FA_PLUS, ImVec2(buttonWidth - style.ItemSpacing.x, inputHeight)))
+			{
+				params.displayContextMenu = true;
+				ImGui::OpenPopup("##llm_chat_append_options");
+			}
+			
+			ImVec2 btnMin = ImGui::GetItemRectMin();
+			ImVec2 btnMax = ImGui::GetItemRectMax();
+			ImVec2 btnSize = ImVec2(btnMax.x - btnMin.x, btnMax.y - btnMin.y);
+
+			// Display the context menu.
+			if (params.displayContextMenu)
+			{
+				// Position the popup so its bottom-left sits at the button's top-left
+				ImGui::SetNextWindowPos(btnMin, ImGuiCond_Always, ImVec2(0.5f, 1.0f));
+				ImGui::SetNextWindowSize(ImVec2(0.0f, 0.0f), ImGuiCond_Always); // same width, auto height
+
+				if (ImGui::BeginPopup("##llm_chat_append_options", ImGuiWindowFlags_NoMove |
+					ImGuiWindowFlags_NoTitleBar |
+					ImGuiWindowFlags_NoSavedSettings))
+				{
+
+					// Draw each of the context items.
+					for (ChatBoxContextItem& item : contextItems)
+					{
+						if (ImGui::MenuItem(item.name.c_str()))
+						{
+							item.callback();
+							ImGui::CloseCurrentPopup();
+							params.displayContextMenu = false;
+						}
+					}
+
+					ImGui::EndPopup();
+				}
+				else params.displayContextMenu = false;
+			}
+			ImGui::EndDisabled(); // End disabled for when there are no context items.
+
 			ImGui::SameLine(0.0f, style.ItemSpacing.x);
 
 			// Create confirmation button.
 			ImGui::BeginDisabled(msg.empty()); // Disable button whenever text message is empty.
-			interaction |= ImGui::Button(ICON_FA_PAPER_PLANE, ImVec2(avail.x - inputWidth - style.ItemSpacing.x, inputHeight));
+			interaction |= ImGui::Button(ICON_FA_PAPER_PLANE, ImVec2(buttonWidth - style.ItemSpacing.x, inputHeight));
 			ImGui::EndDisabled(); // End disabled for button empty text.
 			
 			ImGui::EndDisabled(); // End disabled for input not enabled.

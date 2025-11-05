@@ -6,7 +6,6 @@
 #include <ImGui/imgui_internal.h>
 
 #include "app/utilities/PTSFormatUtils.h"
-#include "app/utilities/GuiCircleUtils.h"
 
 #include "core/debug/Log.h"
 

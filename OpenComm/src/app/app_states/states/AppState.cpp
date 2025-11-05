@@ -11,7 +11,7 @@ namespace app
 	bool AppState::s_GuiOncePerTick = false;
 	bool AppState::s_MenuItemEnabled = true;
 	bool AppState::s_DisplayConfigGui = false;
-	bool AppState::s_DisplayLoggerGui = true;
+	bool AppState::s_DisplayLoggerGui = false;
 
 
 	void AppState::OnEnable(void* usrPtr)

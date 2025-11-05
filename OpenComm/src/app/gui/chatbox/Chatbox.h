@@ -51,6 +51,15 @@ namespace app
 			NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(ChatMessage, text, actor)
 		};
 
+
+		/*
+		* Context item for the "+" button.
+		*/
+		struct ChatBoxContextItem
+		{
+			string name;
+			std::function<void()> callback;
+		};
 		
 		/*
 		* Constructs a chatbox gui where the user can display messages belonging
@@ -64,7 +73,7 @@ namespace app
 		* @returns							True whenever the user presses enter, 
 		*									committing the chat message.
 		*/
-		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, bool inputEnabled = true, bool* open = nullptr);
+		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, std::vector<ChatBoxContextItem> contextItems, bool inputEnabled = true, bool* open = nullptr);
 
 
 

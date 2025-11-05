@@ -4,15 +4,22 @@
 #include "app/AI/LLM/LLMClient.h"
 #include "app/gui/chatbox/Chatbox.h"
 
+#include "app/project/OCMProject.h"
+
 #include <mutex>
 
 namespace app
 {
 
 
-	class LLMState : public AppState
+	class LLMChatState : public AppState
 	{
 	private:
+
+		/*
+		* Reference to the active project. Used for data analysis.
+		*/
+		OCMProject* m_Project = nullptr;
 
 		/*
 		* Inference object.
@@ -22,7 +29,7 @@ namespace app
 		/*
 		* Non-blocking initializer.
 		*/
-		LLMState(std::unique_ptr<LLMClient> llm);
+		LLMChatState(std::unique_ptr<LLMClient> llm);
 
 		/*
 		* Add states corresponding menu items to the menu bar.
@@ -62,10 +69,6 @@ namespace app
 		std::mutex m_ChatUpdateMutex;
 
 		/*
-		* Send a prompt to the network.
-		*/
-		void SendPrompt(string prompt);
-		/*
 		* Callback function for when part of the prompt has been processed.
 		* @param[in] sub				Substring that became available.
 		* @param[in] state				Calling object.
@@ -100,14 +103,23 @@ namespace app
 		* app state become available. If initialization fails, the state removes 
 		* itself from the state machine.
 		*/
-		LLMState();
+		LLMChatState(OCMProject* project);
 
 		/*
 		* Tries to initialize LLaMa in a blocking way. Whenever
 		* LLaMa is initialized properly, it is returned. If 
 		* initialization fails, a nullptr is returned.
 		*/
-		static std::unique_ptr<LLMState> Create();
+		static std::unique_ptr<LLMChatState> Create();
+
+		/*
+		* Send a prompt to the network.
+		* @param[in] prompt				Prompt to send to the network.
+		* @returns						False if the prompt is empty;
+		*								the client is not yet initialized;
+		*								or an inference is currently active.
+		*/
+		bool SendPrompt(string prompt);
 
 		/*
 		* Handles user-input for the state.

@@ -87,9 +87,6 @@
     <ClCompile Include="src\app\gui\media\MediaControlsGui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\utilities\GuiCircleUtils.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\app\app_states\states\DefaultState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -198,7 +195,7 @@
     <ClCompile Include="src\app\AI\LLM\llama\LLamaSampler.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\app\app_states\states\LLMState.cpp">
+    <ClCompile Include="src\app\app_states\states\LLMChatState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\app\gui\widgets\MultilineTextBox.cpp">
@@ -312,9 +309,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\media\MediaControlsGui.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\app\utilities\GuiCircleUtils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\app_states\states\DefaultState.h">
@@ -431,7 +425,7 @@
     <ClInclude Include="src\app\AI\LLM\llama\LLamaSampler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\app\app_states\states\LLMState.h">
+    <ClInclude Include="src\app\app_states\states\LLMChatState.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\app\gui\widgets\MultilineTextBox.h">

@@ -1,0 +1,4135 @@
+{
+    "actorData": [
+        [
+            1,
+            {
+                "actorID": 1,
+                "annotations": [
+                    {
+                        "description": "Good morning.",
+                        "end": 14790,
+                        "id": 1,
+                        "label": "None",
+                        "start": 13447
+                    },
+                    {
+                        "description": "I see you'll find your places. Is everybody sitting on the right place?",
+                        "end": 21061,
+                        "id": 2,
+                        "label": "None",
+                        "start": 16833
+                    },
+                    {
+                        "description": "I guess so.",
+                        "end": 23987,
+                        "id": 3,
+                        "label": "None",
+                        "start": 23426
+                    },
+                    {
+                        "description": "Let's see.",
+                        "end": 33244,
+                        "id": 4,
+                        "label": "None",
+                        "start": 32743
+                    },
+                    {
+                        "description": "First I'll introduce myself. I don't know if everybody knows me, so I'm Bart. Hello,",
+                        "end": 41963,
+                        "id": 5,
+                        "label": "None",
+                        "start": 36076
+                    },
+                    {
+                        "description": "Bart.",
+                        "end": 44556,
+                        "id": 6,
+                        "label": "None",
+                        "start": 43906
+                    },
+                    {
+                        "description": "Welcome.",
+                        "end": 47450,
+                        "id": 7,
+                        "label": "None",
+                        "start": 47090
+                    },
+                    {
+                        "description": "Let's start off",
+                        "end": 55060,
+                        "id": 8,
+                        "label": "None",
+                        "start": 54379
+                    },
+                    {
+                        "description": "with a little presentation.",
+                        "end": 58013,
+                        "id": 9,
+                        "label": "None",
+                        "start": 56963
+                    },
+                    {
+                        "description": "First I'll tell you a little bit about the setting and you can see a few cameras here. They'll record our actions",
+                        "end": 72561,
+                        "id": 10,
+                        "label": "None",
+                        "start": 65573
+                    },
+                    {
+                        "description": "and You all have wires and microphones. They will record your voice There are also some microphones there",
+                        "end": 79770,
+                        "id": 11,
+                        "label": "None",
+                        "start": 73583
+                    },
+                    {
+                        "description": "But you don't have to pay a lot of attention on those because it will",
+                        "end": 85216,
+                        "id": 12,
+                        "label": "None",
+                        "start": 80831
+                    },
+                    {
+                        "description": "disappear when you",
+                        "end": 87379,
+                        "id": 13,
+                        "label": "None",
+                        "start": 86278
+                    },
+                    {
+                        "description": "Don't intend to do it. So, this is our project documents folder. There are some notes in it already, I see. Some documents.",
+                        "end": 97642,
+                        "id": 14,
+                        "label": "None",
+                        "start": 88591
+                    },
+                    {
+                        "description": "I'll start with the presentation kickoff.",
+                        "end": 101367,
+                        "id": 15,
+                        "label": "None",
+                        "start": 99625
+                    },
+                    {
+                        "description": "It's being modified by the administrator.",
+                        "end": 108645,
+                        "id": 16,
+                        "label": "None",
+                        "start": 106934
+                    },
+                    {
+                        "description": "Yeah, okay.",
+                        "end": 110939,
+                        "id": 17,
+                        "label": "None",
+                        "start": 110539
+                    },
+                    {
+                        "description": "Let's do it read only.",
+                        "end": 113282,
+                        "id": 18,
+                        "label": "None",
+                        "start": 112141
+                    },
+                    {
+                        "description": "Well,",
+                        "end": 116975,
+                        "id": 19,
+                        "label": "None",
+                        "start": 116654
+                    },
+                    {
+                        "description": "I don't know if you've noticed, but we're working for Real Reaction.",
+                        "end": 121762,
+                        "id": 20,
+                        "label": "None",
+                        "start": 118397
+                    },
+                    {
+                        "description": "It's a company in electronics. We put fashion in electronics.",
+                        "end": 126799,
+                        "id": 21,
+                        "label": "None",
+                        "start": 122804
+                    },
+                    {
+                        "description": "We make it work. We put a lot of effort in design and in the product itself. I'm Bart Boet. I'm a project manager. So I'll direct you through the project.",
+                        "end": 138570,
+                        "id": 22,
+                        "label": "None",
+                        "start": 128092
+                    },
+                    {
+                        "description": "This is our agenda.",
+                        "end": 141835,
+                        "id": 23,
+                        "label": "None",
+                        "start": 140693
+                    },
+                    {
+                        "description": "We have our opening acquaintance tool training project plan discussion closing",
+                        "end": 147648,
+                        "id": 24,
+                        "label": "None",
+                        "start": 143401
+                    },
+                    {
+                        "description": "Maybe I can sit down then I can take some",
+                        "end": 153258,
+                        "id": 25,
+                        "label": "None",
+                        "start": 150092
+                    },
+                    {
+                        "description": "notes or",
+                        "end": 155181,
+                        "id": 26,
+                        "label": "None",
+                        "start": 154380
+                    },
+                    {
+                        "description": "Let's see",
+                        "end": 158086,
+                        "id": 27,
+                        "label": "None",
+                        "start": 157665
+                    },
+                    {
+                        "description": "Maybe you can take the minutes once in a while.",
+                        "end": 163375,
+                        "id": 28,
+                        "label": "None",
+                        "start": 161431
+                    },
+                    {
+                        "description": "I don't know. It's not a lot of work with just the If you hear something, you can write it down, just write it down.",
+                        "end": 170331,
+                        "id": 29,
+                        "label": "None",
+                        "start": 164517
+                    },
+                    {
+                        "description": "As you can see, it's the opening, acquaintance tool trading, acquaintance is a point we've done a bit.",
+                        "end": 178144,
+                        "id": 30,
+                        "label": "None",
+                        "start": 171774
+                    },
+                    {
+                        "description": "Have you all seen the corporate website already?",
+                        "end": 182119,
+                        "id": 31,
+                        "label": "None",
+                        "start": 179646
+                    },
+                    {
+                        "description": "Yeah. Have you seen any flaws in it? I think I found one.",
+                        "end": 188019,
+                        "id": 32,
+                        "label": "None",
+                        "start": 183232
+                    },
+                    {
+                        "description": "No?",
+                        "end": 190352,
+                        "id": 33,
+                        "label": "None",
+                        "start": 189702
+                    },
+                    {
+                        "description": "Let's see if it works this way. No, it doesn't work here.",
+                        "end": 199039,
+                        "id": 34,
+                        "label": "None",
+                        "start": 196034
+                    },
+                    {
+                        "description": "No problem. But",
+                        "end": 203987,
+                        "id": 35,
+                        "label": "None",
+                        "start": 202104
+                    },
+                    {
+                        "description": "on the corporate information side there",
+                        "end": 207802,
+                        "id": 36,
+                        "label": "None",
+                        "start": 205249
+                    },
+                    {
+                        "description": "was real remote instead of real reaction. Real remote is not really the company we are, but it's just a little bit of a fall.",
+                        "end": 218575,
+                        "id": 37,
+                        "label": "None",
+                        "start": 209275
+                    },
+                    {
+                        "description": "Okay, what are we going to do? Our",
+                        "end": 222699,
+                        "id": 38,
+                        "label": "None",
+                        "start": 220308
+                    },
+                    {
+                        "description": "project aim is, as you can see, a new remote control. It has to be original, trendy, and user-friendly. So these are the",
+                        "end": 232769,
+                        "id": 39,
+                        "label": "None",
+                        "start": 223871
+                    },
+                    {
+                        "description": "points why we also hired you. We've got the marketing expert for the trendy and user-friendly look",
+                        "end": 245318,
+                        "id": 40,
+                        "label": "None",
+                        "start": 233961
+                    },
+                    {
+                        "description": "and industrial designer that's",
+                        "end": 248613,
+                        "id": 41,
+                        "label": "None",
+                        "start": 246500
+                    },
+                    {
+                        "description": "also user-friendly and a bit original",
+                        "end": 252050,
+                        "id": 42,
+                        "label": "None",
+                        "start": 250327
+                    },
+                    {
+                        "description": "and we've got our user interface designer it's",
+                        "end": 256828,
+                        "id": 43,
+                        "label": "None",
+                        "start": 253653
+                    },
+                    {
+                        "description": "also",
+                        "end": 258671,
+                        "id": 44,
+                        "label": "None",
+                        "start": 258021
+                    },
+                    {
+                        "description": "That's about the new remote control. Our project method",
+                        "end": 264103,
+                        "id": 45,
+                        "label": "None",
+                        "start": 260378
+                    },
+                    {
+                        "description": "is, there are the three",
+                        "end": 268148,
+                        "id": 46,
+                        "label": "None",
+                        "start": 266366
+                    },
+                    {
+                        "description": "phases we're going through, first is functional design, individual work meetings,",
+                        "end": 274656,
+                        "id": 47,
+                        "label": "None",
+                        "start": 269209
+                    },
+                    {
+                        "description": "after the functional design, then the conceptual design and the detailed design.",
+                        "end": 279862,
+                        "id": 48,
+                        "label": "None",
+                        "start": 275777
+                    },
+                    {
+                        "description": "I had some",
+                        "end": 282145,
+                        "id": 49,
+                        "label": "None",
+                        "start": 281525
+                    },
+                    {
+                        "description": "role indications",
+                        "end": 284497,
+                        "id": 50,
+                        "label": "None",
+                        "start": 283507
+                    },
+                    {
+                        "description": "here.",
+                        "end": 285930,
+                        "id": 51,
+                        "label": "None",
+                        "start": 285650
+                    },
+                    {
+                        "description": "but I think you know it already by yourself.",
+                        "end": 290629,
+                        "id": 52,
+                        "label": "None",
+                        "start": 288205
+                    },
+                    {
+                        "description": "The industrial designer is going to work on the working design,",
+                        "end": 295679,
+                        "id": 53,
+                        "label": "None",
+                        "start": 291872
+                    },
+                    {
+                        "description": "components design, and a bit of the look and feel design. The",
+                        "end": 300677,
+                        "id": 54,
+                        "label": "None",
+                        "start": 297001
+                    },
+                    {
+                        "description": "user interface designer is going to do the technical function design, user interface concept, and user interface design. And the marketing expert is doing a little bit of user requirements, specification, trend watching and product evaluation.",
+                        "end": 320157,
+                        "id": 55,
+                        "label": "None",
+                        "start": 302431
+                    },
+                    {
+                        "description": "So that's a bit what you're going to do.",
+                        "end": 323457,
+                        "id": 56,
+                        "label": "None",
+                        "start": 322013
+                    },
+                    {
+                        "description": "But that will be all worked out in other meetings.",
+                        "end": 328168,
+                        "id": 57,
+                        "label": "None",
+                        "start": 324820
+                    },
+                    {
+                        "description": "Then we've got our first tool training.",
+                        "end": 334128,
+                        "id": 58,
+                        "label": "None",
+                        "start": 332165
+                    },
+                    {
+                        "description": "We're going to work with a lot of high-tech tools here. So it's handy if we have a little bit of training first. As you can see, we've got the smartboards here and here, and the whiteboards.",
+                        "end": 347307,
+                        "id": 59,
+                        "label": "None",
+                        "start": 335290
+                    },
+                    {
+                        "description": "In the whiteboard here, there's a little toolbar on this side. Here are some functions you can save. These functions we don't have anything to do with. Only undo you can undo a little.",
+                        "end": 362577,
+                        "id": 60,
+                        "label": "None",
+                        "start": 350712
+                    },
+                    {
+                        "description": "a piece of drawing, a blank new document for each person.",
+                        "end": 367943,
+                        "id": 61,
+                        "label": "None",
+                        "start": 363856
+                    },
+                    {
+                        "description": "Select a pen, razor, capture, we don't have to do anything with. Then",
+                        "end": 373781,
+                        "id": 62,
+                        "label": "None",
+                        "start": 369285
+                    },
+                    {
+                        "description": "we've got our pen,",
+                        "end": 377238,
+                        "id": 63,
+                        "label": "None",
+                        "start": 376116
+                    },
+                    {
+                        "description": "this pen. It's really funny because you can draw with it on this page.",
+                        "end": 383057,
+                        "id": 64,
+                        "label": "None",
+                        "start": 378741
+                    },
+                    {
+                        "description": "I think it is format. You can also select the current color and the line width.",
+                        "end": 392082,
+                        "id": 65,
+                        "label": "None",
+                        "start": 386333
+                    },
+                    {
+                        "description": "But then first you have to select the pen function.",
+                        "end": 395727,
+                        "id": 66,
+                        "label": "None",
+                        "start": 393103
+                    },
+                    {
+                        "description": "But we're going to work with it in a minute.",
+                        "end": 399413,
+                        "id": 67,
+                        "label": "None",
+                        "start": 396749
+                    },
+                    {
+                        "description": "That's very simple and it's easy to draw your findings and drawings on there.",
+                        "end": 409197,
+                        "id": 68,
+                        "label": "None",
+                        "start": 403079
+                    },
+                    {
+                        "description": "a short thing about documents. We've got our shared folder, project",
+                        "end": 417888,
+                        "id": 69,
+                        "label": "None",
+                        "start": 410971
+                    },
+                    {
+                        "description": "documents,",
+                        "end": 420251,
+                        "id": 70,
+                        "label": "None",
+                        "start": 419601
+                    },
+                    {
+                        "description": "I think. But you will find that already, because there are a lot of documents in it already, so it will be okay.",
+                        "end": 427690,
+                        "id": 71,
+                        "label": "None",
+                        "start": 421663
+                    },
+                    {
+                        "description": "And these are available on the smartboards as well. So if you have a document you want to show, just open it from the folder.",
+                        "end": 436860,
+                        "id": 72,
+                        "label": "None",
+                        "start": 429392
+                    },
+                    {
+                        "description": "Here is the simple toolbar. It's what I just said. Save, print,",
+                        "end": 443213,
+                        "id": 73,
+                        "label": "None",
+                        "start": 439388
+                    },
+                    {
+                        "description": "move back or forward one page. You can switch between the different drawings.",
+                        "end": 449400,
+                        "id": 74,
+                        "label": "None",
+                        "start": 444314
+                    },
+                    {
+                        "description": "And then we're going to try out the whiteboard.",
+                        "end": 454867,
+                        "id": 75,
+                        "label": "None",
+                        "start": 452845
+                    },
+                    {
+                        "description": "So as you can see, we're going to draw an animal",
+                        "end": 460194,
+                        "id": 76,
+                        "label": "None",
+                        "start": 456930
+                    },
+                    {
+                        "description": "just to",
+                        "end": 461796,
+                        "id": 77,
+                        "label": "None",
+                        "start": 461275
+                    },
+                    {
+                        "description": "get a bit familiar with it.",
+                        "end": 465300,
+                        "id": 78,
+                        "label": "None",
+                        "start": 464259
+                    },
+                    {
+                        "description": "I was supposed to run away.",
+                        "end": 469345,
+                        "id": 79,
+                        "label": "None",
+                        "start": 468063
+                    },
+                    {
+                        "description": "Is anybody playing with the mouse? OK. We're going to draw an animal and",
+                        "end": 477795,
+                        "id": 80,
+                        "label": "None",
+                        "start": 471316
+                    },
+                    {
+                        "description": "just sum up a few of its favorite characteristics.",
+                        "end": 482582,
+                        "id": 81,
+                        "label": "None",
+                        "start": 479709
+                    },
+                    {
+                        "description": "The only thing we have to look after is that we use different colors and different lines. I",
+                        "end": 491566,
+                        "id": 82,
+                        "label": "None",
+                        "start": 485657
+                    },
+                    {
+                        "description": "can start from now.",
+                        "end": 495882,
+                        "id": 83,
+                        "label": "None",
+                        "start": 494010
+                    },
+                    {
+                        "description": "You can use this pen by holding it like a little child because if you hold it like this the sensors will get blocked and the",
+                        "end": 505808,
+                        "id": 84,
+                        "label": "None",
+                        "start": 497455
+                    },
+                    {
+                        "description": "drawing won't get good.",
+                        "end": 508258,
+                        "id": 85,
+                        "label": "None",
+                        "start": 506953
+                    },
+                    {
+                        "description": "Another thing is you",
+                        "end": 510187,
+                        "id": 86,
+                        "label": "None",
+                        "start": 509285
+                    },
+                    {
+                        "description": "have to be a bit slow, because if you're going to draw really fast, then the pen won't hold up. So we choose format, current color.",
+                        "end": 522048,
+                        "id": 87,
+                        "label": "None",
+                        "start": 511389
+                    },
+                    {
+                        "description": "I think",
+                        "end": 524713,
+                        "id": 88,
+                        "label": "None",
+                        "start": 524152
+                    },
+                    {
+                        "description": "gray is appropriate.",
+                        "end": 527317,
+                        "id": 89,
+                        "label": "None",
+                        "start": 525815
+                    },
+                    {
+                        "description": "Then the line width. I",
+                        "end": 530022,
+                        "id": 90,
+                        "label": "None",
+                        "start": 529120
+                    },
+                    {
+                        "description": "think seven will be nice.",
+                        "end": 533368,
+                        "id": 91,
+                        "label": "None",
+                        "start": 531665
+                    },
+                    {
+                        "description": "Now you will see my drawing capabilities.",
+                        "end": 537192,
+                        "id": 92,
+                        "label": "None",
+                        "start": 535019
+                    },
+                    {
+                        "description": "These are not very much.",
+                        "end": 539829,
+                        "id": 93,
+                        "label": "None",
+                        "start": 538707
+                    },
+                    {
+                        "description": "You have to do it real slow.",
+                        "end": 546151,
+                        "id": 94,
+                        "label": "None",
+                        "start": 544659
+                    },
+                    {
+                        "description": "Ah, I was trying to draw a dolphin, but I think his nose has to be a little bit, but it's close.",
+                        "end": 577806,
+                        "id": 95,
+                        "label": "None",
+                        "start": 571132
+                    },
+                    {
+                        "description": "Yeah, it's a bit of a swordfish.",
+                        "end": 582164,
+                        "id": 96,
+                        "label": "None",
+                        "start": 580051
+                    },
+                    {
+                        "description": "Well,",
+                        "end": 585602,
+                        "id": 97,
+                        "label": "None",
+                        "start": 584952
+                    },
+                    {
+                        "description": "now we've got another function. We've got the eraser.",
+                        "end": 588696,
+                        "id": 98,
+                        "label": "None",
+                        "start": 586614
+                    },
+                    {
+                        "description": "And then you can undo",
+                        "end": 591880,
+                        "id": 99,
+                        "label": "None",
+                        "start": 590718
+                    },
+                    {
+                        "description": "this",
+                        "end": 593902,
+                        "id": 100,
+                        "label": "None",
+                        "start": 593641
+                    },
+                    {
+                        "description": "easily.",
+                        "end": 595684,
+                        "id": 101,
+                        "label": "None",
+                        "start": 595343
+                    },
+                    {
+                        "description": "All right, it's OK.",
+                        "end": 597546,
+                        "id": 102,
+                        "label": "None",
+                        "start": 596945
+                    },
+                    {
+                        "description": "And I've got to",
+                        "end": 599808,
+                        "id": 103,
+                        "label": "None",
+                        "start": 599087
+                    },
+                    {
+                        "description": "write down a few of his characteristics.",
+                        "end": 603001,
+                        "id": 104,
+                        "label": "None",
+                        "start": 601210
+                    },
+                    {
+                        "description": "He's",
+                        "end": 605584,
+                        "id": 105,
+                        "label": "None",
+                        "start": 604934
+                    },
+                    {
+                        "description": "got no text tool. No.",
+                        "end": 614284,
+                        "id": 106,
+                        "label": "None",
+                        "start": 612682
+                    },
+                    {
+                        "description": "Okay,",
+                        "end": 618171,
+                        "id": 107,
+                        "label": "None",
+                        "start": 617521
+                    },
+                    {
+                        "description": "this is typically a do action, I think.",
+                        "end": 633602,
+                        "id": 108,
+                        "label": "None",
+                        "start": 630718
+                    },
+                    {
+                        "description": "Maybe I have to hold it a bit",
+                        "end": 641132,
+                        "id": 109,
+                        "label": "None",
+                        "start": 639971
+                    },
+                    {
+                        "description": "upside down. I",
+                        "end": 644027,
+                        "id": 110,
+                        "label": "None",
+                        "start": 642985
+                    },
+                    {
+                        "description": "think that's it, because if you are going to do it like this, then it will be a stripe.",
+                        "end": 650136,
+                        "id": 111,
+                        "label": "None",
+                        "start": 645289
+                    },
+                    {
+                        "description": "I don't know, just trying.",
+                        "end": 652620,
+                        "id": 112,
+                        "label": "None",
+                        "start": 651258
+                    },
+                    {
+                        "description": "This is not my work, okay.",
+                        "end": 661142,
+                        "id": 113,
+                        "label": "None",
+                        "start": 658569
+                    },
+                    {
+                        "description": "I think it",
+                        "end": 686207,
+                        "id": 114,
+                        "label": "None",
+                        "start": 684565
+                    },
+                    {
+                        "description": "wants to draw another animal, I don't know.",
+                        "end": 689791,
+                        "id": 115,
+                        "label": "None",
+                        "start": 687608
+                    },
+                    {
+                        "description": "It lives for the fun.",
+                        "end": 692874,
+                        "id": 116,
+                        "label": "None",
+                        "start": 691733
+                    },
+                    {
+                        "description": "It's",
+                        "end": 695806,
+                        "id": 117,
+                        "label": "None",
+                        "start": 695156
+                    },
+                    {
+                        "description": "my characteristic",
+                        "end": 701272,
+                        "id": 118,
+                        "label": "None",
+                        "start": 700402
+                    },
+                    {
+                        "description": "about the dolphin. It lives for the fun. So now I'm going to hand over the pen on",
+                        "end": 708220,
+                        "id": 119,
+                        "label": "None",
+                        "start": 702504
+                    },
+                    {
+                        "description": "a new blank sheet to you. Go ahead.",
+                        "end": 712395,
+                        "id": 120,
+                        "label": "None",
+                        "start": 709372
+                    },
+                    {
+                        "description": "Maybe it's easier to draw with a",
+                        "end": 745370,
+                        "id": 121,
+                        "label": "None",
+                        "start": 743560
+                    },
+                    {
+                        "description": "smaller line width, I think, because this is going a lot better than I did.",
+                        "end": 751444,
+                        "id": 122,
+                        "label": "None",
+                        "start": 746617
+                    },
+                    {
+                        "description": "It's nice.",
+                        "end": 818807,
+                        "id": 123,
+                        "label": "None",
+                        "start": 818266
+                    },
+                    {
+                        "description": "It's real Dutch sheep for recognition.",
+                        "end": 837828,
+                        "id": 124,
+                        "label": "None",
+                        "start": 835005
+                    },
+                    {
+                        "description": "Maybe you can also write your name somewhere.",
+                        "end": 845146,
+                        "id": 125,
+                        "label": "None",
+                        "start": 843255
+                    },
+                    {
+                        "description": "Yeah.",
+                        "end": 862234,
+                        "id": 126,
+                        "label": "None",
+                        "start": 861584
+                    },
+                    {
+                        "description": "Sweet.",
+                        "end": 970399,
+                        "id": 127,
+                        "label": "None",
+                        "start": 969938
+                    },
+                    {
+                        "description": "Yeah,",
+                        "end": 976096,
+                        "id": 128,
+                        "label": "None",
+                        "start": 975446
+                    },
+                    {
+                        "description": "just a blank.",
+                        "end": 996347,
+                        "id": 129,
+                        "label": "None",
+                        "start": 995477
+                    },
+                    {
+                        "description": "No.",
+                        "end": 1018142,
+                        "id": 130,
+                        "label": "None",
+                        "start": 1017492
+                    },
+                    {
+                        "description": "Yeah, it's pretty skinny.",
+                        "end": 1043044,
+                        "id": 131,
+                        "label": "None",
+                        "start": 1042063
+                    },
+                    {
+                        "description": "Is it your cat or did you find him on the street?",
+                        "end": 1050964,
+                        "id": 132,
+                        "label": "None",
+                        "start": 1048492
+                    },
+                    {
+                        "description": "OK.",
+                        "end": 1081921,
+                        "id": 133,
+                        "label": "None",
+                        "start": 1081600
+                    },
+                    {
+                        "description": "That's pretty clear. So everybody knows how to work with the whiteboard now. So if you have any ideas or if you want to draw anything on the whiteboard, just ask and go ahead.",
+                        "end": 1093986,
+                        "id": 134,
+                        "label": "None",
+                        "start": 1083785
+                    },
+                    {
+                        "description": "It's pretty easy.",
+                        "end": 1096451,
+                        "id": 135,
+                        "label": "None",
+                        "start": 1095108
+                    },
+                    {
+                        "description": "OK.",
+                        "end": 1102343,
+                        "id": 136,
+                        "label": "None",
+                        "start": 1102283
+                    },
+                    {
+                        "description": "And a haunted whiteboard.",
+                        "end": 1105077,
+                        "id": 137,
+                        "label": "None",
+                        "start": 1103875
+                    },
+                    {
+                        "description": "So we've got the tool introduction. We",
+                        "end": 1110143,
+                        "id": 138,
+                        "label": "None",
+                        "start": 1106859
+                    },
+                    {
+                        "description": "move along to the project finance.",
+                        "end": 1113788,
+                        "id": 139,
+                        "label": "None",
+                        "start": 1111365
+                    },
+                    {
+                        "description": "As",
+                        "end": 1116141,
+                        "id": 140,
+                        "label": "None",
+                        "start": 1115491
+                    },
+                    {
+                        "description": "you can see, for",
+                        "end": 1118384,
+                        "id": 141,
+                        "label": "None",
+                        "start": 1117153
+                    },
+                    {
+                        "description": "a remote control, the selling price is 25 euros, our selling price. Our profit aim is 50 million euros.",
+                        "end": 1128789,
+                        "id": 142,
+                        "label": "None",
+                        "start": 1119997
+                    },
+                    {
+                        "description": "That's the least we have to get from our remote controls. So we have to work together to reach our aims.",
+                        "end": 1136901,
+                        "id": 143,
+                        "label": "None",
+                        "start": 1130131
+                    },
+                    {
+                        "description": "We can do it international. So we have to focus on different kind of users, different kind of cultures and different kind of trends as well.",
+                        "end": 1146985,
+                        "id": 144,
+                        "label": "None",
+                        "start": 1138003
+                    },
+                    {
+                        "description": "But that's all in the later stadium.",
+                        "end": 1151204,
+                        "id": 145,
+                        "label": "None",
+                        "start": 1149522
+                    },
+                    {
+                        "description": "Our production cost",
+                        "end": 1153467,
+                        "id": 146,
+                        "label": "None",
+                        "start": 1152466
+                    },
+                    {
+                        "description": "can be maximal 12 and a half euros. So that's also a point we have to keep in mind that we won't make remote controls with small televisions inside and stuff like that. It won't work. So I just try to remember these points. Selling price 25 profit aims, 50 million.",
+                        "end": 1176858,
+                        "id": 147,
+                        "label": "None",
+                        "start": 1155369
+                    },
+                    {
+                        "description": "But more important is the international",
+                        "end": 1180313,
+                        "id": 148,
+                        "label": "None",
+                        "start": 1178301
+                    },
+                    {
+                        "description": "market we're trying to focus on.",
+                        "end": 1182969,
+                        "id": 149,
+                        "label": "None",
+                        "start": 1181586
+                    },
+                    {
+                        "description": "And production cost,",
+                        "end": 1184852,
+                        "id": 150,
+                        "label": "None",
+                        "start": 1184031
+                    },
+                    {
+                        "description": "maximum 12.5 euros.",
+                        "end": 1187546,
+                        "id": 151,
+                        "label": "None",
+                        "start": 1186094
+                    },
+                    {
+                        "description": "So that leads us to our little discussion. We've got about five or 10 minutes left for discussion. So",
+                        "end": 1197361,
+                        "id": 152,
+                        "label": "None",
+                        "start": 1189482
+                    },
+                    {
+                        "description": "I'm going to sit down, I think. It's easier.",
+                        "end": 1201918,
+                        "id": 153,
+                        "label": "None",
+                        "start": 1198433
+                    },
+                    {
+                        "description": "I've got a message.",
+                        "end": 1205202,
+                        "id": 154,
+                        "label": "None",
+                        "start": 1204501
+                    },
+                    {
+                        "description": "Five minutes. OK. That's a good timing.",
+                        "end": 1208806,
+                        "id": 155,
+                        "label": "None",
+                        "start": 1206363
+                    },
+                    {
+                        "description": "So just on",
+                        "end": 1211169,
+                        "id": 156,
+                        "label": "None",
+                        "start": 1210929
+                    },
+                    {
+                        "description": "the side, why is my laptop is only giving me a black screen?",
+                        "end": 1214173,
+                        "id": 157,
+                        "label": "None",
+                        "start": 1212972
+                    },
+                    {
+                        "description": "Maybe you have to say the magic word Does",
+                        "end": 1218094,
+                        "id": 158,
+                        "label": "None",
+                        "start": 1215200
+                    },
+                    {
+                        "description": "it do anything",
+                        "end": 1222032,
+                        "id": 159,
+                        "label": "None",
+                        "start": 1221391
+                    },
+                    {
+                        "description": "maybe you have to just clap it down",
+                        "end": 1225418,
+                        "id": 160,
+                        "label": "None",
+                        "start": 1223454
+                    },
+                    {
+                        "description": "Back up again It's",
+                        "end": 1229794,
+                        "id": 161,
+                        "label": "None",
+                        "start": 1228523
+                    },
+                    {
+                        "description": "off I have to put it back. Oh, yeah, we'll be okay. I think",
+                        "end": 1240684,
+                        "id": 162,
+                        "label": "None",
+                        "start": 1237639
+                    },
+                    {
+                        "description": "Well, it's those laptops.",
+                        "end": 1245314,
+                        "id": 163,
+                        "label": "None",
+                        "start": 1243651
+                    },
+                    {
+                        "description": "Nice. OK. But",
+                        "end": 1250323,
+                        "id": 164,
+                        "label": "None",
+                        "start": 1248500
+                    },
+                    {
+                        "description": "this everybody has experiences",
+                        "end": 1253137,
+                        "id": 165,
+                        "label": "None",
+                        "start": 1251566
+                    },
+                    {
+                        "description": "with",
+                        "end": 1254651,
+                        "id": 166,
+                        "label": "None",
+                        "start": 1254451
+                    },
+                    {
+                        "description": "remote controls. And I mean, not the ordinary remote controls, but also a little bit different ones",
+                        "end": 1261564,
+                        "id": 167,
+                        "label": "None",
+                        "start": 1255673
+                    },
+                    {
+                        "description": "like you can use for other.",
+                        "end": 1264089,
+                        "id": 168,
+                        "label": "None",
+                        "start": 1262606
+                    },
+                    {
+                        "description": "No?",
+                        "end": 1265912,
+                        "id": 169,
+                        "label": "None",
+                        "start": 1265852
+                    },
+                    {
+                        "description": "Are you?",
+                        "end": 1267515,
+                        "id": 170,
+                        "label": "None",
+                        "start": 1267255
+                    },
+                    {
+                        "description": "And",
+                        "end": 1277933,
+                        "id": 171,
+                        "label": "None",
+                        "start": 1277283
+                    },
+                    {
+                        "description": "I think it would be best to just make one remote control that can operate. Yeah, I've got one at home. You can program, I think,",
+                        "end": 1290224,
+                        "id": 172,
+                        "label": "None",
+                        "start": 1280662
+                    },
+                    {
+                        "description": "eight different devices in it. And you can use it for your television, anything else. And it also operates on infrared. So you have got a little device inside your room. And then you can operate it from the third or second floor. So that's pretty handy when you have a video recorder or DVD player downstairs and you've got a link to your TV on the second floor.",
+                        "end": 1316227,
+                        "id": 173,
+                        "label": "None",
+                        "start": 1291226
+                    },
+                    {
+                        "description": "So that's a pretty handy",
+                        "end": 1318369,
+                        "id": 174,
+                        "label": "None",
+                        "start": 1317228
+                    },
+                    {
+                        "description": "thing.",
+                        "end": 1320512,
+                        "id": 175,
+                        "label": "None",
+                        "start": 1320252
+                    },
+                    {
+                        "description": "But only the...",
+                        "end": 1324727,
+                        "id": 176,
+                        "label": "None",
+                        "start": 1323496
+                    },
+                    {
+                        "description": "I think if you can put different kind of devices in one remote control,",
+                        "end": 1330785,
+                        "id": 177,
+                        "label": "None",
+                        "start": 1325799
+                    },
+                    {
+                        "description": "it makes it a lot easier as well. That's",
+                        "end": 1334679,
+                        "id": 178,
+                        "label": "None",
+                        "start": 1331927
+                    },
+                    {
+                        "description": "good to remember.",
+                        "end": 1337614,
+                        "id": 179,
+                        "label": "None",
+                        "start": 1336773
+                    },
+                    {
+                        "description": "Yeah, it's nice.",
+                        "end": 1340971,
+                        "id": 180,
+                        "label": "None",
+                        "start": 1339889
+                    },
+                    {
+                        "description": "So we want different functions.",
+                        "end": 1344716,
+                        "id": 181,
+                        "label": "None",
+                        "start": 1342593
+                    },
+                    {
+                        "description": "And",
+                        "end": 1348030,
+                        "id": 182,
+                        "label": "None",
+                        "start": 1347380
+                    },
+                    {
+                        "description": "we can maybe see if we can do something with infrared. But I don't know if that will exceed the production cost. So that's something we have to find out, I think.",
+                        "end": 1360260,
+                        "id": 183,
+                        "label": "None",
+                        "start": 1349103
+                    },
+                    {
+                        "description": "and other functions for remote control.",
+                        "end": 1368777,
+                        "id": 184,
+                        "label": "None",
+                        "start": 1365893
+                    },
+                    {
+                        "description": "Maybe we can make it",
+                        "end": 1371481,
+                        "id": 185,
+                        "label": "None",
+                        "start": 1370480
+                    },
+                    {
+                        "description": "shock proof.",
+                        "end": 1378300,
+                        "id": 186,
+                        "label": "None",
+                        "start": 1377370
+                    },
+                    {
+                        "description": "What",
+                        "end": 1383328,
+                        "id": 187,
+                        "label": "None",
+                        "start": 1382678
+                    },
+                    {
+                        "description": "a proof.",
+                        "end": 1387665,
+                        "id": 188,
+                        "label": "None",
+                        "start": 1387164
+                    },
+                    {
+                        "description": "OK, so these are",
+                        "end": 1391219,
+                        "id": 189,
+                        "label": "None",
+                        "start": 1389738
+                    },
+                    {
+                        "description": "a few things we can think of.",
+                        "end": 1393582,
+                        "id": 190,
+                        "label": "None",
+                        "start": 1392220
+                    },
+                    {
+                        "description": "I will put the minutes from this meeting in our project folder.",
+                        "end": 1400268,
+                        "id": 191,
+                        "label": "None",
+                        "start": 1396464
+                    },
+                    {
+                        "description": "That's",
+                        "end": 1407404,
+                        "id": 192,
+                        "label": "None",
+                        "start": 1406754
+                    },
+                    {
+                        "description": "a battery status.",
+                        "end": 1410626,
+                        "id": 193,
+                        "label": "None",
+                        "start": 1409096
+                    },
+                    {
+                        "description": "!! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+                        "end": 1423396,
+                        "id": 194,
+                        "label": "None",
+                        "start": 1421564
+                    },
+                    {
+                        "description": "!",
+                        "end": 1447888,
+                        "id": 195,
+                        "label": "None",
+                        "start": 1447238
+                    },
+                    {
+                        "description": "!! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+                        "end": 1452596,
+                        "id": 196,
+                        "label": "None",
+                        "start": 1451686
+                    },
+                    {
+                        "description": "!",
+                        "end": 1475989,
+                        "id": 197,
+                        "label": "None",
+                        "start": 1475969
+                    }
+                ],
+                "label": "Actor 0",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\TS3003a\\audio\\TS3003a.Headset-0.wav",
+                "mediaPlayerID": 16,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ],
+        [
+            2,
+            {
+                "actorID": 2,
+                "annotations": [
+                    {
+                        "description": "I'm ready.",
+                        "end": 44018,
+                        "id": 198,
+                        "label": "None",
+                        "start": 42927
+                    },
+                    {
+                        "description": "Let's",
+                        "end": 45691,
+                        "id": 199,
+                        "label": "None",
+                        "start": 45591
+                    },
+                    {
+                        "description": "start off",
+                        "end": 55706,
+                        "id": 200,
+                        "label": "None",
+                        "start": 54624
+                    },
+                    {
+                        "description": "with a little presentation.",
+                        "end": 58038,
+                        "id": 201,
+                        "label": "None",
+                        "start": 57108
+                    },
+                    {
+                        "description": "First, I'll tell you a little bit about the setting. You can see the field camera is here.",
+                        "end": 70487,
+                        "id": 202,
+                        "label": "None",
+                        "start": 66121
+                    },
+                    {
+                        "description": "There are",
+                        "end": 76892,
+                        "id": 203,
+                        "label": "None",
+                        "start": 75530
+                    },
+                    {
+                        "description": "also some microphones there.",
+                        "end": 79856,
+                        "id": 204,
+                        "label": "None",
+                        "start": 78394
+                    },
+                    {
+                        "description": "You don't have to pay a lot",
+                        "end": 83941,
+                        "id": 205,
+                        "label": "None",
+                        "start": 81077
+                    },
+                    {
+                        "description": "of",
+                        "end": 89458,
+                        "id": 206,
+                        "label": "None",
+                        "start": 88808
+                    },
+                    {
+                        "description": "attention on those. There are",
+                        "end": 93394,
+                        "id": 207,
+                        "label": "None",
+                        "start": 91872
+                    },
+                    {
+                        "description": "some notes in it already,",
+                        "end": 96438,
+                        "id": 208,
+                        "label": "None",
+                        "start": 94616
+                    },
+                    {
+                        "description": "I see.",
+                        "end": 97960,
+                        "id": 209,
+                        "label": "None",
+                        "start": 97840
+                    },
+                    {
+                        "description": "I",
+                        "end": 117372,
+                        "id": 210,
+                        "label": "None",
+                        "start": 116722
+                    },
+                    {
+                        "description": "don't know if you've noticed, but we're working for Real Reaction. It's a company in electronics. We put fashion in electronics.",
+                        "end": 126942,
+                        "id": 211,
+                        "label": "None",
+                        "start": 118484
+                    },
+                    {
+                        "description": "We make it work.",
+                        "end": 129464,
+                        "id": 212,
+                        "label": "None",
+                        "start": 128394
+                    },
+                    {
+                        "description": "We put a lot of effort in design,",
+                        "end": 132508,
+                        "id": 213,
+                        "label": "None",
+                        "start": 131097
+                    },
+                    {
+                        "description": "in the product itself, and Bart Blöten, project manager. So I'll direct you to the project.",
+                        "end": 138794,
+                        "id": 214,
+                        "label": "None",
+                        "start": 133539
+                    },
+                    {
+                        "description": "This is our agenda.",
+                        "end": 141957,
+                        "id": 215,
+                        "label": "None",
+                        "start": 140707
+                    },
+                    {
+                        "description": "We have our opening, breaking, stool training, project kind of session closing.",
+                        "end": 147947,
+                        "id": 216,
+                        "label": "None",
+                        "start": 143452
+                    },
+                    {
+                        "description": "Maybe I can sit down",
+                        "end": 151764,
+                        "id": 217,
+                        "label": "None",
+                        "start": 150101
+                    },
+                    {
+                        "description": "and I can take some notes or...",
+                        "end": 155698,
+                        "id": 218,
+                        "label": "None",
+                        "start": 152925
+                    },
+                    {
+                        "description": "Let's see. Maybe you can take a minute or two. Sure. I don't know, it's not a lot of work, it's just... If you use something",
+                        "end": 168006,
+                        "id": 219,
+                        "label": "None",
+                        "start": 162218
+                    },
+                    {
+                        "description": "like that, which is probably that. As you can see, it's the opening. Have you",
+                        "end": 176021,
+                        "id": 220,
+                        "label": "None",
+                        "start": 169148
+                    },
+                    {
+                        "description": "all seen the corporate website already?",
+                        "end": 182264,
+                        "id": 221,
+                        "label": "None",
+                        "start": 179478
+                    },
+                    {
+                        "description": "Have you seen any flaws? I think I found one.",
+                        "end": 188584,
+                        "id": 222,
+                        "label": "None",
+                        "start": 184388
+                    },
+                    {
+                        "description": "But",
+                        "end": 203973,
+                        "id": 223,
+                        "label": "None",
+                        "start": 203392
+                    },
+                    {
+                        "description": "on the corporate information side, there",
+                        "end": 207809,
+                        "id": 224,
+                        "label": "None",
+                        "start": 205235
+                    },
+                    {
+                        "description": "was real remote instead of real reaction.",
+                        "end": 211607,
+                        "id": 225,
+                        "label": "None",
+                        "start": 209343
+                    },
+                    {
+                        "description": "Real remote is not really the company we are, but",
+                        "end": 215354,
+                        "id": 226,
+                        "label": "None",
+                        "start": 212850
+                    },
+                    {
+                        "description": "it's real.",
+                        "end": 216777,
+                        "id": 227,
+                        "label": "None",
+                        "start": 216577
+                    },
+                    {
+                        "description": "Project A, as you can see, a new remote control. It has the original, trendy, and user-friendly.",
+                        "end": 230268,
+                        "id": 228,
+                        "label": "None",
+                        "start": 223709
+                    },
+                    {
+                        "description": "So these are",
+                        "end": 232161,
+                        "id": 229,
+                        "label": "None",
+                        "start": 231280
+                    },
+                    {
+                        "description": "the points why we also hire G. We've got the marketing expert for the trendy and user-friendly",
+                        "end": 244588,
+                        "id": 230,
+                        "label": "None",
+                        "start": 233723
+                    },
+                    {
+                        "description": "look. And the industrial designer,",
+                        "end": 247924,
+                        "id": 231,
+                        "label": "None",
+                        "start": 246402
+                    },
+                    {
+                        "description": "that's also user-friendly and original.",
+                        "end": 252130,
+                        "id": 232,
+                        "label": "None",
+                        "start": 250127
+                    },
+                    {
+                        "description": "And we've got our user interface designer.",
+                        "end": 256588,
+                        "id": 233,
+                        "label": "None",
+                        "start": 253426
+                    },
+                    {
+                        "description": "That's about the new remote control. Our project method",
+                        "end": 264065,
+                        "id": 234,
+                        "label": "None",
+                        "start": 260521
+                    },
+                    {
+                        "description": "is, there are three",
+                        "end": 268132,
+                        "id": 235,
+                        "label": "None",
+                        "start": 266389
+                    },
+                    {
+                        "description": "phases we're going through. First is functional design, the feature work medium.",
+                        "end": 274583,
+                        "id": 236,
+                        "label": "None",
+                        "start": 269214
+                    },
+                    {
+                        "description": "After the functional design, then conceptual design and the detailed design.",
+                        "end": 280182,
+                        "id": 237,
+                        "label": "None",
+                        "start": 275805
+                    },
+                    {
+                        "description": "I had some little indications here.",
+                        "end": 285863,
+                        "id": 238,
+                        "label": "None",
+                        "start": 285162
+                    },
+                    {
+                        "description": "The",
+                        "end": 290391,
+                        "id": 239,
+                        "label": "None",
+                        "start": 289741
+                    },
+                    {
+                        "description": "industrial designer is going to work on the working design,",
+                        "end": 295708,
+                        "id": 240,
+                        "label": "None",
+                        "start": 292705
+                    },
+                    {
+                        "description": "components design, and a bit of the look and feel design.",
+                        "end": 299994,
+                        "id": 241,
+                        "label": "None",
+                        "start": 297010
+                    },
+                    {
+                        "description": "The user interface designer is going to do the technical function design, user interface concept, and user interface design.",
+                        "end": 309726,
+                        "id": 242,
+                        "label": "None",
+                        "start": 302016
+                    },
+                    {
+                        "description": "And the marketing expert is doing a little bit of user requirements specification, trend-watching and",
+                        "end": 318104,
+                        "id": 243,
+                        "label": "None",
+                        "start": 311408
+                    },
+                    {
+                        "description": "project evaluation.",
+                        "end": 320560,
+                        "id": 244,
+                        "label": "None",
+                        "start": 319107
+                    },
+                    {
+                        "description": "first tool training.",
+                        "end": 334145,
+                        "id": 245,
+                        "label": "None",
+                        "start": 332924
+                    },
+                    {
+                        "description": "We're going to work with a lot of high-tech tools here, so it's handy if we have a little bit of training first. As you can see, we've got the smartboards here and here, and the whiteboard.",
+                        "end": 347278,
+                        "id": 246,
+                        "label": "None",
+                        "start": 335306
+                    },
+                    {
+                        "description": "In the whiteboard here, there's a little toolbar on this side.",
+                        "end": 354805,
+                        "id": 247,
+                        "label": "None",
+                        "start": 350701
+                    },
+                    {
+                        "description": "Here are some functions we can save. These functions we don't have anything to do with.",
+                        "end": 360450,
+                        "id": 248,
+                        "label": "None",
+                        "start": 355886
+                    },
+                    {
+                        "description": "You can also select the current color and the line width, but then first you have to select the pen function.",
+                        "end": 395759,
+                        "id": 249,
+                        "label": "None",
+                        "start": 388223
+                    },
+                    {
+                        "description": "We're going to work with it in a minute.",
+                        "end": 399836,
+                        "id": 250,
+                        "label": "None",
+                        "start": 396941
+                    },
+                    {
+                        "description": "It's very simple and it's easy to draw your own.",
+                        "end": 406080,
+                        "id": 251,
+                        "label": "None",
+                        "start": 403174
+                    },
+                    {
+                        "description": "OK.",
+                        "end": 421088,
+                        "id": 252,
+                        "label": "None",
+                        "start": 420438
+                    },
+                    {
+                        "description": "Yeah.",
+                        "end": 424014,
+                        "id": 253,
+                        "label": "None",
+                        "start": 423364
+                    },
+                    {
+                        "description": "And then we're going to try out the whiteboard.",
+                        "end": 454893,
+                        "id": 254,
+                        "label": "None",
+                        "start": 452686
+                    },
+                    {
+                        "description": "So",
+                        "end": 457220,
+                        "id": 255,
+                        "label": "None",
+                        "start": 456919
+                    },
+                    {
+                        "description": "as you can see, we're going to go animal.",
+                        "end": 460558,
+                        "id": 256,
+                        "label": "None",
+                        "start": 458283
+                    },
+                    {
+                        "description": "Just",
+                        "end": 462195,
+                        "id": 257,
+                        "label": "None",
+                        "start": 462115
+                    },
+                    {
+                        "description": "to get a bit familiar with it.",
+                        "end": 465565,
+                        "id": 258,
+                        "label": "None",
+                        "start": 463840
+                    },
+                    {
+                        "description": "We're",
+                        "end": 473856,
+                        "id": 259,
+                        "label": "None",
+                        "start": 473206
+                    },
+                    {
+                        "description": "going to draw an animal",
+                        "end": 477152,
+                        "id": 260,
+                        "label": "None",
+                        "start": 475529
+                    },
+                    {
+                        "description": "and",
+                        "end": 478814,
+                        "id": 261,
+                        "label": "None",
+                        "start": 478634
+                    },
+                    {
+                        "description": "just sum up a few of its favorite characteristics.",
+                        "end": 482869,
+                        "id": 262,
+                        "label": "None",
+                        "start": 479815
+                    },
+                    {
+                        "description": "The only thing we have",
+                        "end": 486585,
+                        "id": 263,
+                        "label": "None",
+                        "start": 485644
+                    },
+                    {
+                        "description": "to look after is that we use different colors and different lines.",
+                        "end": 491741,
+                        "id": 264,
+                        "label": "None",
+                        "start": 487687
+                    },
+                    {
+                        "description": "I can start from now.",
+                        "end": 495927,
+                        "id": 265,
+                        "label": "None",
+                        "start": 493935
+                    },
+                    {
+                        "description": "You",
+                        "end": 497020,
+                        "id": 266,
+                        "label": "None",
+                        "start": 496960
+                    },
+                    {
+                        "description": "can use this pen by holding it like a little child",
+                        "end": 501976,
+                        "id": 267,
+                        "label": "None",
+                        "start": 498121
+                    },
+                    {
+                        "description": "Another thing is you",
+                        "end": 510203,
+                        "id": 268,
+                        "label": "None",
+                        "start": 509318
+                    },
+                    {
+                        "description": "have to be a bit slow.",
+                        "end": 515358,
+                        "id": 269,
+                        "label": "None",
+                        "start": 511430
+                    },
+                    {
+                        "description": "Shark.",
+                        "end": 563800,
+                        "id": 270,
+                        "label": "None",
+                        "start": 563150
+                    },
+                    {
+                        "description": "Right?",
+                        "end": 572135,
+                        "id": 271,
+                        "label": "None",
+                        "start": 571485
+                    },
+                    {
+                        "description": "Is that",
+                        "end": 659238,
+                        "id": 272,
+                        "label": "None",
+                        "start": 658713
+                    },
+                    {
+                        "description": "right?",
+                        "end": 661500,
+                        "id": 273,
+                        "label": "None",
+                        "start": 661379
+                    },
+                    {
+                        "description": "A",
+                        "end": 747670,
+                        "id": 274,
+                        "label": "None",
+                        "start": 747020
+                    },
+                    {
+                        "description": "sheep.",
+                        "end": 767526,
+                        "id": 275,
+                        "label": "None",
+                        "start": 767406
+                    },
+                    {
+                        "description": "OK.",
+                        "end": 890027,
+                        "id": 276,
+                        "label": "None",
+                        "start": 889546
+                    },
+                    {
+                        "description": "I'm",
+                        "end": 891348,
+                        "id": 277,
+                        "label": "None",
+                        "start": 891168
+                    },
+                    {
+                        "description": "just going to draw its head.",
+                        "end": 894192,
+                        "id": 278,
+                        "label": "None",
+                        "start": 892650
+                    },
+                    {
+                        "description": "Let's",
+                        "end": 898398,
+                        "id": 279,
+                        "label": "None",
+                        "start": 898057
+                    },
+                    {
+                        "description": "see.",
+                        "end": 915621,
+                        "id": 280,
+                        "label": "None",
+                        "start": 915541
+                    },
+                    {
+                        "description": "Yeah.",
+                        "end": 926153,
+                        "id": 281,
+                        "label": "None",
+                        "start": 925844
+                    },
+                    {
+                        "description": "Yeah. You know what it is?",
+                        "end": 973213,
+                        "id": 282,
+                        "label": "None",
+                        "start": 971491
+                    },
+                    {
+                        "description": "Oh, who? Okay. Yeah.",
+                        "end": 977439,
+                        "id": 283,
+                        "label": "None",
+                        "start": 975136
+                    },
+                    {
+                        "description": "Just that.",
+                        "end": 979390,
+                        "id": 284,
+                        "label": "None",
+                        "start": 978560
+                    },
+                    {
+                        "description": "Okay.",
+                        "end": 984287,
+                        "id": 285,
+                        "label": "None",
+                        "start": 984187
+                    },
+                    {
+                        "description": "So, uh,",
+                        "end": 987231,
+                        "id": 286,
+                        "label": "None",
+                        "start": 986590
+                    },
+                    {
+                        "description": "yeah, that's enough.",
+                        "end": 991496,
+                        "id": 287,
+                        "label": "None",
+                        "start": 990235
+                    },
+                    {
+                        "description": "Um, use a blank or",
+                        "end": 995101,
+                        "id": 288,
+                        "label": "None",
+                        "start": 993499
+                    },
+                    {
+                        "description": "okay.",
+                        "end": 996823,
+                        "id": 289,
+                        "label": "None",
+                        "start": 996723
+                    },
+                    {
+                        "description": "I was going to draw a cat, too,",
+                        "end": 1011340,
+                        "id": 290,
+                        "label": "None",
+                        "start": 1009426
+                    },
+                    {
+                        "description": "so I'll just try something else. Something different than Garfield.",
+                        "end": 1020813,
+                        "id": 291,
+                        "label": "None",
+                        "start": 1018658
+                    },
+                    {
+                        "description": "My head is",
+                        "end": 1040901,
+                        "id": 292,
+                        "label": "None",
+                        "start": 1039867
+                    },
+                    {
+                        "description": "a bit mushy.",
+                        "end": 1043330,
+                        "id": 293,
+                        "label": "None",
+                        "start": 1043088
+                    },
+                    {
+                        "description": "So if you have any ideas or if you want to draw anything on the whiteboard, just",
+                        "end": 1092058,
+                        "id": 294,
+                        "label": "None",
+                        "start": 1088333
+                    },
+                    {
+                        "description": "ask",
+                        "end": 1107420,
+                        "id": 295,
+                        "label": "None",
+                        "start": 1107360
+                    },
+                    {
+                        "description": "and go ahead.",
+                        "end": 1109211,
+                        "id": 296,
+                        "label": "None",
+                        "start": 1108421
+                    },
+                    {
+                        "description": "Easy. So we've got the tool introduction. Move along to the project finance.",
+                        "end": 1114018,
+                        "id": 297,
+                        "label": "None",
+                        "start": 1111345
+                    },
+                    {
+                        "description": "As you can see,",
+                        "end": 1117681,
+                        "id": 298,
+                        "label": "None",
+                        "start": 1116937
+                    },
+                    {
+                        "description": "for a remote control, the setting price is 25 euros.",
+                        "end": 1124440,
+                        "id": 299,
+                        "label": "None",
+                        "start": 1119791
+                    },
+                    {
+                        "description": "is 50 million euros.",
+                        "end": 1128792,
+                        "id": 300,
+                        "label": "None",
+                        "start": 1127450
+                    },
+                    {
+                        "description": "That's the least we have to get from our remote controls. So we have to work together to reach our aims.",
+                        "end": 1136945,
+                        "id": 301,
+                        "label": "None",
+                        "start": 1130054
+                    },
+                    {
+                        "description": "We can do it international. So we have to focus on different kind of users, different kind of cultures, and different kind of trends as well.",
+                        "end": 1147070,
+                        "id": 302,
+                        "label": "None",
+                        "start": 1138127
+                    },
+                    {
+                        "description": "But that's all in the later stadium.",
+                        "end": 1151178,
+                        "id": 303,
+                        "label": "None",
+                        "start": 1149556
+                    },
+                    {
+                        "description": "Our production cost",
+                        "end": 1153441,
+                        "id": 304,
+                        "label": "None",
+                        "start": 1152480
+                    },
+                    {
+                        "description": "can be maximal 12 and a half euros. So that's also a point we have to keep in mind. We want to make remote controls with small televisions inside and",
+                        "end": 1167600,
+                        "id": 305,
+                        "label": "None",
+                        "start": 1155464
+                    },
+                    {
+                        "description": "stuff like that.",
+                        "end": 1169623,
+                        "id": 306,
+                        "label": "None",
+                        "start": 1169283
+                    },
+                    {
+                        "description": "and",
+                        "end": 1176177,
+                        "id": 307,
+                        "label": "None",
+                        "start": 1175527
+                    },
+                    {
+                        "description": "production",
+                        "end": 1179621,
+                        "id": 308,
+                        "label": "None",
+                        "start": 1178971
+                    },
+                    {
+                        "description": "costs maximum 12",
+                        "end": 1183365,
+                        "id": 309,
+                        "label": "None",
+                        "start": 1181954
+                    },
+                    {
+                        "description": "and a",
+                        "end": 1184857,
+                        "id": 310,
+                        "label": "None",
+                        "start": 1184496
+                    },
+                    {
+                        "description": "half euros.",
+                        "end": 1187440,
+                        "id": 311,
+                        "label": "None",
+                        "start": 1186118
+                    },
+                    {
+                        "description": "So this leads us to our little discussion. We've got about 5 or 10 minutes left for discussion.",
+                        "end": 1196819,
+                        "id": 312,
+                        "label": "None",
+                        "start": 1189642
+                    },
+                    {
+                        "description": "So",
+                        "end": 1207073,
+                        "id": 313,
+                        "label": "None",
+                        "start": 1206712
+                    },
+                    {
+                        "description": "just on the side note, why is it my laptop is only giving me a black screw?",
+                        "end": 1214168,
+                        "id": 314,
+                        "label": "None",
+                        "start": 1210340
+                    },
+                    {
+                        "description": "Maybe it's to say the magic word.",
+                        "end": 1217825,
+                        "id": 315,
+                        "label": "None",
+                        "start": 1215772
+                    },
+                    {
+                        "description": "Oh,",
+                        "end": 1236640,
+                        "id": 316,
+                        "label": "None",
+                        "start": 1235990
+                    },
+                    {
+                        "description": "really?",
+                        "end": 1254500,
+                        "id": 317,
+                        "label": "None",
+                        "start": 1253850
+                    },
+                    {
+                        "description": "Yeah,",
+                        "end": 1266660,
+                        "id": 318,
+                        "label": "None",
+                        "start": 1266010
+                    },
+                    {
+                        "description": "I've",
+                        "end": 1271708,
+                        "id": 319,
+                        "label": "None",
+                        "start": 1271058
+                    },
+                    {
+                        "description": "got one",
+                        "end": 1274492,
+                        "id": 320,
+                        "label": "None",
+                        "start": 1273341
+                    },
+                    {
+                        "description": "at",
+                        "end": 1279571,
+                        "id": 321,
+                        "label": "None",
+                        "start": 1278950
+                    },
+                    {
+                        "description": "home",
+                        "end": 1281423,
+                        "id": 322,
+                        "label": "None",
+                        "start": 1280773
+                    },
+                    {
+                        "description": "and",
+                        "end": 1283166,
+                        "id": 323,
+                        "label": "None",
+                        "start": 1282516
+                    },
+                    {
+                        "description": "you",
+                        "end": 1285429,
+                        "id": 324,
+                        "label": "None",
+                        "start": 1284779
+                    },
+                    {
+                        "description": "can program, I think. eight different devices in it, and you can use it for your television and everything else. And it also operates on infrared. So you have to get a little device inside your room, and you can operate it from the third or second floor.",
+                        "end": 1307462,
+                        "id": 325,
+                        "label": "None",
+                        "start": 1288124
+                    },
+                    {
+                        "description": "So it's pretty handy when you have a",
+                        "end": 1310505,
+                        "id": 326,
+                        "label": "None",
+                        "start": 1308823
+                    },
+                    {
+                        "description": "video recorder or if you play it downstairs, and you've got a link to your TV on the second floor. That's a pretty handy",
+                        "end": 1318374,
+                        "id": 327,
+                        "label": "None",
+                        "start": 1311506
+                    },
+                    {
+                        "description": "thing. If",
+                        "end": 1322483,
+                        "id": 328,
+                        "label": "None",
+                        "start": 1320276
+                    },
+                    {
+                        "description": "you can put different kind of devices in one remote control,",
+                        "end": 1330804,
+                        "id": 329,
+                        "label": "None",
+                        "start": 1326539
+                    },
+                    {
+                        "description": "it makes it a lot easier",
+                        "end": 1333267,
+                        "id": 330,
+                        "label": "None",
+                        "start": 1331966
+                    },
+                    {
+                        "description": "as",
+                        "end": 1334549,
+                        "id": 331,
+                        "label": "None",
+                        "start": 1334429
+                    },
+                    {
+                        "description": "well.",
+                        "end": 1337742,
+                        "id": 332,
+                        "label": "None",
+                        "start": 1337092
+                    },
+                    {
+                        "description": "It's",
+                        "end": 1341487,
+                        "id": 333,
+                        "label": "None",
+                        "start": 1340837
+                    },
+                    {
+                        "description": "good to remember.",
+                        "end": 1343200,
+                        "id": 334,
+                        "label": "None",
+                        "start": 1342659
+                    },
+                    {
+                        "description": "And",
+                        "end": 1347424,
+                        "id": 335,
+                        "label": "None",
+                        "start": 1346774
+                    },
+                    {
+                        "description": "we can",
+                        "end": 1349617,
+                        "id": 336,
+                        "label": "None",
+                        "start": 1349116
+                    },
+                    {
+                        "description": "maybe see if we can do something with infrared. But I don't know if it will exceed the production cost. It's something",
+                        "end": 1358546,
+                        "id": 337,
+                        "label": "None",
+                        "start": 1350858
+                    },
+                    {
+                        "description": "we",
+                        "end": 1362199,
+                        "id": 338,
+                        "label": "None",
+                        "start": 1361549
+                    },
+                    {
+                        "description": "have to find out, I think. But that would be really good. We could do that. And other functions for",
+                        "end": 1368896,
+                        "id": 339,
+                        "label": "None",
+                        "start": 1363811
+                    },
+                    {
+                        "description": "remote control.",
+                        "end": 1371548,
+                        "id": 340,
+                        "label": "None",
+                        "start": 1370718
+                    },
+                    {
+                        "description": "They can be sharp proof. Sure,",
+                        "end": 1376668,
+                        "id": 341,
+                        "label": "None",
+                        "start": 1374322
+                    },
+                    {
+                        "description": "yeah.",
+                        "end": 1378350,
+                        "id": 342,
+                        "label": "None",
+                        "start": 1377700
+                    },
+                    {
+                        "description": "Waterproof or,",
+                        "end": 1380885,
+                        "id": 343,
+                        "label": "None",
+                        "start": 1379823
+                    },
+                    {
+                        "description": "hey, you never know. I mean.",
+                        "end": 1384931,
+                        "id": 344,
+                        "label": "None",
+                        "start": 1382367
+                    },
+                    {
+                        "description": "Okay, so these are a",
+                        "end": 1391220,
+                        "id": 345,
+                        "label": "None",
+                        "start": 1390078
+                    },
+                    {
+                        "description": "few things we can think of.",
+                        "end": 1393583,
+                        "id": 346,
+                        "label": "None",
+                        "start": 1392401
+                    },
+                    {
+                        "description": "I will put the",
+                        "end": 1397048,
+                        "id": 347,
+                        "label": "None",
+                        "start": 1396507
+                    },
+                    {
+                        "description": "OK. OK.",
+                        "end": 1402281,
+                        "id": 348,
+                        "label": "None",
+                        "start": 1401331
+                    },
+                    {
+                        "description": "OK.",
+                        "end": 1405266,
+                        "id": 349,
+                        "label": "None",
+                        "start": 1404616
+                    },
+                    {
+                        "description": "Any questions",
+                        "end": 1434302,
+                        "id": 350,
+                        "label": "None",
+                        "start": 1432651
+                    },
+                    {
+                        "description": "about this presentation? OK. Then I'll put the minutes from this meeting in the project folder.",
+                        "end": 1448263,
+                        "id": 351,
+                        "label": "None",
+                        "start": 1444308
+                    },
+                    {
+                        "description": "And then we can all work,",
+                        "end": 1450867,
+                        "id": 352,
+                        "label": "None",
+                        "start": 1449776
+                    },
+                    {
+                        "description": "finish meeting now.",
+                        "end": 1452921,
+                        "id": 353,
+                        "label": "None",
+                        "start": 1452540
+                    }
+                ],
+                "label": "Actor 1",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\TS3003a\\audio\\TS3003a.Headset-1.wav",
+                "mediaPlayerID": 17,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ],
+        [
+            3,
+            {
+                "actorID": 3,
+                "annotations": [
+                    {
+                        "description": "Good morning.",
+                        "end": 17824,
+                        "id": 354,
+                        "label": "None",
+                        "start": 16433
+                    },
+                    {
+                        "description": "I",
+                        "end": 117422,
+                        "id": 355,
+                        "label": "None",
+                        "start": 116772
+                    },
+                    {
+                        "description": "don't know if you've noticed, but we're written for real reaction.",
+                        "end": 121652,
+                        "id": 356,
+                        "label": "None",
+                        "start": 118526
+                    },
+                    {
+                        "description": "I don't know, it's not a lot of work. If you hear something,",
+                        "end": 167972,
+                        "id": 357,
+                        "label": "None",
+                        "start": 164495
+                    },
+                    {
+                        "description": "you can write it down.",
+                        "end": 170892,
+                        "id": 358,
+                        "label": "None",
+                        "start": 169338
+                    },
+                    {
+                        "description": "You can see it's the opening.",
+                        "end": 173779,
+                        "id": 359,
+                        "label": "None",
+                        "start": 172192
+                    },
+                    {
+                        "description": "The",
+                        "end": 282426,
+                        "id": 360,
+                        "label": "None",
+                        "start": 281776
+                    },
+                    {
+                        "description": "industrial",
+                        "end": 291139,
+                        "id": 361,
+                        "label": "None",
+                        "start": 290489
+                    },
+                    {
+                        "description": "designer is going to work on the working design,",
+                        "end": 295717,
+                        "id": 362,
+                        "label": "None",
+                        "start": 293193
+                    },
+                    {
+                        "description": "components design, and a bit of the look and feel design.",
+                        "end": 300023,
+                        "id": 363,
+                        "label": "None",
+                        "start": 297119
+                    },
+                    {
+                        "description": "The user interface designer is going to do the technical function design, user interface concept, and user interface design. And the marketing expert is doing a little bit of user requirements specification, trend watching and",
+                        "end": 318122,
+                        "id": 364,
+                        "label": "None",
+                        "start": 302067
+                    },
+                    {
+                        "description": "product evaluation.",
+                        "end": 320489,
+                        "id": 365,
+                        "label": "None",
+                        "start": 319125
+                    },
+                    {
+                        "description": "So that's a bit what you're going to do.",
+                        "end": 323578,
+                        "id": 366,
+                        "label": "None",
+                        "start": 322134
+                    },
+                    {
+                        "description": "There is a little tool bar on",
+                        "end": 353131,
+                        "id": 367,
+                        "label": "None",
+                        "start": 349462
+                    },
+                    {
+                        "description": "this side.",
+                        "end": 354816,
+                        "id": 368,
+                        "label": "None",
+                        "start": 354354
+                    },
+                    {
+                        "description": "Here are some functions we can save. These functions we don't have anything to do with. Only undo, you can undo a little bit.",
+                        "end": 362475,
+                        "id": 369,
+                        "label": "None",
+                        "start": 355898
+                    },
+                    {
+                        "description": "It's very simple and it's easy to draw your",
+                        "end": 405760,
+                        "id": 370,
+                        "label": "None",
+                        "start": 402736
+                    },
+                    {
+                        "description": "findings and drawings in there.",
+                        "end": 408804,
+                        "id": 371,
+                        "label": "None",
+                        "start": 406842
+                    },
+                    {
+                        "description": "Then",
+                        "end": 410727,
+                        "id": 372,
+                        "label": "None",
+                        "start": 410487
+                    },
+                    {
+                        "description": "a short thing about documents. We've got our shared folder,",
+                        "end": 416864,
+                        "id": 373,
+                        "label": "None",
+                        "start": 412489
+                    },
+                    {
+                        "description": "project documents, I think.",
+                        "end": 420500,
+                        "id": 374,
+                        "label": "None",
+                        "start": 418337
+                    },
+                    {
+                        "description": "But you will find that already because there are a lot of documents in there.",
+                        "end": 426128,
+                        "id": 375,
+                        "label": "None",
+                        "start": 422864
+                    },
+                    {
+                        "description": "We're going to draw an animal",
+                        "end": 477179,
+                        "id": 376,
+                        "label": "None",
+                        "start": 475417
+                    },
+                    {
+                        "description": "and just sum up a few of its favorite characteristics.",
+                        "end": 482874,
+                        "id": 377,
+                        "label": "None",
+                        "start": 478881
+                    },
+                    {
+                        "description": "The only thing we have to look after is that we use different colors and different lines with this.",
+                        "end": 492696,
+                        "id": 378,
+                        "label": "None",
+                        "start": 485628
+                    },
+                    {
+                        "description": "I can start",
+                        "end": 494638,
+                        "id": 379,
+                        "label": "None",
+                        "start": 493937
+                    },
+                    {
+                        "description": "from that. You can use this pen by holding it like a little child because if you hold it",
+                        "end": 502707,
+                        "id": 380,
+                        "label": "None",
+                        "start": 496680
+                    },
+                    {
+                        "description": "Another thing is you",
+                        "end": 510234,
+                        "id": 381,
+                        "label": "None",
+                        "start": 509369
+                    },
+                    {
+                        "description": "have to be a bit slow if you're going to go really fast.",
+                        "end": 516191,
+                        "id": 382,
+                        "label": "None",
+                        "start": 511440
+                    },
+                    {
+                        "description": "Maybe it's easier to grow the",
+                        "end": 745307,
+                        "id": 383,
+                        "label": "None",
+                        "start": 743678
+                    },
+                    {
+                        "description": "smaller line with nothing. Because this is going a little bit...",
+                        "end": 750094,
+                        "id": 384,
+                        "label": "None",
+                        "start": 746594
+                    },
+                    {
+                        "description": "Yeah.",
+                        "end": 862011,
+                        "id": 385,
+                        "label": "None",
+                        "start": 861635
+                    },
+                    {
+                        "description": "Garfield.",
+                        "end": 976326,
+                        "id": 386,
+                        "label": "None",
+                        "start": 975676
+                    },
+                    {
+                        "description": "I was gonna draw a cat too, so",
+                        "end": 1011091,
+                        "id": 387,
+                        "label": "None",
+                        "start": 1009325
+                    },
+                    {
+                        "description": "I'll just try something else.",
+                        "end": 1015567,
+                        "id": 388,
+                        "label": "None",
+                        "start": 1014483
+                    },
+                    {
+                        "description": "Something different than Garfield.",
+                        "end": 1020685,
+                        "id": 389,
+                        "label": "None",
+                        "start": 1018277
+                    },
+                    {
+                        "description": "Mine is a bit more skinny.",
+                        "end": 1041017,
+                        "id": 390,
+                        "label": "None",
+                        "start": 1039835
+                    },
+                    {
+                        "description": "Well,",
+                        "end": 1057237,
+                        "id": 391,
+                        "label": "None",
+                        "start": 1056997
+                    },
+                    {
+                        "description": "it's supposed to be a cat. I like cats because",
+                        "end": 1060762,
+                        "id": 392,
+                        "label": "None",
+                        "start": 1058699
+                    },
+                    {
+                        "description": "they are",
+                        "end": 1064447,
+                        "id": 393,
+                        "label": "None",
+                        "start": 1064146
+                    },
+                    {
+                        "description": "independent.",
+                        "end": 1068281,
+                        "id": 394,
+                        "label": "None",
+                        "start": 1067631
+                    },
+                    {
+                        "description": "So",
+                        "end": 1081091,
+                        "id": 395,
+                        "label": "None",
+                        "start": 1080790
+                    },
+                    {
+                        "description": "if you have any",
+                        "end": 1087433,
+                        "id": 396,
+                        "label": "None",
+                        "start": 1087072
+                    },
+                    {
+                        "description": "ideas or if you want to put anything on the whiteboard,",
+                        "end": 1092037,
+                        "id": 397,
+                        "label": "None",
+                        "start": 1089641
+                    },
+                    {
+                        "description": "As you can",
+                        "end": 1113133,
+                        "id": 398,
+                        "label": "None",
+                        "start": 1111469
+                    },
+                    {
+                        "description": "see,",
+                        "end": 1117703,
+                        "id": 399,
+                        "label": "None",
+                        "start": 1117482
+                    },
+                    {
+                        "description": "for a remote control, the selling price is 25 euros. Our profit",
+                        "end": 1125219,
+                        "id": 400,
+                        "label": "None",
+                        "start": 1119827
+                    },
+                    {
+                        "description": "aim is 50 million euros.",
+                        "end": 1129457,
+                        "id": 401,
+                        "label": "None",
+                        "start": 1126923
+                    },
+                    {
+                        "description": "OK.",
+                        "end": 1239643,
+                        "id": 402,
+                        "label": "None",
+                        "start": 1238993
+                    },
+                    {
+                        "description": "OK. But everybody has experiences with",
+                        "end": 1254652,
+                        "id": 403,
+                        "label": "None",
+                        "start": 1249245
+                    },
+                    {
+                        "description": "remote controls. I mean, not the ordinary remote controls, but also a little bit different ones",
+                        "end": 1262010,
+                        "id": 404,
+                        "label": "None",
+                        "start": 1255673
+                    },
+                    {
+                        "description": "that you can use for",
+                        "end": 1264764,
+                        "id": 405,
+                        "label": "None",
+                        "start": 1264163
+                    },
+                    {
+                        "description": "other. No, me neither.",
+                        "end": 1268528,
+                        "id": 406,
+                        "label": "None",
+                        "start": 1267647
+                    },
+                    {
+                        "description": "Yeah,",
+                        "end": 1285493,
+                        "id": 407,
+                        "label": "None",
+                        "start": 1284843
+                    },
+                    {
+                        "description": "I've got one at home. You can program, I think,",
+                        "end": 1290249,
+                        "id": 408,
+                        "label": "None",
+                        "start": 1286525
+                    },
+                    {
+                        "description": "eight different devices in it. You can use it for your television, anything else. And it also operates on infrared. So you've got a little device inside your room, and then you can operate it from the third or second floor.",
+                        "end": 1307508,
+                        "id": 409,
+                        "label": "None",
+                        "start": 1291250
+                    },
+                    {
+                        "description": "So that's pretty handy when you have a video recorder or DVD player downstairs, and you've got a link to your TV on the second floor. So that's a pretty handy",
+                        "end": 1318632,
+                        "id": 410,
+                        "label": "None",
+                        "start": 1308830
+                    },
+                    {
+                        "description": "thing.",
+                        "end": 1320546,
+                        "id": 411,
+                        "label": "None",
+                        "start": 1320245
+                    },
+                    {
+                        "description": "But only the,",
+                        "end": 1324532,
+                        "id": 412,
+                        "label": "None",
+                        "start": 1323510
+                    },
+                    {
+                        "description": "I think if you can put different kind of devices in one remote control,",
+                        "end": 1330861,
+                        "id": 413,
+                        "label": "None",
+                        "start": 1325813
+                    },
+                    {
+                        "description": "it makes it a lot easier as well. It's good",
+                        "end": 1334566,
+                        "id": 414,
+                        "label": "None",
+                        "start": 1331942
+                    },
+                    {
+                        "description": "to remember.",
+                        "end": 1337760,
+                        "id": 415,
+                        "label": "None",
+                        "start": 1336649
+                    },
+                    {
+                        "description": "And we want different functions.",
+                        "end": 1344722,
+                        "id": 416,
+                        "label": "None",
+                        "start": 1342960
+                    },
+                    {
+                        "description": "And",
+                        "end": 1347974,
+                        "id": 417,
+                        "label": "None",
+                        "start": 1347324
+                    },
+                    {
+                        "description": "we can maybe",
+                        "end": 1350216,
+                        "id": 418,
+                        "label": "None",
+                        "start": 1349126
+                    },
+                    {
+                        "description": "see if we can do something with infrared. But I don't know if it will exceed the production cost. It's something we have to find out, I think. Yeah. But that would be",
+                        "end": 1362468,
+                        "id": 419,
+                        "label": "None",
+                        "start": 1351288
+                    },
+                    {
+                        "description": "really good. We can do that. And other functions for remote control.",
+                        "end": 1368985,
+                        "id": 420,
+                        "label": "None",
+                        "start": 1365762
+                    },
+                    {
+                        "description": "!! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+                        "end": 1390682,
+                        "id": 421,
+                        "label": "None",
+                        "start": 1389772
+                    },
+                    {
+                        "description": "!",
+                        "end": 1411984,
+                        "id": 422,
+                        "label": "None",
+                        "start": 1411334
+                    },
+                    {
+                        "description": "!!",
+                        "end": 1426264,
+                        "id": 423,
+                        "label": "None",
+                        "start": 1425614
+                    },
+                    {
+                        "description": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+                        "end": 1427987,
+                        "id": 424,
+                        "label": "None",
+                        "start": 1427337
+                    },
+                    {
+                        "description": "!",
+                        "end": 1448010,
+                        "id": 425,
+                        "label": "None",
+                        "start": 1447990
+                    },
+                    {
+                        "description": "!! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+                        "end": 1450616,
+                        "id": 426,
+                        "label": "None",
+                        "start": 1449425
+                    },
+                    {
+                        "description": "!",
+                        "end": 1474352,
+                        "id": 427,
+                        "label": "None",
+                        "start": 1474332
+                    }
+                ],
+                "label": "Actor 2",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\TS3003a\\audio\\TS3003a.Headset-2.wav",
+                "mediaPlayerID": 18,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ],
+        [
+            4,
+            {
+                "actorID": 4,
+                "annotations": [
+                    {
+                        "description": "Good morning.",
+                        "end": 16183,
+                        "id": 428,
+                        "label": "None",
+                        "start": 15353
+                    },
+                    {
+                        "description": "My",
+                        "end": 37445,
+                        "id": 429,
+                        "label": "None",
+                        "start": 37104
+                    },
+                    {
+                        "description": "name is Frank.",
+                        "end": 41631,
+                        "id": 430,
+                        "label": "None",
+                        "start": 39568
+                    },
+                    {
+                        "description": "Thank you.",
+                        "end": 48958,
+                        "id": 431,
+                        "label": "None",
+                        "start": 48108
+                    },
+                    {
+                        "description": "Let's start",
+                        "end": 55660,
+                        "id": 432,
+                        "label": "None",
+                        "start": 55439
+                    },
+                    {
+                        "description": "off with a little presentation.",
+                        "end": 58012,
+                        "id": 433,
+                        "label": "None",
+                        "start": 56962
+                    },
+                    {
+                        "description": "First I'll tell you a little bit about the setting.",
+                        "end": 70051,
+                        "id": 434,
+                        "label": "None",
+                        "start": 65996
+                    },
+                    {
+                        "description": "There are also some microphones there,",
+                        "end": 79768,
+                        "id": 435,
+                        "label": "None",
+                        "start": 78179
+                    },
+                    {
+                        "description": "but you don't have to pay a lot of attention on those.",
+                        "end": 83852,
+                        "id": 436,
+                        "label": "None",
+                        "start": 80835
+                    },
+                    {
+                        "description": "That's interesting.",
+                        "end": 113258,
+                        "id": 437,
+                        "label": "None",
+                        "start": 112537
+                    },
+                    {
+                        "description": "Well,",
+                        "end": 117003,
+                        "id": 438,
+                        "label": "None",
+                        "start": 116743
+                    },
+                    {
+                        "description": "I don't know if you've noticed, but we're working for Real Reaction. It's a company in electronics. It's fashion in electronics.",
+                        "end": 126906,
+                        "id": 439,
+                        "label": "None",
+                        "start": 118605
+                    },
+                    {
+                        "description": "We make it work.",
+                        "end": 129120,
+                        "id": 440,
+                        "label": "None",
+                        "start": 128399
+                    },
+                    {
+                        "description": "It's a lot of effort in design and in the product itself. I'm Bart Böyt, I'm the project manager. So I'll direct you through the project.",
+                        "end": 138553,
+                        "id": 441,
+                        "label": "None",
+                        "start": 131163
+                    },
+                    {
+                        "description": "This is our agenda.",
+                        "end": 141987,
+                        "id": 442,
+                        "label": "None",
+                        "start": 140696
+                    },
+                    {
+                        "description": "Uh, we're opening our training, still training, closing, plan discussion, closing.",
+                        "end": 147949,
+                        "id": 443,
+                        "label": "None",
+                        "start": 143435
+                    },
+                    {
+                        "description": "Uh, maybe I can sit down,",
+                        "end": 152134,
+                        "id": 444,
+                        "label": "None",
+                        "start": 150002
+                    },
+                    {
+                        "description": "and I can take some notes, or...",
+                        "end": 155738,
+                        "id": 445,
+                        "label": "None",
+                        "start": 154147
+                    },
+                    {
+                        "description": "Maybe you can take the minutes. Sure. I don't know, it's not a lot of work, it's just, uh... If you have something, uh...",
+                        "end": 168323,
+                        "id": 446,
+                        "label": "None",
+                        "start": 161455
+                    },
+                    {
+                        "description": "hold it down, just hold it down. As you can see, it's the opening.",
+                        "end": 173560,
+                        "id": 447,
+                        "label": "None",
+                        "start": 169344
+                    },
+                    {
+                        "description": "Quentin and Stoltz wearing Quentin's is the point we've done a bit.",
+                        "end": 178208,
+                        "id": 448,
+                        "label": "None",
+                        "start": 174602
+                    },
+                    {
+                        "description": "Have you all seen the corporate website already? Yep, I've visited it. Have you seen any flaws? I think I found one.",
+                        "end": 188063,
+                        "id": 449,
+                        "label": "None",
+                        "start": 179670
+                    },
+                    {
+                        "description": "I can't say I paid much attention to it, but...",
+                        "end": 192730,
+                        "id": 450,
+                        "label": "None",
+                        "start": 190927
+                    },
+                    {
+                        "description": "on the corporate information side,",
+                        "end": 207371,
+                        "id": 451,
+                        "label": "None",
+                        "start": 204607
+                    },
+                    {
+                        "description": "there was real remote instead of real reaction.",
+                        "end": 211598,
+                        "id": 452,
+                        "label": "None",
+                        "start": 209074
+                    },
+                    {
+                        "description": "Real remote is not really the company we are. Okay,",
+                        "end": 215364,
+                        "id": 453,
+                        "label": "None",
+                        "start": 212860
+                    },
+                    {
+                        "description": "what are we going to do?",
+                        "end": 222054,
+                        "id": 454,
+                        "label": "None",
+                        "start": 221133
+                    },
+                    {
+                        "description": "Our project aim is, as you can see, a new remote control.",
+                        "end": 226831,
+                        "id": 455,
+                        "label": "None",
+                        "start": 223657
+                    },
+                    {
+                        "description": "So these are",
+                        "end": 232107,
+                        "id": 456,
+                        "label": "None",
+                        "start": 230122
+                    },
+                    {
+                        "description": "the points why we also",
+                        "end": 235816,
+                        "id": 457,
+                        "label": "None",
+                        "start": 233731
+                    },
+                    {
+                        "description": "hired",
+                        "end": 237280,
+                        "id": 458,
+                        "label": "None",
+                        "start": 236818
+                    },
+                    {
+                        "description": "you, the marketing expert.",
+                        "end": 241278,
+                        "id": 459,
+                        "label": "None",
+                        "start": 238503
+                    },
+                    {
+                        "description": "It's about the new remote control.",
+                        "end": 262047,
+                        "id": 460,
+                        "label": "None",
+                        "start": 260564
+                    },
+                    {
+                        "description": "Project Meta,",
+                        "end": 264070,
+                        "id": 461,
+                        "label": "None",
+                        "start": 263429
+                    },
+                    {
+                        "description": "there are three",
+                        "end": 268137,
+                        "id": 462,
+                        "label": "None",
+                        "start": 266354
+                    },
+                    {
+                        "description": "phases we're going through. First is functional design, individual work, meetings. After the functional design, then conceptual design and the detailed design.",
+                        "end": 279877,
+                        "id": 463,
+                        "label": "None",
+                        "start": 269239
+                    },
+                    {
+                        "description": "I had some",
+                        "end": 282181,
+                        "id": 464,
+                        "label": "None",
+                        "start": 281540
+                    },
+                    {
+                        "description": "little",
+                        "end": 284004,
+                        "id": 465,
+                        "label": "None",
+                        "start": 283703
+                    },
+                    {
+                        "description": "indications on here.",
+                        "end": 285947,
+                        "id": 466,
+                        "label": "None",
+                        "start": 285546
+                    },
+                    {
+                        "description": "but I think you know it already yourself.",
+                        "end": 290627,
+                        "id": 467,
+                        "label": "None",
+                        "start": 288222
+                    },
+                    {
+                        "description": "The industrial designer is going to work on the working design,",
+                        "end": 295756,
+                        "id": 468,
+                        "label": "None",
+                        "start": 292410
+                    },
+                    {
+                        "description": "component design, and a bit of the look and feel design.",
+                        "end": 300294,
+                        "id": 469,
+                        "label": "None",
+                        "start": 296999
+                    },
+                    {
+                        "description": "The user interface designer is going to do the technical function design, user interface concept, and user interface design. And the marketing expert is doing a little bit of user requirements, specification, trend watching, and",
+                        "end": 318077,
+                        "id": 470,
+                        "label": "None",
+                        "start": 302048
+                    },
+                    {
+                        "description": "product evaluation.",
+                        "end": 320149,
+                        "id": 471,
+                        "label": "None",
+                        "start": 319099
+                    },
+                    {
+                        "description": "So that's a bit what you're going",
+                        "end": 323466,
+                        "id": 472,
+                        "label": "None",
+                        "start": 322103
+                    },
+                    {
+                        "description": "to do. But that will all work out in other meetings.",
+                        "end": 328303,
+                        "id": 473,
+                        "label": "None",
+                        "start": 324848
+                    },
+                    {
+                        "description": "Then we've got our first tool training.",
+                        "end": 334163,
+                        "id": 474,
+                        "label": "None",
+                        "start": 332260
+                    },
+                    {
+                        "description": "We're going to work with a lot of high-tech tools here.",
+                        "end": 337669,
+                        "id": 475,
+                        "label": "None",
+                        "start": 335345
+                    },
+                    {
+                        "description": "training first. As you can see we've got the smartboards here and here and the whiteboards.",
+                        "end": 347490,
+                        "id": 476,
+                        "label": "None",
+                        "start": 340889
+                    },
+                    {
+                        "description": "In the whiteboard here is a little toolbar",
+                        "end": 353151,
+                        "id": 477,
+                        "label": "None",
+                        "start": 350787
+                    },
+                    {
+                        "description": "on this side.",
+                        "end": 354814,
+                        "id": 478,
+                        "label": "None",
+                        "start": 354173
+                    },
+                    {
+                        "description": "Here are some functions you can save. These functions we don't have anything to do with. Only undo you can undo a little",
+                        "end": 362448,
+                        "id": 479,
+                        "label": "None",
+                        "start": 355876
+                    },
+                    {
+                        "description": "piece of drawing.",
+                        "end": 364872,
+                        "id": 480,
+                        "label": "None",
+                        "start": 364531
+                    },
+                    {
+                        "description": "It's very simple and it's easy to draw your",
+                        "end": 405780,
+                        "id": 481,
+                        "label": "None",
+                        "start": 402736
+                    },
+                    {
+                        "description": "findings and drawings in there.",
+                        "end": 408763,
+                        "id": 482,
+                        "label": "None",
+                        "start": 406841
+                    },
+                    {
+                        "description": "Then",
+                        "end": 410706,
+                        "id": 483,
+                        "label": "None",
+                        "start": 410506
+                    },
+                    {
+                        "description": "a short thing about documents. We've got our shared folder, Project",
+                        "end": 417804,
+                        "id": 484,
+                        "label": "None",
+                        "start": 412508
+                    },
+                    {
+                        "description": "Documents,",
+                        "end": 420558,
+                        "id": 485,
+                        "label": "None",
+                        "start": 420238
+                    },
+                    {
+                        "description": "I think. With all that, you've all found it ready because there are a lot of documents in it.",
+                        "end": 426145,
+                        "id": 486,
+                        "label": "None",
+                        "start": 422681
+                    },
+                    {
+                        "description": "Move back or forward one page.",
+                        "end": 446686,
+                        "id": 487,
+                        "label": "None",
+                        "start": 443962
+                    },
+                    {
+                        "description": "You can switch between the different",
+                        "end": 449431,
+                        "id": 488,
+                        "label": "None",
+                        "start": 447768
+                    },
+                    {
+                        "description": "drawings. And then we're going to try out the whiteboard.",
+                        "end": 454900,
+                        "id": 489,
+                        "label": "None",
+                        "start": 452676
+                    },
+                    {
+                        "description": "So as you can see, we're going to draw an animal",
+                        "end": 460228,
+                        "id": 490,
+                        "label": "None",
+                        "start": 456963
+                    },
+                    {
+                        "description": "just to get a bit",
+                        "end": 462251,
+                        "id": 491,
+                        "label": "None",
+                        "start": 461290
+                    },
+                    {
+                        "description": "familiar with it. I",
+                        "end": 465316,
+                        "id": 492,
+                        "label": "None",
+                        "start": 464054
+                    },
+                    {
+                        "description": "was interested in the way.",
+                        "end": 470104,
+                        "id": 493,
+                        "label": "None",
+                        "start": 468001
+                    },
+                    {
+                        "description": "and",
+                        "end": 477129,
+                        "id": 494,
+                        "label": "None",
+                        "start": 476648
+                    },
+                    {
+                        "description": "just sum up a few of its favorite characteristics.",
+                        "end": 482585,
+                        "id": 495,
+                        "label": "None",
+                        "start": 479712
+                    },
+                    {
+                        "description": "The only thing we have to develop here is that we use different colors and different lines with this.",
+                        "end": 492669,
+                        "id": 496,
+                        "label": "None",
+                        "start": 485660
+                    },
+                    {
+                        "description": "I can start",
+                        "end": 494592,
+                        "id": 497,
+                        "label": "None",
+                        "start": 493991
+                    },
+                    {
+                        "description": "with that. You can use this pen by holding it like a little child, because if you hold it like this, sensors will get blocked",
+                        "end": 505086,
+                        "id": 498,
+                        "label": "None",
+                        "start": 497816
+                    },
+                    {
+                        "description": "The",
+                        "end": 509974,
+                        "id": 499,
+                        "label": "None",
+                        "start": 509673
+                    },
+                    {
+                        "description": "first thing is you have to be a bit slow. If you're going to draw really",
+                        "end": 518034,
+                        "id": 500,
+                        "label": "None",
+                        "start": 511779
+                    },
+                    {
+                        "description": "fast, then",
+                        "end": 520402,
+                        "id": 501,
+                        "label": "None",
+                        "start": 519840
+                    },
+                    {
+                        "description": "the pen won't hold up.",
+                        "end": 522467,
+                        "id": 502,
+                        "label": "None",
+                        "start": 521443
+                    },
+                    {
+                        "description": "I",
+                        "end": 570482,
+                        "id": 503,
+                        "label": "None",
+                        "start": 569832
+                    },
+                    {
+                        "description": "was",
+                        "end": 572797,
+                        "id": 504,
+                        "label": "None",
+                        "start": 572416
+                    },
+                    {
+                        "description": "thinking about a short fish.",
+                        "end": 579377,
+                        "id": 505,
+                        "label": "None",
+                        "start": 577905
+                    },
+                    {
+                        "description": "Yeah.",
+                        "end": 634502,
+                        "id": 506,
+                        "label": "None",
+                        "start": 633856
+                    },
+                    {
+                        "description": "OK.",
+                        "end": 703980,
+                        "id": 507,
+                        "label": "None",
+                        "start": 703330
+                    },
+                    {
+                        "description": "Thank you.",
+                        "end": 712460,
+                        "id": 508,
+                        "label": "None",
+                        "start": 712100
+                    },
+                    {
+                        "description": "OK. I'm",
+                        "end": 714703,
+                        "id": 509,
+                        "label": "None",
+                        "start": 714463
+                    },
+                    {
+                        "description": "going to use a different line width.",
+                        "end": 722492,
+                        "id": 510,
+                        "label": "None",
+                        "start": 721311
+                    },
+                    {
+                        "description": "And I'm going to draw in black.",
+                        "end": 726506,
+                        "id": 511,
+                        "label": "None",
+                        "start": 724955
+                    },
+                    {
+                        "description": "Okay, I'm not much of an artist, but",
+                        "end": 734271,
+                        "id": 512,
+                        "label": "None",
+                        "start": 732254
+                    },
+                    {
+                        "description": "here we go.",
+                        "end": 735885,
+                        "id": 513,
+                        "label": "None",
+                        "start": 735340
+                    },
+                    {
+                        "description": "Okay,",
+                        "end": 783765,
+                        "id": 514,
+                        "label": "None",
+                        "start": 783115
+                    },
+                    {
+                        "description": "this is my...",
+                        "end": 806470,
+                        "id": 515,
+                        "label": "None",
+                        "start": 805479
+                    },
+                    {
+                        "description": "With, of course,",
+                        "end": 821154,
+                        "id": 516,
+                        "label": "None",
+                        "start": 820493
+                    },
+                    {
+                        "description": "little blue dot, they always get sprayed on their butts.",
+                        "end": 833171,
+                        "id": 517,
+                        "label": "None",
+                        "start": 830086
+                    },
+                    {
+                        "description": "There.",
+                        "end": 835374,
+                        "id": 518,
+                        "label": "None",
+                        "start": 835153
+                    },
+                    {
+                        "description": "Yeah.",
+                        "end": 836796,
+                        "id": 519,
+                        "label": "None",
+                        "start": 836535
+                    },
+                    {
+                        "description": "OK.",
+                        "end": 844676,
+                        "id": 520,
+                        "label": "None",
+                        "start": 844026
+                    },
+                    {
+                        "description": "They are.",
+                        "end": 846910,
+                        "id": 521,
+                        "label": "None",
+                        "start": 846569
+                    },
+                    {
+                        "description": "Come on.",
+                        "end": 849994,
+                        "id": 522,
+                        "label": "None",
+                        "start": 849433
+                    },
+                    {
+                        "description": "You have to go really slow when you're writing.",
+                        "end": 860483,
+                        "id": 523,
+                        "label": "None",
+                        "start": 858800
+                    },
+                    {
+                        "description": "They're brilliant animals. And that's just a little me thingy.",
+                        "end": 883611,
+                        "id": 524,
+                        "label": "None",
+                        "start": 879475
+                    },
+                    {
+                        "description": "I guess I'll pass the pen to our user interface designer.",
+                        "end": 891405,
+                        "id": 525,
+                        "label": "None",
+                        "start": 888550
+                    },
+                    {
+                        "description": "Interesting.",
+                        "end": 969171,
+                        "id": 526,
+                        "label": "None",
+                        "start": 968521
+                    },
+                    {
+                        "description": "A",
+                        "end": 973179,
+                        "id": 527,
+                        "label": "None",
+                        "start": 973159
+                    },
+                    {
+                        "description": "rabbit? Garfield. Yeah.",
+                        "end": 977637,
+                        "id": 528,
+                        "label": "None",
+                        "start": 975689
+                    },
+                    {
+                        "description": "with the most interesting tale.",
+                        "end": 1047431,
+                        "id": 529,
+                        "label": "None",
+                        "start": 1045673
+                    },
+                    {
+                        "description": "We're being haunted.",
+                        "end": 1102918,
+                        "id": 530,
+                        "label": "None",
+                        "start": 1102137
+                    },
+                    {
+                        "description": "As",
+                        "end": 1107675,
+                        "id": 531,
+                        "label": "None",
+                        "start": 1107025
+                    },
+                    {
+                        "description": "you can see, for",
+                        "end": 1118411,
+                        "id": 532,
+                        "label": "None",
+                        "start": 1117160
+                    },
+                    {
+                        "description": "remote control",
+                        "end": 1121095,
+                        "id": 533,
+                        "label": "None",
+                        "start": 1120085
+                    },
+                    {
+                        "description": "That's the least we have to get from our remote controls. So we have to work together to reach our aims.",
+                        "end": 1136958,
+                        "id": 534,
+                        "label": "None",
+                        "start": 1129475
+                    },
+                    {
+                        "description": "We can do it international. So we have to focus on different kind of users.",
+                        "end": 1143298,
+                        "id": 535,
+                        "label": "None",
+                        "start": 1138423
+                    },
+                    {
+                        "description": "Because",
+                        "end": 1153483,
+                        "id": 536,
+                        "label": "None",
+                        "start": 1152982
+                    },
+                    {
+                        "description": "it can be maximal 12 and a half euros. So that's also a point we have to keep in mind that we won't make remote controls with small televisions inside.",
+                        "end": 1167561,
+                        "id": 537,
+                        "label": "None",
+                        "start": 1155385
+                    },
+                    {
+                        "description": "So I'll",
+                        "end": 1169664,
+                        "id": 538,
+                        "label": "None",
+                        "start": 1169243
+                    },
+                    {
+                        "description": "just try to remember these points. The sonic price is 25 of an aim, 50 million.",
+                        "end": 1176914,
+                        "id": 539,
+                        "label": "None",
+                        "start": 1170705
+                    },
+                    {
+                        "description": "But more important is the internet.",
+                        "end": 1180238,
+                        "id": 540,
+                        "label": "None",
+                        "start": 1178376
+                    },
+                    {
+                        "description": "So",
+                        "end": 1191887,
+                        "id": 541,
+                        "label": "None",
+                        "start": 1191237
+                    },
+                    {
+                        "description": "just on a side note, why is it my laptop is only giving me a black screen?",
+                        "end": 1214180,
+                        "id": 542,
+                        "label": "None",
+                        "start": 1210336
+                    },
+                    {
+                        "description": "Yeah,",
+                        "end": 1216472,
+                        "id": 543,
+                        "label": "None",
+                        "start": 1215822
+                    },
+                    {
+                        "description": "right.",
+                        "end": 1220046,
+                        "id": 544,
+                        "label": "None",
+                        "start": 1219666
+                    },
+                    {
+                        "description": "Does it do anything? No. Maybe you have to just clip it down.",
+                        "end": 1225397,
+                        "id": 545,
+                        "label": "None",
+                        "start": 1221072
+                    },
+                    {
+                        "description": "Back up again.",
+                        "end": 1229612,
+                        "id": 546,
+                        "label": "None",
+                        "start": 1228561
+                    },
+                    {
+                        "description": "It's off now. It's off. Well, it was on, but...",
+                        "end": 1242127,
+                        "id": 547,
+                        "label": "None",
+                        "start": 1236150
+                    },
+                    {
+                        "description": "Oh, there we are.",
+                        "end": 1248025,
+                        "id": 548,
+                        "label": "None",
+                        "start": 1247364
+                    },
+                    {
+                        "description": "Okay,",
+                        "end": 1249819,
+                        "id": 549,
+                        "label": "None",
+                        "start": 1249169
+                    },
+                    {
+                        "description": "bad song.",
+                        "end": 1252345,
+                        "id": 550,
+                        "label": "None",
+                        "start": 1252022
+                    },
+                    {
+                        "description": "Well, we have a kind of broad TV at home and a DVD player. So we got like a lot of remote controls, one for the TV, one for the video recorder, one for the DVD player.",
+                        "end": 1279120,
+                        "id": 551,
+                        "label": "None",
+                        "start": 1267462
+                    },
+                    {
+                        "description": "And I think it would be best to just make one remote control that can operate them all. Yeah, I've got one at home. You can program, I think,",
+                        "end": 1290244,
+                        "id": 552,
+                        "label": "None",
+                        "start": 1280482
+                    },
+                    {
+                        "description": "eight different devices in it. And you can use it for your television. And it also operates on infrared. So you've got a little device inside your room. And then you can operate it from the third of the second floor. Oh, really? So that's pretty handy when you have a video recorder or DVD player downstairs. And you've got a link to your TV on the second floor. Yeah. So that's a pretty handy",
+                        "end": 1318361,
+                        "id": 553,
+                        "label": "None",
+                        "start": 1291246
+                    },
+                    {
+                        "description": "thing.",
+                        "end": 1320915,
+                        "id": 554,
+                        "label": "None",
+                        "start": 1320265
+                    },
+                    {
+                        "description": "But I",
+                        "end": 1324656,
+                        "id": 555,
+                        "label": "None",
+                        "start": 1323385
+                    },
+                    {
+                        "description": "think that if you can put different kind of devices in one remote control,",
+                        "end": 1330773,
+                        "id": 556,
+                        "label": "None",
+                        "start": 1325908
+                    },
+                    {
+                        "description": "it makes it a lot easier as well. Yeah.",
+                        "end": 1334496,
+                        "id": 557,
+                        "label": "None",
+                        "start": 1331954
+                    },
+                    {
+                        "description": "So I think you can take minutes again. Yeah.",
+                        "end": 1340222,
+                        "id": 558,
+                        "label": "None",
+                        "start": 1337800
+                    },
+                    {
+                        "description": "Since it's your job. So we want different functions.",
+                        "end": 1344727,
+                        "id": 559,
+                        "label": "None",
+                        "start": 1341644
+                    },
+                    {
+                        "description": "Yeah.",
+                        "end": 1346799,
+                        "id": 560,
+                        "label": "None",
+                        "start": 1346149
+                    },
+                    {
+                        "description": "And we can",
+                        "end": 1349553,
+                        "id": 561,
+                        "label": "None",
+                        "start": 1348732
+                    },
+                    {
+                        "description": "maybe see if we can do something with infrared.",
+                        "end": 1353256,
+                        "id": 562,
+                        "label": "None",
+                        "start": 1350834
+                    },
+                    {
+                        "description": "But I don't know if it will exceed the production cost. It's something we have to find out, I think. Yeah. But that would be really good if we could do that.",
+                        "end": 1363627,
+                        "id": 563,
+                        "label": "None",
+                        "start": 1354358
+                    },
+                    {
+                        "description": "And other functions for remote control.",
+                        "end": 1368872,
+                        "id": 564,
+                        "label": "None",
+                        "start": 1366390
+                    },
+                    {
+                        "description": "I",
+                        "end": 1371054,
+                        "id": 565,
+                        "label": "None",
+                        "start": 1370974
+                    },
+                    {
+                        "description": "think it has to be shockproof.",
+                        "end": 1375528,
+                        "id": 566,
+                        "label": "None",
+                        "start": 1374277
+                    },
+                    {
+                        "description": "My remote control tends to fall a lot,",
+                        "end": 1380784,
+                        "id": 567,
+                        "label": "None",
+                        "start": 1378381
+                    },
+                    {
+                        "description": "so. Okay,",
+                        "end": 1384078,
+                        "id": 568,
+                        "label": "None",
+                        "start": 1381926
+                    },
+                    {
+                        "description": "so these are a",
+                        "end": 1391239,
+                        "id": 569,
+                        "label": "None",
+                        "start": 1390418
+                    },
+                    {
+                        "description": "few things we can think of.",
+                        "end": 1393582,
+                        "id": 570,
+                        "label": "None",
+                        "start": 1392401
+                    },
+                    {
+                        "description": "I will put the minutes from this meeting in our project folder. Yeah, one other little thing. I thought it might be handy to put a battery status display on it,",
+                        "end": 1407689,
+                        "id": 571,
+                        "label": "None",
+                        "start": 1396486
+                    },
+                    {
+                        "description": "so you can see how much is left in the battery.",
+                        "end": 1412114,
+                        "id": 572,
+                        "label": "None",
+                        "start": 1408810
+                    },
+                    {
+                        "description": "But they'll also really drag up the production costs, so I think we'll have to see about that too.",
+                        "end": 1419943,
+                        "id": 573,
+                        "label": "None",
+                        "start": 1414377
+                    },
+                    {
+                        "description": "But maybe just a little lead, I don't know.",
+                        "end": 1424898,
+                        "id": 574,
+                        "label": "None",
+                        "start": 1422226
+                    },
+                    {
+                        "description": "Any questions about this",
+                        "end": 1434553,
+                        "id": 575,
+                        "label": "None",
+                        "start": 1433292
+                    },
+                    {
+                        "description": "presentation?",
+                        "end": 1436345,
+                        "id": 576,
+                        "label": "None",
+                        "start": 1435695
+                    },
+                    {
+                        "description": "No, I don't think so.",
+                        "end": 1442271,
+                        "id": 577,
+                        "label": "None",
+                        "start": 1440920
+                    },
+                    {
+                        "description": "OK. Then I'll put the minutes from this meeting in the project volume.",
+                        "end": 1448338,
+                        "id": 578,
+                        "label": "None",
+                        "start": 1444084
+                    },
+                    {
+                        "description": "And then we can all work",
+                        "end": 1450450,
+                        "id": 579,
+                        "label": "None",
+                        "start": 1449770
+                    },
+                    {
+                        "description": "to finish meeting now. OK. All right, sir.",
+                        "end": 1456186,
+                        "id": 580,
+                        "label": "None",
+                        "start": 1452072
+                    },
+                    {
+                        "description": "My own projects.",
+                        "end": 1459300,
+                        "id": 581,
+                        "label": "None",
+                        "start": 1457878
+                    }
+                ],
+                "label": "Actor 3",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\TS3003a\\audio\\TS3003a.Headset-3.wav",
+                "mediaPlayerID": 19,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ]
+    ],
+    "annotations": [],
+    "labels": [
+        "None"
+    ],
+    "projectName": "amicorpus-TS3003a",
+    "selectedItems": [],
+    "version": "0.0.0",
+    "volume": 1.0
+}

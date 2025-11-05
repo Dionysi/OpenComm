@@ -18,6 +18,8 @@ namespace app
 		int64 end;
 		string word;
 
+		Word() : start(0), end(0), word("") {}
+
 		Word(int64 start, int64 end, string word)
 			: start(start), end(end), word(word)
 		{
@@ -32,6 +34,8 @@ namespace app
 		string text;
 
 		std::vector<Word> words;
+
+		Segment() : start(0), end(0), text(""), words({}) {}
 
 		Segment(int64 start, int64 end, string text, std::vector<Word> words)
 			: start(start), end(end), text(text), words(words.begin(), words.end())
@@ -123,10 +127,10 @@ namespace app
 		const static std::vector<string> s_Models;
 
 		/*
-		* Transcribers the audio through the Python embedded stt software (WhisperX). 
+		* Transcribers the audio through the Python embedded stt software (WhisperX).
 		* The audio is first resampled to WhisperX' expected sampling format before it
 		* is passed to the API.
-		* Transcribing the audio data may take a while, it is generally good practice 
+		* Transcribing the audio data may take a while, it is generally good practice
 		* to transcribe in a background thread and process the data whenever available.
 		*/
 		static Transcription Transcribe(const AudioData& audio, TranscriptionParams params);

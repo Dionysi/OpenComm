@@ -3,7 +3,7 @@
 #include "OpenComm.h"
 #include "MediaPlayerState.h"
 #include "DefaultState.h"
-#include "LLMState.h"
+#include "LLMChatState.h"
 
 #include "app/app_states/AppStateMachine.h"
 #include "app/app_states/states/TranscriptionState.h"
@@ -1028,6 +1028,15 @@ namespace app
 
 		auto onContinueNoSave = [&]()
 			{
+				// Clear all media players.
+				MediaPlayerState* mediaPlayerState = OpenComm::StateMachine().FindState<MediaPlayerState>();
+				std::vector<uint32> ids(mediaPlayerState->MediaPlayerIDs().begin(), mediaPlayerState->MediaPlayerIDs().end());
+				for (const uint32 id : ids)
+				{
+					mediaPlayerState->RemoveMediaPlayer(id);
+				}
+
+				// Swap to default state.
 				OpenComm::StateMachine().SwapState<AnnotationState>(std::make_unique<DefaultState>());
 			};
 
@@ -1153,16 +1162,16 @@ namespace app
 	{
 		AppState::OnEnable(nullptr);
 
-		// Add depending states to state machine.
+		// Add dependent states to state machine.
 		OpenComm::StateMachine().PushState(std::make_unique<TranscriptionState>(m_Project.get()));
-		//OpenComm::StateMachine().PushState(std::make_unique<LLMState>());
+		OpenComm::StateMachine().PushState(std::make_unique<LLMChatState>(m_Project.get()));
 	}
 
 	void AnnotationState::OnDisable(void* usrPtr)
 	{
-		// Remove depending states to state machine.
+		// Remove dependent states to state machine.
 		OpenComm::StateMachine().RemoveState<TranscriptionState>();
-		//OpenComm::StateMachine().RemoveState<LLMState>();
+		OpenComm::StateMachine().RemoveState<LLMChatState>();
 	}
 
 

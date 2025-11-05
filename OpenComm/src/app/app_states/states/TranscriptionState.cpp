@@ -115,7 +115,10 @@ namespace app
 		done:
 			OpenComm::StateMachine().ReleaseBgSyncMutex();
 		}
-		catch (std::exception e) {}
+		catch (std::exception e) 
+		{
+			core::Debug::Log(e.what());
+		}
 	}
 
 
@@ -131,6 +134,27 @@ namespace app
 		transcribeItem.shortcut = {};
 		AddMenuItem(m_AnalysisGroupLabel, transcribeItem);
 
+
+
+		MenuItem importSegmentsItem{};
+		importSegmentsItem.label = string(ICON_FA_FILE_IMPORT " Import segments");
+		importSegmentsItem.enabled = &s_MenuItemEnabled;
+		importSegmentsItem.selected = &m_DisplayImportSettings;
+		importSegmentsItem.onClick = []() {};
+		importSegmentsItem.shortcut =
+		{
+			core::KeyStroke
+			{
+				core::Key::LeftControl,
+				core::KeyState::Down
+			},
+			core::KeyStroke
+			{
+				core::Key::I,
+				core::KeyState::Pressed
+			}
+		};
+		AddMenuItem(m_AnalysisGroupLabel, importSegmentsItem);
 	}
 
 	Transcription TranscriptionState::PostProcess(const Transcription& inTranscription, int32 maxWordDuration, int32 minSegmentGap)
@@ -194,6 +218,7 @@ namespace app
 		return PostProcess(transcription, maxWordDuration, minSegmentGap);
 	}
 
+
 	void TranscriptionState::OnEnable(void* usrPtr)
 	{
 
@@ -203,6 +228,7 @@ namespace app
 	{
 
 	}
+
 
 	bool TranscriptionState::HandleInput(float64 dt)
 	{
@@ -225,7 +251,7 @@ namespace app
 		if (m_DisplayAnnotationSettings)
 		{
 			// Create a window with all the settings for performing text transcriptions.
-			if (ImGui::Begin("Transcription", &m_DisplayAnnotationSettings, ImGuiWindowFlags_NoDocking))
+			if (ImGui::Begin("Transcribe", &m_DisplayAnnotationSettings, ImGuiWindowFlags_NoDocking))
 			{
 
 				string languageLabel("Language");
@@ -552,6 +578,152 @@ namespace app
 
 		}
 
+
+		if (m_DisplayImportSettings)
+		{
+			if (ImGui::Begin("Import transcription", &m_DisplayImportSettings, ImGuiWindowFlags_NoDocking))
+			{
+				string actorLabel("Actor");
+				string addAnnotationLabel("Add label");
+
+				float32 maxLabelWidth = ImGui::CalcTextSize(actorLabel.c_str()).x;
+				maxLabelWidth = std::max(maxLabelWidth, ImGui::CalcTextSize(addAnnotationLabel.c_str()).x);
+
+				// Select actor.
+				std::vector<uint32> actorIDs{};
+				std::vector<string> actorLabels{};
+				for (const OCMActorData& actor : m_Project->Actors())
+				{
+					actorIDs.push_back(actor.actorID);
+					actorLabels.push_back(actor.label);
+				}
+
+				ImGui::BeginDisabled(actorLabels.size() == 0);
+				ImGui::BeginGroup();
+				ImGui::PushID(actorLabel.c_str());
+				ImGui::Text(actorLabel.c_str());
+				ImGui::SameLine(maxLabelWidth);
+
+				m_ActorIndex = std::clamp(m_ActorIndex, 0, std::max(0, (int32)actorLabels.size() - 1));
+				ImGuiEx::Dropdown(actorLabels, m_ActorIndex);
+
+				ImGui::PopID();
+				ImGui::EndGroup();
+				ImGui::EndDisabled();
+
+				// Enable user to select a label to add to the annotations.
+				ImGui::BeginDisabled(m_OutputOptionIndex != 0);
+				ImGui::BeginGroup();
+				ImGui::PushID(addAnnotationLabel.c_str());
+				ImGui::Text(addAnnotationLabel.c_str());
+				ImGui::SameLine(maxLabelWidth);
+
+				m_AnnotationLabelIndex = std::clamp(m_AnnotationLabelIndex, 0, (int32)m_Project->labels().size());
+				ImGuiEx::Dropdown(m_Project->labels(), m_AnnotationLabelIndex);
+
+				ImGui::PopID();
+				ImGui::EndGroup();
+				ImGui::EndDisabled();
+
+				ImGuiStyle& style = ImGui::GetStyle();
+
+				float32 bwidth = ImGui::GetItemRectSize().x;
+				ImGui::Dummy(ImVec2(0.0f, (style.ItemSpacing.y + style.FramePadding.y) * 2.0f));
+				// Add button for transcription.
+				if (ImGui::Button("Import", ImVec2(bwidth, 0.0f)))
+				{
+					// Select file.
+					string path;
+					if (!FileDialogUtils::SelectSingleFileDialog(path, "file", { "*.txt", "*.json" })) return;
+
+					// Open file.
+					std::ifstream f(path);
+					if (!f.is_open()) return;
+
+					// Parse file.
+					json data = json::parse(f);
+					if (data.is_discarded()) return;
+
+					// Load segments.
+					std::vector<json> segments = data.get<std::vector<json>>();
+
+					Transcription transcription{};
+
+					// Go over each of the segments.
+					for (json& segment : segments)
+					{
+						// Extract each of the properties.
+						std::vector<json> properties = segment.get<std::vector<json>>();
+
+						// Check for right data types.
+						if (!properties[0].is_number_integer()) continue;
+						if (!properties[1].is_number_integer()) continue;
+						if (!properties[2].is_string()) continue;
+						if (!properties[3].is_array()) continue;
+
+						// Construct segment.
+						Segment s{};
+
+						s.start = properties[0].get<int64>();
+						s.end = properties[1].get<int64>();
+						s.text = properties[2].get<string>();
+						std::vector<json> words = properties[3].get<std::vector<json>>();
+
+						// Parse each of the words.
+						for (json& word : words)
+						{
+							// Extract word properties.
+							std::vector<json> wprops = word.get<std::vector<json>>();
+
+							// Check for right data types.
+							if (!wprops[0].is_number_integer()) continue;
+							if (!wprops[1].is_number_integer()) continue;
+							if (!wprops[2].is_string()) continue;
+
+							// Construct word.
+							Word w{};
+
+							w.start = wprops[0].get<int64>();
+							w.end = wprops[1].get<int64>();
+							w.word = wprops[2].get<string>();
+
+							s.words.push_back(w);
+						}
+
+						// Add segment to transcription.
+						transcription.push_back(s);
+					}
+
+					transcription = PostProcess(transcription, m_MaxWordDuration, m_MinSegmentGap);
+
+					uint32 actorID = actorIDs[m_ActorIndex];
+					string label = m_Project->labels()[m_AnnotationLabelIndex];
+
+					// Find the actor.
+					const OCMActorData* actor = m_Project->FindActor(actorID);
+
+					if (!actor) return;								// Do not process data if actor unidentified.
+					if (transcription.size() == 0) return;			// No data to process.
+
+
+					// Add data for actor.
+					m_Project->StartCommandChain();
+					for (const Segment& s : transcription)
+					{
+						Annotation a{};
+						a.start = s.start;
+						a.end = s.end;
+						a.description = s.text;
+						a.label = label;
+
+						m_Project->AddAnnotation(actorID, a, a.id);
+					}
+					m_Project->EndCommandChain();
+				}
+
+			}
+			ImGui::End();
+		}
 	}
 
 }; // End of namespace app.
