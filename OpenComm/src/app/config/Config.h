@@ -59,14 +59,20 @@ namespace app
 		ImGuiEx::GuiStyleValues guiStyle;
 
 
-		// Python configuration.
+		// Audio config.
+		/*
+		* Name of the audio device used for playback. 
+		* Whenever left empty, the default output is
+		* used.
+		*/
+		string audioDeviceName;
 
+		// Python configuration.
 		/*
 		* Path where we may find the Python .dlls on the user's device.
 		* Leave empty whenever Python was added to the system path.
 		*/
 		string pythonHome;
-
 
 		// LLM Config.
 		LLMBackend llmBackend;
@@ -100,7 +106,7 @@ namespace app
 
 
 		// Register for json serialization.
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Config, version, guiStyle, pythonHome, llmBackend, llamaConfig, geminiConfig)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Config, version, guiStyle, audioDeviceName, pythonHome, llmBackend, llamaConfig, geminiConfig)
 			
 	};
 

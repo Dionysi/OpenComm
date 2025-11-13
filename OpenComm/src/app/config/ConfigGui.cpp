@@ -31,6 +31,10 @@ namespace app
 			int32 llmBackendIndex = 0;
 			std::vector<string> availableLLMBackends;
 
+			// Selection for audio output device.
+			int32 audioDeviceIndex = 0;
+			std::vector<string> availableAudioDevices;
+
 		} configGuiParams;
 
 		/*
@@ -70,12 +74,38 @@ namespace app
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 			float32 contentWidth = ImGui::GetContentRegionAvail().x;
-			float32 lwidth = ImGui::CalcTextSize("LLM Backend").x + style.FramePadding.x * 2.0f;
+			float32 lwidth = ImGui::CalcTextSize("Audio output").x + style.FramePadding.x * 2.0f;
 			ImGuiIO& io = ImGui::GetIO();
 
 			ImGui::BeginGroup();
 			ImGui::Text("Application version: " OCM_VERSION_STR);
 			ImGui::EndGroup();
+
+			Header("Audio", contentWidth, 1.25f);
+
+			if (ImGui::BeginTable("audio config table", 2, ImGuiTableFlags_SizingStretchSame))
+			{
+				// Setup the table.
+				SetupTable(lwidth);
+
+				// Audio output.
+				{
+					// Display label in table.
+					NewRow("Audio output",
+						"Audio playback device. Select \"Default\" to use default output");
+
+
+					if (ImGuiEx::Dropdown(configGuiParams.availableAudioDevices, configGuiParams.audioDeviceIndex))
+					{
+						cnfg.audioDeviceName = configGuiParams.availableAudioDevices[configGuiParams.audioDeviceIndex];
+						OpenComm::SetAudioPlaybackDevice(cnfg.audioDeviceName);
+						cnfg.SaveToDisk();
+					}
+
+				} // End of Audio output.
+
+				ImGui::EndTable();
+			}
 
 
 			Header("Python", contentWidth, 1.25f);
@@ -542,12 +572,11 @@ namespace app
 				for (const LLamaBackend& backend : llamaBackends)
 				{
 					configGuiParams.availableLLamaBackends.push_back(LLamaBackendToString(backend));
-					
+
 					// Set correct index.
 					if (backend == cnfg.llamaConfig.backend) configGuiParams.llamaBackendIndex = i;
 					i++;
 				}
-
 
 				// Setup LLM client backend options.
 				configGuiParams.availableLLMBackends.clear();
@@ -556,6 +585,19 @@ namespace app
 					configGuiParams.availableLLMBackends.push_back(LLMBackendToString(static_cast<LLMBackend>(i)));
 				}
 				configGuiParams.llmBackendIndex = std::clamp(static_cast<int32>(cnfg.llmBackend), 0, static_cast<int32>(LLMBackend::LLMBackend_SIZE));
+
+
+				// Setup audio playback device options.
+				configGuiParams.audioDeviceIndex = 0;
+				configGuiParams.availableAudioDevices = OpenComm::EnumerateAudioDevices();
+
+				for (int32 i = 0; i < configGuiParams.availableAudioDevices.size(); i++)
+				{
+					if (configGuiParams.availableAudioDevices[i] != cnfg.audioDeviceName) continue;
+
+					configGuiParams.audioDeviceIndex = i;
+					break;
+				}
 			}
 
 			static const char* options[] = { "General", "Appearance", "LLaMa", "Gemini" };

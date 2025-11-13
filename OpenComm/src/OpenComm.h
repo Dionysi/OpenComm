@@ -39,10 +39,15 @@ public:
 	* Retrieve the audio engine. 
 	*/
 	static ma_engine& AudioEngine();
+
 	/*
-	* Retrieve the audio context used for initializing the audio engine.
+	* Enumerate the available audio playback devices.
 	*/
-	static ma_context& AudioContext();
+	static std::vector<string> EnumerateAudioDevices();
+	/*
+	* Set global audio playback device.
+	*/
+	static void SetAudioPlaybackDevice(string deviceName);
 
 	/*
 	* Retrieve the currently active state machine.
@@ -52,11 +57,6 @@ public:
 	* Retrieve the global configuration properties.
 	*/
 	static app::Config& Config();
-
-	/*
-	* Flags the system to recreate all audio outputs.
-	*/
-	static void SetAudioOutputRecreateFlag();
 
 private:
 
@@ -106,6 +106,13 @@ private:
 	* Initialize the audio playback engine.
 	*/
 	void InitAudio();
+
+	/*
+	* Set the audio playback device for the audio engine.
+	* Recreates the ma_engine and signals all objects to
+	* recreate any items depending on the ma_engine.
+	*/
+	static void SetAudioPlaybackDevice(ma_device_id* id);
 
 	/*
 	* Enable OpenGL's debug information and output it to the debug log.

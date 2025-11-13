@@ -210,10 +210,84 @@ ma_engine& OpenComm::AudioEngine()
 	return s_AudioEngine;
 }
 
-ma_context& OpenComm::AudioContext()
+std::vector<string> OpenComm::EnumerateAudioDevices()
 {
-	return s_AudioContext;
+	ma_device_info* playbackInfos = nullptr;
+	ma_uint32 playbackCount = 0;
+	ma_device_info* captureInfos = nullptr;
+	ma_uint32 captureCount = 0;
+
+	ma_result result = ma_context_get_devices(
+		&s_AudioContext,
+		&playbackInfos, &playbackCount,
+		&captureInfos, &captureCount
+	);
+	ASSERT_RELEASE(result == MA_SUCCESS);
+
+	std::vector<string> devices;
+	devices.reserve(playbackCount + 1);
+	devices.push_back("Default");
+
+	for (ma_uint32 i = 0; i < playbackCount; ++i)
+	{
+		devices.push_back(playbackInfos[i].name);
+	}
+
+	return devices;
 }
+
+void OpenComm::SetAudioPlaybackDevice(string deviceName)
+{
+	ma_device_info* playbackInfos = nullptr;
+	ma_uint32 playbackCount = 0;
+	ma_device_info* captureInfos = nullptr;
+	ma_uint32 captureCount = 0;
+
+	ma_result result = ma_context_get_devices(
+		&s_AudioContext,
+		&playbackInfos, &playbackCount,
+		&captureInfos, &captureCount
+	);
+	ASSERT_RELEASE(result == MA_SUCCESS);
+	ASSERT_RELEASE(playbackCount > 0);
+
+
+	std::vector<string> devices;
+	devices.reserve(playbackCount + 1);
+	devices.push_back("Default");
+
+	for (ma_uint32 i = 0; i < playbackCount; ++i)
+	{
+		// Check if same device.
+		if (string(playbackInfos[i].name) != deviceName) continue;
+
+		// Recreate the engine.
+		SetAudioPlaybackDevice(&playbackInfos[i].id);
+		return;
+	}
+
+	// Set default.
+	SetAudioPlaybackDevice(nullptr);
+}
+
+void OpenComm::SetAudioPlaybackDevice(ma_device_id* id)
+{
+	// Terminate audio engine.
+	ma_engine_uninit(&s_AudioEngine);
+
+	ma_engine_config engineConfig = ma_engine_config_init();
+	engineConfig.pContext = &s_AudioContext;
+
+	// Set explicit playback device if provided.
+	engineConfig.pPlaybackDeviceID = id;
+
+
+	ma_result result = ma_engine_init(&engineConfig, &s_AudioEngine);
+	ASSERT_RELEASE(result == MA_SUCCESS);
+
+	s_RecreateAudioOutputFlag = true;
+}
+
 
 app::AppStateMachine& OpenComm::StateMachine()
 {
@@ -223,13 +297,6 @@ app::AppStateMachine& OpenComm::StateMachine()
 app::Config& OpenComm::Config()
 {
 	return s_Config;
-}
-
-
-
-void OpenComm::SetAudioOutputRecreateFlag()
-{
-	s_RecreateAudioOutputFlag = true;
 }
 
 
@@ -309,7 +376,6 @@ void OpenComm::InitImGui()
 
 void OpenComm::InitAudio()
 {
-
 	// Initialize audio engine config (backends, etc.).
 	ma_context_config config = ma_context_config_init();
 	ma_result result = ma_context_init(0, 0, &config, &s_AudioContext);
@@ -317,14 +383,15 @@ void OpenComm::InitAudio()
 	// Success required.
 	ASSERT_RELEASE(result == MA_SUCCESS);
 
-	// Initialize the audio engine with the configuration.
-	ma_engine_config engineConfig = ma_engine_config_init();
-	engineConfig.pContext = &s_AudioContext;	
-	result = ma_engine_init(&engineConfig, &s_AudioEngine);
+	// Initialize audio from config device name.
+	SetAudioPlaybackDevice(s_Config.audioDeviceName);
+	
+	//// Initialize the audio engine with the configuration.
+	//ma_engine_config engineConfig = ma_engine_config_init();
+	//engineConfig.pContext = &s_AudioContext;	
+	//result = ma_engine_init(&engineConfig, &s_AudioEngine);
 
-	ASSERT_RELEASE(result == MA_SUCCESS);
-
-
+	//ASSERT_RELEASE(result == MA_SUCCESS);
 }
 
 

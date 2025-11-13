@@ -1331,7 +1331,7 @@
                 ],
                 "label": "Actor 0",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-0.wav",
-                "mediaPlayerID": 16,
+                "mediaPlayerID": 0,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 4.0
@@ -3039,10 +3039,10 @@
                 ],
                 "label": "Actor 1",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-1.wav",
-                "mediaPlayerID": 17,
+                "mediaPlayerID": 1,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 1.9433962106704712
+                "volume": 4.0
             }
         ],
         [
@@ -5762,7 +5762,7 @@
                 ],
                 "label": "Actor 2",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-2.wav",
-                "mediaPlayerID": 18,
+                "mediaPlayerID": 2,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 4.0
@@ -8191,7 +8191,7 @@
                 ],
                 "label": "Actor 3",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-3.wav",
-                "mediaPlayerID": 19,
+                "mediaPlayerID": 3,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 3.7735848426818848
@@ -11544,7 +11544,7 @@
                 ],
                 "label": "Actor 4",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-4.wav",
-                "mediaPlayerID": 20,
+                "mediaPlayerID": 4,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 1.0
@@ -11561,5 +11561,5 @@
     "projectName": "amicorpus-EN2001a",
     "selectedItems": [],
     "version": "0.0.0",
-    "volume": 2.8867924213409424
+    "volume": 4.0
 }
