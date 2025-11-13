@@ -2,7 +2,6 @@
 #include "AudioPlayer.h"
 #include "VideoPlayerData.h"
 #include "FrameDecodingData.h"
-#include <fmod/fmod.hpp>
 #include "Thumbnail.h"
 
 

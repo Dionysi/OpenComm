@@ -1,8 +1,8 @@
 #pragma once
 #include "MediaPlayer.h"
 #include "AudioData.h"
-#include <fmod/fmod.hpp>
 #include "OpenComm.h"
+#include <miniaudio/miniaudio.h>
 
 namespace app
 {
@@ -12,6 +12,8 @@ namespace app
 	public:
 
 		friend class OpenComm;
+
+		virtual ~AudioPlayer() override;
 
 		/*
 		* Creates an AudioPlayer from the media file from the given path.
@@ -86,18 +88,10 @@ namespace app
 		AudioPlayer(AudioData audioData);
 
 		/*
-		* Stores the data for playing back audio. 
+		* Stores the data for playing back audio.
 		*/
 		AudioData m_AudioData;
 
-		/*
-		* FMOD sound object for storing the sound data.
-		*/
-		std::unique_ptr<FMOD::Sound> m_Sound;
-		/*
-		* Channel that the sound is played on.
-		*/
-		std::unique_ptr<FMOD::Channel> m_AudioChannel;
 
 		/*
 		* Frees any of the previously allocated media resources.
@@ -105,7 +99,7 @@ namespace app
 		void Close();
 
 		/*
-		* Creates the fmod sound and channel objects 
+		* Creates the fmod sound and channel objects
 		* for playback of the audio.
 		*/
 		void CreateSoundAndAudioChannel();
@@ -113,6 +107,15 @@ namespace app
 	private:
 
 		static bool s_RecreateOutputAudio;
+
+		/*
+		* Sound object user for audio playback.
+		*/
+		ma_sound m_Sound{};
+		/*
+		* Buffer containing data for sound.
+		*/
+		ma_audio_buffer m_AudioBuffer{};
 
 		/*
 		* Indicates whether the audio is currently playing.

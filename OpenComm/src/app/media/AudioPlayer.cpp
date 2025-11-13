@@ -21,6 +21,10 @@ namespace app
 	// Indicates that each audio player should rebuild its output channels.
 	bool AudioPlayer::s_RecreateOutputAudio = false;
 
+	AudioPlayer::~AudioPlayer()
+	{
+		Close();
+	}
 
 	std::unique_ptr<AudioPlayer> AudioPlayer::Create(string path)
 	{
@@ -338,7 +342,6 @@ namespace app
 
 		// Set paused initially to true.
 		Pause();
-
 	}
 
 
@@ -347,13 +350,13 @@ namespace app
 		// Check if the audio should wait to be played.
 		if ((pts + m_PlaybackOffset) < 0 && m_AudioPlaying)
 		{
-			m_AudioChannel->setPaused(true);
+			ma_sound_stop(&m_Sound);
 			m_AudioPlaying = false;
 		}
 		else if ((pts + m_PlaybackOffset) >= 0 && !m_Paused && !m_AudioPlaying)
 		{
-			//AudioSeek(pts);
-			m_AudioChannel->setPaused(false);
+			AudioSeek(pts);
+			ma_sound_start(&m_Sound);
 			m_AudioPlaying = true;
 		}
 
@@ -376,40 +379,41 @@ namespace app
 	bool AudioPlayer::Seek(int64 pts)
 	{
 		return MediaPlayer::Seek(pts) && AudioSeek(pts);
-
 	}
 
 	void AudioPlayer::Play()
 	{
 		MediaPlayer::Play();
+		m_AudioPlaying = true;
+
 		AudioSeek(m_PrevPresentationTime);
-		if (m_AudioPlaying) m_AudioChannel->setPaused(false);
+		ma_sound_start(&m_Sound);
 	}
 
 	void AudioPlayer::Pause()
 	{
 		MediaPlayer::Pause();
-		m_AudioChannel->setPaused(true);
 		m_AudioPlaying = false;
+
+		ma_sound_stop(&m_Sound);
 	}
 
 	void AudioPlayer::Mute()
 	{
 		MediaPlayer::Mute();
-		m_AudioChannel->setMute(true);
+		ma_sound_set_volume(&m_Sound, 0.0f);
 	}
 
 	void AudioPlayer::UnMute()
 	{
 		MediaPlayer::UnMute();
-		m_AudioChannel->setMute(false);
+		SetVolume(m_Volume, m_MasterVolume);
 	}
 
 	void AudioPlayer::SetVolume(float32 volume, float32 master)
 	{
 		MediaPlayer::SetVolume(volume, master);
-
-		m_AudioChannel->setVolume(volume * master);
+		ma_sound_set_volume(&m_Sound, volume * master);
 	}
 
 	void AudioPlayer::SetPlaybackOffset(int64 offset, bool seek)
@@ -430,38 +434,47 @@ namespace app
 
 	void AudioPlayer::Close()
 	{
-		m_Sound->release();
-		m_Sound.release();
-
-		m_AudioChannel.release();
+		ma_sound_uninit(&m_Sound);
+		ma_audio_buffer_uninit(&m_AudioBuffer);
 	}
 
 	void AudioPlayer::CreateSoundAndAudioChannel()
 	{
-		// Create audio source from audio data.
-		FMOD_CREATESOUNDEXINFO exinfo = { };
-		exinfo.cbsize = sizeof(FMOD_CREATESOUNDEXINFO);
-		exinfo.numchannels = m_AudioData.nbChannels;
-		exinfo.format = FMOD_SOUND_FORMAT_PCM16;
-		exinfo.defaultfrequency = m_AudioData.sampleRate;
-		exinfo.length = m_AudioData.samples.size() * sizeof(uint16);
+		ma_engine& audioEngine = OpenComm::AudioEngine();
 
-		// Construct the fmod sound and store as unique_ptr.
-		FMOD::Sound* pSound;
-		OpenComm::FMOD()->createSound(
-			(const char*)m_AudioData.samples.data(),
-			FMOD_OPENMEMORY | FMOD_OPENRAW, &exinfo,
-			&pSound);
-		m_Sound = std::unique_ptr<FMOD::Sound>(pSound);
+		// Compute frame count: samples are interleaved.
+		uint64 totalSamples = m_AudioData.samples.size();
+		if (m_AudioData.nbChannels == 0 || m_AudioData.sampleRate == 0 || totalSamples == 0)
+		{
+			return;
+		}    
+		uint64 frameCount = totalSamples / m_AudioData.nbChannels;
 
-		// Construct the fmod audio channel and store as unique_ptr.
-		FMOD::Channel* pAudioChannel;
-		OpenComm::FMOD()->playSound(m_Sound.get(), nullptr, false, &pAudioChannel);
-		m_AudioChannel = std::unique_ptr<FMOD::Channel>(pAudioChannel);
+		// Configure an in-memory audio buffer as data source.
+		ma_audio_buffer_config bufferConfig =
+			ma_audio_buffer_config_init(
+				ma_format_s16,
+				static_cast<ma_uint32>(m_AudioData.nbChannels),
+				static_cast<ma_uint64>(frameCount),
+				m_AudioData.samples.data(),
+				nullptr
+			);
+		bufferConfig.sampleRate = m_AudioData.sampleRate;
 
-		// Set initially paused.
-		m_AudioChannel->setPaused(true);
-		m_AudioChannel->setMute(m_Muted);
+		ma_result result = ma_audio_buffer_init(&bufferConfig, &m_AudioBuffer);
+		ASSERT_RELEASE(result == MA_SUCCESS);
+
+		// Wrap the buffer in a ma_sound so it can be controlled independently.
+		result = ma_sound_init_from_data_source(
+			&audioEngine,
+			&m_AudioBuffer,
+			0,                 // flags (0 = normal, non-spatial)
+			nullptr,           // pGroup
+			&m_Sound
+		);
+		ASSERT_RELEASE(result == MA_SUCCESS);
+
+		ma_sound_stop(&m_Sound);
 
 		SetVolume(m_Volume, m_MasterVolume);
 	}
@@ -470,33 +483,20 @@ namespace app
 	{
 		// Update pts according to playback offset.
 		int64 presentationTime = pts + m_PlaybackOffset;
-		FMOD_RESULT result;
 
-		// Set position for audio.
-		result = m_AudioChannel->setPosition(std::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
+		// Set position.
+		int64 pcm = std::clamp((pts * m_AudioData.sampleRate) / 1000ll, 0ll, (int64)m_AudioData.samples.size());
+		ma_result result = ma_sound_seek_to_pcm_frame(&m_Sound, pcm);
 
-		// Whenever the audio finishes playing, the sound channel is deleted.
-		// In this case, reconstruct.
-		if (result != FMOD_OK)
-		{
-			Close();
-			CreateSoundAndAudioChannel();
-
-			m_AudioChannel->setPaused(m_Paused);
-			m_AudioPlaying = !m_Paused;
-
-
-			// Set position for audio.
-			result = m_AudioChannel->setPosition(std::clamp(presentationTime, 0ll, m_Duration - 1), FMOD_TIMEUNIT_MS);
-		}
-
+		if (result != MA_SUCCESS) return false;
+		
 		if (presentationTime < 0)
 		{
 			m_AudioPlaying = false;
-			m_AudioChannel->setPaused(true);
+			ma_sound_stop(&m_Sound);
 		}
 
-		return result == FMOD_RESULT::FMOD_OK;
+		return true;
 	}
 
 }; // End of namespace app.

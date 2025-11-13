@@ -12,11 +12,11 @@ namespace app
 		/*
 		* Number of audio channels.
 		*/
-		uint64 nbChannels;
+		int64 nbChannels;
 		/*
 		* Number of samples per second.
 		*/
-		uint64 sampleRate;
+		int64 sampleRate;
 
 		/*
 		* Raw audio samples in 16-bit signed integer. The samples

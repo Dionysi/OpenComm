@@ -82,7 +82,7 @@
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)vendor\lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;libcurl.lib;Ws2_32.lib;Normaliz.lib;Crypt32.lib;Secur32.lib;Bcrypt.lib;Iphlpapi.lib;Advapi32.lib;Python3_d.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;libcurl.lib;Ws2_32.lib;Normaliz.lib;Crypt32.lib;Secur32.lib;Bcrypt.lib;Iphlpapi.lib;Advapi32.lib;Python3_d.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
@@ -109,7 +109,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)vendor\lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;libcurl.lib;Ws2_32.lib;Normaliz.lib;Crypt32.lib;Secur32.lib;Bcrypt.lib;Iphlpapi.lib;Advapi32.lib;Python3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;libcurl.lib;Ws2_32.lib;Normaliz.lib;Crypt32.lib;Secur32.lib;Bcrypt.lib;Iphlpapi.lib;Advapi32.lib;Python3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>
@@ -137,7 +137,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>DebugFull</GenerateDebugInformation>
       <AdditionalLibraryDirectories>$(SolutionDir)vendor\lib;$(OutDir);C:\Program Files\Python312\libs;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;fmod_vc.lib;libcurl.lib;Ws2_32.lib;Normaliz.lib;Crypt32.lib;Secur32.lib;Bcrypt.lib;Iphlpapi.lib;Advapi32.lib;Python3.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glew32.lib;glfw3.lib;opengl32.lib;ImGui.lib;avcodec.lib;avdevice.lib;avfilter.lib;avformat.lib;avutil.lib;postproc.lib;swresample.lib;swscale.lib;libx264.lib;libcurl.lib;Ws2_32.lib;Normaliz.lib;Crypt32.lib;Secur32.lib;Bcrypt.lib;Iphlpapi.lib;Advapi32.lib;Python3.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>

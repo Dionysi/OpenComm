@@ -2,7 +2,6 @@
 #include "AppState.h"
 
 #include <vector>
-#include <fmod/fmod.hpp>
 
 #include "app/media/VideoPlayer.h"
 #include "app/gui/media/MediaControlsGui.h"

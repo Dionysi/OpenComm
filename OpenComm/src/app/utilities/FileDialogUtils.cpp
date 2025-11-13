@@ -8,13 +8,14 @@
 #include <codecvt>
 
 #include <set>
-extern "C" 
+extern "C"
 {
 #include <libavformat/avformat.h>
-} 
+}
 
 #include <optional>
 #include <unordered_map>
+#include <thread>
 
 // Delimiters. 
 constexpr const char* replace = "\\", * delimiter = "/";
@@ -149,215 +150,263 @@ namespace app
 			return std::vector<string>(exts.begin(), exts.end());
 		}
 
+
+		bool SelectSingleFileDialogEx(string& path, string label, std::vector<string> extensionFilters)
+		{
+
+			bool result = false;
+
+			std::thread t(
+				[&]
+				{
+					// Initialize COM library for apartment-threaded operation.
+					HRESULT sysHr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+					if (FAILED(sysHr))
+						return;
+
+					// Create an instance of the File Open Dialog COM object.
+					IFileOpenDialog* fileDialog;
+					sysHr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_ALL, IID_IFileOpenDialog, reinterpret_cast<void**>(&fileDialog));
+					if (FAILED(sysHr)) {
+						CoUninitialize();
+						return;
+					}
+
+					// Convert filename to WString.    
+					std::wstring wFileLabel(label.begin(), label.end());
+
+					// Prepare filename extensions.
+					std::wstring extensionFilter;
+
+					for (auto& extension : extensionFilters)
+					{
+						std::wstring targetExtension(extension.begin(), extension.end());
+						extensionFilter += targetExtension + L";";
+					}
+
+					// Set file extension filter.
+					COMDLG_FILTERSPEC fileTypes[] = { { wFileLabel.c_str(), extensionFilter.c_str()} };
+					fileDialog->SetFileTypes(1, fileTypes);
+
+					// Show the file open dialog.
+					sysHr = fileDialog->Show(NULL);
+					if (FAILED(sysHr)) {
+						fileDialog->Release();
+						CoUninitialize();
+						return;
+					}
+
+					// Get the selected file item from the dialog.
+					IShellItem* selectedFile;
+					sysHr = fileDialog->GetResult(&selectedFile);
+					if (FAILED(sysHr)) {
+						fileDialog->Release();
+						CoUninitialize();
+						return;
+					}
+
+					// Get the file path from the selected item.
+					PWSTR filePath;
+					sysHr = selectedFile->GetDisplayName(SIGDN_FILESYSPATH, &filePath);
+					if (FAILED(sysHr)) {
+						selectedFile->Release();
+						fileDialog->Release();
+						CoUninitialize();
+						return;
+					}
+
+					// Convert the file path to a C++ string.
+					std::wstring wPath(filePath);
+					std::string cPath(wPath.begin(), wPath.end());
+					path = cPath;
+
+					// Clean up allocated memory and release COM objects.
+					CoTaskMemFree(filePath);
+					selectedFile->Release();
+					fileDialog->Release();
+					CoUninitialize();
+
+					result = true;
+
+				});
+			t.join();
+
+			return result;
+		}
+
 		bool SelectSingleFileDialog(string& path, string label, std::vector<string> extensionFilters)
 		{
-			// Initialize COM library for apartment-threaded operation.
-			HRESULT sysHr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-			if (FAILED(sysHr)) return false;
+			return SelectSingleFileDialogEx(path, label, extensionFilters);
+		}
 
-			// Create an instance of the File Open Dialog COM object.
-			IFileOpenDialog* fileDialog;
-			sysHr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_ALL, IID_IFileOpenDialog, reinterpret_cast<void**>(&fileDialog));
-			if (FAILED(sysHr)) {
-				CoUninitialize();
-				return false;
-			}
 
-			// Convert filename to WString.    
-			std::wstring wFileLabel(label.begin(), label.end());
+		bool SelectDirectoryDialogEx(string& path)
+		{
+			bool result = false;
 
-			// Prepare filename extensions.
-			std::wstring extensionFilter;
+			std::thread t([&]
+				{
+					//  Create file dialog instance.
+					HRESULT f_SysHr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+					if (FAILED(f_SysHr)) return;
 
-			for (auto& extension : extensionFilters)
-			{
-				std::wstring targetExtension(extension.begin(), extension.end());
-				extensionFilter += targetExtension + L";";
-			}
-			
-			// Set file extension filter.
-			COMDLG_FILTERSPEC fileTypes[] = { { wFileLabel.c_str(), extensionFilter.c_str()}};
-			fileDialog->SetFileTypes(1, fileTypes);
+					// Create FileOpenDialog object
+					IFileOpenDialog* f_FileSystem;
+					f_SysHr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_ALL, IID_IFileOpenDialog, reinterpret_cast<void**>(&f_FileSystem));
+					if (FAILED(f_SysHr))
+					{
+						CoUninitialize();
+						return;
+					}
 
-			// Show the file open dialog.
-			sysHr = fileDialog->Show(NULL);
-			if (FAILED(sysHr)) {
-				fileDialog->Release();
-				CoUninitialize();
-				return false;
-			}
+					// Select folders only.
+					f_FileSystem->SetOptions(FOS_PICKFOLDERS);
 
-			// Get the selected file item from the dialog.
-			IShellItem* selectedFile;
-			sysHr = fileDialog->GetResult(&selectedFile);
-			if (FAILED(sysHr)) {
-				fileDialog->Release();
-				CoUninitialize();
-				return false;
-			}
+					//  Show open file dialog window. 
+					f_SysHr = f_FileSystem->Show(NULL);
+					if (FAILED(f_SysHr))
+					{
+						f_FileSystem->Release();
+						CoUninitialize();
+						return;
+					}
 
-			// Get the file path from the selected item.
-			PWSTR filePath;
-			sysHr = selectedFile->GetDisplayName(SIGDN_FILESYSPATH, &filePath);
-			if (FAILED(sysHr)) {
-				selectedFile->Release();
-				fileDialog->Release();
-				CoUninitialize();
-				return false;
-			}
+					// Retrieve file name from the selected item.
+					IShellItem* f_Files;
+					f_SysHr = f_FileSystem->GetResult(&f_Files);
+					if (FAILED(f_SysHr))
+					{
+						f_FileSystem->Release();
+						CoUninitialize();
+						return;
+					}
 
-			// Convert the file path to a C++ string.
-			std::wstring wPath(filePath);
-			std::string cPath(wPath.begin(), wPath.end());
-			path = cPath;
+					// Store and convert the file name.
+					PWSTR f_Path;
+					f_SysHr = f_Files->GetDisplayName(SIGDN_FILESYSPATH, &f_Path);
+					if (FAILED(f_SysHr))
+					{
+						f_Files->Release();
+						f_FileSystem->Release();
+						CoUninitialize();
+						return;
+					}
 
-			// Clean up allocated memory and release COM objects.
-			CoTaskMemFree(filePath);
-			selectedFile->Release();
-			fileDialog->Release();
-			CoUninitialize();
+					// Format and store the file path.
+					std::wstring wpath(f_Path);
+					std::string c(wpath.begin(), wpath.end());
+					path = c;
 
-			return true;
+					// Success, clean up.
+					CoTaskMemFree(f_Path);
+					f_Files->Release();
+					f_FileSystem->Release();
+					CoUninitialize();
+
+					result = true;
+				});
+			t.join();
+
+			return result;
 		}
 
 		bool SelectDirectoryDialog(string& path)
 		{
-			//  Create file dialog instance.
-			HRESULT f_SysHr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-			if (FAILED(f_SysHr)) return false;
+			return SelectDirectoryDialogEx(path);
+		}
 
-			// Create FileOpenDialog object
-			IFileOpenDialog* f_FileSystem;
-			f_SysHr = CoCreateInstance(CLSID_FileOpenDialog, NULL, CLSCTX_ALL, IID_IFileOpenDialog, reinterpret_cast<void**>(&f_FileSystem));
-			if (FAILED(f_SysHr))
-			{
-				CoUninitialize();
-				return false;
-			}
 
-			// Select folders only.
-			f_FileSystem->SetOptions(FOS_PICKFOLDERS);
 
-			//  Show open file dialog window. 
-			f_SysHr = f_FileSystem->Show(NULL);
-			if (FAILED(f_SysHr))
-			{
-				f_FileSystem->Release();
-				CoUninitialize();
-				return false;
-			}
+		bool SelectSaveFileDialogEx(string& path, string placeholder, string label, std::vector<string> extensionFilters)
+		{
+			bool result = false;
 
-			// Retrieve file name from the selected item.
-			IShellItem* f_Files;
-			f_SysHr = f_FileSystem->GetResult(&f_Files);
-			if (FAILED(f_SysHr))
-			{
-				f_FileSystem->Release();
-				CoUninitialize();
-				return false;
-			}
+			std::thread t([&]
+				{
+					// Initialize COM library for apartment-threaded operation.
+					HRESULT sysHr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
+					if (FAILED(sysHr)) return;
 
-			// Store and convert the file name.
-			PWSTR f_Path;
-			f_SysHr = f_Files->GetDisplayName(SIGDN_FILESYSPATH, &f_Path);
-			if (FAILED(f_SysHr))
-			{
-				f_Files->Release();
-				f_FileSystem->Release();
-				CoUninitialize();
-				return false;
-			}
+					// Create an instance of the File Save Dialog COM object.
+					IFileSaveDialog* fileDialog;
+					sysHr = CoCreateInstance(CLSID_FileSaveDialog, NULL, CLSCTX_ALL, IID_IFileSaveDialog, reinterpret_cast<void**>(&fileDialog));
+					if (FAILED(sysHr)) {
+						CoUninitialize();
+						return;
+					}
 
-			// Format and store the file path.
-			std::wstring wpath(f_Path);
-			std::string c(wpath.begin(), wpath.end());
-			path = c;
+					// Convert filename to WString.    
+					std::wstring wFileLabel(label.begin(), label.end());
 
-			// Success, clean up.
-			CoTaskMemFree(f_Path);
-			f_Files->Release();
-			f_FileSystem->Release();
-			CoUninitialize();
-			return true;
+					// Prepare filename extensions.
+					std::wstring extensionFilter;
+
+					for (auto& extension : extensionFilters)
+					{
+						std::wstring targetExtension(extension.begin(), extension.end());
+						extensionFilter += targetExtension + L";";
+					}
+
+					// Set file extension filter.
+					COMDLG_FILTERSPEC fileTypes[] = { { wFileLabel.c_str(), extensionFilter.c_str()} };
+					fileDialog->SetFileTypes(1, fileTypes);
+
+					// Prompt the user if the file already exists.
+					fileDialog->SetOptions(FOS_OVERWRITEPROMPT);
+
+					// Set the default filename for saving.
+					std::wstring wDefaultFileName(placeholder.begin(), placeholder.end());
+					fileDialog->SetFileName(wDefaultFileName.c_str());
+
+					// Show the file save dialog.
+					sysHr = fileDialog->Show(NULL);
+					if (FAILED(sysHr)) {
+						fileDialog->Release();
+						CoUninitialize();
+						return;
+					}
+
+					// Get the selected file item from the dialog.
+					IShellItem* selectedFile;
+					sysHr = fileDialog->GetResult(&selectedFile);
+					if (FAILED(sysHr))
+					{
+						fileDialog->Release();
+						CoUninitialize();
+						return;
+					}
+
+					// Get the file path from the selected item.
+					PWSTR filePath;
+					sysHr = selectedFile->GetDisplayName(SIGDN_FILESYSPATH, &filePath);
+					if (FAILED(sysHr)) {
+						selectedFile->Release();
+						fileDialog->Release();
+						CoUninitialize();
+						return;
+					}
+
+					// Convert the file path to a C++ string.
+					std::wstring wPath(filePath);
+					std::string cPath(wPath.begin(), wPath.end());
+					path = cPath;
+
+					// Clean up allocated memory and release COM objects.
+					CoTaskMemFree(filePath);
+					selectedFile->Release();
+					fileDialog->Release();
+					CoUninitialize();
+
+					result = true;
+				});
+			t.join();
+
+			return result;
 		}
 
 		bool SelectSaveFileDialog(string& path, string placeholder, string label, std::vector<string> extensionFilters)
 		{
-			// Initialize COM library for apartment-threaded operation.
-			HRESULT sysHr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-			if (FAILED(sysHr)) return false;
-
-			// Create an instance of the File Save Dialog COM object.
-			IFileSaveDialog* fileDialog;
-			sysHr = CoCreateInstance(CLSID_FileSaveDialog, NULL, CLSCTX_ALL, IID_IFileSaveDialog, reinterpret_cast<void**>(&fileDialog));
-			if (FAILED(sysHr)) {
-				CoUninitialize();
-				return false;
-			}
-
-			// Convert filename to WString.    
-			std::wstring wFileLabel(label.begin(), label.end());
-
-			// Prepare filename extensions.
-			std::wstring extensionFilter;
-
-			for (auto& extension : extensionFilters)
-			{
-				std::wstring targetExtension(extension.begin(), extension.end());
-				extensionFilter += targetExtension + L";";
-			}
-
-			// Set file extension filter.
-			COMDLG_FILTERSPEC fileTypes[] = { { wFileLabel.c_str(), extensionFilter.c_str()} };
-			fileDialog->SetFileTypes(1, fileTypes);
-
-			// Prompt the user if the file already exists.
-			fileDialog->SetOptions(FOS_OVERWRITEPROMPT);
-
-			// Set the default filename for saving.
-			std::wstring wDefaultFileName(placeholder.begin(), placeholder.end());
-			fileDialog->SetFileName(wDefaultFileName.c_str());
-
-			// Show the file save dialog.
-			sysHr = fileDialog->Show(NULL);
-			if (FAILED(sysHr)) {
-				fileDialog->Release();
-				CoUninitialize();
-				return false;
-			}
-
-			// Get the selected file item from the dialog.
-			IShellItem* selectedFile;
-			sysHr = fileDialog->GetResult(&selectedFile);
-			if (FAILED(sysHr)) 
-			{
-				fileDialog->Release();
-				CoUninitialize();
-				return false;
-			}
-
-			// Get the file path from the selected item.
-			PWSTR filePath;
-			sysHr = selectedFile->GetDisplayName(SIGDN_FILESYSPATH, &filePath);
-			if (FAILED(sysHr)) {
-				selectedFile->Release();
-				fileDialog->Release();
-				CoUninitialize();
-				return false;
-			}
-
-			// Convert the file path to a C++ string.
-			std::wstring wPath(filePath);
-			std::string cPath(wPath.begin(), wPath.end());
-			path = cPath;
-
-			// Clean up allocated memory and release COM objects.
-			CoTaskMemFree(filePath);
-			selectedFile->Release();
-			fileDialog->Release();
-			CoUninitialize();
-
-			return true;
+			return SelectSaveFileDialogEx(path, placeholder, label, extensionFilters);
 		}
 
 

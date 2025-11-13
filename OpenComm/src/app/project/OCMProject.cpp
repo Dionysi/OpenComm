@@ -283,6 +283,7 @@ namespace app
 		OCMProjectData data{};
 		data.projectName = projectName;
 		data.labels.push_back("None");
+		data.labelColors[data.labels.back()] = ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
 		data.volume = 1.0f;
 
 		return std::unique_ptr<OCMProject>(new OCMProject(data));

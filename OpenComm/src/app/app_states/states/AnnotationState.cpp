@@ -1192,7 +1192,11 @@ namespace app
 		}
 
 		// Create reorder list.
-		if (!ImGuiEx::BeginReorderList("##reorder_label_list")) return;
+		if (!ImGuiEx::BeginReorderList("##reorder_label_list"))
+		{
+			ImGui::End();
+			return;
+		};
 
 		ImGuiStyle& style = ImGui::GetStyle();
 

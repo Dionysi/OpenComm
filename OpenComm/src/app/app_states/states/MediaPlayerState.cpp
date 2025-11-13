@@ -9,8 +9,6 @@
 #include "OpenComm.h"
 #include <algorithm>
 
-#include <fmod/fmod.h>
-
 namespace app
 {
 
@@ -157,17 +155,14 @@ namespace app
 		}
 
 		// Fetch and remove MediaPlayer from map.
-		std::unique_ptr<MediaPlayer> player = std::move(m_MediaPlayers[playerID]);
+		m_MediaPlayers[playerID]->Pause();
 		m_MediaPlayers.erase(playerID);
-
-		player->Pause();
 
 		// Call callback functions.
 		for (auto& keyval : m_OnMediaPlayerRemovedCallbacks)
 		{
 			keyval.second(playerID);
 		}
-
 
 		// Rebuild the video player layout.
 		m_RecreateVideoGuiLayout = true;

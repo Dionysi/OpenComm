@@ -1,9 +1,11 @@
 #pragma once
 #include "core/window/Window.h"
-#include <fmod/fmod.hpp>
 #include <ImGui/imgui.h>
 #include "app/App.h"
 #include "app/config/Config.h"
+
+#include <miniaudio/miniaudio.h>
+
 
 /*
 * Serves as an entry point for the Engine and Editor.
@@ -34,9 +36,14 @@ public:
 	*/
 	static core::Window& Window();
 	/*
-	* Retrieve the global FMOD system for playing back sounds.
+	* Retrieve the audio engine. 
 	*/
-	static FMOD::System* FMOD();
+	static ma_engine& AudioEngine();
+	/*
+	* Retrieve the audio context used for initializing the audio engine.
+	*/
+	static ma_context& AudioContext();
+
 	/*
 	* Retrieve the currently active state machine.
 	*/
@@ -62,10 +69,6 @@ private:
 	*/
 	static ImGuiContext* s_ImGuiContext;
 	/*
-	* FMOD sound system.
-	*/
-	static FMOD::System* s_FmodSystem;
-	/*
 	* Application.
 	*/
 	static std::unique_ptr<app::App> s_App;
@@ -73,6 +76,15 @@ private:
 	* Global app configuration settings.
 	*/
 	static app::Config s_Config;
+
+	/*
+	* Miniaudio engine.
+	*/
+	static ma_engine s_AudioEngine;
+	/*
+	* Audio context used to create the audio engine.
+	*/
+	static ma_context s_AudioContext;
 
 	/*
 	* Target frame time in seconds, initially set at 60 fps.
@@ -89,10 +101,11 @@ private:
 	* Initializes the ImGui context.
 	*/
 	void InitImGui();
+	
 	/*
-	* Initialize the FMOD sound system.
+	* Initialize the audio playback engine.
 	*/
-	void InitFMOD();
+	void InitAudio();
 
 	/*
 	* Enable OpenGL's debug information and output it to the debug log.

@@ -26,7 +26,7 @@ namespace app
 		static std::unique_ptr<MediaPlayer> Create(string path);
 
 		MediaPlayer();
-		~MediaPlayer() = default;
+		virtual ~MediaPlayer() = default;
 
 		/*
 		* Update the mediaplayer.

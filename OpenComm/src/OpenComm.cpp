@@ -3,6 +3,7 @@
 #include "types.h"
 #include "core/debug/Log.h"
 #include "core/error/FatalError.h"
+#include "core/error/Assert.h"
 #include "core/profiling/HighResolutionTimer.h"
 
 #ifdef _WIN32
@@ -17,8 +18,6 @@
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include "app/gui/GuiStyle.h"
 
-#include <fmod/fmod_errors.h>
-
 // Compute.
 #include "core/threading/JobManager.h"
 #include "core/window/InputHandler.h"
@@ -29,18 +28,19 @@
 // Curl http.
 #include <curl/curl.h>
 
+
+#define MINIAUDIO_IMPLEMENTATION
+#include <miniaudio/miniaudio.h>
+
 using namespace core;
 
 
 bool OpenComm::s_RecreateAudioOutputFlag = false;
-
 std::unique_ptr<core::Window> OpenComm::s_Window;
-
 ImGuiContext* OpenComm::s_ImGuiContext = nullptr;
-
-FMOD::System* OpenComm::s_FmodSystem = nullptr;
-
 std::unique_ptr<app::App> OpenComm::s_App;
+ma_engine OpenComm::s_AudioEngine{};
+ma_context OpenComm::s_AudioContext{};
 
 // Initialize the config from disk.
 app::Config OpenComm::s_Config = app::Config::LoadFromDisk();
@@ -84,37 +84,6 @@ void GLAPIENTRY GLDebugMessageCallback(GLenum source, GLenum type, GLuint id, GL
 
 }
 
-FMOD_RESULT /*F_CALLBACK*/ FMODErrorCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBACK_TYPE type, void* commanddata1, void* commanddata2, void* userdata)
-{
-	// Somehow a different callback type was hooked to this function.
-	if (type != FMOD_SYSTEM_CALLBACK_ERROR) return FMOD_OK;
-
-	// Retrieve a pointer to the callback information.
-	FMOD_ERRORCALLBACK_INFO* info = reinterpret_cast<FMOD_ERRORCALLBACK_INFO*>(commanddata1);
-
-	core::Debug::Log(
-		"[FMOD ERROR] (%d)\n\
-		%s\n\
-		function: %s",
-		info->result,
-		FMOD_ErrorString(info->result),
-		info->functionname ? info->functionname : "unknown");
-
-	return FMOD_OK;
-}
-
-FMOD_RESULT /*F_CALLBACK*/ FMODAudioRebuildCallback(FMOD_SYSTEM* system, FMOD_SYSTEM_CALLBACK_TYPE type, void* commanddata1, void* commanddata2, void* userdata)
-{
-	// Somehow a different callback type was hooked to this function.
-	if (!(type & FMOD_SYSTEM_CALLBACK_DEVICELISTCHANGED | FMOD_SYSTEM_CALLBACK_DEVICELOST)) return FMOD_OK;
-
-	// Flag the app to recreate the audio outputs.
-	OpenComm::SetAudioOutputRecreateFlag();
-
-	return FMOD_OK;
-}
-
-
 int32 main(int32 argc, char* argv[])
 {
 	OpenComm openComm;
@@ -146,7 +115,7 @@ OpenComm::OpenComm()
 	// Initialize libcurl.
 	curl_global_init(CURL_GLOBAL_DEFAULT);
 
-	InitFMOD();
+	InitAudio();
 }
 
 OpenComm::~OpenComm()
@@ -164,6 +133,10 @@ OpenComm::~OpenComm()
 
 	// Terminate curl.
 	curl_global_cleanup();
+
+	// Terminate audio engine.
+	ma_engine_uninit(&s_AudioEngine);
+	ma_context_uninit(&s_AudioContext);
 
 	// Initialize the logger.
 	core::Debug::Shutdown();
@@ -185,7 +158,7 @@ void OpenComm::Run()
 		// Time since last frame.
 		float64 dt = (float)timer.ElapsedSeconds();
 
-		s_FmodSystem->update();
+		//s_FmodSystem->update();
 
 		// Cap frame time.
 		if (dt * 1000.0f < m_TargetFrameTime)
@@ -206,7 +179,7 @@ void OpenComm::Run()
 		if (s_RecreateAudioOutputFlag)
 		{
 			app::AudioPlayer::s_RecreateOutputAudio = true;
-			s_FmodSystem->setDriver(0);
+			//s_FmodSystem->setDriver(0);
 		}
 
 
@@ -232,9 +205,14 @@ core::Window& OpenComm::Window()
 	return *s_Window;
 }
 
-FMOD::System* OpenComm::FMOD()
+ma_engine& OpenComm::AudioEngine()
 {
-	return s_FmodSystem;
+	return s_AudioEngine;
+}
+
+ma_context& OpenComm::AudioContext()
+{
+	return s_AudioContext;
 }
 
 app::AppStateMachine& OpenComm::StateMachine()
@@ -329,14 +307,24 @@ void OpenComm::InitImGui()
 	app::ImGuiEx::SetStyleColors(s_Config.guiStyle);
 }
 
-void OpenComm::InitFMOD()
+void OpenComm::InitAudio()
 {
-	// Initialize the sound system.
-	FMOD::System_Create(&s_FmodSystem);
-	s_FmodSystem->init(32, FMOD_INIT_NORMAL, nullptr);
 
-	s_FmodSystem->setCallback(FMODErrorCallback, FMOD_SYSTEM_CALLBACK_ERROR);
-	s_FmodSystem->setCallback(FMODAudioRebuildCallback, FMOD_SYSTEM_CALLBACK_DEVICELISTCHANGED | FMOD_SYSTEM_CALLBACK_DEVICELOST);
+	// Initialize audio engine config (backends, etc.).
+	ma_context_config config = ma_context_config_init();
+	ma_result result = ma_context_init(0, 0, &config, &s_AudioContext);
+
+	// Success required.
+	ASSERT_RELEASE(result == MA_SUCCESS);
+
+	// Initialize the audio engine with the configuration.
+	ma_engine_config engineConfig = ma_engine_config_init();
+	engineConfig.pContext = &s_AudioContext;	
+	result = ma_engine_init(&engineConfig, &s_AudioEngine);
+
+	ASSERT_RELEASE(result == MA_SUCCESS);
+
+
 }
 
 
