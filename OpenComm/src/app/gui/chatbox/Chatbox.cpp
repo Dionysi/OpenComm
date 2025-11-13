@@ -36,7 +36,7 @@ namespace app
 
 		} params;
 
-		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, std::vector<ChatBoxContextItem> contextItems, bool inputEnabled, bool* open)
+		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, std::vector<ChatBoxAppendItem> appendContextItems, std::vector<ChatBoxContextItem> rightClickContextItems, bool inputEnabled, bool* open)
 		{
 			bool interaction = false;
 
@@ -63,7 +63,7 @@ namespace app
 			{
 				int32 index = 1;
 				ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 12.0f);
-				
+
 
 				// Check if window just dissappeared.
 				if (!ImGui::IsWindowFocused() && params.activeWidgetID == chatWindowID)
@@ -89,6 +89,22 @@ namespace app
 						ImGui::SameLine();
 					}
 					InputTextBox(message.text, ImVec2(msgWidth, 0.0f), true, false);
+
+					// Check if someone clicked on the InputTextBox.
+					if (rightClickContextItems.size() > 0 && message.actor == ChatActor::Other)
+					{
+						if (ImGui::BeginPopupContextItem("##_chatbox_message_popup"))
+						{
+							for (const ChatBoxContextItem& item : rightClickContextItems)
+							{
+								if (ImGui::MenuItem(item.name.c_str()))
+								{
+									item.callback(message.text);
+								}
+							}
+							ImGui::EndPopup();
+						}
+					}
 
 					ImGui::PopID();
 
@@ -138,14 +154,14 @@ namespace app
 			ImGui::SameLine(0.0f, style.ItemSpacing.x);
 
 
-			ImGui::BeginDisabled(contextItems.size() == 0);
+			ImGui::BeginDisabled(appendContextItems.size() == 0);
 			// Create context button.
 			if (ImGui::Button(ICON_FA_PLUS, ImVec2(buttonWidth - style.ItemSpacing.x, inputHeight)))
 			{
 				params.displayContextMenu = true;
 				ImGui::OpenPopup("##llm_chat_append_options");
 			}
-			
+
 			ImVec2 btnMin = ImGui::GetItemRectMin();
 			ImVec2 btnMax = ImGui::GetItemRectMax();
 			ImVec2 btnSize = ImVec2(btnMax.x - btnMin.x, btnMax.y - btnMin.y);
@@ -163,7 +179,7 @@ namespace app
 				{
 
 					// Draw each of the context items.
-					for (ChatBoxContextItem& item : contextItems)
+					for (ChatBoxAppendItem& item : appendContextItems)
 					{
 						if (ImGui::MenuItem(item.name.c_str()))
 						{
@@ -185,7 +201,7 @@ namespace app
 			ImGui::BeginDisabled(msg.empty()); // Disable button whenever text message is empty.
 			interaction |= ImGui::Button(ICON_FA_PAPER_PLANE, ImVec2(buttonWidth - style.ItemSpacing.x, inputHeight));
 			ImGui::EndDisabled(); // End disabled for button empty text.
-			
+
 			ImGui::EndDisabled(); // End disabled for input not enabled.
 
 			// Pop style variables.
@@ -193,7 +209,7 @@ namespace app
 			ImGui::PopStyleVar(2);
 
 			// Check for user pressed enter.
-			interaction |= (ImGui::IsKeyPressed(ImGuiKey_Enter, false) && inputEnabled && !msg.empty() 
+			interaction |= (ImGui::IsKeyPressed(ImGuiKey_Enter, false) && inputEnabled && !msg.empty()
 				&& !ImGui::IsKeyDown(ImGuiKey_ModShift) && !ImGui::IsKeyDown(ImGuiKey_ModCtrl));
 
 			// Remove focus from chatbox.

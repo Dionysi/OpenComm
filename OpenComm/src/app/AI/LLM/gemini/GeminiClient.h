@@ -56,6 +56,10 @@ namespace app
 		* @param[in] data					User defined data passed to the callback function. Typically the calling object.
 		*/
 		bool Prompt(string prompt, std::function<void(string, void*)> callback, void* data) override;
+		/*
+		* Clear the chat history.
+		*/
+		void ClearChat() override;
 	};
 
 

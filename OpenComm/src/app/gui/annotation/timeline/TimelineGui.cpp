@@ -89,7 +89,6 @@ namespace app
 
 			ImGui::PopStyleColor(); // Pop color pushed with ImGui::PushStyleColor(ImGuiCol_FrameBg, style.Colors[ImGuiCol_WindowBg]);
 
-
 			ImGui::End();
 		}
 

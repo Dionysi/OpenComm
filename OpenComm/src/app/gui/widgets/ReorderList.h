@@ -1,53 +1,40 @@
 #pragma once
 #include "types.h"
-#include <vector>
-#include <functional>
-#include <ImGui/imgui.h>
-
 
 namespace app
 {
+
 	namespace ImGuiEx
 	{
+		/*
+		* Constructs the ReorderList widget. Each successfull call to BeginReorderList
+		* should be followed by exactly one EndReorderList call. 
+		* @param[in] id								ImGuiID.
+		* @param[in, optional] width				Widget width.
+		* @returns									True if successfully initialized the ReorderList.
+		*/
+		bool BeginReorderList(const char* id, float32 width = 0.0f);
+		/*
+		* Call after a successfull cal to BeginReorderList().
+		* Basically wraps ImGui::EndChild().
+		*/
+		void EndReorderList();
 
 		/*
-		* Parameters for constructing the re-order list.
+		* Create the content area for a reorder list item. After
+		* calling this functionality, the user may introduce their 
+		* own widgets in this area.
+		* On a successful call should be followed up with EndReorderItem().
 		*/
-		struct ReorderListParams
-		{
-			/*
-			* Callback function that is called whenever two items in the list
-			* should swap position. The first parameter is the index of the 
-			* item that moved. The second parameter is the index of the location
-			* where the item should go. The indices are always according to the
-			* full list location (e.g.).
-			* 
-			* Whenever we swap the label with an item that has a greater index 
-			* it will be placed after that item. Whenever we swap the label with 
-			* an item that has a smaller index, it is placed before that item.
-			*/
-			std::function<void(int32, int32)> onItemMove;
-			/*
-			* Callback fuction for when an item is deleted.
-			*/
-			std::function<void(int32)> onItemDelete;
-			/*
-			* Callback fuction for when an item's modify button is clicked.
-			*/
-			std::function<void(int32)> onItemModify;
-		};
-
+		bool BeginReorderItem(float32 itemHeight = 0.0f);
 		/*
-		* Constructs a list that enables re-ordering of elements.
-		* @param[in] list					List of items to display.
-		* @param[in] params					Callback functions for handling user interaction.
-		* @param[in, optional] size			Widget size.
-		* @param[in, optional] id			Optional set custom widget id. 
+		* Needs to be called after a successfull BeginReorderItem call.
+		* @returns					The index of the item with which the
+		*							current item needs to be swapped.
+		*							-1 when no swap occurs.
 		*/
-		void ReorderList(const std::vector<string>& list, const ReorderListParams& params, ImVec2 size = ImVec2(), string id = string(""));
-
+		int32 EndReorderItem();
 
 	}; // End of namespace ImGuiEx.
-
 
 }; // End of namespace app.

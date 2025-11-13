@@ -173,6 +173,10 @@ namespace app
 		* Labels that can be assigned to the annotations.
 		*/
 		std::vector<string> labels;
+		/*
+		* Colors corresponding to the project labels.
+		*/
+		std::map<string, uint32> labelColors;
 
 		/*
 		* Stores annotations for the project.
@@ -186,7 +190,7 @@ namespace app
 		*/
 		std::vector<ObjectIdentifier> selectedItems;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(OCMProjectData, projectName, volume, actorData, labels, annotations, selectedItems)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(OCMProjectData, projectName, volume, actorData, labels, labelColors, annotations, selectedItems)
 
 	}; // End of struct ProjectData.
 

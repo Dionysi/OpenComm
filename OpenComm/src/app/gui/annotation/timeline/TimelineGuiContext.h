@@ -50,7 +50,8 @@ namespace app
 			// Befriend the annotation gui layer to access the internal data.
 			friend TimelineGuiLayer;
 
-			/* User-defined data. */
+
+			// External data.
 
 			/*
 			* Current presentation timestamp in ms.

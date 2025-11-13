@@ -6,7 +6,10 @@
 #include "core/debug/Log.h"
 #include "version.h"
 #include <fstream>
+#include <ImGui/imgui.h>
 
+#include "OpenComm.h"
+#include "app/gui/GuiStyle.h"
 
 #include <nlohmann/json.hpp>
 using json = nlohmann::json;
@@ -243,6 +246,35 @@ namespace app
 		return j.dump(4);
 	}
 
+	bool OCMProject::FindNextAnnotation(int64 s, int64 offset, const std::vector<Annotation>& others, uint32& idOut) const
+	{
+		// Go over annotations in order (because sorted).
+		for (const Annotation& a : others)
+		{
+			if ((a.start + offset) <= s) continue;
+
+			idOut = a.id;
+			return true;
+		}
+		// No annotation found.
+		return false;
+	}
+
+	bool OCMProject::FindPreviousAnnotation(int64 s, int64 offset, const std::vector<Annotation>& others, uint32& idOut) const
+	{
+		// Go over annotations in reverse order (because sorted).
+		for (auto it = others.rbegin(); it < others.rend(); it++)
+		{
+			if ((it->start + offset) >= s) continue;
+
+			idOut = it->id;
+			return true;
+		}
+
+		// No annotation found.
+		return false;
+	}
+
 
 	std::unique_ptr<OCMProject> OCMProject::CreateEmpty(string projectName)
 	{
@@ -284,6 +316,18 @@ namespace app
 		try
 		{
 			OCMProjectData data = j.template get<OCMProjectData>();
+
+			// Add colors for each of the labels if they do not exist.
+			uint32 color = ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
+
+			for (const string& label : data.labels)
+			{
+				if (data.labelColors.find(label) == data.labelColors.end())
+				{
+					data.labelColors[label] = color;
+				}
+			}
+
 			std::unique_ptr<OCMProject> project = std::unique_ptr<OCMProject>(new OCMProject(data));
 			project->m_SaveFile = path;
 			return std::move(project);
@@ -517,17 +561,60 @@ namespace app
 
 	bool OCMProject::AddLabel(string& label)
 	{
+		uint32 color = ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
+
+		// Set color from automatically generated color palette.
+		std::vector<uint32> palette = ImGuiEx::GeneratePalette(OpenComm::Config().guiStyle);
+		if (palette.size() > m_ProjectData.labels.size())
+		{
+			color = palette[m_ProjectData.labels.size()];
+		}
+
+		return AddLabel(label, color);
+	}
+
+	bool OCMProject::AddLabel(string& label, uint32 color)
+	{
 		if (label.empty()) return false;
 
+		// Start tracking mock changes in case of faillure.
+		StartMock();
+		if (!StartCommandChain())
+		{
+			ClearMock();
+			return false;
+		}
+
+		// Add the new label.
 		if (!ApplyCommand(std::make_unique<AddLabelCommand>(label)))
 		{
+			ClearMock();
 			return false;
 		}
 
 		// Retrieve the final label name.
 		label = dynamic_cast<AddLabelCommand*>(m_CommandStack.back().get())->label;
+
+		// Add a color for the label.
+		if (!ApplyCommand(std::make_unique<AddLabelColorCommand>(label, color)))
+		{
+			ClearMock();
+			return false;
+		}
+
+		// End the command chain.
+		if (!EndCommandChain())
+		{
+			ClearMock();
+			return false;
+		}
+
+		// Commit the changes to the stack.
+		CommitMock();
+
 		return true;
 	}
+
 
 	bool OCMProject::RemoveLabel(string label)
 	{
@@ -542,7 +629,41 @@ namespace app
 
 		if (label.empty()) return false;
 
-		return ApplyCommand(std::make_unique<RemoveLabelCommand>(label));
+		// Track mock changes.
+		StartMock();
+
+		// Start chain.
+		if (!StartCommandChain())
+		{
+			ClearMock();
+			return false;
+		}
+
+		// Remove the label.
+		if (!ApplyCommand(std::make_unique<RemoveLabelCommand>(label)))
+		{
+			ClearMock();
+			return false;
+		}
+
+		// Remove the color for the label.
+		if (!ApplyCommand(std::make_unique<RemoveLabelColorCommand>(label)))
+		{
+			ClearMock();
+			return false;
+		}
+
+		// End chain.
+		if (!EndCommandChain())
+		{
+			ClearMock();
+			return false;
+		}
+
+		// Commit the mock chain.
+		CommitMock();
+
+		return true;
 	}
 
 	bool OCMProject::RenameLabel(string oldLabel, string& newLabel)
@@ -557,35 +678,73 @@ namespace app
 			}
 		}
 
+		// Start tracking mock changes.
+		StartMock();
+
+		if (!StartCommandChain())
+		{
+			ClearMock();
+			return false;
+		}
+
 		if (!ApplyCommand(std::make_unique<RenameLabelCommand>(oldLabel, newLabel)))
 		{
+			ClearMock();
 			return false;
 		}
+
 		// Retrieve the final label name.
 		newLabel = dynamic_cast<RenameLabelCommand*>(m_CommandStack.back().get())->newLabel;
-		return true;
-	}
 
 
-	bool OCMProject::SwapLabels(string a, string b)
-	{
-		// Can't swap label with itself.
-		if (a == b) return false;
-
-		if (!ApplyCommand(std::make_unique<SwapLabelPositionsCommand>(a, b)))
+		// Retrieve label color.
+		if (m_ProjectData.labelColors.find(oldLabel) != m_ProjectData.labelColors.end())
 		{
+			uint32 color = m_ProjectData.labelColors[oldLabel];
+
+			// Remove color for old label.
+			if (!ApplyCommand(std::make_unique<RemoveLabelColorCommand>(oldLabel)))
+			{
+				ClearMock();
+				return false;
+			}
+			// Add color for new label.
+			if (!ApplyCommand(std::make_unique<AddLabelColorCommand>(newLabel, color)))
+			{
+				ClearMock();
+				return false;
+			}
+		}
+		else
+		{
+			uint32 color = ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
+
+			// Add color for new label.
+			if (!ApplyCommand(std::make_unique<AddLabelColorCommand>(newLabel, color)))
+			{
+				ClearMock();
+				return false;
+			}
+		}
+
+		// End command chain.
+		if (!EndCommandChain())
+		{
+			ClearMock();
 			return false;
 		}
 
+		// Commit the changes.
+		CommitMock();
+
 		return true;
 	}
 
-	bool OCMProject::SwapLabels(int32 a, int32 b)
+	bool OCMProject::ChangeLabelColor(string label, uint32 newColor)
 	{
-		if (a < 0 || a >= m_ProjectData.labels.size()) return false;
-		if (b < 0 || b >= m_ProjectData.labels.size()) return false;
+		if (label.empty()) return false;
 
-		return SwapLabels(m_ProjectData.labels[a], m_ProjectData.labels[b]);
+		return ApplyCommand(std::make_unique<SetLabelColorCommand>(label, newColor));
 	}
 
 
@@ -641,7 +800,7 @@ namespace app
 
 		// Deselect all items.
 		StartCommandChain();
-		
+
 		for (const ObjectIdentifier& identifier : selected)
 		{
 			ToggleSelectItem(identifier);
@@ -678,7 +837,7 @@ namespace app
 		return ApplyCommand(std::make_unique<RemoveActorCommand>(actorID, onActorAdd, onActorRemove));
 	}
 
-	
+
 	bool OCMProject::ChangeVolume(uint32 actorID, float32 volume)
 	{
 		return ApplyCommand(std::make_unique<VolumeChangeCommand>(actorID, volume));
@@ -890,7 +1049,7 @@ namespace app
 		{
 			m_SaveFile += string(".ocm");
 		}
-		
+
 		return Save();
 	}
 
@@ -922,6 +1081,18 @@ namespace app
 	{
 		return ConstVectorRange<string>{ &m_ProjectData.labels };
 	}
+
+
+	MapRange<string, uint32> OCMProject::LabelColors()
+	{
+		return MapRange<string, uint32>{ &m_ProjectData.labelColors };
+	}
+
+	ConstMapRange<string, uint32> OCMProject::LabelColors() const
+	{
+		return ConstMapRange<string, uint32>{ &m_ProjectData.labelColors };
+	}
+
 
 	VectorRange<Annotation> OCMProject::Annotations()
 	{
@@ -987,10 +1158,17 @@ namespace app
 		return nullptr;
 	}
 
+
 	const std::vector<string>& OCMProject::labels() const
 	{
 		return m_ProjectData.labels;
 	}
+
+	const std::map<string, uint32>& OCMProject::labelColors() const
+	{
+		return m_ProjectData.labelColors;
+	}
+
 
 	const float32 OCMProject::masterVolume() const
 	{
@@ -1035,6 +1213,200 @@ namespace app
 
 			return &it[0];
 		}
+	}
+
+
+	bool OCMProject::FindFirstAnnotation(ObjectIdentifier& idOut) const
+	{
+		int64 min = INT64_MAX;
+
+		// Find the first annotation for the project annotations.
+		if (projectAnnotations().size() > 0)
+		{
+			const Annotation& annotation = projectAnnotations()[0];
+			min = annotation.start;
+			idOut = ObjectIdentifier{ annotation.id, 0 };
+		}
+
+		// Go over each of the actors and select the earliest annotation in the project.
+		for (const OCMActorData& data : Actors())
+		{
+			// Skip if no annotations.
+			if (data.annotations.size() == 0) continue;
+
+			// Retrieve earliest annotation for the actor.
+			const Annotation& annotation = data.annotations[0];
+			// Skip if not smallest.
+			if (annotation.start >= (min + data.playbackOffset)) continue;
+
+			min = annotation.start;
+			idOut = ObjectIdentifier{ annotation.id, data.actorID };
+		}
+
+		return min != INT64_MAX;
+	}
+
+	bool OCMProject::FindLastAnnotation(ObjectIdentifier& idOut) const
+	{
+		int64 max = INT64_MIN;
+
+		// Find the latest annotation for the project annotations.
+		if (projectAnnotations().size() > 0)
+		{
+			const Annotation& annotation = projectAnnotations().back();
+			max = annotation.start;
+			idOut = ObjectIdentifier{ annotation.id, 0 };
+		}
+
+		// Go over each of the actors and select the latest annotation in the project.
+		for (const OCMActorData& data : Actors())
+		{
+			// Skip if no annotations.
+			if (data.annotations.size() == 0) continue;
+
+			// Retrieve latest annotation for the actor.
+			const Annotation& annotation = data.annotations.back();
+			// Skip if not largest.
+			if (annotation.start <= (max + data.playbackOffset)) continue;
+
+			max = annotation.start;
+			idOut = ObjectIdentifier{ annotation.id, data.actorID };
+		}
+
+		return max != INT64_MIN;
+	}
+
+
+	bool OCMProject::FindNextAnnotation(ObjectIdentifier current, ObjectIdentifier& out) const
+	{
+		// Go over each of the annotations in the project.
+		const Annotation* annotation = FindAnnotation(current);
+		if (!annotation) return false;
+
+		ObjectIdentifier nextIdentifier;
+		const Annotation* next = nullptr;
+
+		// Search in the project annotations.
+		if (FindNextAnnotation(current, 0, nextIdentifier))
+		{
+			next = FindAnnotation(nextIdentifier);
+			out = nextIdentifier;
+		}
+
+		// Search in the actors.
+		for (const uint32 actorID : ActorIDs())
+		{
+			if (FindNextAnnotation(current, actorID, nextIdentifier))
+			{
+				// Retrieve the annotation.
+				const Annotation* candidate = FindAnnotation(nextIdentifier);
+
+				if (!next)
+				{
+					next = candidate;
+					out = nextIdentifier;
+					continue;
+				}
+
+				// Skip if the new candidate starts later than the current candidate.
+				if (candidate->start >= next->start) continue;
+
+				// Set new candidate.
+				next = candidate;
+				out = nextIdentifier;
+			}
+		}
+
+		// Return if found any.
+		return next != nullptr;
+	}
+
+	bool OCMProject::FindNextAnnotation(ObjectIdentifier current, uint32 actorID, ObjectIdentifier& out) const
+	{
+		// Find the current annotation.
+		const Annotation* annotation = FindAnnotation(current);
+		if (!annotation) return false;
+
+		// Set the actor id.
+		out.actorID = actorID;
+
+		// Actor == project.
+		if (actorID == 0)
+		{
+			return FindNextAnnotation(annotation->start, 0, m_ProjectData.annotations, out.id);
+		}
+
+		const OCMActorData* actor = FindActor(actorID);
+		if (!actor) return false;
+
+		return FindNextAnnotation(annotation->start, actor->playbackOffset, actor->annotations, out.id);
+	}
+
+
+	bool OCMProject::FindPreviousAnnotation(ObjectIdentifier current, ObjectIdentifier& out) const
+	{
+		// Go over each of the annotations in the project.
+		const Annotation* annotation = FindAnnotation(current);
+		if (!annotation) return false;
+
+		ObjectIdentifier previousIdentifier;
+		const Annotation* previous = nullptr;
+
+		// Search in the project annotations.
+		if (FindPreviousAnnotation(current, 0, previousIdentifier))
+		{
+			previous = FindAnnotation(previousIdentifier);
+			out = previousIdentifier;
+		}
+
+		// Search in the actors.
+		for (const uint32 actorID : ActorIDs())
+		{
+			if (FindPreviousAnnotation(current, actorID, previousIdentifier))
+			{
+				// Retrieve the annotation.
+				const Annotation* candidate = FindAnnotation(previousIdentifier);
+
+				if (!previous)
+				{
+					previous = candidate;
+					out = previousIdentifier;
+					continue;
+				}
+
+				// Skip if the new candidate starts earlier than the current candidate.
+				if (candidate->start <= previous->start) continue;
+
+				// Set new candidate.
+				previous = candidate;
+				out = previousIdentifier;
+			}
+		}
+
+		// Return if found any.
+		return previous != nullptr;
+	}
+
+	bool OCMProject::FindPreviousAnnotation(ObjectIdentifier current, uint32 actorID, ObjectIdentifier& out) const
+	{
+		// Find the current annotation.
+		const Annotation* annotation = FindAnnotation(current);
+		if (!annotation) return false;
+
+		// Set the actor id.
+		out.actorID = actorID;
+
+		// Actor == project.
+		if (actorID == 0)
+		{
+			return FindPreviousAnnotation(annotation->start, 0, m_ProjectData.annotations, out.id);
+		}
+
+		// Find the actor.
+		const OCMActorData* actor = FindActor(actorID);
+		if (!actor) return false;
+
+		return FindPreviousAnnotation(annotation->start, actor->playbackOffset, actor->annotations, out.id);
 	}
 
 

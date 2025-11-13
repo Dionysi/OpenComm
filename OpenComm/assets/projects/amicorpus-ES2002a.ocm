@@ -14,7 +14,7 @@
                     },
                     {
                         "description": "the input. Sorry. Oh, you have to. Yeah. It's doing something. Yes, there we go.",
-                        "end": 49073,
+                        "end": 51251,
                         "id": 2,
                         "label": "None",
                         "start": 47010
@@ -139,13 +139,6 @@
                         "start": 602502
                     },
                     {
-                        "description": "to the finance issue.",
-                        "end": 721087,
-                        "id": 20,
-                        "label": "None",
-                        "start": 719885
-                    },
-                    {
                         "description": "Yeah.",
                         "end": 778175,
                         "id": 21,
@@ -221,7 +214,7 @@
                 "mediaPlayerID": 0,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 1.0
+                "volume": 4.0
             }
         ],
         [
@@ -317,7 +310,7 @@
                         "description": "Great.",
                         "end": 86743,
                         "id": 45,
-                        "label": "None",
+                        "label": "Encouragement",
                         "start": 86093
                     },
                     {
@@ -352,7 +345,7 @@
                         "description": "And you all arrived on time.",
                         "end": 106262,
                         "id": 50,
-                        "label": "None",
+                        "label": "Encouragement",
                         "start": 104980
                     },
                     {
@@ -450,7 +443,7 @@
                         "description": "Right? Lovely.",
                         "end": 245486,
                         "id": 64,
-                        "label": "None",
+                        "label": "Encouragement",
                         "start": 244696
                     },
                     {
@@ -527,7 +520,7 @@
                         "description": "Do you? Oh that's very good of you.",
                         "end": 381534,
                         "id": 75,
-                        "label": "None",
+                        "label": "Appreciation",
                         "start": 379581
                     },
                     {
@@ -637,10 +630,10 @@
                     },
                     {
                         "description": "OK.",
-                        "end": 463534,
+                        "end": 466221,
                         "id": 91,
                         "label": "None",
-                        "start": 462884
+                        "start": 465571
                     },
                     {
                         "description": "I need to discuss the project finance.",
@@ -709,7 +702,7 @@
                         "description": "But I don't know, I mean, do you think the fact that it's going to be sold internationally will have a bearing on how we design it at all? I",
                         "end": 538176,
                         "id": 101,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 531830
                     },
                     {
@@ -730,7 +723,7 @@
                         "description": "for remote control, do you think that will be... I suppose it depends on how complicated our remote control is. It",
                         "end": 570981,
                         "id": 104,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 566133
                     },
                     {
@@ -758,7 +751,7 @@
                         "description": "Marketing, good marketing thoughts. Oh gosh, I should be writing all this down.",
                         "end": 623056,
                         "id": 108,
-                        "label": "None",
+                        "label": "Encouragement",
                         "start": 619103
                     },
                     {
@@ -835,7 +828,7 @@
                         "description": "finance issue at all?",
                         "end": 721468,
                         "id": 119,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 720206
                     },
                     {
@@ -870,7 +863,7 @@
                         "description": "Right, so do you think that should be like a main design aim of remote control? Do your satellite and your regular tally and your VCR and everything?",
                         "end": 819614,
                         "id": 124,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 811482
                     },
                     {
@@ -919,7 +912,7 @@
                         "description": "So anything else anybody wants to add about what they don't like, about remote controls they've used, what they would really like to be part of this new one at all?",
                         "end": 902661,
                         "id": 131,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 893811
                     },
                     {
@@ -1159,7 +1152,7 @@
                 "mediaPlayerID": 1,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 1.0
+                "volume": 2.207547187805176
             }
         ],
         [
@@ -1185,7 +1178,7 @@
                         "description": "that's kind of our brief. And so there are three different stages to the design. I'm already sure what you guys have already received. Yeah.",
                         "end": 140839,
                         "id": 171,
-                        "label": "None",
+                        "label": "Elaboration",
                         "start": 138036
                     },
                     {
@@ -1397,7 +1390,7 @@
                 "mediaPlayerID": 2,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 1.0
+                "volume": 4.0
             }
         ],
         [
@@ -1591,8 +1584,8 @@
                         "description": "Superb sketch by the way.",
                         "end": 350889,
                         "id": 232,
-                        "label": "None",
-                        "start": 349807
+                        "label": "Validation",
+                        "start": 349425
                     },
                     {
                         "description": "Yeah.",
@@ -1626,7 +1619,7 @@
                         "description": "Is he aware that this is his own tale he's chasing?",
                         "end": 433442,
                         "id": 237,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 431238
                     },
                     {
@@ -1654,7 +1647,7 @@
                         "description": "we just go over that again So",
                         "end": 497642,
                         "id": 241,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 496760
                     },
                     {
@@ -1843,7 +1836,7 @@
                         "description": "Do we have any other background information on how that compares to other...",
                         "end": 727293,
                         "id": 268,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 722753
                     },
                     {
@@ -1976,7 +1969,7 @@
                         "description": "a really good",
                         "end": 917015,
                         "id": 287,
-                        "label": "None",
+                        "label": "Validation",
                         "start": 916595
                     },
                     {
@@ -2060,7 +2053,7 @@
                         "description": "we wrap up, just to make sure we're all on the same page here,",
                         "end": 1049649,
                         "id": 299,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 1047523
                     },
                     {
@@ -2081,7 +2074,7 @@
                         "description": "Are we right now on the assumption that our television remote control may have features which go beyond the television? Or are we keeping sort of like a design commitment to television features?",
                         "end": 1073195,
                         "id": 302,
-                        "label": "None",
+                        "label": "Questioning",
                         "start": 1060979
                     },
                     {
@@ -2116,7 +2109,7 @@
                         "description": "want some kind of unique selling",
                         "end": 1087874,
                         "id": 307,
-                        "label": "None",
+                        "label": "Encouragement",
                         "start": 1086853
                     },
                     {
@@ -2132,16 +2125,31 @@
                 "mediaPlayerID": 3,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 1.0
+                "volume": 2.5471699237823486
             }
         ]
     ],
     "annotations": [],
+    "labelColors": {
+        "Appreciation": 4285809151,
+        "Elaboration": 4282082280,
+        "Encouragement": 4280936636,
+        "None": 1877731033,
+        "Questioning": 4293409635,
+        "Summarizing": 4280936541,
+        "Validation": 4294954797
+    },
     "labels": [
-        "None"
+        "None",
+        "Encouragement",
+        "Elaboration",
+        "Validation",
+        "Questioning",
+        "Summarizing",
+        "Appreciation"
     ],
     "projectName": "ES2002a",
     "selectedItems": [],
     "version": "0.0.0",
-    "volume": 1.0
+    "volume": 4.0
 }

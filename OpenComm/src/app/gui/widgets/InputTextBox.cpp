@@ -519,6 +519,7 @@ namespace app
 				//	_text = params.text;
 				//}
 
+				params.text.clear();
 				params.activeWidgetID = 0;
 				params.Reset();
 			}
@@ -526,6 +527,7 @@ namespace app
 			// Check if window is appearing.
 			if ((ImGui::IsWindowFocused() || ImGui::IsWindowAppearing()) && params.activeWidgetID == 0)
 			{
+				params.text.clear();
 				params.activeWidgetID = wid;
 				params.Reset();
 				params.text = _text;
@@ -538,7 +540,7 @@ namespace app
 			}
 
 			// Use the correct container.
-			string& text = ImGui::IsWindowFocused() ? params.text : _text;
+			string& text = (ImGui::IsWindowFocused() && !readOnly) ? params.text : _text;
 
 			// Line height. 
 			float32 wrapwidth = avail.x - style.FramePadding.x * 2.0f;

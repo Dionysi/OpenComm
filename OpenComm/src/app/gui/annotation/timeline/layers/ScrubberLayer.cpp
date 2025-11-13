@@ -127,13 +127,23 @@ namespace app
 
 			if (!held && hovered)
 			{
-				if (io.MouseWheel != 0 && ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftShift))
+				if (io.MouseWheel != 0)
 				{
-					// Compute the new offset.
-					float32 offset = ImClamp(ctxi.scrollBarOffset - io.MouseWheel * 15.0f,
-						0.0f, ctxi.scrollBarMaxWidth - ctxi.scrollBarWidth);
-
-					ctxi.scrollBarOffset = offset;
+					// Holds shift --> zooming.
+					// For some reason, io.ModShift or ImGuiKey_ModShift hangs after being released by the user.
+					if (ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift))
+					{
+						ctxi.scrollBarWidth = ImMin(ctxi.scrollBarWidth - io.MouseWheel * 15.0f, ctxi.scrollBarMaxWidth);
+						ctxi.scrollBarOffset = ImClamp(ctxi.scrollBarOffset, 0.0f, ctxi.scrollBarMaxWidth - ctxi.scrollBarWidth);
+					}
+					// No shift --> scrolling.
+					else
+					{
+						// Compute the new offset.
+						ctxi.scrollBarOffset = ImClamp(ctxi.scrollBarOffset - io.MouseWheel * 15.0f,
+							0.0f, ctxi.scrollBarMaxWidth - ctxi.scrollBarWidth);
+					}
+					ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 				}
 			}
 

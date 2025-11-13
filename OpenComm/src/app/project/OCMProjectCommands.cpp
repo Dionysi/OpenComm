@@ -447,10 +447,64 @@ namespace app
 			}
 		}
 
-
 		return true;
 	}
 
+	/*
+	* Changes the color of a label.
+	* @param[in] label				Label for which to change the color.
+	* @param[in] newColor			New color for the label.
+	* @param[out] oldColor			The old color for the label.
+	* @returns						Always returns true.
+	*/
+	bool SetProjectLabelColor(string label, uint32 newColor, OCMProjectData& projectData, uint32& oldColor)
+	{
+		StringUtils::StripZeroTermination(label);
+
+		// Search for the project label in the project data.
+		if (projectData.labelColors.find(label) == projectData.labelColors.end())
+		{
+			oldColor = newColor;
+		}
+		else
+		{
+			// Store the color.
+			oldColor = projectData.labelColors[label];
+
+			// Color did not change.
+			if (oldColor == newColor) return false;
+		}
+		projectData.labelColors[label] = newColor;
+
+		return true;
+	}
+	/*
+	* Remove the color for a project label.
+	* @param[in] label					Label for which the color is removed.
+	* @param[in] projectData			Project data that is modified.
+	* @param[out] color					The color that was removed.
+	* returns							True if the color was removed.
+	*									False if no color existed for the label.
+	*/
+	bool RemoveProjectLabelColor(string label, OCMProjectData& projectData, uint32& color)
+	{
+		if (projectData.labelColors.find(label) == projectData.labelColors.end())
+		{
+			return false;
+		}
+
+		color = projectData.labelColors[label];
+		projectData.labelColors.erase(label);
+		return true;
+	}
+	/*
+	* Add a color for a project label.
+	*/
+	bool AddProjectLabelColor(string label, uint32 color, OCMProjectData& projectData)
+	{
+		projectData.labelColors[label] = color;
+		return true;
+	}
 
 	// Helper functions for removing a label from annotations.
 
@@ -641,7 +695,7 @@ namespace app
 		if (actorID == 0)
 		{
 			// Check if the volume actually is being changed.
-			if (newVolume == projectData.volume) 
+			if (newVolume == projectData.volume)
 				return false;
 
 			oldVolume = projectData.volume;
@@ -656,7 +710,7 @@ namespace app
 			}
 
 			// Check if the volume actually is being changed.
-			if (newVolume == it->second.volume) 
+			if (newVolume == it->second.volume)
 				return false;
 
 			oldVolume = it->second.volume;
@@ -973,45 +1027,6 @@ namespace app
 	}
 
 
-
-	SwapLabelPositionsCommand::SwapLabelPositionsCommand(string a, string b)
-		: a(a), b(b)
-	{
-	}
-
-	bool SwapLabelPositionsCommand::Apply(OCMProjectData& projectData)
-	{
-		// Find labels in project.
-		auto ita = std::find(projectData.labels.begin(), projectData.labels.end(), a);
-		auto itb = std::find(projectData.labels.begin(), projectData.labels.end(), b);
-
-		// Either of the labels were not found.
-		if (ita == projectData.labels.end() || itb == projectData.labels.end())
-		{
-			return false;
-		}
-
-		// Check if either label is the first label in the project.
-		// It is not allowed to move the default label position in the project.
-		if (ita == projectData.labels.begin() || itb == projectData.labels.begin())
-		{
-			return false;
-		}
-
-		// Swap labels in the vector.
-		std::iter_swap(ita, itb);
-
-		return true;
-	}
-
-	bool SwapLabelPositionsCommand::Revert(OCMProjectData& projectData)
-	{
-		// Revert is same functionality as apply, we search based on labels passed
-		// through the constructor and swap indices if both labels are present.
-		return Apply(projectData);
-	}
-
-
 	MoveLabelPositionCommand::MoveLabelPositionCommand(int32 labelIndex, int32 newLabelIndex)
 		: labelIndex(labelIndex), newLabelIndex(newLabelIndex)
 	{
@@ -1081,7 +1096,7 @@ namespace app
 
 		// Set the media player id. The user may query this in the 
 		// callback function and set up the media player accordingly.
-		actorData.mediaPlayerID = createData.mediaPlayerID; 
+		actorData.mediaPlayerID = createData.mediaPlayerID;
 
 		// Set defaults.
 		actorData.annotations = {};
@@ -1137,7 +1152,7 @@ namespace app
 		return true;
 	}
 
-	
+
 	VolumeChangeCommand::VolumeChangeCommand(uint32 actorID, float32 newVolume)
 		: actorID(actorID), newVolume(newVolume), oldVolume(0.0f)
 	{
@@ -1197,6 +1212,54 @@ namespace app
 	bool AdjustPlaybackOffsetCommand::Revert(OCMProjectData& projectData)
 	{
 		return AdjustPlaybackOffset(actorID, prevPlaybackOffset, playbackOffset, projectData);
+	}
+
+
+	SetLabelColorCommand::SetLabelColorCommand(string label, uint32 newColor)
+		: label(label), newColor(newColor)
+	{
+	}
+
+	bool SetLabelColorCommand::Apply(OCMProjectData& projectData)
+	{
+		return SetProjectLabelColor(label, newColor, projectData, oldColor);
+	}
+
+	bool SetLabelColorCommand::Revert(OCMProjectData& projectData)
+	{
+		return SetProjectLabelColor(label, oldColor, projectData, newColor);
+	}
+
+
+	AddLabelColorCommand::AddLabelColorCommand(string label, uint32 color)
+		: label(label), color(color)
+	{
+	}
+
+	bool AddLabelColorCommand::Apply(OCMProjectData& projectData)
+	{
+		return AddProjectLabelColor(label, color, projectData);
+	}
+
+	bool AddLabelColorCommand::Revert(OCMProjectData& projectData)
+	{
+		return RemoveProjectLabelColor(label, projectData, color);
+	}
+
+
+	RemoveLabelColorCommand::RemoveLabelColorCommand(string label)
+		: label(label)
+	{
+	}
+
+	bool RemoveLabelColorCommand::Apply(OCMProjectData& projectData)
+	{
+		return RemoveProjectLabelColor(label, projectData, color);
+	}
+
+	bool RemoveLabelColorCommand::Revert(OCMProjectData& projectData)
+	{
+		return AddProjectLabelColor(label, color, projectData);
 	}
 
 }; // End of namespace app.

@@ -32,7 +32,7 @@ namespace app
 
 			// Construct the main scroll bar.
 			ImVec2 posBar = ImVec2(bb.Min.x + params.offset, bb.Min.y);
-			ImVec2 sizeBar = ImVec2(params.width, bb.GetHeight());
+			ImVec2 sizeBar = ImVec2(ImMax(0.0f, params.width), bb.GetHeight());
 			ImRect bbBar(posBar, posBar + sizeBar);
 
 			// Register main scroll bar.
@@ -74,6 +74,14 @@ namespace app
 			// Handle input for the left and right bar handles.
 
 			float32 minBarWidth = handleSize.x * 2.1f;
+
+			// Constraint bar properties.
+			float32 oldWidth = params.width, oldOffset = params.offset;
+			params.width = ImClamp(params.width, minBarWidth, bb.GetWidth());
+			params.offset = ImClamp(params.offset, 0.0f, bb.GetWidth() - params.width);
+
+			if (oldWidth != params.width) params.onResize(params.width, params.offset);
+			if (oldOffset != params.offset) params.onScroll(params.offset);
 
 			bool leftHovered = false, leftHeld = false;
 			const bool leftPressed = ImGui::ButtonBehavior(bbLeft, idLeft, &leftHovered, &leftHeld, flags);
@@ -170,18 +178,37 @@ namespace app
 			bool accumHeld = barHeld || bgHeld || rightHeld || leftHeld;
 			if (accumHover && !accumHeld)
 			{
-				if (io.MouseWheel != 0 && ImGui::IsKeyDown(ImGuiKey::ImGuiKey_LeftShift))
-				{
-					// Compute the new offset.
-					float32 offset = ImClamp(params.offset - io.MouseWheel * 15.0f,
-						0.0f, bb.GetWidth() - params.width);
 
-					// Call the callback function.
-					if (offset != params.offset)
+				if (io.MouseWheel != 0)
+				{
+
+					// Holds shift --> zooming.
+					// For some reason, io.ModShift or ImGuiKey_ModShift hangs after being released by the user.
+					if (ImGui::IsKeyDown(ImGuiKey_LeftShift) || ImGui::IsKeyDown(ImGuiKey_RightShift))
 					{
-						params.onScroll(offset);
-						ImGui::MarkItemEdited(idBar);
-						ImGui::RenderNavHighlight(bbBar, idBar);
+						float32 width = ImClamp(params.width - io.MouseWheel * 15.0f, minBarWidth, bb.GetWidth());
+						if (width != params.width)
+						{
+							float32 offset = ImClamp(params.offset, 0.0f, bb.GetWidth() - width);
+							params.onResize(width, offset);
+							ImGui::MarkItemEdited(idBar);
+							ImGui::RenderNavHighlight(bbBar, idBar);
+						}
+					}
+					// No shift --> scrolling.
+					else
+					{
+						// Compute the new offset.
+						float32 offset = ImClamp(params.offset - io.MouseWheel * 15.0f,
+							0.0f, bb.GetWidth() - params.width);
+
+						// Call the callback function.
+						if (offset != params.offset)
+						{
+							params.onScroll(offset);
+							ImGui::MarkItemEdited(idBar);
+							ImGui::RenderNavHighlight(bbBar, idBar);
+						}
 					}
 				}
 			}

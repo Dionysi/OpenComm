@@ -11,21 +11,18 @@
 
 #include "app/gui/widgets/MultilineTextBox.h"
 
+#include "overlays/LongTextInputOverlay.h"
+
 #include <thread>
 #include <cmath>
 #include <fstream>
 
+#include <nlohmann/json.hpp>
+using nlohmann::json;
 
 namespace app
 {
 
-
-
-	LLMChatState::LLMChatState(std::unique_ptr<LLMClient> client)
-		: m_Client(std::move(client)), m_Initialized(true)
-	{
-		AddMenuItems();
-	}
 
 	void LLMChatState::AddMenuItems()
 	{
@@ -44,6 +41,20 @@ namespace app
 		exportItem.onClick = [&]() { ExportChat(); };
 		exportItem.shortcut = {};
 		AddMenuItem(m_AnalysisGroupLabel, exportItem);
+
+		MenuItem clearChatItem{};
+		clearChatItem.label = string(ICON_FA_COMMENT_SLASH " Clear chat");
+		clearChatItem.enabled = &m_InferenceActive;
+		clearChatItem.selected = nullptr;
+		clearChatItem.onClick = [&]()
+			{
+				if (m_Client->InferenceActive()) return;
+				m_Client->ClearChat();
+				m_Messages.clear();
+				m_ResponseBuffer.clear();
+			};
+		clearChatItem.shortcut = {};
+		AddMenuItem(m_AnalysisGroupLabel, clearChatItem);
 	}
 
 	void LLMChatState::PromptCallback(string sub, void* _state)
@@ -65,6 +76,7 @@ namespace app
 		state->m_Messages.back().text.append(sub, sub.size());
 	}
 
+
 	void LLMChatState::ExportChat()
 	{
 		// Can't export chat when LLM is currently working.
@@ -84,6 +96,90 @@ namespace app
 		file << json(m_Messages).dump(4);
 		file.close();
 	}
+
+
+	void LLMChatState::ImportLabelsFromChat(string jsonText)
+	{
+		// Try to convert to json.
+		json j = json::parse(jsonText, 0, false);
+		if (j.is_discarded())
+		{
+			core::Debug::Log("[LLMChatState::ImportLabelsFromChat] Invalid JSON");
+			core::Debug::Log(jsonText.c_str());
+			return;
+		}
+
+		// Parse json.
+		if (!j.is_array())
+		{
+			core::Debug::Log("[LLMChatState::ImportLabelsFromChat] Invalid JSON");
+			core::Debug::Log(jsonText.c_str());
+			return;
+		}
+		
+		std::vector<json> labels = j.get<std::vector<json>>();
+		if (labels.size() == 0) return;
+
+		m_Project->StartCommandChain();
+
+		for (json& label : labels)
+		{
+			// Could not find the label value.
+			if (!label.contains("label")) continue;
+			// Add label to the project.
+			string labelString = label["label"].get<string>();
+
+			m_Project->AddLabel(labelString);
+		}
+
+		m_Project->EndCommandChain();
+	}
+
+	void LLMChatState::AssignLabelsFromChat(string jsonText)
+	{
+		// Try to convert to json.
+		json j = json::parse(jsonText, 0, false);
+		if (j.is_discarded())
+		{
+			core::Debug::Log("[LLMChatState::ImportLabelsFromChat] Invalid JSON");
+			core::Debug::Log(jsonText.c_str());
+			return;
+		}
+
+		// Parse json.
+		if (!j.is_array())
+		{
+			core::Debug::Log("[LLMChatState::ImportLabelsFromChat] Invalid JSON");
+			core::Debug::Log(jsonText.c_str());
+			return;
+		}
+
+		// Parse entries.
+		std::vector<json> entries = j.get<std::vector<json>>();
+
+		if (entries.size() == 0) return;
+
+		m_Project->StartCommandChain();
+
+		for (json& entry : entries)
+		{
+			// Search for required properties.
+			if (!entry.contains("label")) continue;
+			if (!entry.contains("segment_id")) continue;
+			if (!entry.contains("speaker_id")) continue;
+
+			// Retrieve data from entry.
+			string label = entry["label"].get<string>();
+			uint32 annotationID = entry["segment_id"].get<int32>();
+			uint32 actorID = entry["speaker_id"].get<int32>();
+
+			// Set the label.
+			m_Project->SetAnnotationLabel(ObjectIdentifier{ annotationID, actorID }, label);
+		}
+
+		m_Project->EndCommandChain();
+	}
+
 
 	LLMChatState::LLMChatState(OCMProject* project)
 		: m_Initialized(false), m_Project(project)
@@ -129,28 +225,6 @@ namespace app
 		).detach();
 
 	}
-
-
-	std::unique_ptr<LLMChatState> LLMChatState::Create()
-	{
-		// Select back-end based on global project settings.
-
-		std::unique_ptr<LLMClient> client; 
-
-		switch (OpenComm::Config().llmBackend)
-		{
-		case LLMBackend::LLaMa:
-			client = LLamaClient::Create();
-			break;
-		case LLMBackend::Gemini:
-			client = std::make_unique<GeminiClient>();
-			break;
-		}
-
-		if (!client) return nullptr;
-		return std::unique_ptr <LLMChatState>(new LLMChatState(std::move(client)));
-	}
-
 
 	bool LLMChatState::SendPrompt(string prompt)
 	{
@@ -206,10 +280,10 @@ namespace app
 			if (m_ResponseUpdateCounter > 0.025f)
 			{
 				m_ResponseUpdateCounter = std::fmod(m_ResponseUpdateCounter, 0.025f);
-				
+
 				// Copy character to buffer. 
 				m_ChatUpdateMutex.lock();
-				
+
 				uint64 nbCharacters = std::min(2llu, m_ResponseBuffer.size());
 				m_Messages.back().text.append(m_ResponseBuffer.begin(), m_ResponseBuffer.begin() + nbCharacters);
 				m_ResponseBuffer.erase(0, nbCharacters);
@@ -236,16 +310,18 @@ namespace app
 
 	void LLMChatState::Gui(float64 dt)
 	{
+		m_InferenceActive = !m_Initialized || m_Client->InferenceActive();
+
 		// Draw nothing whenever LLaMa is not yet initialized.
 		if (!m_Initialized) return;
 
 		// Create the chat window.
 		if (m_DisplayChatboxWindow)
 		{
-			std::vector<ImGuiEx::ChatBoxContextItem> contextItems;
-			
-			ImGuiEx::ChatBoxContextItem appendSelectedItem;
-			appendSelectedItem.name = string("Append selection");
+			std::vector<ImGuiEx::ChatBoxAppendItem> appendItems;
+
+			ImGuiEx::ChatBoxAppendItem appendSelectedItem;
+			appendSelectedItem.name = string("Append selected segments");
 			appendSelectedItem.callback = [&]()
 				{
 					// No selection.
@@ -259,7 +335,8 @@ namespace app
 						const Annotation* selected = m_Project->FindAnnotation(id);
 						if (!selected) continue;
 
-						m_CurrentMessage.append(StringUtils::Format("id: %u, start: %s, end: %s, text: %s\n", 
+						m_CurrentMessage.append(StringUtils::Format("{ id: %u, speaker: %u, start: %s, end: %s, text: %s }\n",
+							selected->id,
 							id.actorID,
 							PTSFormatUtils::MillisecondsToString(selected->start).c_str(),
 							PTSFormatUtils::MillisecondsToString(selected->end).c_str(),
@@ -267,10 +344,10 @@ namespace app
 						));
 					}
 				};
-			contextItems.push_back(appendSelectedItem);
+			appendItems.push_back(appendSelectedItem);
 
-			ImGuiEx::ChatBoxContextItem appendAllItem;
-			appendAllItem.name = string("Append all");
+			ImGuiEx::ChatBoxAppendItem appendAllItem;
+			appendAllItem.name = string("Append all segments");
 			appendAllItem.callback = [&]()
 				{
 					m_CurrentMessage.append("\n");
@@ -279,7 +356,8 @@ namespace app
 					{
 						for (const Annotation& annotation : actor.annotations)
 						{
-							m_CurrentMessage.append(StringUtils::Format("id: %u, start: %s, end: %s, text: %s\n",
+							m_CurrentMessage.append(StringUtils::Format("{ segment_id: %u, speaker_id: %u, start: %s, end: %s, text: %s }\n",
+								annotation.id,
 								actor.actorID,
 								PTSFormatUtils::MillisecondsToString(annotation.start).c_str(),
 								PTSFormatUtils::MillisecondsToString(annotation.end).c_str(),
@@ -288,9 +366,42 @@ namespace app
 						}
 					}
 				};
-			contextItems.push_back(appendAllItem);
+			appendItems.push_back(appendAllItem);
 
-			if (ImGuiEx::CreateChatBox(ICON_FA_COMMENTS " LLaMa.cpp", m_Messages, m_CurrentMessage, contextItems, m_ResponseBuffer.empty() && !m_Client->InferenceActive(), &m_DisplayChatboxWindow))
+
+
+			std::vector<ImGuiEx::ChatBoxContextItem> contextItems;
+
+			ImGuiEx::ChatBoxContextItem importLabelsItem;
+			importLabelsItem.name = string(ICON_FA_FILE_IMPORT " Import labels");
+			importLabelsItem.callback = [&](string msg)
+				{
+					LongTextInputOverlayStateParams params;
+					params.title = importLabelsItem.name;
+					params.text = msg;
+					params.inputTextLabel = string("Modify to import as json.");
+					params.onContinue = [&](string text) { ImportLabelsFromChat(text); };
+					OpenComm::StateMachine().PushState(std::make_unique<LongTextInputOverlayState>(params));
+				};
+			contextItems.push_back(importLabelsItem);
+
+
+			ImGuiEx::ChatBoxContextItem assignLabelsItem;
+			assignLabelsItem.name = string(ICON_FA_TAGS " Assign labels");
+			assignLabelsItem.callback = [&](string msg)
+				{
+					LongTextInputOverlayStateParams params;
+					params.title = importLabelsItem.name;
+					params.text = msg;
+					params.inputTextLabel = string("Modify to import as json.");
+					params.onContinue = [&](string text) { AssignLabelsFromChat(text); };
+					OpenComm::StateMachine().PushState(std::make_unique<LongTextInputOverlayState>(params));
+				};
+			contextItems.push_back(assignLabelsItem);
+
+
+			string llmBackendString = LLMBackendToString(OpenComm::Config().llmBackend);
+			if (ImGuiEx::CreateChatBox(string(ICON_FA_COMMENTS " ") + llmBackendString, m_Messages, m_CurrentMessage, appendItems, contextItems, m_ResponseBuffer.empty() && !m_Client->InferenceActive(), &m_DisplayChatboxWindow))
 			{
 				// Send a new prompt to the LLM.
 				SendPrompt(m_CurrentMessage);

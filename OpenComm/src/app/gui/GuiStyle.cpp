@@ -118,7 +118,7 @@ namespace app
 			lwidth + style.FramePadding.x * 2.0f + style.ItemSpacing.x * 2.0f;
 
 			bool changed = false;
-			
+
 			changed |= CreateColorGui("Text color", lwidth, cwidth, styleValues.hueText, styleValues.satText, styleValues.valText);
 			changed |= CreateColorGui("Main color", lwidth, cwidth, styleValues.hueMain, styleValues.satMain, styleValues.valMain);
 			changed |= CreateColorGui("Area color", lwidth, cwidth, styleValues.hueArea, styleValues.satArea, styleValues.valArea);
@@ -194,7 +194,6 @@ namespace app
 			style.Colors[ImGuiCol_PlotHistogramHovered] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 1.00f);
 			style.Colors[ImGuiCol_TextSelectedBg] = ImVec4(mainColor.x, mainColor.y, mainColor.z, 0.43f);
 			style.Colors[ImGuiCol_PopupBg] = ImVec4(areaColor.x, areaColor.y, areaColor.z, 0.92f);
-			style.Colors[ImGuiCol_PopupBg] = ImVec4(areaColor.x, areaColor.y, areaColor.z, 0.72f);
 			style.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(0.20f, 0.20f, 0.20f, 0.35f);
 
 			// Color tab-buttons as well.
@@ -215,6 +214,142 @@ namespace app
 		void SetLightMode(GuiStyleValues& styleValues)
 		{
 			styleValues = GuiStyleValues(lightProfile);
+		}
+
+
+
+		inline float32 Clamp01(float32 x)
+		{
+			return x < 0.0f ? 0.0f : (x > 1.0f ? 1.0f : x);
+		}
+
+		inline float32 Wrap01(float32 h)
+		{
+			h = std::fmod(h, 1.0f);
+			return (h < 0.0f) ? h + 1.0f : h;
+		}
+
+		inline ImVec4 Hsv(float32 h, float32 s, float32 v, float32 a = 1.0f)
+		{
+			ImColor c = ImColor::HSV(Wrap01(h), Clamp01(s), Clamp01(v));
+			ImVec4 out = c.Value;
+			out.w = Clamp01(a);
+			return out;
+		}
+
+		inline uint32 PackImU32(const ImVec4& c)
+		{
+			int r = (int)std::roundf(c.x * 255.0f);
+			int g = (int)std::roundf(c.y * 255.0f);
+			int b = (int)std::roundf(c.z * 255.0f);
+			int a = (int)std::roundf(c.w * 255.0f);
+			return IM_COL32(r, g, b, a);
+		}
+
+		// sRGB luminance (for contrast decisions)
+		inline float32 SrgbToLinear(float32 u)
+		{
+			return (u <= 0.04045f) ? (u / 12.92f) : std::pow((u + 0.055f) / 1.055f, 2.4f);
+		}
+
+		inline float32 RelLuma(const ImVec4& c)
+		{
+			float32 r = SrgbToLinear(c.x);
+			float32 g = SrgbToLinear(c.y);
+			float32 b = SrgbToLinear(c.z);
+			return 0.2126f * r + 0.7152f * g + 0.0722f * b;
+		}
+
+		inline ImVec4 Mix(const ImVec4& a, const ImVec4& b, float32 t)
+		{
+			return ImVec4(a.x + (b.x - a.x) * t,
+				a.y + (b.y - a.y) * t,
+				a.z + (b.z - a.z) * t,
+				a.w + (b.w - a.w) * t);
+		}
+
+		inline void RgbToHsv(const ImVec4& rgb, float32& h, float32& s, float32& v)
+		{
+			ImGui::ColorConvertRGBtoHSV(rgb.x, rgb.y, rgb.z, h, s, v);
+		}
+
+		inline ImVec4 ModSV(const ImVec4& rgb, float32 sMul, float32 vMul)
+		{
+			float32 h, s, v; RgbToHsv(rgb, h, s, v);
+			return Hsv(h, s * sMul, v * vMul, 1.0f);
+		}
+
+		std::vector<uint32> GeneratePalette(const GuiStyleValues& values)
+		{
+			// Seed colors (0..1)
+			ImVec4 mainRgb = Hsv(values.hueMain / 255.0f, values.satMain / 255.0f, values.valMain / 255.0f, 1.0f);
+			ImVec4 areaRgb = Hsv(values.hueArea / 255.0f, values.satArea / 255.0f, values.valArea / 255.0f, 1.0f);
+			ImVec4 backRgb = Hsv(values.hueBack / 255.0f, values.satBack / 255.0f, values.valBack / 255.0f, 1.0f);
+
+			// Theme-aware adjustments
+			float32 backL = RelLuma(backRgb);
+			float32 sMain, vMain, hMain;
+			RgbToHsv(mainRgb, hMain, sMain, vMain);
+
+			// Normalize saturation/value for charts (avoid too pale/dark)
+			float32 sBase = Clamp01(std::max(0.45f, sMain));
+			float32 vBase = Clamp01((backL > 0.5f) ? std::min(vMain * 0.95f, 0.90f)  // on light bg, slightly darker
+				: std::max(vMain * 1.10f, 0.70f)); // on dark bg, slightly brighter
+
+			// Qualitative hue wheel around main (7 colors)
+			const float32 deg = 1.0f / 360.0f;
+			float32 hs[7] =
+			{
+				hMain + 0.0f * deg,
+				hMain + 30.0f * deg,
+				hMain - 30.0f * deg,
+				hMain + 150.0f * deg,
+				hMain - 150.0f * deg,
+				hMain + 60.0f * deg,
+				hMain - 60.0f * deg,
+			};
+
+			std::vector<uint32> out;
+			out.reserve(10);
+
+			// Build 7 categorical swatches
+			for (int i = 0; i < 7; ++i)
+			{
+				// slight per-index tweaks to avoid identical SV across neighbors
+				float32 s = Clamp01(sBase * (1.00f + ((i % 2) ? 0.05f : -0.05f)));
+				float32 v = Clamp01(vBase * (1.00f + ((i % 3) == 0 ? 0.06f : -0.04f)));
+				ImVec4 c = Hsv(hs[i], s, v, 1.0f);
+				out.push_back(PackImU32(c));
+			}
+
+			// Three neutrals: from area/background toward text-like contrast
+			ImVec4 lightNeutral = Mix(areaRgb, ImVec4(1, 1, 1, 1), 0.75f);
+			ImVec4 midNeutral = Mix(areaRgb, backRgb, 0.35f);
+			ImVec4 darkNeutral = Mix(backRgb, ImVec4(0, 0, 0, 1), 0.65f);
+
+			// Ensure neutrals have sensible luminance steps relative to background
+			if (backL > 0.5f)
+			{
+				// light UI → push neutrals downward a bit
+				lightNeutral = ModSV(lightNeutral, 0.6f, 0.95f);
+				midNeutral = ModSV(midNeutral, 0.7f, 0.80f);
+				darkNeutral = ModSV(darkNeutral, 0.8f, 0.55f);
+			}
+			else
+			{
+				// dark UI → push neutrals upward a bit
+				lightNeutral = ModSV(lightNeutral, 0.5f, 1.10f);
+				midNeutral = ModSV(midNeutral, 0.6f, 0.90f);
+				darkNeutral = ModSV(darkNeutral, 0.7f, 0.70f);
+			}
+
+			out.push_back(PackImU32(lightNeutral));
+			out.push_back(PackImU32(midNeutral));
+			out.push_back(PackImU32(darkNeutral));
+
+			// Keep exactly 10
+			if (out.size() > 10) out.resize(10);
+			return out;
 		}
 
 
