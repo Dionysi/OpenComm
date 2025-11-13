@@ -33,6 +33,10 @@ namespace app
 		* @returns							True if prompt is send for processing.
 		*/
 		virtual bool Prompt(string prompt, std::function<void(string, void*)> callback, void* data) = 0;
+		/*
+		* Clears all previous chat messages and resets the state.
+		*/
+		virtual void ClearChat() = 0;
 	};
 
 

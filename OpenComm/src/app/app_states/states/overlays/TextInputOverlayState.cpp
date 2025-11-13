@@ -52,8 +52,6 @@ namespace app
 			ImGui::OpenPopup(id);
 		}
 
-		core::Window& window = OpenComm::Window();
-
 		// Construct the pop-up window.
 		if (ImGui::BeginPopupModal(m_Params.title.c_str(), nullptr,
 			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_AlwaysAutoResize))

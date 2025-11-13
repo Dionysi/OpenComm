@@ -50,7 +50,11 @@ namespace app
 
 	json GeminiClient::TurnToContent(const Turn& turn)
 	{
-		return json();
+		return json
+		{
+			{ "role", turn.role },
+			{ "parts", json::array({ json{{ "text", turn.text }} }) }
+		};
 	}
 
 	void GeminiClient::CommitTurn(const string& prompt, const string& reply)
@@ -111,7 +115,7 @@ namespace app
 				request.verifyPeer = true;
 				request.verifyHost = true;
 				request.tcpKeepAlive = true;
-				request.headers = 
+				request.headers =
 				{
 					{ "User-Agent",  config.userAgent },
 					{ "Accept",      "text/event-stream" }
@@ -173,7 +177,7 @@ namespace app
 					client->CommitTurn(prompt, accumulate);
 				}
 
-				
+
 				client->m_Mutex.unlock();
 
 			}, this, prompt, callback, data
@@ -183,6 +187,11 @@ namespace app
 
 		return true;
 
+	}
+
+	void GeminiClient::ClearChat()
+	{
+		m_TurnHistory.clear();
 	}
 
 }; // End of namespace app.

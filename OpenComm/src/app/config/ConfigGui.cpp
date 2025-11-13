@@ -161,7 +161,7 @@ namespace app
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 			float32 contentWidth = ImGui::GetContentRegionAvail().x;
-			float32 lwidth = ImGui::CalcTextSize("Repeat penalty").x + style.FramePadding.x * 2.0f;
+			float32 lwidth = ImGui::CalcTextSize("Max context tokens").x + style.FramePadding.x * 2.0f;
 			ImGuiIO& io = ImGui::GetIO();
 
 			Header("LLaMa configuration", contentWidth, 1.25f);

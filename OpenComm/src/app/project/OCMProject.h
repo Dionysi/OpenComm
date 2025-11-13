@@ -133,6 +133,25 @@ namespace app
 		*/
 		string SerializeProject();
 
+		/*
+		* Find the annotation in the list whose start is closest to s and bigger than s.
+		* @param[in] s				Time in milliseconds to compare annotations to.
+		* @param[in] offset			Playback offset used for correct comparing of annotations.
+		* @param[in] others			Annotations sorted on Annotation::start.
+		* @param[out] idOut			ID of the closest annotation.
+		* @returns					False if none found.
+		*/
+		bool FindNextAnnotation(int64 s, int64 offset, const std::vector<Annotation>& others, uint32& idOut) const;
+		/*
+		* Find the annotation in the list whose start is closest to s and smaller than s.
+		* @param[in] s				Time in milliseconds to compare annotations to.
+		* @param[in] offset			Playback offset used for correct comparing of annotations.
+		* @param[in] others			Annotations sorted on Annotation::start.
+		* @param[out] idOut			ID of the closest annotation.
+		* @returns					False if none found.
+		*/
+		bool FindPreviousAnnotation(int64 s, int64 offset, const std::vector<Annotation>& others, uint32& idOut) const;
+
 	public:
 
 		/* Project creation functions. */
@@ -267,11 +286,23 @@ namespace app
 		* Add a new label to the project. If the new label already exists, the label is post-fixed
 		* with a number. For example, if newLabel is set to "new" and this label already
 		* exists, the label "new-0" is added. If "new-0" also existed, "new-1" is added, etc.
+		* Sets default color for the label.
 		* @param[in] label			New label.
 		* @returns					True if the label was added to the project.
 		*							False if the label already existed in the project.
 		*/
 		bool AddLabel(string& label);
+		/*
+		* Add a new label to the project. If the new label already exists, the label is post-fixed
+		* with a number. For example, if newLabel is set to "new" and this label already
+		* exists, the label "new-0" is added. If "new-0" also existed, "new-1" is added, etc.
+		* @param[in] label			New label.
+		* @param[in] color			Color associated with the label.
+		* @returns					True if the label was added to the project.
+		*							False if the label already existed in the project.
+		*/
+		bool AddLabel(string& label, uint32 color);
+
 		/*
 		* Remove the label from the project. The removed label is also removed from
 		* any of the annotation in the project.
@@ -292,27 +323,10 @@ namespace app
 		*							False if the oldLabel does not exist.
 		*/
 		bool RenameLabel(string oldLabel, string& newLabel);
-
 		/*
-		* Swap two label positions in the project with one another.
-		* A user may want to perform this operation because it 
-		* determines the hotkey for setting a label to any of the 
-		* items in the timeline.
-		* @param[in] a			
-		* @param[in] b			
-		* @returns				True on successfully swapping label a and b.
+		* Change the color for an existing label.
 		*/
-		bool SwapLabels(string a, string b);
-		/*
-		* Swap two label positions in the project with one another.
-		* A user may want to perform this operation because it
-		* determines the hotkey for setting a label to any of the
-		* items in the timeline.
-		* @param[in] a			Index of label a.
-		* @param[in] b			Index of label b.
-		* @returns				True on successfully swapping label a and b.
-		*/
-		bool SwapLabels(int32 a, int32 b);
+		bool ChangeLabelColor(string label, uint32 newColor);
 
 		/*
 		* Move label from position a to position b in the project data.
@@ -481,6 +495,10 @@ namespace app
 		VectorRange<string>							Labels();
 		ConstVectorRange<string>					Labels() const;
 
+		// Iterate over the available label colors in the project.
+		MapRange<string, uint32>					LabelColors();
+		ConstMapRange<string, uint32>				LabelColors() const;
+
 		// Iterate over the project's annotations.
 		VectorRange<Annotation>						Annotations();
 		ConstVectorRange<Annotation>				Annotations() const;
@@ -519,6 +537,10 @@ namespace app
 		* Retrieve the project labels.
 		*/
 		const std::vector<string>& labels() const;
+		/*
+		* Retrieve the project label colors.
+		*/
+		const std::map<string, uint32>& labelColors() const;
 
 		/*
 		* Retrieve the project (master) volume.
@@ -531,6 +553,52 @@ namespace app
 		* @returns							Pointer to the annotation. Nullptr if not existing.
 		*/
 		const Annotation* FindAnnotation(ObjectIdentifier identifier) const;
+		/*
+		* Finds the "first" annotation in the project - the annotation with
+		* smallest start value. 
+		* @param[out] idOut				Annotation identifier of the first annotation in the project.
+		* @returns						False if no annotations in the project.
+		*/
+		bool FindFirstAnnotation(ObjectIdentifier& idOut) const;
+		/*
+		* Finds the "last" annotation in the project - the annotation with
+		* largest start value.
+		* @param[out] idOut				Annotation identifier of the first annotation in the project.
+		* @returns						False if no annotations in the project.
+		*/
+		bool FindLastAnnotation(ObjectIdentifier& idOut) const;
+
+		/*
+		* Find the closest annotation in the project whose start is greater than the current.
+		* @param[in] current					Current annotation.
+		* @param[out] out						Next annotation.
+		* @returns								False if the current annotation was the latest.
+		*/
+		bool FindNextAnnotation(ObjectIdentifier current, ObjectIdentifier& out) const;
+		/*
+		* Find the closest annotation for the actor whose start is greater than the current.
+		* @param[in] current					Current annotation.
+		* @param[in] actorID				Id of the actor whose annotations are searched.
+		* @param[out] out						Next annotation.
+		* @returns								False if the current annotation was the latest.
+		*/
+		bool FindNextAnnotation(ObjectIdentifier current, uint32 actorID, ObjectIdentifier& out) const;
+
+		/*
+		* Find the closest annotation in the project whose start is smaller than the current.
+		* @param[in] current				Current annotation.
+		* @param[out] out					Previous annotation.
+		* @returns							False if the current annotation was the first.
+		*/
+		bool FindPreviousAnnotation(ObjectIdentifier current, ObjectIdentifier& out) const;
+		/*
+		* Find the closest annotation for the actor whose start is smaller than the current.
+		* @param[in] current				Current annotation.
+		* @param[in] actorID				Id of the actor whose annotations are searched.
+		* @param[out] out					Previous annotation.
+		* @returns							False if the current annotation was the first.
+		*/
+		bool FindPreviousAnnotation(ObjectIdentifier current, uint32 actorID, ObjectIdentifier& out) const;
 
 	}; // End of class Project.
 

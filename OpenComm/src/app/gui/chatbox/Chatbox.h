@@ -55,25 +55,44 @@ namespace app
 		/*
 		* Context item for the "+" button.
 		*/
-		struct ChatBoxContextItem
+		struct ChatBoxAppendItem
 		{
 			string name;
 			std::function<void()> callback;
+		};
+
+		/*
+		* Context item for right-clicking a response.
+		*/
+		struct ChatBoxContextItem
+		{
+			string name;
+			/*
+			* Callback function for when the user clicks on the context item. 
+			* @param[in]				Message text of the clicked item.
+			*/
+			std::function<void(string)> callback;
 		};
 		
 		/*
 		* Constructs a chatbox gui where the user can display messages belonging
 		* to two actors: self and other. The GUI also includes an input textbox
 		* where the user can enter a new chat message.
-		* @param[in] title					Window title.
-		* @param[in] messages				Messages to be displayed -in order- in 
-		*									in the chatbox ui.
-		* @param[in, out] msg				Text message to be displayed in the input
-											text box for the user interaction.
-		* @returns							True whenever the user presses enter, 
-		*									committing the chat message.
+		* @param[in] title						Window title.
+		* @param[in] messages					Messages to be displayed -in order- in 
+		*										in the chatbox ui.
+		* @param[in] appendContextItems			Items displayed in the context menu of the
+		*										"+" button.
+		* @param[in, out] msg					Text message to be displayed in the input
+												text box for the user interaction.
+		* @returns								True whenever the user presses enter, 
+		*										committing the chat message.
 		*/
-		bool CreateChatBox(string title, std::vector<ChatMessage> messages, string& msg, std::vector<ChatBoxContextItem> contextItems, bool inputEnabled = true, bool* open = nullptr);
+		bool CreateChatBox(
+			string title, std::vector<ChatMessage> messages, 
+			string& msg, std::vector<ChatBoxAppendItem> appendContextItems, std::vector<ChatBoxContextItem> rightClickContextItems, 
+			bool inputEnabled = true, bool* open = nullptr
+		);
 
 
 

@@ -149,6 +149,9 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\app\AI\LLM\gemini\GeminiClient.cpp" />
+    <ClCompile Include="src\app\app_states\states\overlays\ColorPickerOverlayState.cpp" />
+    <ClCompile Include="src\app\app_states\states\overlays\LongTextInputOverlay.cpp" />
+    <ClCompile Include="src\app\gui\widgets\ReorderList.cpp" />
     <ClCompile Include="src\app\utilities\HttpClient.cpp" />
     <ClCompile Include="src\app\AI\LLM\llama\LLamaClient.cpp" />
     <ClCompile Include="src\app\AI\LLM\llama\LLamaLib.cpp" />
@@ -163,20 +166,18 @@
     <ClCompile Include="src\app\app_states\states\overlays\UnsavedChangesOverlayState.cpp" />
     <ClCompile Include="src\app\config\Config.cpp" />
     <ClCompile Include="src\app\config\ConfigGui.cpp" />
-    <ClCompile Include="src\app\gui\annotation\overview\LabelOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.cpp" />
     <ClCompile Include="src\app\gui\chatbox\Chatbox.cpp" />
     <ClCompile Include="src\app\gui\GuiHeader.cpp" />
     <ClCompile Include="src\app\gui\widgets\Dropdown.cpp" />
-    <ClCompile Include="src\app\gui\annotation\overview\AnnotationOverviewGui.cpp" />
+    <ClCompile Include="src\app\gui\annotation\AnnotationOverviewGui.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\TimelineGuiLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\InvisibleScrubberLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.cpp" />
     <ClCompile Include="src\app\gui\RoundedRect.cpp" />
     <ClCompile Include="src\app\gui\widgets\InputTextBox.cpp" />
     <ClCompile Include="src\app\gui\widgets\MultilineTextBox.cpp" />
-    <ClCompile Include="src\app\gui\widgets\ReorderList.cpp" />
     <ClCompile Include="src\app\gui\widgets\ResizableScrollBar.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\TimelineGui.cpp" />
@@ -217,6 +218,9 @@
   <ItemGroup>
     <ClInclude Include="src\app\AI\LLM\gemini\GeminiClient.h" />
     <ClInclude Include="src\app\AI\LLM\gemini\GeminiConfig.h" />
+    <ClInclude Include="src\app\app_states\states\overlays\ColorPickerOverlayState.h" />
+    <ClInclude Include="src\app\app_states\states\overlays\LongTextInputOverlay.h" />
+    <ClInclude Include="src\app\gui\widgets\ReorderList.h" />
     <ClInclude Include="src\app\utilities\HttpClient.h" />
     <ClInclude Include="src\app\AI\LLM\llama\LLamaClient.h" />
     <ClInclude Include="src\app\AI\LLM\llama\LLamaConfig.h" />
@@ -231,20 +235,18 @@
     <ClInclude Include="src\app\app_states\states\overlays\DropdownOverlayState.h" />
     <ClInclude Include="src\app\app_states\states\overlays\NotificationOverlay.h" />
     <ClInclude Include="src\app\app_states\states\overlays\TextInputOverlayState.h" />
-    <ClInclude Include="src\app\gui\annotation\overview\LabelOverviewGui.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AddAnnotationLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AnnotationOverlayLayer.h" />
     <ClInclude Include="src\app\config\ConfigGui.h" />
     <ClInclude Include="src\app\gui\chatbox\Chatbox.h" />
     <ClInclude Include="src\app\gui\GuiHeader.h" />
     <ClInclude Include="src\app\gui\widgets\Dropdown.h" />
-    <ClInclude Include="src\app\gui\annotation\overview\AnnotationOverviewGui.h" />
+    <ClInclude Include="src\app\gui\annotation\AnnotationOverviewGui.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\InvisibleScrubberLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\AudioWaveLayer.h" />
     <ClInclude Include="src\app\gui\RoundedRect.h" />
     <ClInclude Include="src\app\gui\widgets\InputTextBox.h" />
     <ClInclude Include="src\app\gui\widgets\MultilineTextBox.h" />
-    <ClInclude Include="src\app\gui\widgets\ReorderList.h" />
     <ClInclude Include="src\app\gui\widgets\ResizableScrollBar.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ScrubberLayer.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\TimelineGui.h" />

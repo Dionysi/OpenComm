@@ -269,6 +269,82 @@ namespace app
 	}; // End of struct RenameLabelCommand.
 
 
+	struct SetLabelColorCommand : public Command
+	{
+		uint32 oldColor;
+		uint32 newColor;
+		string label;
+
+		SetLabelColorCommand(string label, uint32 newColor);
+
+		/*
+		* After applying the command, it may be that the originally passed
+		* label was changed to have a prefix if the label already existed.
+		* It is recommended to check for this scenario after calling Apply.
+		*/
+		virtual bool Apply(OCMProjectData& projectData) override;
+		/*
+		* It should technically not be possible that the "oldLabel"
+		* receives a prefix when performing the revert action as
+		* long as all project manipulations are undone in the same
+		* order as they were performed. As long as the user manipulates
+		* the project data only through the Project object, this should
+		* not be possible.
+		*/
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct SetLabelColorCommand.
+
+	struct AddLabelColorCommand : public Command
+	{
+		string label;
+		uint32 color;
+
+		AddLabelColorCommand(string label, uint32 color);
+
+		/*
+		* After applying the command, it may be that the originally passed
+		* label was changed to have a prefix if the label already existed.
+		* It is recommended to check for this scenario after calling Apply.
+		*/
+		virtual bool Apply(OCMProjectData& projectData) override;
+		/*
+		* It should technically not be possible that the "oldLabel"
+		* receives a prefix when performing the revert action as
+		* long as all project manipulations are undone in the same
+		* order as they were performed. As long as the user manipulates
+		* the project data only through the Project object, this should
+		* not be possible.
+		*/
+		virtual bool Revert(OCMProjectData& projectData) override;
+
+	}; // End of struct AddLabelColorCommand.
+
+	struct RemoveLabelColorCommand : public Command
+	{
+		string label;
+		uint32 color;
+
+		RemoveLabelColorCommand(string label);
+
+		/*
+		* After applying the command, it may be that the originally passed
+		* label was changed to have a prefix if the label already existed.
+		* It is recommended to check for this scenario after calling Apply.
+		*/
+		virtual bool Apply(OCMProjectData& projectData) override;
+		/*
+		* It should technically not be possible that the "oldLabel"
+		* receives a prefix when performing the revert action as
+		* long as all project manipulations are undone in the same
+		* order as they were performed. As long as the user manipulates
+		* the project data only through the Project object, this should
+		* not be possible.
+		*/
+		virtual bool Revert(OCMProjectData& projectData) override;
+	};
+
+
 	struct SelectItemCommand : public Command
 	{
 		ObjectIdentifier identifier;
@@ -293,24 +369,6 @@ namespace app
 		virtual bool Revert(OCMProjectData& projectData) override;
 
 	}; // End of struct DeselectItemCommand.
-
-
-	struct SwapLabelPositionsCommand : public Command
-	{
-		/*
-		* Labels to be swapped.
-		*/
-		string a, b;
-
-		/*
-		* Labels to swap positions.
-		*/
-		SwapLabelPositionsCommand(string a, string b);
-
-		virtual bool Apply(OCMProjectData& projectData) override;
-
-		virtual bool Revert(OCMProjectData& projectData) override;
-	};
 
 
 	struct MoveLabelPositionCommand : public Command

@@ -25,11 +25,6 @@ namespace app
 		* Inference object.
 		*/
 		std::unique_ptr<LLMClient> m_Client;
-		
-		/*
-		* Non-blocking initializer.
-		*/
-		LLMChatState(std::unique_ptr<LLMClient> llm);
 
 		/*
 		* Add states corresponding menu items to the menu bar.
@@ -62,6 +57,10 @@ namespace app
 		* Indicates if the chatbox should be displayed.
 		*/
 		bool m_DisplayChatboxWindow = true;
+		/*
+		* Indicates if an inference is currently running. Used for menu items.
+		*/
+		bool m_InferenceActive = false;
 
 		/*
 		* Used for updating the chat responses.
@@ -80,6 +79,15 @@ namespace app
 		*/
 		void ExportChat();
 
+		/*
+		* Import labels into the project from a chat message.
+		* @param[in] jsonText				Text in json format containing the labels.
+		*/
+		void ImportLabelsFromChat(string jsonText);
+		/*
+		* Assign labels to annotations from the chat.
+		*/
+		void AssignLabelsFromChat(string jsonText);
 
 	protected:
 
@@ -104,13 +112,6 @@ namespace app
 		* itself from the state machine.
 		*/
 		LLMChatState(OCMProject* project);
-
-		/*
-		* Tries to initialize LLaMa in a blocking way. Whenever
-		* LLaMa is initialized properly, it is returned. If 
-		* initialization fails, a nullptr is returned.
-		*/
-		static std::unique_ptr<LLMChatState> Create();
 
 		/*
 		* Send a prompt to the network.

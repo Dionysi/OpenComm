@@ -1,24 +1,25 @@
 #include "ReorderList.h"
-#include <IconFontCppHeaders/IconsFontAwesome7.h>
+#include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
-#include <core/debug/Log.h>
-#include <OpenComm.h>
+#include "OpenComm.h"
 
 namespace app
 {
+
 	namespace ImGuiEx
 	{
-		struct ReorderListInternal
+
+		struct
 		{
 			/*
-			* Stores the active widget id.
+			* ID of the active ReorderList.
 			*/
 			ImGuiID activeWidgetID = 0;
-
 			/*
-			* Indicates whether the user is currently draggin any of the items.
+			* Indicates if the user is currently dragging an item.
 			*/
 			bool dragging = false;
+
 			/*
 			* Item index of the item that started the dragging interaction.
 			*/
@@ -35,95 +36,144 @@ namespace app
 			*/
 			ImVec2 clickStartOffset = ImVec2();
 
+			/*
+			* Number of items in the reorder list.
+			*/
+			int32 itemCount = 0;
+
+			/*
+			* Used to restore the cursor screen pos after the dragged window.
+			*/
+			ImVec2 cursorScreenPosCheckpoint;
+
 			// Reset widget state.
 			inline void Reset()
 			{
 				dragging = false;
 				activeItemIndex = -1;
 				hoveredItemIndex = -1;
-				clickStartOffset = ImVec2();
 			}
 
-		} internal;
+		} params;
 
-		/*
-		* Draws an item label.
-		* @param[in] label				Label to draw.
-		* @param[in] width				Item width.
-		* @param[in] index				Item index in the reorder list.
-		* @param[in] params				Parameters for handling user interaction.
-		*/
-		void ItemLabelEx(const string& label, float32 width, int32 index, const ReorderListParams& params, const ImGuiID& wid,
-			ImDrawList* drawlist, ImDrawListSplitter& splitter, int32 bgCh, int32 fgCh)
+		bool BeginReorderList(const char* id, float32 width)
 		{
-			// Retrieve the drawlist.
+			ImGuiWindow* window = ImGui::GetCurrentWindow();
+			if (window->SkipItems) return false;
+
+			ImGuiID wid = ImGui::GetID(id);
+
+			// Construct child-window for internal scrolling.
+			if (!ImGui::BeginChild(wid, ImVec2(width, 0.0f), ImGuiChildFlags_AutoResizeY))
+			{
+				ImGui::EndChild();
+				return false;
+			}
+
+			// Reset the item count.
+			params.itemCount = 0;
+
+
 			ImGuiStyle& style = ImGui::GetStyle();
+
+			// Check if window just dissappeared.
+			if (!ImGui::IsWindowFocused() && params.activeWidgetID == wid)
+			{
+				params.Reset();
+				params.activeWidgetID = 0;
+			}
+
+			// Check if window is appearing.
+			if ((ImGui::IsWindowFocused() || ImGui::IsWindowAppearing()) && params.activeWidgetID == 0)
+			{
+				params.Reset();
+				params.activeWidgetID = wid;
+			}
+
+			return true;
+		}
+
+		void EndReorderList()
+		{
+			ImGui::EndChild();
+		}
+
+
+		bool BeginReorderItem(float32 itemHeight)
+		{
+			// Height for the item.
+			float32 height = itemHeight == 0 ? ImGui::GetTextLineHeightWithSpacing() : itemHeight;
+
+			ImGuiID id = ImGui::GetID((string("##reorder_item_") + std::to_string(params.itemCount)).c_str());
+			ImVec2 pos = ImGui::GetCursorScreenPos();
 			ImGuiIO& io = ImGui::GetIO();
 
-			ImVec2 pos = ImGui::GetCursorScreenPos();
-			ImVec2 size = ImVec2(width, ImGui::GetTextLineHeight()) + style.FramePadding * 2.0f;
-			ImRect bb(pos, pos + size);
-
-			string gripIcon(ICON_FA_GRIP_LINES);
-			float32 gripIconWidth = ImGui::CalcTextSize(gripIcon.c_str()).x;
-
-			// Register item to ImGui.
-			ImGui::ItemSize(bb);
-
-			ImGuiID id = ImGui::GetID((string("reorder_item_") + std::to_string(index)).c_str());
-
-			// Check if we are currently dragging the item.
-			if (internal.activeItemIndex == index && internal.dragging)
+			if (ImGui::GetActiveID() == id)
 			{
-				// Adjust the actual rendering position of the item.
-				pos = io.MousePos - internal.clickStartOffset + style.FramePadding;
-				splitter.SetCurrentChannel(drawlist, fgCh);
+				// Store the screen pos to restore.
+				params.cursorScreenPosCheckpoint = ImGui::GetCursorScreenPos();
+				ImGui::SetNextWindowPos(io.MousePos - params.clickStartOffset, ImGuiCond_Always);
 			}
-			else
+
+			if (!ImGui::BeginChild(id, ImVec2(0.0f, height), 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
 			{
-				splitter.SetCurrentChannel(drawlist, bgCh);
+				ImGui::EndChild();
+				return false;
+			}
+
+			if (ImGui::GetActiveID() == id)
+			{
+				ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
 			}
 
 
-			// Draw background.
-			ImU32 colBg =
-				internal.activeItemIndex == index ? ImGui::GetColorU32(ImGuiCol_FrameBgActive, 0.3f) :
-				(bb.Contains(io.MousePos) && (!ImGui::IsAnyItemActive() || ImGui::GetActiveID() == id)) ? ImGui::GetColorU32(ImGuiCol_FrameBgHovered) :
-				ImGui::GetColorU32(ImGuiCol_FrameBg);
+			return true;
+		}
 
-			drawlist->AddRectFilled(pos, pos + size, colBg, style.FrameRounding);
+		int32 EndReorderItem()
+		{
 
-			// Draw label text.
-			ImU32 colText = ImGui::GetColorU32(ImGuiCol_Text);
-			drawlist->PushClipRect(pos, pos + size - ImVec2(gripIconWidth + style.FramePadding.x * 2.0f, 0.0f), true);
-			drawlist->AddText(pos + style.FramePadding, colText, label.c_str());
-			drawlist->PopClipRect();
+			// Resulting value, indicating to the user whether an item needs to be swapped.
+			int32 swapValue = -1;
 
-			// Draw grip-icon.
-			ImVec2 iconDrawPos(pos.x + size.x - gripIconWidth - style.FramePadding.x, pos.y);
-			drawlist->AddText(iconDrawPos, colText, gripIcon.c_str());
+			ImGui::EndChild();
 
+			ImGuiIO& io = ImGui::GetIO();
+			ImGuiStyle& style = ImGui::GetStyle();
+			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
 
-			// Restore channel to background.
-			splitter.SetCurrentChannel(drawlist, bgCh);
+			ImVec2 min = ImGui::GetItemRectMin();
+			ImVec2 max = ImGui::GetItemRectMax();
+			ImRect bb(min, max);
 
+			// Retrieve the window id.
+			uint32 id = ImGui::GetItemID();
+
+			// Restore the cursor pos if active item.
+			if (ImGui::GetActiveID() == id)
+			{
+				ImGui::SetCursorScreenPos(params.cursorScreenPosCheckpoint + ImVec2(0.0f, bb.GetSize().y/*style.ItemSpacing.y*/));
+				ImGui::Dummy(ImVec2());
+			}
 
 			// Handle user input.
-			ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere;
-			bool hovered = false, held = false;
-			bool pressed = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
+			ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere | ImGuiButtonFlags_FlattenChildren;
+			bool hovered = false, held = false, pressed = false;
+
+			//if (bb.Contains(io.MousePos) && io.MouseDown[0])
+			pressed = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
 
 			if (held || pressed)
 			{
 				// Claim interaction.
 				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
-				
+
 				// Indicate that the current item started the click event.
-				if (internal.activeItemIndex == -1)
+				if (params.activeItemIndex == -1)
 				{
-					internal.activeItemIndex = index;
-					internal.clickStartOffset = io.MousePos - pos;
+					params.activeItemIndex = params.itemCount;
+					params.clickStartOffset = io.MousePos - min;
 				}
 
 				ImGui::SetKeyOwner(ImGuiKey_Escape, id);
@@ -135,141 +185,53 @@ namespace app
 			if (pressed)
 			{
 				// Swap with other item.
-				if (internal.hoveredItemIndex >= 0)
+				if (params.hoveredItemIndex >= 0)
 				{
-					params.onItemMove(internal.activeItemIndex, internal.hoveredItemIndex);
+					swapValue = params.hoveredItemIndex;
 				}
 
 				// Reset the internal state.
-				internal.Reset();
+				params.Reset();
 			}
 
 			// Check if this is the currently active item.
-			if (internal.activeItemIndex == index)
+			if (params.activeItemIndex == params.itemCount)
 			{
 
 				// Reset the hovered item index.
-				internal.hoveredItemIndex = -1;
+				params.hoveredItemIndex = -1;
 
-				if (ImAbs(io.MouseDelta.x) > (2.0f * OpenComm::Window().m_ContentScaleX) || 
+				if (ImAbs(io.MouseDelta.x) > (2.0f * OpenComm::Window().m_ContentScaleX) ||
 					ImAbs(io.MouseDelta.y) > (2.0f * OpenComm::Window().m_ContentScaleY))
 				{
-					internal.dragging = true;
+					params.dragging = true;
 				}
 
 				// Exit interaction on escape pressed.
 				if (ImGui::IsKeyPressed(ImGuiKey_Escape, ImGuiInputFlags_None, id))
 				{
-					internal.Reset();
+					params.Reset();
 					ImGui::SetActiveID(0, ImGui::GetCurrentWindow());
 				}
 			}
 			// Another item is actively dragged.
-			else if (internal.activeItemIndex >= 0 && internal.dragging)
+			else if (params.activeItemIndex >= 0 && params.dragging)
 			{
 				// Check if active item is dragged over current.
 				if (bb.Contains(io.MousePos))
 				{
 					// Draw outline.
 					drawlist->AddRect(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), style.FrameRounding, 0, OpenComm::Window().m_ContentScaleY);
-					internal.hoveredItemIndex = index;
+					params.hoveredItemIndex = params.itemCount;
 				}
 			}
 
-		}
-
-		void ReorderList(const std::vector<string>& list, const ReorderListParams& params, ImVec2 size, string _id)
-		{
-			ImGuiWindow* window = ImGui::GetCurrentWindow();
-			if (window->SkipItems) return;
+			params.itemCount++;
 
 
-			ImGuiID wid = ImGui::GetID(_id.empty() ? "##reorder_list" : _id.c_str());
-			
-			// Construct child-window for internal scrolling.
-			if (!ImGui::BeginChild(wid, size, ImGuiChildFlags_AutoResizeY))
-			{
-				ImGui::EndChild();
-				return;
-			}
-
-			ImGuiStyle& style = ImGui::GetStyle();
-
-			// Check if window just dissappeared.
-			if (!ImGui::IsWindowFocused() && internal.activeWidgetID == wid)
-			{
-				internal.Reset();
-				internal.activeWidgetID = 0;
-			}
-
-			// Check if window is appearing.
-			if ((ImGui::IsWindowFocused() || ImGui::IsWindowAppearing()) && internal.activeWidgetID == 0)
-			{
-				internal.Reset();
-				internal.activeWidgetID = wid;
-			}
-
-			float32 width = ImGui::GetContentRegionAvail().x;
-
-			// Calculate maximum item width.
-			if (width <= 0.0f)
-			{
-				const ImVec2 avail = ImGui::GetContentRegionAvail();
-
-				for (const string& item : list)
-				{
-					float32 iWidth = ImGui::CalcTextSize(item.c_str()).x;
-					width = ImMax(width, iWidth);
-				}
-
-				width = ImMax(avail.x, width);
-			}
-
-			string deleteIcon(ICON_FA_TRASH);
-			string modifyIcon(ICON_FA_PENCIL);
-
-			// Calculate element sizes.
-			const float32 minButtonWidth = 32.0f * OpenComm::Window().m_ContentScaleX;
-			float32 deleteIconWidth = ImMax(ImGui::CalcTextSize(deleteIcon.c_str()).x, minButtonWidth);
-			float32 modifyIconWidth = ImMax(ImGui::CalcTextSize(modifyIcon.c_str()).x, minButtonWidth);
-
-			float32 itemWidth = width - deleteIconWidth - modifyIconWidth - style.ItemSpacing.x * 2.0f;
-
-			// Render each of the items in the list.
-			// Do not use for each since we may modify the collection
-			// within the for-loop.
-
-			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
-			ImDrawListSplitter splitter;
-			splitter.Split(drawlist, 2);
-
-
-			for (int i = 0; i < list.size(); i++)
-			{
-				const string& item = list[i];
-
-				// Draw the item label.
-				ItemLabelEx(item, itemWidth, i, params, wid, drawlist, splitter, 0, 1);
-
-				ImGui::SameLine(0.0f, style.ItemSpacing.x);
-				if (ImGui::Button((modifyIcon + string("##_") + std::to_string(i)).c_str(), ImVec2(modifyIconWidth, 0.0f)))
-				{
-					params.onItemModify(i);
-				}
-				
-				ImGui::SameLine(0.0f, style.ItemSpacing.x);
-				if (ImGui::Button((deleteIcon + string("##_") + std::to_string(i)).c_str(), ImVec2(deleteIconWidth, 0.0f)))
-				{
-					params.onItemDelete(i);
-				}
-			}
-
-			splitter.Merge(drawlist);
-
-			ImGui::EndChild();
+			return swapValue;
 		}
 
 	}; // End of namespace ImGuiEx.
-
 
 }; // End of namespace app.

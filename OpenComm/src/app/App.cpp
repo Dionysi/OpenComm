@@ -210,7 +210,7 @@ namespace app
 					m_QueuedMenuItemClick = item.onClick;
 					
 					// Toggle active bool if present.
-					if (item.selected) item.selected[0] != item.selected[0];
+					if (item.selected != nullptr) item.selected[0] = !item.selected[0];
 
 					// Skip checking any other item.
 					return;

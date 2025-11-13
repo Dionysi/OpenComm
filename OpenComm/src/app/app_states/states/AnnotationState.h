@@ -47,6 +47,18 @@ namespace app
 		bool m_DisplayLabelOverviewGui = true;
 
 
+		// Media playback variables.
+
+		/*
+		* Indicates whether the timeline tool should always stay focused on the current pts.
+		*/
+		bool m_AutoFocusMedia = false;
+		/*
+		* Automatically mute actors whenever the pts does not overlap an annotation.
+		*/
+		bool m_AutoMuteActors = false;
+
+
 		// State variables for pop-up states.
 
 		/*
@@ -255,6 +267,10 @@ namespace app
 		* Callback function for when the user toggles the selected state for an annotation.
 		*/
 		void OnToggleSelectedCallback(ObjectIdentifier identifier);
+		/*
+		* Callback function for when the user performs a bulk-selection action.
+		*/
+		void OnBulkSelectCallback(std::vector<ObjectIdentifier> ids);
 
 		/*
 		* Callback function for when the user adds an annotation to the project through the GUI.
@@ -310,6 +326,13 @@ namespace app
 		*/
 		void SetupAddAnnotationState(bool keyframe);
 
+
+		// GUI.
+		
+		/*
+		* Construct the window for displaying the overview for the project labels.
+		*/
+		void LabelOverviewGui();
 
 	protected:
 

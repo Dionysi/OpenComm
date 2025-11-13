@@ -1,5 +1,6 @@
 #pragma once
 #include "types.h"
+#include <vector>
 #include <nlohmann/json.hpp>
 
 namespace app
@@ -50,6 +51,11 @@ namespace app
 		* Reset style values to light mode and update gui values.
 		*/
 		void SetLightMode(GuiStyleValues& styleValues);
+
+		/*
+		* Generate a palette of colors fitting with the current GUI style.
+		*/
+		std::vector<uint32> GeneratePalette(const GuiStyleValues& values);
 
 	}; // End of namespace ImGuiEx.
 

@@ -27,6 +27,10 @@ namespace app
 			* @param[in] end					End in milliseconds in local time (i.e., not regarding playback offset).
 			*/
 			std::function<void(uint32 actorID, int64 start, int64 end)> onAnnotationAdd;
+			/*
+			* Callback function indicating that the user canceled the addition of another annotation.
+			*/
+			std::function<void(uint32 actorID)> onAbort;
 		};
 
 		struct AddAnnotationLayer : public TimelineGuiLayer

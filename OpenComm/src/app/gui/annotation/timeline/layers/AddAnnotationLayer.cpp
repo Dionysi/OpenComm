@@ -8,8 +8,6 @@ namespace app
 	namespace ImGuiEx
 	{
 
-
-
 		AddAnnotationLayer::AddAnnotationLayer(AddAnnotationLayerParams params)
 			: params(params)
 		{
@@ -19,6 +17,15 @@ namespace app
 		void AddAnnotationLayer::DrawGuiInternal(ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
 		{
 			ImGuiID id = ImGui::GetID((string("##add_annotation_layer_") + std::to_string(actorID)).c_str());
+
+			ImGui::SetKeyOwner(ImGuiKey_Escape, id);
+
+			// Abort whenever the user presses escape.
+			if (ImGui::IsKeyPressed(ImGuiKey_Escape))
+			{
+				active = false;
+				params.onAbort(actorID);
+			}
 
 			if (!isSelectingEnd)
 			{

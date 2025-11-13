@@ -201,8 +201,8 @@ namespace app
 				if (kvsize - llama->m_TokenGuard > nCtx)
 				{
 					// Check for the maximum number of tokens to keep.
-					int32 keep = nCtx - (nPromptTokens + config.maxResponseTokens + llama->m_TokenGuard);
-
+					int32 keep = std::max(nCtx - (nPromptTokens + static_cast<int32>(config.maxResponseTokens) + llama->m_TokenGuard), 0);
+					
 					// Clear memory.
 					if (!llama->m_Lib->p_memory_seq_rm(mem, 0, pmin, pmax - keep))
 					{
@@ -342,6 +342,15 @@ namespace app
 
 		return true;
 
+	}
+
+	void LLamaClient::ClearChat()
+	{
+		// Clear the cache.
+		llama_memory_t mem = m_Lib->p_get_memory(m_Context);
+		llama_pos pmin = m_Lib->p_memory_seq_pos_min(mem, 0);
+		llama_pos pmax = m_Lib->p_memory_seq_pos_max(mem, 0);
+		m_Lib->p_memory_seq_rm(mem, 0, pmin, pmax);
 	}
 
 

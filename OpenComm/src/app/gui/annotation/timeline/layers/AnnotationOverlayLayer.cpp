@@ -14,6 +14,11 @@ namespace app
 	namespace ImGuiEx
 	{
 
+		// Internal static data for handling inter-layer interactions.
+		std::map<uint32, std::vector<uint32>> AnnotationOverlayLayer::s_BulkSelection{};
+		bool AnnotationOverlayLayer::s_BulkSelecting = false;
+		ImVec2 AnnotationOverlayLayer::s_SelectStart{};
+		ImVec2 AnnotationOverlayLayer::s_SelectEnd{};
 
 
 		AnnotationOverlayLayer::AnnotationOverlayLayer(AnnotationOverlayLayerParams params)
@@ -25,6 +30,7 @@ namespace app
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiIO& io = ImGui::GetIO();
+			ImGuiID id = ImGui::GetCurrentWindow()->ID;
 
 			float32 contentScaleX = OpenComm::Window().m_ContentScaleX;
 
@@ -67,10 +73,10 @@ namespace app
 
 			splitter.SetCurrentChannel(drawlist, 0);
 			for (const Annotation& annotation : *params.annotations)
-			{				
+			{
 				// Create general purpose ImGuiID for registering annotations.
 				ImGuiID id = annotation.id;
-				
+
 				// Only check to skip if the user is not currently interacting with it.
 				if (ImGui::GetActiveID() != id)
 				{
@@ -90,7 +96,27 @@ namespace app
 			}
 
 			splitter.Merge(drawlist);
+
+
+			// Add annotations to selection.
+			UpdateBulkSelection(actorID, msPerPixel, msOffset, bb);
+
+			// Handle user selection for bulk selection interactions.
+			HandleBulkSelection(id, bb);
+
+			// Draw rectangle.
+			if (s_BulkSelecting)
+			{
+				
+				ImVec2 min = ImMin(s_SelectStart, s_SelectEnd);
+				ImVec2 max = ImMax(s_SelectStart, s_SelectEnd);
+				ImU32 color = ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
+
+				drawlist->AddRectFilled(min, max, color, style.FrameRounding);
+				drawlist->AddRect(min, max, 0xFFFFFFFF, style.FrameRounding, ImDrawFlags_None, 2.0f);
+			}
 		}
+
 
 		void AnnotationOverlayLayer::DrawTimespanAnnotation(const Annotation& annotation, ImDrawList* drawlist, TimelineGuiCtx& ctx, ImRect bb, uint32 layerIndex, uint32 actorID, int64 offset)
 		{
@@ -118,7 +144,7 @@ namespace app
 			float32 pxend = pxstart + int32(annotation.end - annotation.start) / msPerPixel;
 
 			// Construct bounding box for ful annotation and handles.
-			float32 handleWidth = 5.0f * contentScaleX;
+			float32 handleWidth = 3.0f * contentScaleX;
 			ImRect abb(ImVec2(pxstart, bb.Min.y), ImVec2(pxend, bb.Max.y));
 			ImRect lhbb(ImVec2(pxstart, bb.Min.y), ImVec2(pxstart + handleWidth, bb.Max.y));
 			ImRect rhbb(ImVec2(pxend - handleWidth, bb.Min.y), ImVec2(pxend, bb.Max.y));
@@ -143,9 +169,14 @@ namespace app
 
 
 			// Draw overlay rectangle.
-			ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f) :
-				hovered ? ImGui::GetColorU32(ImGuiCol_Button, 0.75f) :
-				ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
+			ImU32 color = ImGui::GetColorU32(params.labelColors->at(annotation.label),
+				held ? 0.25f :
+				hovered ? 0.75f :
+				0.75f);
+
+			//ImU32 color = held ? ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.25f) :
+			//	hovered ? ImGui::GetColorU32(ImGuiCol_Button, 0.75f) :
+			//	ImGui::GetColorU32(ImGuiCol_TextDisabled, 0.75f);
 
 			drawlist->AddRectFilled(abb.Min, abb.Max, color, style.FrameRounding);
 
@@ -251,33 +282,33 @@ namespace app
 
 
 				drawlist->PopClipRect();
-			}
-			// Display the label in top left corner.
-			else if (!heldAccum && !hovered && !annotation.label.empty())
-			{
-				ImVec2 minText = ImMax(abb.Min + style.FramePadding * 2.0f, bb.Min);
-				ImVec2 maxText = ImMin(abb.Max - style.FramePadding * 2.0f, bb.Max);
-				ImRect textRect(minText, maxText);
+				//}
+				//// Display the label in top left corner.
+				//else if (!heldAccum && !hovered && !annotation.label.empty())
+				//{
+				ImVec2 minLabelText = ImMax(abb.Min + style.FramePadding * 2.0f, bb.Min);
+				ImVec2 maxLabelText = ImMin(abb.Max - style.FramePadding * 2.0f, bb.Max);
+				ImRect labelTextRect(minLabelText, maxLabelText);
 
 
-				drawlist->PushClipRect(minText, maxText);
+				//drawlist->PushClipRect(minLabelText, maxLabelText);
 
 				// Center text on screen.
-				ImVec2 textSize = ImGui::CalcTextSize(annotation.label.c_str(), 0, false, textRect.GetWidth());
+				ImVec2 labelTextSize = ImGui::CalcTextSize(annotation.label.c_str());// , 0, false, labelTextRect.GetWidth());
 
-				float32 mx = ImMax(minText.x, abb.Min.x + style.FramePadding.x * 2.0f);
-				float32 my = minText.y;// ImMax(minText.y, minText.y + (textRect.GetHeight() - textSize.y) * 0.5f);
+				float32 lmx = maxLabelText.x + style.FramePadding.x + style.ItemSpacing.x;// ImMax(minLabelText.x, abb.Min.x + style.FramePadding.x * 2.0f);
+				float32 lmy = minLabelText.y;// ImMax(minText.y, minText.y + (textRect.GetHeight() - textSize.y) * 0.5f);
 
-				ImVec2 textPos(mx, my);
+				ImVec2 labelTextPos(lmx, lmy);
 
-				ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
-				float32 fontsize = ImGui::GetFontSize();
+				//ImFont* font = ImGui::GetIO().Fonts->Fonts[0];
+				//float32 fontsize = ImGui::GetFontSize();
 
-				drawlist->AddRectFilled(textPos - style.FramePadding, textPos + textSize + style.FramePadding, ImGui::GetColorU32(ImGuiCol_FrameBg), style.FrameRounding);
-				drawlist->AddText(font, fontsize, textPos, ImGui::GetColorU32(ImGuiCol_Text), annotation.label.c_str(), 0, textRect.GetWidth());
+				drawlist->AddRectFilled(labelTextPos + style.FramePadding, labelTextPos + labelTextSize + style.FramePadding, color, style.FrameRounding);
+				drawlist->AddText(font, fontsize, labelTextPos + style.FramePadding, ImGui::GetColorU32(ImGuiCol_Text), annotation.label.c_str());// , 0, labelTextRect.GetWidth());
 
 
-				drawlist->PopClipRect();
+				//drawlist->PopClipRect();
 			}
 
 
@@ -434,7 +465,7 @@ namespace app
 			// Note to self: this line may cause an error 
 			// in handling input, as we set the "id" as the
 			// active id on user input.
-			ImGui::ItemAdd(tbb, textID);	
+			ImGui::ItemAdd(tbb, textID);
 
 
 			// Handle input for keyframe or label.
@@ -460,10 +491,16 @@ namespace app
 
 			bool selected = (it != params.selected->end()) && (it->id == identifier.id);
 
-			// Overlay color.
-			ImU32 color = (held || selected) ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
-				hovered ? ImGui::GetColorU32(ImGuiCol_PlotLinesHovered) :
-				ImGui::GetColorU32(ImGuiCol_PlotLines);
+			//// Overlay color.
+			//ImU32 color = (held || selected) ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
+			//	hovered ? ImGui::GetColorU32(ImGuiCol_PlotLinesHovered) :
+			//	ImGui::GetColorU32(ImGuiCol_PlotLines);
+
+			// Draw overlay rectangle.
+			ImU32 color = ImGui::GetColorU32(params.labelColors->at(annotation.label),
+				held ? 0.25f :
+				hovered ? 0.75f :
+				0.75f);
 
 			ImU32 textColor = held ? ImGui::GetColorU32(ImGuiCol_ButtonActive) :
 				hovered ? ImGui::GetColorU32(ImGuiCol_PlotHistogramHovered) :
@@ -480,7 +517,7 @@ namespace app
 			// Whenever the user hovers an annotation display the label next to the annotation.
 			if (!held && (hovered || true) && !annotation.label.empty())
 			{
-				drawlist->AddRectFilled(textPos - style.FramePadding, textPos + textSize + style.FramePadding, ImGui::GetColorU32(ImGuiCol_FrameBg), style.FrameRounding);
+				drawlist->AddRectFilled(textPos - style.FramePadding, textPos + textSize + style.FramePadding, color, style.FrameRounding);
 				drawlist->AddText(textPos, textColor, annotation.label.c_str());
 			}
 
@@ -537,6 +574,116 @@ namespace app
 
 			}
 
+		}
+
+
+		void AnnotationOverlayLayer::ResetBulkSelection()
+		{
+			s_BulkSelection.clear();
+			s_BulkSelecting = false;
+			s_SelectStart = ImVec2(0.0f, 0.0f);
+			s_SelectEnd = ImVec2(0.0f, 0.0f);
+		}
+
+		void AnnotationOverlayLayer::UpdateBulkSelection(uint32 actorID, float32 msPerPixel, int64 offset, ImRect bb)
+		{
+
+			// Add annotations when bulk selecting.
+			if (!s_BulkSelecting) return;
+
+			// Clear the selection for this layer.
+			s_BulkSelection[actorID] = {};
+
+			// Check if selection overlaps this layer.
+			ImVec2 min = ImMin(s_SelectStart, s_SelectEnd);
+			ImVec2 max = ImMax(s_SelectStart, s_SelectEnd);
+			ImRect sbb(min, max);
+
+			// Selection did not overlap the current layer.
+			if (!sbb.Overlaps(bb))
+			{
+				return;
+			}
+
+			// Compute start and end in milliseconds.
+			int64 msStart = ((min.x - bb.Min.x) * msPerPixel) + offset;
+			int64 msEnd = ((max.x - bb.Min.x) * msPerPixel) + offset;
+
+			for (const Annotation& annotation : *params.annotations)
+			{
+				// All future annotations are out of bounds.
+				if (annotation.start > msEnd)
+					break;
+				// Annotation is not within ms bounds. Try next.
+				if (annotation.end < msStart)
+					continue;
+
+				// Annotation is within bounds, add to list..
+				s_BulkSelection[actorID].push_back(annotation.id);
+			}
+		}
+
+		void AnnotationOverlayLayer::HandleBulkSelection(ImGuiID id, ImRect bb)
+		{
+
+			ImGuiIO& io = ImGui::GetIO();
+
+			if (ImGui::GetActiveID() != id)
+			{
+				// Check if bb contains mouse.
+				if (!bb.Contains(io.MousePos)) return;
+				// Check for interaction with current layer.
+				if (ImGui::GetActiveID() != 0) return;
+			}
+
+			// Handle user-interaction for bulk selecting.
+			bool held = io.MouseDown[0];
+			bool clicked = io.MouseReleased[0];
+
+
+			// Handle dragging behavior.
+			if (held && io.KeyShift)
+			{
+				// Start selecting.
+				if (!s_BulkSelecting)
+				{
+					ResetBulkSelection();
+					s_BulkSelecting = true;
+					s_SelectStart = io.MousePos;
+				}
+
+				// Set end of selection.
+				s_SelectEnd = io.MousePos;
+				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+			}
+
+			// Handle clicking behavior.
+			if (clicked && s_BulkSelecting)
+			{
+				// Call the calback function.
+				params.onBulkSelect(FlattenSelection());
+
+				// Reset state.
+				ResetBulkSelection();
+			}
+
+		}
+
+
+		std::vector<ObjectIdentifier> AnnotationOverlayLayer::FlattenSelection()
+		{
+			std::vector<ObjectIdentifier> ids;
+
+			for (const auto& kv : s_BulkSelection)
+			{
+				uint32 actorID = kv.first;
+				for (const uint32& id : kv.second)
+				{
+					ids.push_back({ id, actorID });
+				}
+			}
+
+			return ids;
 		}
 
 	}; // End of namespace ImGuiEx.

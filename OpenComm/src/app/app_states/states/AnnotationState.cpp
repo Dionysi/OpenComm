@@ -13,8 +13,7 @@
 #include "app/utilities/IteratorUtils.h"
 #include "app/utilities/PTSFormatUtils.h"
 
-#include "app/gui/annotation/overview/AnnotationOverviewGui.h"
-#include "app/gui/annotation/overview/LabelOverviewGui.h"
+#include "app/gui/annotation/AnnotationOverviewGui.h"
 
 #include "core/error/Message.h"
 #include "core/error/FatalError.h"
@@ -28,6 +27,10 @@
 #include "overlays/ConfirmationOverlayState.h"
 #include "overlays/DropdownOverlayState.h"
 #include "overlays/TextInputOverlayState.h"
+#include "overlays/ColorPickerOverlayState.h"
+
+#include <ImGui/imgui.h>
+#include "app/gui/widgets/ReorderList.h"
 
 namespace app
 {
@@ -61,7 +64,7 @@ namespace app
 					return false;
 				}
 			}
-			
+
 			// Add a media player for each actor.
 			std::unique_ptr<MediaPlayer> player = MediaPlayer::Create(actor.mediaPath);
 
@@ -102,7 +105,6 @@ namespace app
 	AnnotationState::AnnotationState(std::unique_ptr<OCMProject> project, bool createActors)
 		: m_Project(std::move(project))
 	{
-
 		// From this point on we may assume that the AppStateMachine contains a MediaPlayerState 
 		// since this is always added in the AnnotationState::CreateXXX functions.
 
@@ -256,6 +258,46 @@ namespace app
 			}
 		};
 		AddMenuItem(m_ProjectGroupLabel, addTimespanAnnotationItem);
+
+		MenuItem autoFocusItem{};
+		autoFocusItem.label = string(ICON_FA_ARROWS_TO_EYE " Auto focus timeline");
+		autoFocusItem.enabled = &s_MenuItemEnabled;
+		autoFocusItem.selected = &m_AutoFocusMedia;
+		autoFocusItem.onClick = []() {};
+		autoFocusItem.shortcut =
+		{
+			core::KeyStroke
+			{
+				core::Key::LeftControl,
+				core::KeyState::Down
+			},
+			core::KeyStroke
+			{
+				core::Key::F,
+				core::KeyState::Pressed
+			}
+		};
+		AddMenuItem(m_MediaGroupLabel, autoFocusItem);
+
+		MenuItem autoMuteItem{};
+		autoMuteItem.label = string(ICON_FA_VOLUME_XMARK " Auto mute");
+		autoMuteItem.enabled = &s_MenuItemEnabled;
+		autoMuteItem.selected = &m_AutoMuteActors;
+		autoMuteItem.onClick = []() {};
+		autoMuteItem.shortcut =
+		{
+			core::KeyStroke
+			{
+				core::Key::LeftControl,
+				core::KeyState::Down
+			},
+			core::KeyStroke
+			{
+				core::Key::M,
+				core::KeyState::Pressed
+			}
+		};
+		AddMenuItem(m_MediaGroupLabel, autoMuteItem);
 	}
 
 	void AnnotationState::CreateActorsFromMedia()
@@ -378,7 +420,7 @@ namespace app
 
 		AudioData audioData;
 		state->GetAudioData(playerID, audioData);
-		
+
 		return std::make_unique<ImGuiEx::AudioWaveLayer>(audioData, duration, &m_ActorGuiData[actorID].actorParams.volume);
 	}
 
@@ -411,9 +453,11 @@ namespace app
 		ImGuiEx::AnnotationOverlayLayerParams params{};
 		params.annotations = &m_Project->FindActor(actorID)->annotations;
 		params.selected = &m_Project->selectedItems();
+		params.labelColors = &m_Project->labelColors();
 		params.onAnnotationChange = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeCallback(id, a, b); };
 		params.onAnnotationChangeEnd = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeEndCallback(id, a, b); };
 		params.onSelect = [&](ObjectIdentifier id) { OnToggleSelectedCallback(id); };
+		params.onBulkSelect = [&](std::vector<ObjectIdentifier> ids) { OnBulkSelectCallback(ids); };
 
 		return std::make_unique<ImGuiEx::AnnotationOverlayLayer>(params);
 	}
@@ -477,9 +521,11 @@ namespace app
 		ImGuiEx::AnnotationOverlayLayerParams params{};
 		params.annotations = &m_Project->projectAnnotations();
 		params.selected = &m_Project->selectedItems();
+		params.labelColors = &m_Project->labelColors();
 		params.onAnnotationChange = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeCallback(id, a, b); };
 		params.onAnnotationChangeEnd = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeEndCallback(id, a, b); };
 		params.onSelect = [&](ObjectIdentifier id) { OnToggleSelectedCallback(id); };
+		params.onBulkSelect = [&](std::vector<ObjectIdentifier> ids) { OnBulkSelectCallback(ids); };
 
 		return std::make_unique<ImGuiEx::AnnotationOverlayLayer>(params);
 	}
@@ -488,7 +534,6 @@ namespace app
 	void AnnotationState::UpdateMediaGuiState()
 	{
 		MediaPlayerState* mediaPlayerState = RetrieveMediaPlayerState();
-
 
 		// Update actor states.
 		for (const uint32& actorID : m_Project->ActorIDs())
@@ -902,12 +947,43 @@ namespace app
 
 	}
 
+	void AnnotationState::OnBulkSelectCallback(std::vector<ObjectIdentifier> ids)
+	{
+		// Check empty.
+		if (ids.empty()) return;
+
+		// Add each currently unselected item to the selection list.
+		m_Project->StartMock();
+		m_Project->StartCommandChain();
+
+		int32 nbSelected = 0;
+
+		for (const ObjectIdentifier& id : ids)
+		{
+			if (!m_Project->IsItemSelected(id))
+			{
+				m_Project->ToggleSelectItem(id);
+				nbSelected++;
+			}
+		}
+
+		// If none was added to selection, discard command chain.
+		if (nbSelected == 0)
+		{
+			m_Project->ClearMock();
+			return;
+		}
+
+		// Finalize command chain and commit to the history.
+		m_Project->EndCommandChain();
+		m_Project->CommitMock();
+	}
+
 	void AnnotationState::OnAnnotationAddCallback(uint32 actorID, int64 start, int64 end)
 	{
 		// Add annotation to project.
 		uint32 dummy;
 		m_Project->AddAnnotation(actorID, { 0, start, end }, dummy);
-		m_ClearAddAnnotationLayers = true;
 	}
 
 
@@ -1088,6 +1164,12 @@ namespace app
 			{
 				OnAnnotationAddCallback(actorID, start, end);
 				m_AddAnnotationActive = false;
+				m_ClearAddAnnotationLayers = true;
+			};
+		params.onAbort = [&](uint32 actorID)
+			{
+				m_AddAnnotationActive = false;
+				m_ClearAddAnnotationLayers = true;
 			};
 
 		// Add layer for each actor.
@@ -1098,6 +1180,135 @@ namespace app
 				std::make_unique<ImGuiEx::AddAnnotationLayer>(params)
 			);
 		}
+	}
+
+
+	void AnnotationState::LabelOverviewGui()
+	{
+		if (!ImGui::Begin("Labels"))
+		{
+			ImGui::End();
+			return;
+		}
+
+		// Create reorder list.
+		if (!ImGuiEx::BeginReorderList("##reorder_label_list")) return;
+
+		ImGuiStyle& style = ImGui::GetStyle();
+
+		for (int32 a = 0; a < m_Project->labels().size(); a++)
+		{
+			const string& label = m_Project->labels()[a];
+			uint32 color = m_Project->labelColors().at(label);
+
+			if (!ImGuiEx::BeginReorderItem()) continue;
+
+			ImVec2 avail = ImGui::GetContentRegionAvail();
+			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
+
+			string renameText = string(ICON_FA_PEN);
+			string deleteText = string(ICON_FA_TRASH_CAN);
+			string colorText = string(ICON_FA_EYE_DROPPER);
+
+			float32 renameButtonWidth = ImGui::CalcTextSize(renameText.c_str()).x + style.FramePadding.x * 2.0f;
+			float32 deleteButtonWidth = ImGui::CalcTextSize(deleteText.c_str()).x + style.FramePadding.x * 2.0f;
+			float32 colorButtonWidth = ImGui::CalcTextSize(colorText.c_str()).x + style.FramePadding.x * 2.0f;;
+			float32 textWidth = avail.x - renameButtonWidth - deleteButtonWidth - colorButtonWidth - style.ItemSpacing.x * 3.0f;
+
+			// Draw text.
+			ImVec2 tpos = ImGui::GetCursorScreenPos();
+			ImVec2 tsize = ImVec2(textWidth, avail.y);
+
+			drawlist->AddRectFilled(tpos, tpos + ImVec2(textWidth, avail.y), ImGui::GetColorU32(ImGuiCol_FrameBg), style.FrameRounding);
+			drawlist->AddText(tpos, ImGui::GetColorU32(ImGuiCol_Text), label.c_str());
+
+			// Add item to ImGui.
+			ImGui::ItemSize(tsize);
+
+			// Color picker.
+			ImGui::SameLine(0.0f, style.ItemSpacing.x);
+			ImGui::PushStyleColor(ImGuiCol_Button, color);
+			if (ImGui::Button(colorText.c_str(), ImVec2(colorButtonWidth, 0.0f)))
+			{
+				ColorPickerOverlayStateParams params;
+				params.title = "Select label color";
+				params.color = color;
+
+				params.onContinue = [&](uint32 c)
+					{
+						// Color did not change.
+						if (c == color) return;
+
+						// Change color in project.
+						m_Project->ChangeLabelColor(label, c);
+					};
+
+				OpenComm::StateMachine().PushState(std::make_unique<ColorPickerOverlayState>(params));
+
+			}
+			ImGui::PopStyleColor();
+
+			// First item is default label. We cannot delete or rename this label.
+			if (a == 0)
+			{
+				ImGuiEx::EndReorderItem();
+				continue;
+			}
+
+			// Rename button.
+			ImGui::SameLine(0.0f, style.ItemSpacing.x);
+			if (ImGui::Button(renameText.c_str(), ImVec2(renameButtonWidth, 0.0f)))
+			{
+				m_LabelModifyIndex = a;
+
+				TextInputOverlayStateParams params;
+				params.inputTextLabel = string("Label ");
+				params.text = m_Project->labels()[m_LabelModifyIndex];
+				params.maxInputLength = 24;
+				params.title = string("Rename label");
+				params.onContinue = [&](string text) { m_Project->RenameLabel(m_Project->labels()[m_LabelModifyIndex], text); };
+				params.onCancel = [&]() {};
+
+				OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
+			}
+
+			// Delete button.
+			ImGui::SameLine(0.0f, style.ItemSpacing.x);
+			if (ImGui::Button(deleteText.c_str(), ImVec2(deleteButtonWidth, 0.0f)))
+			{
+				m_Project->RemoveLabel(label);
+			}
+
+
+			int32 swap = ImGuiEx::EndReorderItem();
+
+			if (swap >= 0)
+			{
+				m_Project->MoveLabel(a, swap);
+				break;
+			}
+		}
+
+
+		ImGuiEx::EndReorderList();
+
+		ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+
+		if (ImGui::Button(ICON_FA_PLUS " New", ImVec2(-FLT_MIN, 0.0f)))
+		{
+			TextInputOverlayStateParams params;
+			params.inputTextLabel = string("Label ");
+			params.text = string();
+			params.maxInputLength = 24;
+			params.title = string("Add label");
+			params.onContinue = [&](string text) { m_Project->AddLabel(text); };
+			params.onCancel = [&]() {};
+
+			OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
+		}
+
+		ImGui::End();
+
 	}
 
 
@@ -1149,7 +1360,6 @@ namespace app
 		{
 			return nullptr;
 		}
-
 
 		return std::unique_ptr<AnnotationState>(new AnnotationState(std::move(project), false));
 	}
@@ -1204,7 +1414,7 @@ namespace app
 		}
 
 		// Focus timeline gui on current presentation time.
-		if (handler.KeyPressed(Key::F))
+		if (handler.KeyPressed(Key::F) && !ctrl)
 		{
 			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, RetrieveMediaPlayerState()->pts());
 		}
@@ -1258,6 +1468,154 @@ namespace app
 
 		}
 
+		// Arrow-key navigation for annotations.
+		if (handler.KeyPressed(Key::Left))
+		{
+			const std::vector<ObjectIdentifier> selection = m_Project->selectedItems();
+
+			// If no selection, select first annotation in the project.
+			if (selection.size() == 0)
+			{
+				// Find the last annotation
+				ObjectIdentifier id;
+				if (m_Project->FindLastAnnotation(id))
+				{
+					// Select annotation.
+					m_Project->ToggleSelectItem(id);
+
+					// Focus timeline on annotation.
+					const Annotation* annotation = m_Project->FindAnnotation(id);
+					const OCMActorData* actor = m_Project->FindActor(id.actorID);
+
+					// Retrieve pts. 
+					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
+					int64 pts = annotation->start + actor->playbackOffset + visible * 0.35f;
+
+					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
+				}
+			}
+			else
+			{
+				ObjectIdentifier lastItem{};
+				int64 start = INT64_MAX;
+
+
+				// Find the annotation with the largest "start" in the selection.
+				for (const ObjectIdentifier& id : selection)
+				{
+					// Find annotation.
+					const Annotation* annotation = m_Project->FindAnnotation(id);
+					if (!annotation) continue;
+
+					// Find the actor for the playback offset.
+					const OCMActorData* actor = m_Project->FindActor(id.actorID);
+					if (!actor) continue;
+
+					// Check if larger than the last item.
+					if (annotation->start + actor->playbackOffset < start)
+					{
+						start = annotation->start + actor->playbackOffset;
+						lastItem = id;
+					}
+				}
+
+				// Find the next item.
+				ObjectIdentifier nextItem;
+				if (m_Project->FindPreviousAnnotation(lastItem, nextItem))
+				{
+					const Annotation* annotation = m_Project->FindAnnotation(nextItem);
+
+					// Deselect all and select the next annotation.
+					m_Project->StartCommandChain();
+					m_Project->DeselectAllItems();
+					m_Project->ToggleSelectItem(nextItem);
+					m_Project->EndCommandChain();
+
+					// Focus timeline on annotation.
+					const OCMActorData* actor = m_Project->FindActor(nextItem.actorID);
+
+					// Retrieve pts. 
+					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
+					int64 pts = annotation->start + actor->playbackOffset + visible * 0.35f;
+
+					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
+				}
+			}
+		}
+		if (handler.KeyPressed(Key::Right))
+		{
+			const std::vector<ObjectIdentifier> selection = m_Project->selectedItems();
+
+			// If no selection, select first annotation in the project.
+			if (selection.size() == 0)
+			{
+				// Find the last annotation
+				ObjectIdentifier id;
+				if (m_Project->FindFirstAnnotation(id))
+				{
+					// Select annotation.
+					m_Project->ToggleSelectItem(id);
+
+					// Focus timeline on annotation.
+					const Annotation* annotation = m_Project->FindAnnotation(id);
+					const OCMActorData* actor = m_Project->FindActor(id.actorID);
+
+					// Retrieve pts.
+					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
+					int64 pts = annotation->start + actor->playbackOffset + visible * 0.35f;
+
+					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
+				}
+			}
+			else
+			{
+				ObjectIdentifier lastItem{};
+				int64 start = INT64_MIN;
+
+
+				// Find the annotation with the lowest "start" in the selection.
+				for (const ObjectIdentifier& id : selection)
+				{
+					// Find annotation.
+					const Annotation* annotation = m_Project->FindAnnotation(id);
+					if (!annotation) continue;
+
+					// Find the actor for the playback offset.
+					const OCMActorData* actor = m_Project->FindActor(id.actorID);
+					if (!actor) continue;
+
+					// Check if larger than the last item.
+					if (annotation->start + actor->playbackOffset > start)
+					{
+						start = annotation->start + actor->playbackOffset;
+						lastItem = id;
+					}
+				}
+
+				// Find the next item.
+				ObjectIdentifier nextItem;
+				if (m_Project->FindNextAnnotation(lastItem, nextItem))
+				{
+					const Annotation* annotation = m_Project->FindAnnotation(nextItem);
+
+					// Deselect all and select the next annotation.
+					m_Project->StartCommandChain();
+					m_Project->DeselectAllItems();
+					m_Project->ToggleSelectItem(nextItem);
+					m_Project->EndCommandChain();
+
+					// Focus timeline on annotation.
+					const OCMActorData* actor = m_Project->FindActor(nextItem.actorID);
+
+					// Retrieve pts. 
+					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
+					int64 pts = annotation->start + actor->playbackOffset + visible * 0.35f;
+
+					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
+				}
+			}
+		}
+
 		return false;
 	}
 
@@ -1270,7 +1628,62 @@ namespace app
 			RemoveLayerFromTimeline<ImGuiEx::AddAnnotationLayer>();
 		}
 
+		// Automatically focus on current pts.
+		if (m_AutoFocusMedia && !RetrieveMediaPlayerState()->paused())
+		{
+			using namespace ImGuiEx;
+
+			int64 offset = TimelineGuiLayer::GetPresentatonTimeOffset(m_TimelineGuiCtx);
+			int64 visible = TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
+			int64 pts = m_TimelineGuiCtx.pts;
+
+			// Focus on timeline if pts "runs out of frame".
+			if (pts > offset + visible) TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts + (visible * 0.35));
+		}
+
+
 		UpdateMediaGuiState();
+
+		// Automatically mute all actors that do not overlap an annotation with pts.
+		// Here it becomes messy. We call UpdateMediaGuiState() first since it "fixes"
+		// all media state when it does not match the project settings. This is required
+		// because the AnnotationState is unaware whenever the OCMProject reverts or 
+		// redoes an action. 
+		// For auto muting we need to divert from the project state. Therefore we call this
+		// after UpdateMediaGuiState(). In the future we handle all logic in UpdateMediaGuiState
+		// through callback function for undoing/redoing actions. For now, we require this
+		// messy workaround.
+		if (m_AutoMuteActors)
+		{
+
+			// Go over each of the actors in the project.
+			for (const OCMActorData& actor : m_Project->Actors())
+			{
+				// Check if pts overlaps an actor annotation.
+				int64 offset = actor.playbackOffset;
+				int64 pts = m_TimelineGuiCtx.pts - offset;
+
+				// Match gui with muted state.
+				ImGuiEx::ActorGuiParams& actorGuiData = m_ActorGuiData[actor.actorID].actorParams;
+				actorGuiData.muted = true;
+				// Mute the media player for the actor by default.
+				RetrieveMediaPlayerState()->MutePlayer(actor.mediaPlayerID);
+
+				for (const Annotation& annotation : actor.annotations)
+				{
+					// Annotation is before pts, try next.
+					if (annotation.end < pts) continue;
+					// Annotation is past pts, no overlap possible.
+					if (annotation.start > pts) break;
+
+					// Overlap detected. 
+					RetrieveMediaPlayerState()->UnMutePlayer(actor.mediaPlayerID);
+					actorGuiData.muted = false;
+					break;
+				}
+			}
+		}
+
 	}
 
 	void AnnotationState::Draw(float64 dt)
@@ -1288,7 +1701,7 @@ namespace app
 
 
 		// Display the timeline gui window.
-		if (BeginAnnotationTimelineGui(m_TimelineGuiCtx))
+		if (ImGuiEx::BeginAnnotationTimelineGui(m_TimelineGuiCtx))
 		{
 			for (auto& kv : m_ActorGuiData)
 			{
@@ -1345,47 +1758,7 @@ namespace app
 
 
 		// Display the overview window for the labels.
-		if (m_DisplayLabelOverviewGui)
-		{
-
-			ImGuiEx::LabelOverviewGuiParams labelOverviewParams;
-			labelOverviewParams.displayWindow = &m_DisplayLabelOverviewGui;
-
-			labelOverviewParams.onItemMove = [&](int32 a, int32 b) { m_Project->MoveLabel(a, b); };
-			labelOverviewParams.onItemDelete = [&](int32 a) { m_Project->RemoveLabel(m_Project->labels()[a]); };
-
-			// Add overlay for adding new label.
-			labelOverviewParams.onItemAdd = [&]()
-				{
-					TextInputOverlayStateParams params;
-					params.inputTextLabel = string("Label ");
-					params.text = string();
-					params.maxInputLength = 24;
-					params.title = string("Add label");
-					params.onContinue = [&](string text) { m_Project->AddLabel(text); };
-					params.onCancel = [&]() {};
-
-					OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
-				};
-
-			// Add overlay for changing label text.
-			labelOverviewParams.onItemModify = [&](int32 a)
-				{
-					m_LabelModifyIndex = a;
-
-					TextInputOverlayStateParams params;
-					params.inputTextLabel = string("Label ");
-					params.text = m_Project->labels()[m_LabelModifyIndex];
-					params.maxInputLength = 24;
-					params.title = string("Change label");
-					params.onContinue = [&](string text) { m_Project->RenameLabel(m_Project->labels()[m_LabelModifyIndex], text); };
-					params.onCancel = [&]() {};
-
-					OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
-				};
-
-			ImGuiEx::CreateLabelOverviewGui(m_Project->labels(), labelOverviewParams);
-		}
+		if (m_DisplayLabelOverviewGui) LabelOverviewGui();
 
 	}
 

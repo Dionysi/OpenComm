@@ -30,7 +30,7 @@ namespace app
 		/*
 		* Add a small guard such that we can never exceed the maximum number of context tokens.
 		*/
-		const uint64 m_TokenGuard = 4;
+		const int32 m_TokenGuard = 4;
 
 	public:
 
@@ -58,6 +58,12 @@ namespace app
 		* @param[in] data					User data passed to the callback. Typically calling object.
 		*/
 		bool Prompt(string prompt, std::function<void(string, void*)> callback, void* data) override;
+
+		/*
+		* Clears the current chat and chat state.
+		*/
+		void ClearChat() override;
+
 	};
 
 

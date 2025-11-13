@@ -22563,9 +22563,9 @@ bool ImGui::DebugBreakButton(const char* label, const char* description_of_locat
     DebugBreakButtonTooltip(false, description_of_location);
 
     ImVec4 col4f = GetStyleColorVec4(hovered ? ImGuiCol_ButtonHovered : ImGuiCol_Button);
-    ImVec4 hsv;
-    ColorConvertRGBtoHSV(col4f.x, col4f.y, col4f.z, hsv.x, hsv.y, hsv.z);
-    ColorConvertHSVtoRGB(hsv.x + 0.20f, hsv.y, hsv.z, col4f.x, col4f.y, col4f.z);
+    ImVec4 Hsv;
+    ColorConvertRGBtoHSV(col4f.x, col4f.y, col4f.z, Hsv.x, Hsv.y, Hsv.z);
+    ColorConvertHSVtoRGB(Hsv.x + 0.20f, Hsv.y, Hsv.z, col4f.x, col4f.y, col4f.z);
 
     RenderNavCursor(bb, id);
     RenderFrame(bb.Min, bb.Max, GetColorU32(col4f), true, g.Style.FrameRounding);
