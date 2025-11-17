@@ -335,7 +335,7 @@ namespace app
 						const Annotation* selected = m_Project->FindAnnotation(id);
 						if (!selected) continue;
 
-						m_CurrentMessage.append(StringUtils::Format("{ id: %u, speaker: %u, start: %s, end: %s, text: %s }\n",
+						m_CurrentMessage.append(StringUtils::Format("{ GetID: %u, speaker: %u, start: %s, end: %s, text: %s }\n",
 							selected->id,
 							id.actorID,
 							PTSFormatUtils::MillisecondsToString(selected->start).c_str(),

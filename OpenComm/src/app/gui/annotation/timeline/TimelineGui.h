@@ -34,13 +34,17 @@ namespace app
 			* Indicates whether the control region has a corresponding video player.
 			*/
 			bool hasVideo;
+			/*
+			* Indicates whether the control region has a corresponding audio player.
+			*/
+			bool hasAudio;
 
 			/*
-			* Indicates if the media is currently muted.
+			* Indicates if the media is currently GetMuted.
 			*/
 			bool muted;
 			/*
-			* Current volume level.
+			* Current GetVolume level.
 			*/
 			float32 volume;
 
@@ -59,11 +63,11 @@ namespace app
 			bool displayPlaybackOffsetButton;
 
 			/*
-			* Minimum volume level.
+			* Minimum GetVolume level.
 			*/
 			float32 minVolume;
 			/*
-			* Maximum volume level.
+			* Maximum GetVolume level.
 			*/
 			float32 maxVolume;
 
@@ -97,15 +101,15 @@ namespace app
 			std::function<void(uint32)> onLabelChangePressed;
 
 
-			/* Changing the volume is a long interaction. */
+			/* Changing the GetVolume is a long interaction. */
 			/*
-			* Callback function for when the user is currently changing the volume.
+			* Callback function for when the user is currently changing the GetVolume.
 			* @param[in]			Actor identifier.
-			* @param[in]			New volume level.
+			* @param[in]			New GetVolume level.
 			*/
 			std::function<void(uint32, float32)> onVolumeChange;
 			/*
-			* Indicates that the user finished changing the volume.
+			* Indicates that the user finished changing the GetVolume.
 			*/
 			std::function<void(uint32, float32)> onVolumeChangeEnd;
 

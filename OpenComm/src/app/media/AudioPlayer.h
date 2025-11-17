@@ -1,19 +1,18 @@
 #pragma once
-#include "MediaPlayer.h"
-#include "AudioData.h"
+#include "types.h"
 #include "OpenComm.h"
+#include "AudioData.h"
 #include <miniaudio/miniaudio.h>
 
 namespace app
 {
 
-	class AudioPlayer : public MediaPlayer
+	class AudioPlayer
 	{
+
 	public:
 
 		friend class OpenComm;
-
-		virtual ~AudioPlayer() override;
 
 		/*
 		* Creates an AudioPlayer from the media file from the given path.
@@ -22,91 +21,81 @@ namespace app
 		*/
 		static std::unique_ptr<AudioPlayer> Create(string path);
 		/*
-		* Constructs an AudioPlayer from the given audio data.
-		*/
-		static std::unique_ptr<AudioPlayer> Create(AudioData& audioData);
-		/*
-		* Extracts audio as WAV from media file.
-		* @param[in] path				Path to the media file.
-		* @param[out] audioData			Audio data decoded from file. Only on success.
-		* @returns						True if audio data was successfully decoded.
+		* Extracts raw pcm data from media file.
+		* @param[in] path				PAth to the media file.
+		* @param[out] audioData			Audio data containing decoded samples.
+		* @returns						Fals whenever the:
+		*								- audio file could not be found;
+		*								- audio codex is not supported.
 		*/
 		static bool DecodeAudio(string path, AudioData& audioData);
 
 		/*
-		* Update the mediaplayer.
-		* @param[in] pts				Current presentation time in milliseconds.
+		* Release any previously allocated resources.
 		*/
-		virtual void Update(int64 pts) override;
-
+		~AudioPlayer();
+		
+		/*
+		* Updates the audio decoder.
+		*/
+		void Update(int64 pts);
 		/*
 		* Seek in the media file.
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
-		virtual bool Seek(int64 pts) override;
+		bool Seek(int64 pts);
 
 		/*
 		* Set the media to playing.
 		*/
-		virtual void Play() override;
+		void Play();
 		/*
-		* Set the media player paused.
+		* Set the media player GetPaused.
 		*/
-		virtual void Pause() override;
+		void Pause();
 
 		/*
 		* Mute the media player.
 		*/
-		virtual void Mute() override;
+		void Mute();
 		/*
 		* Unmute the media player.
 		*/
-		virtual void UnMute() override;
+		void UnMute();
 		/*
 		* Set the audio level for the media.
 		*/
-		virtual void SetVolume(float32 volume, float32 master = 1.0f) override;
+		void SetVolume(float32 volume);
 
 		/*
-		* Sets the playback offset for the audio player. Updates the
-		* state accordingly.
+		* Retrieve if the audio player is currently muted.
 		*/
-		virtual void SetPlaybackOffset(int64 offset, bool seek) override;
-
+		bool GetMuted() const;
+		/*
+		* Retrieve the current volume level.
+		*/
+		float32 GetVolume() const;
 		/*
 		* Retrieve the audio data corresponding to the player.
 		*/
 		const AudioData& GetAudioData()const;
+		/*
+		* Retrieve the duration of the audio in ms.
+		*/
+		int64 GetAudioDuration() const;
 
-	protected:
+	private:
 
 		/*
-		* Opens the media player for the media at the given path.
-		* @param[in] path				Path to the media file.
-		* @param[in] fmodSystem			System used for playback of sound.
+		* Indicates that each object should recreate it's sound object
+		* because the playback device was recreated.
 		*/
-		AudioPlayer(AudioData audioData);
+		static bool s_RecreateOutput;
 
 		/*
 		* Stores the data for playing back audio.
 		*/
 		AudioData m_AudioData;
-
-
-		/*
-		* Frees any of the previously allocated media resources.
-		*/
-		void Close();
-
-		/*
-		* Creates the fmod sound and channel objects
-		* for playback of the audio.
-		*/
-		void CreateSoundAndAudioChannel();
-
-	private:
-
-		static bool s_RecreateOutputAudio;
 
 		/*
 		* Sound object user for audio playback.
@@ -118,17 +107,55 @@ namespace app
 		ma_audio_buffer m_AudioBuffer{};
 
 		/*
-		* Indicates whether the audio is currently playing.
+		* Indicates if the audio is playing, regardless
+		* of not being paused. This is required for 
+		* correctly handling starting playing later due
+		* to the playback offsets.
 		*/
 		bool m_AudioPlaying = false;
+		/*
+		* Indicates if playback should currently be GetPaused.
+		*/
+		bool m_Paused = false;
+		/*
+		* Indicates if the GetVolume was GetMuted by the user.
+		*/
+		bool m_Muted = false;
 
 		/*
-		* Seeks only in the audio.
+		* Volume set for the player at last SetVolume() call.
 		*/
-		bool AudioSeek(int64 pts);
+		float32 m_Volume = 1.0f;
+		/*
+		* Presentation time at last update call.
+		*/
+		int64 m_LastUpdatePts = 0;
+		/*
+		* Duration of the audio in ms.
+		*/
+		int64 m_AudioDuration = 0;
+
+		/*
+		* Initialize the AudioPlayer object from a valid AudioData struct.
+		* This function can only be called from the Create() function.
+		*/
+		AudioPlayer(AudioData audioData);
+
+		/*
+		* Frees any of the previously allocated media resources.
+		*/
+		void Close();
+		/*
+		* Creates the ma sound and buffer.
+		*/
+		void RecreateOutput();
+
+		/*
+		* Retrieve if the ma_sound is currently playing.
+		*/
+		inline bool AudioPlaying();
+
 
 	}; // End of class AudioPlayer.
 
 }; // End of namespace app.
-
-

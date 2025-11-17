@@ -12,12 +12,12 @@ namespace app
 		/*
 		* Constructs a custom slider widget without a label.
 		* @param[in] v								Volume value.
-		* @param[in] min							Minimum volume level.
-		* @param[in] max							Maximum volume level. 
-		* @param[in] defaultValue					Default volume level used for resetting when clicking label.
+		* @param[in] min							Minimum GetVolume level.
+		* @param[in] max							Maximum GetVolume level. 
+		* @param[in] defaultValue					Default GetVolume level used for resetting when clicking label.
 		* @param[out] finishedInteraction			Indicates if the user stopped interacting with the slider.
 		* @param[in, optional] size					Slider size. By default available content width.
-		* @param[in, optional] muted				When set to true, draws the slider with "disabled" colors. 
+		* @param[in, optional] GetMuted				When set to true, draws the slider with "disabled" colors. 
 		*											User interaction is still enabled.
 		* @returns									True whenever the user interacts with the widget.
 		*/

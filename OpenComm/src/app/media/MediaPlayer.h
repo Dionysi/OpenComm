@@ -1,13 +1,10 @@
 #pragma once
 #include "types.h"
+#include "AudioPlayer.h"
+#include "VideoDecoder.h"
 
 namespace app
 {
-
-	struct MediaMetaData
-	{
-
-	};
 
 	class MediaPlayer
 	{
@@ -16,116 +13,123 @@ namespace app
 
 		/*
 		* Tries to construct a media player from the media file at
-		* the given path. Whenever the file contains both an audio
-		* and a video stream, a video player is constructed. If the
-		* file only contains an audio stream, an audio player is
-		* constructed.
+		* the given path.
 		* @param[in] path				Path to the media file.
-		* @returns						Nullptr on faillure.
+		* @returns						Nullptr on faillure when the media file
+		*								does not contain any supported codec for
+		*								audio of video data.
 		*/
 		static std::unique_ptr<MediaPlayer> Create(string path);
-
-		MediaPlayer();
-		virtual ~MediaPlayer() = default;
 
 		/*
 		* Update the mediaplayer.
 		* @param[in] pts				Current presentation time in milliseconds.
 		*/
-		virtual void Update(int64 pts);
+		void Update(int64 pts);
 
 		/*
 		* Seek in the media file.
 		* @param[in] pts				Presentation time of the desired frame in milliseconds.
 		*/
-		virtual bool Seek(int64 pts);
+		bool Seek(int64 pts);
 
 		/*
 		* Resume playing.
 		*/
-		virtual void Play();
+		void Play();
 		/*
 		* Pause playing.
 		*/
-		virtual void Pause();
+		void Pause();
 
 		/*
 		* Mute the audio track.
 		*/
-		virtual void Mute();
+		void Mute();
 		/*
 		* Unmute the audio track.
 		*/
-		virtual void UnMute();
+		void UnMute();
 		/*
 		* Set the audio level for the media.
-		* @param[in] volume			Media player specific volume.
-		* @param[in] master			Master volume.
+		* @param[in] GetVolume			Media player specific GetVolume.
+		* @param[in] master			Master GetVolume.
 		*/
-		virtual void SetVolume(float32 volume, float32 master = 1.0f);
-
-		/*
-		* Retrieve whether the media player is in paused state.
-		*/
-		bool paused() const;
-		/*
-		* Retrieve whether the media player is in muted state.
-		*/
-		bool muted() const;
-		/*
-		* Retrieve the media player's current volume level.
-		*/
-		float32 volume() const;
-
-		/*
-		* Media duration in milliseconds.
-		*/
-		int64 duration() const;
-		/*
-		* Media offset in ms.
-		*/
-		int64 playbackOffset() const;
-		/*
-		* Path to the media file.
-		*/
-		string mediaPath() const;
-
-		/*
-		* Retrieve the unique id used for identifying the media player.
-		*/
-		uint32 id() const;
+		void SetVolume(float32 volume);
 
 		/*
 		* Set the playback offset for the media.
 		* @param[in] offset			Playback offset.
-		* @param[in] seek			Indicates whether the media player should immediately seek 
+		* @param[in] seek			Indicates whether the media player should immediately seek
 		*							to the correct playback position.
 		*/
-		virtual void SetPlaybackOffset(int64 offset, bool seek = true);
+		void SetPlaybackOffset(int64 offset, bool seek = true);
 
-	protected:
 
 		/*
-		* Indicates if Open(..) was previously called.
+		* Retrieve whether the media player is in GetPaused state.
 		*/
-		bool m_Initialized = false;
+		bool GetPaused() const;
+		/*
+		* Retrieve whether the media player is in GetMuted state.
+		*/
+		bool GetMuted() const;
+		/*
+		* Retrieve the media player's current GetVolume level.
+		*/
+		float32 GetVolume() const;
 
 		/*
-		* Indicates whether the media player is currently paused.
+		* Media duration in milliseconds.
+		*/
+		int64 GetDuration() const;
+		/*
+		* Media offset in ms.
+		*/
+		int64 GetPlaybackOffset() const;
+		/*
+		* Path to the media file.
+		*/
+		string GetMediaPath() const;
+
+		/*
+		* Retrieve if the media has audio.
+		*/
+		bool HasAudio() const;
+		/*
+		* Retrieve if the media has video.
+		*/
+		bool HasVideo() const;
+
+		/*
+		* Retrieve the unique id used for identifying the media player.
+		*/
+		uint32 GetID() const;
+
+		/*
+		* Retrieve the AudioData from the AudioPlayer.
+		* Whenever the MediaPlayer does not contain
+		* any audio, a dummy object is returned. Check
+		* using HasAudio() for valid audio data.
+		*/
+		const AudioData GetAudioData() const;
+		/*
+		* Retrieve the FrameDisplayData from the VideoDecoder.
+		* If the MediaPlayer does not contain video data, a 
+		* dummy object is returned. Check using HasVideo to 
+		* see if valid frame display data is returned.
+		*/
+		const FrameDisplayData GetFrameDisplayData() const;
+
+	private:
+
+		std::unique_ptr<AudioPlayer> m_AudioPlayer = nullptr;
+		std::unique_ptr<VideoDecoder> m_VideoDecoder = nullptr;
+
+		/*
+		* Indicates whether the media player is currently GetPaused.
 		*/
 		bool m_Paused = false;
-		/*
-		* Indicates whether the media is currently muted.
-		*/
-		bool m_Muted = false;
-		/*
-		* Indicates the media's volume level.
-		*/
-		float32 m_Volume = 1.0f;
-		/*
-		* Application master volume.
-		*/
-		float32 m_MasterVolume = 1.0f;
 
 		/*
 		* Media duration in ms.
@@ -140,19 +144,16 @@ namespace app
 		* should start playing at 1500 seconds.
 		*/
 		int64 m_PlaybackOffset = 0;
+		/*
+		* Presentation timestamp at last update call.
+		*/
+		int64 m_LastUpdatePts = 0;
 
 		/*
 		* Optional, path to the media that was loaded.
 		*/
 		string m_MediaPath = "";
 
-		/*
-		* Presentation time in the previous update.
-		*/
-		int64 m_PrevPresentationTime = 0;
-
-
-	private:
 
 		/*
 		* Unique media player id.
@@ -163,6 +164,11 @@ namespace app
 		*/
 		static uint32 s_NextMediaPlayerID;
 
+		/*
+		* Private constructor for initializing the MediaPlayer
+		* with an audio player and/or a video decoder.
+		*/
+		MediaPlayer(string path, std::unique_ptr<AudioPlayer> audioPlayer, std::unique_ptr<VideoDecoder> videoDecoder);
 
 	};
 

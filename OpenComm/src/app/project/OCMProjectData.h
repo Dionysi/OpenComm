@@ -26,11 +26,11 @@ namespace app
 		*/
 		uint32 mediaPlayerID;
 		/*
-		* Actor volume level.
+		* Actor GetVolume level.
 		*/
 		float32 volume;
 		/*
-		* Actor media player muted.
+		* Actor media player GetMuted.
 		*/
 		bool muted;
 		/*
@@ -129,11 +129,11 @@ namespace app
 		*/
 		int64 playbackOffset = 0;
 		/*
-		* Media playback volume.
+		* Media playback GetVolume.
 		*/
 		float32 volume = 1.0f;
 		/*
-		* Indicates if the actor's media stream is muted.
+		* Indicates if the actor's media stream is GetMuted.
 		*/
 		bool muted = false;
 		/*
@@ -159,7 +159,7 @@ namespace app
 		string projectName;
 
 		/*
-		* Master volume level.
+		* Master GetVolume level.
 		*/
 		float32 volume;
 

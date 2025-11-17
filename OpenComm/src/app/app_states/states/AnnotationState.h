@@ -178,7 +178,7 @@ namespace app
 		* Updates the gui state for the media players based on the values stored in the project.
 		* It is necessary for this function to exist, because we cannot (yet) track changes due
 		* to OCMProject::Revert()/OCMProject::Redo() commands in any of the media player related
-		* values, such as volume change, muted state change, or gui-related values such as actor/
+		* values, such as GetVolume change, GetMuted state change, or gui-related values such as actor/
 		* project name change.
 		* In this function we (A) update the ActorGUIData structs according to the internal project
 		* state, and (B) update the MediaPlayer values whenever a change is detected between the
@@ -207,11 +207,11 @@ namespace app
 		void OnToggleVideoPlayerCallback(uint32 actorID);
 
 		/*
-		* Callback function for when the user changes the volume through the gui.
+		* Callback function for when the user changes the GetVolume through the gui.
 		*/
 		void OnVolumeChangeCallback(uint32 actorID, float32 volume);
 		/*
-		* Callback function for when the user finishes their volume change interaction.
+		* Callback function for when the user finishes their GetVolume change interaction.
 		*/
 		void OnVolumeChangeEndCallback(uint32 actorID, float32 volume);
 

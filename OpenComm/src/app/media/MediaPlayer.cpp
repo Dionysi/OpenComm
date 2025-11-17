@@ -1,132 +1,185 @@
 #include "MediaPlayer.h"
-#include "MediaPlayer.h"
 #include "core/debug/Log.h"
-#include "AudioPlayer.h"
-#include "VideoPlayer.h"
 
 namespace app
 {
-
 	uint32 MediaPlayer::s_NextMediaPlayerID = 0;
+
+
+	// Initialization functions.
 
 	std::unique_ptr<MediaPlayer> MediaPlayer::Create(string path)
 	{
-		AudioData audioData{ 0, 0, std::vector<int16>() };
-		FrameDecodingData frameDecodingData{};
-		VideoPlayerData videoPlayerData{};
+		// Try to create an audio player. 
+		std::unique_ptr<AudioPlayer> audioPlayer = AudioPlayer::Create(path);
 
-		// Stores the media player.
-		std::unique_ptr<MediaPlayer> mediaPlayer;
+		// Try to create a video decoder. 
+		std::unique_ptr<VideoDecoder> videoDecoder = VideoDecoder::Create(path);
 
-		// Contains audio stream.
-		if (AudioPlayer::DecodeAudio(path, audioData))
-		{
-			// Contains video stream.
-			if (VideoPlayer::SetupVideoDecoder(path, frameDecodingData, videoPlayerData))
-			{
-				mediaPlayer = VideoPlayer::Create(frameDecodingData, videoPlayerData, audioData);
-			}
-			else
-			{
-				mediaPlayer = AudioPlayer::Create(audioData);
-			}
-		}
+		// On faillure of both return nullptr.
+		if (!audioPlayer && !videoDecoder) return nullptr;
 
-		// Media did not contain any audio nor audio + video.
-		if (!mediaPlayer) return nullptr;
-
-		// Set the media player path.
-		
-		mediaPlayer->m_MediaPath = path;
-
-		return std::move(mediaPlayer);
+		// Create MediaPlayer.
+		return std::unique_ptr<MediaPlayer>(new MediaPlayer(path, std::move(audioPlayer), std::move(videoDecoder)));
 	}
 
-	MediaPlayer::MediaPlayer()
-		// Assign the unique media player id.
-		: m_UniquePlayerID(s_NextMediaPlayerID++)
-	{
-	}
 
+	// Media functions.
 
 	void MediaPlayer::Update(int64 pts)
 	{
-		m_PrevPresentationTime = pts;
+		m_LastUpdatePts = pts;
+
+		int64 presentationTime = pts + m_PlaybackOffset;
+
+		if (HasAudio()) m_AudioPlayer->Update(presentationTime);
+		if (HasVideo()) m_VideoDecoder->Update(presentationTime);
 	}
 
 	bool MediaPlayer::Seek(int64 pts)
 	{
-		m_PrevPresentationTime = pts;
-		return true;
+		int64 presentationTime = pts + m_PlaybackOffset;
+
+		bool success = true;
+
+		if (HasAudio()) success = success && m_AudioPlayer->Seek(presentationTime);
+		if (HasVideo()) success = success && m_VideoDecoder->Seek(presentationTime);
+
+		return success;
 	}
+
 
 	void MediaPlayer::Play()
 	{
+		if (!m_Paused) return;
+
 		m_Paused = false;
+
+		if (HasAudio()) m_AudioPlayer->Play();
 	}
 
 	void MediaPlayer::Pause()
 	{
+		if (m_Paused) return;
+
 		m_Paused = true;
+
+		if (HasAudio()) m_AudioPlayer->Pause();
 	}
 
 
 	void MediaPlayer::Mute()
 	{
-		m_Muted = true;
+		if (HasAudio())
+		{
+			m_AudioPlayer->Mute();
+		}
 	}
 
 	void MediaPlayer::UnMute()
 	{
-		m_Muted = false;
+		if (HasAudio())
+		{
+			m_AudioPlayer->UnMute();
+		}
 	}
 
-	void MediaPlayer::SetVolume(float32 volume, float32 master)
+	void MediaPlayer::SetVolume(float32 volume)
 	{
-		m_Volume = volume;
-		m_MasterVolume = master;
+		if (HasAudio()) m_AudioPlayer->SetVolume(volume);
 	}
 
-	bool MediaPlayer::paused() const
+
+	bool MediaPlayer::GetPaused() const
 	{
 		return m_Paused;
 	}
 
-	bool MediaPlayer::muted() const
+	bool MediaPlayer::GetMuted() const
 	{
-		return m_Muted;
+		if (HasAudio()) return m_AudioPlayer->GetMuted();
+
+		return false;
 	}
 
-	float32 MediaPlayer::volume() const
+	float32 MediaPlayer::GetVolume() const
 	{
-		return m_Volume;
-	}
+		if (HasAudio()) m_AudioPlayer->GetVolume();
 
-	int64 MediaPlayer::duration() const
-	{
-		return m_Duration;
-	}
-
-	int64 MediaPlayer::playbackOffset() const
-	{
-		return m_PlaybackOffset;
-	}
-
-	string MediaPlayer::mediaPath() const
-	{
-		return m_MediaPath;
-	}
-
-
-	uint32 MediaPlayer::id() const
-	{
-		return m_UniquePlayerID;
+		return 0.0f;
 	}
 
 
 	void MediaPlayer::SetPlaybackOffset(int64 offset, bool seek)
 	{
 		m_PlaybackOffset = offset;
+
+		if (!seek) return;
+
+		Seek(m_LastUpdatePts);
 	}
+
+
+	// Media player properties.
+
+	int64 MediaPlayer::GetDuration() const
+	{
+		int64 duration = 0;
+
+		if (HasAudio()) duration = m_AudioPlayer->GetAudioDuration();
+		if (HasVideo()) duration = std::max(duration, m_VideoDecoder->GetVideoDuration());
+
+		return duration;
+	}
+
+	int64 MediaPlayer::GetPlaybackOffset() const
+	{
+		return m_PlaybackOffset;
+	}
+
+	string MediaPlayer::GetMediaPath() const
+	{
+		return m_MediaPath;
+	}
+
+	bool MediaPlayer::HasAudio() const
+	{
+		return m_AudioPlayer != nullptr;
+	}
+
+	bool MediaPlayer::HasVideo() const
+	{
+		return m_VideoDecoder != nullptr;
+	}
+
+	uint32 MediaPlayer::GetID() const
+	{
+		return m_UniquePlayerID;
+	}
+
+
+	const AudioData MediaPlayer::GetAudioData() const
+	{
+		if (HasAudio()) return m_AudioPlayer->GetAudioData();
+
+		return AudioData{};
+	}
+
+	const FrameDisplayData MediaPlayer::GetFrameDisplayData() const
+	{
+		if (HasVideo()) return m_VideoDecoder->GetFrameDisplayData();
+
+		return FrameDisplayData{};
+	}
+
+
+	// Private constructor.
+
+	MediaPlayer::MediaPlayer(string path, std::unique_ptr<AudioPlayer> audioPlayer, std::unique_ptr<VideoDecoder> videoDecoder)
+		: m_MediaPath(path), m_AudioPlayer(std::move(audioPlayer)), m_VideoDecoder(std::move(videoDecoder)), m_UniquePlayerID(s_NextMediaPlayerID++)
+	{
+
+	}
+
 
 }; // End of namespace app.

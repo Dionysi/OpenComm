@@ -1,5 +1,5 @@
 #pragma once
-#include "app/media/VideoPlayerData.h"
+#include "app/media/FrameDisplayData.h"
 
 namespace app
 {
@@ -23,7 +23,7 @@ namespace app
 		* BeginVideoGridDocking(). 
 		* @param[in] frameData				Data for rendering the video frame.
 		*/
-		bool BeginVideoPlayerFrameGui(VideoPlayerData frameData);
+		bool BeginVideoPlayerFrameGui(FrameDisplayData frameData);
 		/*
 		* Call after each successful call to BeginVideoPlayerFrameGui();
 		*/

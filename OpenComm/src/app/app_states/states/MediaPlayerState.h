@@ -3,7 +3,9 @@
 
 #include <vector>
 
-#include "app/media/VideoPlayer.h"
+#include "app/media/MediaPlayer.h"
+#include "app/media/AudioData.h"
+#include "app/media/FrameDisplayData.h"
 #include "app/gui/media/MediaControlsGui.h"
 #include "app/utilities/IteratorUtils.h"
 
@@ -74,15 +76,15 @@ namespace app
 		/*
 		* Retrieve the current presentation timestamp in ms.
 		*/
-		int64 pts();
+		int64 GetPts();
 		/*
 		* Retrieve minimum pts for media.
 		*/
-		int64 minPts();
+		int64 MinPts();
 		/*
 		* Retrieve maximum pts for media.
 		*/
-		int64 maxPts();
+		int64 MaxPts();
 		/*
 		* Set the presentation time without seeking. Automatically
 		* pauses the media player. This function is used by GUIs
@@ -111,17 +113,17 @@ namespace app
 		void UnMutePlayer(uint32 playerID);
 
 		/*
-		* Retrieve the muted state of a media player.
-		* @param[out] muted				True if the media player is muted.
+		* Retrieve the GetMuted state of a media player.
+		* @param[out] GetMuted				True if the media player is GetMuted.
 		* @returns						True if the media player exists. False otherwise.
 		*/
-		bool muted(uint32 playerID, bool& muted);
+		bool GetMuted(uint32 playerID, bool& muted);
 		/*
-		* Check if all media players are currently muted.
-		* @returns				True if all players are currently muted.
+		* Check if all media players are currently GetMuted.
+		* @returns				True if all players are currently GetMuted.
 		*						False if any player is unmuted.
 		*/
-		bool allMuted();
+		bool GetAllMuted();
 
 		/*
 		* Pause all media players.
@@ -132,9 +134,9 @@ namespace app
 		*/
 		void Play();
 		/*
-		* Retrieve the global paused state for all media players.
+		* Retrieve the global GetPaused state for all media players.
 		*/
-		bool paused();
+		bool GetPaused();
 
 		/*
 		* Set the playback offset for the media player.
@@ -149,40 +151,40 @@ namespace app
 		* @param[out] offset			Playback offset in milliseconds.
 		* @returns						True if the media player exists. False otherwise.
 		*/
-		bool playbackOffset(uint32 playerID, int64& offset);
+		bool GetPlaybackOffset(uint32 playerID, int64& offset);
 		/*
 		* Retrieve the duration of the media in milliseconds.
 		* @param[in] playerID			The media player id.
 		* @param[out] duration			Duration in milliseconds.
 		* @returns						True if the media player exists. False otherwise.
 		*/
-		bool duration(uint32 playerID, int64& duration);
+		bool GetDuration(uint32 playerID, int64& duration);
 
 
 		/*
-		* Sets the volume for a player.
+		* Sets the GetVolume for a player.
 		* @param[in] playerID				Media player id.
-		* @param[in] volume					Volume for the media player. This volume is scaled by the master volume.
+		* @param[in] GetVolume					Volume for the media player. This GetVolume is scaled by the master GetVolume.
 		*/
 		void SetPlayerVolume(uint32 playerID, float32 volume);
 		/*
-		* Retrieve the volume for a media player.
+		* Retrieve the GetVolume for a media player.
 		* @param[in] playerID				Media player id.
-		* @param[out] volume				Volume for the media player.
+		* @param[out] GetVolume				Volume for the media player.
 		* @returns							True if the media player exists. False otherwise.
 		*/
-		bool volume(uint32 playerID, float32& volume);
+		bool GetVolume(uint32 playerID, float32& volume);
 
 		/*
-		* Set the master volume for the media player state. Each media player's
-		* volume level is scaled by this value.
-		* @param[in] volume					1.0 is default.
+		* Set the master GetVolume for the media player state. Each media player's
+		* GetVolume level is scaled by this value.
+		* @param[in] GetVolume					1.0 is default.
 		*/
 		void SetMasterVolume(float32 volume);
 		/*
-		* Retrieve the master volume level.
+		* Retrieve the master GetVolume level.
 		*/
-		float32 masterVolume();
+		float32 GetMasterVolume();
 
 
 		/*
@@ -222,12 +224,12 @@ namespace app
 		* Check if the media player for the given ID is a video player.
 		* @returns					True if video player. False if does not exists or not video player.
 		*/
-		bool IsVideoPlayer(uint32 playerID);
+		bool HasVideoPlayer(uint32 playerID);
 		/*
 		* Check if the media player for the given ID is an audio player.
 		* @returns					True if audio player. False if does not exists or not audio player.
 		*/
-		bool IsAudioPlayer(uint32 playerID);
+		bool HasAudioPlayer(uint32 playerID);
 
 		/*
 		* Retrieve the audio data for a media player.
@@ -236,18 +238,14 @@ namespace app
 		/*
 		* Retrieve the video player data for a media player.
 		*/
-		bool GetVideoPlayerData(uint32 playerID, VideoPlayerData& videoData);
-
+		bool GetFrameDisplayData(uint32 playerID, FrameDisplayData& videoData);
 		/*
-		* Extract the video thumbnails from the video player.
+		* Retrieve the media path for a media player.
 		*/
-		std::vector<Thumbnail> ExtractThumbnails(uint32 playerID, uint32 width, uint32 height, uint64 interval);
+		bool GetMediaPath(uint32 playerID, string& path);
 
 
-		ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>>			MediaPlayerIDs() const;
-
-		MapUniquePtrRange<uint32, MediaPlayer>							MediaPlayers();
-		ConstMapUniquePtrRange<uint32, MediaPlayer>						MediaPlayers() const;
+		ConstMapKeyRange<uint32, std::unique_ptr<MediaPlayer>>	MediaPlayerIDs() const;
 
 
 	protected:
@@ -302,7 +300,7 @@ namespace app
 		*/
 		float64 m_fPresentationTime = 0;
 		/*
-		* Global paused-state for all media players.
+		* Global GetPaused-state for all media players.
 		*/
 		bool m_Paused = true;
 
@@ -312,7 +310,7 @@ namespace app
 		bool m_DisplayVideoPlayer = true;
 
 		/*
-		* Master volume scales the volume of each media player.
+		* Master GetVolume scales the GetVolume of each media player.
 		*/
 		float32 m_MasterVolume = 1.0f;
 
@@ -343,6 +341,12 @@ namespace app
 		* Resets the media player gui params.
 		*/
 		void ResetMediaPlayerGuiParams();
+
+
+		// Iterators over media players.
+		MapUniquePtrRange<uint32, MediaPlayer>							MediaPlayers();
+		ConstMapUniquePtrRange<uint32, MediaPlayer>						MediaPlayers() const;
+
 	};
 
 }; // End of namespace app.

@@ -1,6 +1,6 @@
 #include "ThumbnailLayer.h"
 #include "OpenComm.h"
-#include "app/media/VideoPlayer.h"
+#include "app/media/VideoDecoder.h"
 #include <thread>
 
 namespace app
@@ -24,19 +24,20 @@ namespace app
 				{
 
 					FrameDecodingData decoding;
-					VideoPlayerData video;
+					FrameDisplayData video;
 
 					// Whenever we cannot setup the decode, we do nothing. Thumbnail layer remains empty.
-					if (!VideoPlayer::SetupVideoDecoder(path, decoding, video)) return;
+					if (!VideoDecoder::SetupVideoDecoder(path, decoding, video)) return;
 
 					try
 					{
 						std::vector<Thumbnail> thumbnails = Thumbnail::Extract(width, height, interval, decoding);
+						decoding.FreeResources();
 
 						// Set data only when synchronized with the main gui thread.
 						OpenComm::StateMachine().AcquireBgSyncMutex();
 						layer->data.thumbnails = thumbnails;
-						layer->mediaDuration = video.duration * 1000.0f;
+						layer->mediaDuration = video.duration;
 						layer->uploadTextures = true;
 						OpenComm::StateMachine().ReleaseBgSyncMutex();
 					}

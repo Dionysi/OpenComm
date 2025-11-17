@@ -13,11 +13,11 @@
                         "start": 19454
                     },
                     {
-                        "description": "the input. Sorry. Oh, you have to. Yeah. It's doing something. Yes, there we go.",
-                        "end": 51251,
+                        "description": "Yes, there we go.",
+                        "end": 49371,
                         "id": 2,
                         "label": "None",
-                        "start": 47010
+                        "start": 47996
                     },
                     {
                         "description": "Hi, I'm David and I'm supposed to be an industrial designer.",
@@ -223,13 +223,6 @@
                 "actorID": 2,
                 "annotations": [
                     {
-                        "description": "I",
-                        "end": 681,
-                        "id": 33,
-                        "label": "None",
-                        "start": 31
-                    },
-                    {
                         "description": "think it's already on actually.",
                         "end": 9452,
                         "id": 34,
@@ -272,11 +265,11 @@
                         "start": 55955
                     },
                     {
-                        "description": "And",
-                        "end": 62623,
+                        "description": "And eehm...",
+                        "end": 63543,
                         "id": 40,
                         "label": "None",
-                        "start": 62442
+                        "start": 62147
                     },
                     {
                         "description": "this is just what we're going to be doing over the next 25 minutes.",
@@ -286,7 +279,7 @@
                         "start": 64244
                     },
                     {
-                        "description": "So first of all, just to kind of make sure that we all know each other. I'm Laura, and I'm the project manager. Do",
+                        "description": "So first of all, just to kind of make sure that we all know each other. I'm Laura, and I'm the project manager.",
                         "end": 74576,
                         "id": 42,
                         "label": "None",
@@ -305,13 +298,6 @@
                         "id": 44,
                         "label": "None",
                         "start": 80964
-                    },
-                    {
-                        "description": "Great.",
-                        "end": 86743,
-                        "id": 45,
-                        "label": "Encouragement",
-                        "start": 86093
                     },
                     {
                         "description": "OK.",
@@ -345,7 +331,7 @@
                         "description": "And you all arrived on time.",
                         "end": 106262,
                         "id": 50,
-                        "label": "Encouragement",
+                        "label": "None",
                         "start": 104980
                     },
                     {
@@ -443,7 +429,7 @@
                         "description": "Right? Lovely.",
                         "end": 245486,
                         "id": 64,
-                        "label": "Encouragement",
+                        "label": "None",
                         "start": 244696
                     },
                     {
@@ -520,7 +506,7 @@
                         "description": "Do you? Oh that's very good of you.",
                         "end": 381534,
                         "id": 75,
-                        "label": "Appreciation",
+                        "label": "None",
                         "start": 379581
                     },
                     {
@@ -702,7 +688,7 @@
                         "description": "But I don't know, I mean, do you think the fact that it's going to be sold internationally will have a bearing on how we design it at all? I",
                         "end": 538176,
                         "id": 101,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 531830
                     },
                     {
@@ -723,7 +709,7 @@
                         "description": "for remote control, do you think that will be... I suppose it depends on how complicated our remote control is. It",
                         "end": 570981,
                         "id": 104,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 566133
                     },
                     {
@@ -751,7 +737,7 @@
                         "description": "Marketing, good marketing thoughts. Oh gosh, I should be writing all this down.",
                         "end": 623056,
                         "id": 108,
-                        "label": "Encouragement",
+                        "label": "None",
                         "start": 619103
                     },
                     {
@@ -828,7 +814,7 @@
                         "description": "finance issue at all?",
                         "end": 721468,
                         "id": 119,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 720206
                     },
                     {
@@ -863,7 +849,7 @@
                         "description": "Right, so do you think that should be like a main design aim of remote control? Do your satellite and your regular tally and your VCR and everything?",
                         "end": 819614,
                         "id": 124,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 811482
                     },
                     {
@@ -912,7 +898,7 @@
                         "description": "So anything else anybody wants to add about what they don't like, about remote controls they've used, what they would really like to be part of this new one at all?",
                         "end": 902661,
                         "id": 131,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 893811
                     },
                     {
@@ -1152,7 +1138,7 @@
                 "mediaPlayerID": 1,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 2.207547187805176
+                "volume": 2.169811248779297
             }
         ],
         [
@@ -1165,7 +1151,7 @@
                         "end": 88864,
                         "id": 169,
                         "label": "None",
-                        "start": 85942
+                        "start": 86937
                     },
                     {
                         "description": "So",
@@ -1178,7 +1164,7 @@
                         "description": "that's kind of our brief. And so there are three different stages to the design. I'm already sure what you guys have already received. Yeah.",
                         "end": 140839,
                         "id": 171,
-                        "label": "Elaboration",
+                        "label": "None",
                         "start": 138036
                     },
                     {
@@ -1399,8 +1385,8 @@
                 "actorID": 4,
                 "annotations": [
                     {
-                        "description": "My gosh, you've already produced a PowerPoint presentation. It's well done.",
-                        "end": 9570,
+                        "description": "My gosh, you've already produced a PowerPoint presentation.",
+                        "end": 8306,
                         "id": 206,
                         "label": "None",
                         "start": 4756
@@ -1413,7 +1399,7 @@
                         "start": 74838
                     },
                     {
-                        "description": "Hi, I'm David, and I'm supposed to be an industrial designer. And I'm Andrew, and I'm a marketing",
+                        "description": "And I'm Andrew, and I'm a marketing",
                         "end": 84408,
                         "id": 208,
                         "label": "None",
@@ -1584,7 +1570,7 @@
                         "description": "Superb sketch by the way.",
                         "end": 350889,
                         "id": 232,
-                        "label": "Validation",
+                        "label": "None",
                         "start": 349425
                     },
                     {
@@ -1619,7 +1605,7 @@
                         "description": "Is he aware that this is his own tale he's chasing?",
                         "end": 433442,
                         "id": 237,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 431238
                     },
                     {
@@ -1647,7 +1633,7 @@
                         "description": "we just go over that again So",
                         "end": 497642,
                         "id": 241,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 496760
                     },
                     {
@@ -1836,7 +1822,7 @@
                         "description": "Do we have any other background information on how that compares to other...",
                         "end": 727293,
                         "id": 268,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 722753
                     },
                     {
@@ -1969,7 +1955,7 @@
                         "description": "a really good",
                         "end": 917015,
                         "id": 287,
-                        "label": "Validation",
+                        "label": "None",
                         "start": 916595
                     },
                     {
@@ -2053,7 +2039,7 @@
                         "description": "we wrap up, just to make sure we're all on the same page here,",
                         "end": 1049649,
                         "id": 299,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 1047523
                     },
                     {
@@ -2074,7 +2060,7 @@
                         "description": "Are we right now on the assumption that our television remote control may have features which go beyond the television? Or are we keeping sort of like a design commitment to television features?",
                         "end": 1073195,
                         "id": 302,
-                        "label": "Questioning",
+                        "label": "None",
                         "start": 1060979
                     },
                     {
@@ -2109,7 +2095,7 @@
                         "description": "want some kind of unique selling",
                         "end": 1087874,
                         "id": 307,
-                        "label": "Encouragement",
+                        "label": "None",
                         "start": 1086853
                     },
                     {
@@ -2125,28 +2111,29 @@
                 "mediaPlayerID": 3,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 2.5471699237823486
+                "volume": 3.1132075786590576
+            }
+        ],
+        [
+            5,
+            {
+                "actorID": 5,
+                "annotations": [],
+                "label": "Video-only",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\ES2002a\\ES2002a.PreferredOverview.avi",
+                "mediaPlayerID": 4,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 0.0
             }
         ]
     ],
     "annotations": [],
     "labelColors": {
-        "Appreciation": 4285809151,
-        "Elaboration": 4282082280,
-        "Encouragement": 4280936636,
-        "None": 1877731033,
-        "Questioning": 4293409635,
-        "Summarizing": 4280936541,
-        "Validation": 4294954797
+        "None": 1877731033
     },
     "labels": [
-        "None",
-        "Encouragement",
-        "Elaboration",
-        "Validation",
-        "Questioning",
-        "Summarizing",
-        "Appreciation"
+        "None"
     ],
     "projectName": "ES2002a",
     "selectedItems": [],

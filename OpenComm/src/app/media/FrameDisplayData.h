@@ -8,7 +8,7 @@ namespace app
 	/*
 	* Maintains the data for displaying a video frame.
 	*/
-	struct VideoPlayerData
+	struct FrameDisplayData
 	{
 
 		/*
@@ -35,9 +35,9 @@ namespace app
 		*/
 		uint32 nbFrames;
 		/*
-		* Duration of the video in seconds.
+		* Duration of the video in milliseconds.
 		*/
-		float32 duration;
+		int64 duration;
 		/*
 		* Video frame rate.
 		*/

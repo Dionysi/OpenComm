@@ -383,15 +383,15 @@ namespace app
 		bool RemoveActor(uint32 actorID, ACTOR_ADD_CALLBACK onActorAdd, ACTOR_REMOVE_CALLBACK onActorRemove);
 
 		/*
-		* Change the volume in the project data.
-		* @param[in] actorID			Actor for which we should make the volume change. Pass 0 to make the 
-		*								change for the project (master volume). 
-		* @param[in] volume				New volume value.
-		* @returns						True if volume was changed successfully. False if actor could not be found.
+		* Change the GetVolume in the project data.
+		* @param[in] actorID			Actor for which we should make the GetVolume change. Pass 0 to make the 
+		*								change for the project (master GetVolume). 
+		* @param[in] GetVolume				New GetVolume value.
+		* @returns						True if GetVolume was changed successfully. False if actor could not be found.
 		*/
 		bool ChangeVolume(uint32 actorID, float32 volume);
 		/*
-		* Toggle the muted state for the actor.
+		* Toggle the GetMuted state for the actor.
 		* @param[in] actorID				Actor identifier.
 		*/
 		bool ToggleMute(uint32 actorID);
@@ -543,7 +543,7 @@ namespace app
 		const std::map<string, uint32>& labelColors() const;
 
 		/*
-		* Retrieve the project (master) volume.
+		* Retrieve the project (master) GetVolume.
 		*/
 		const float32 masterVolume() const;
 

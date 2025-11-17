@@ -29,6 +29,18 @@ namespace app
 
 		int32 streamIndex;
 
+		// These resources need to be properly free'd. 
+		// Currently this is most likely causing a memory leak.
+		inline void FreeResources()
+		{
+			//if (avFrame) av_frame_free(&avFrame);
+			//if (avPacket) av_packet_free(&avPacket);
+			//if (swsContext) sws_freeContext(swsContext);
+			//if (avCodecContext) avcodec_free_context(&avCodecContext);
+			//if (avFormatContext) avformat_free_context(avFormatContext);
+			//if (avFormatContext) avformat_close_input(&avFormatContext);
+		}
+
 	}; // End of struct FrameDecodingData.
 
 }; // End of namespace app.
