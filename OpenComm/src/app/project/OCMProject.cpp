@@ -251,7 +251,7 @@ namespace app
 		// Go over annotations in order (because sorted).
 		for (const Annotation& a : others)
 		{
-			if ((a.start + offset) <= s) continue;
+			if ((a.start - offset) <= s) continue;
 
 			idOut = a.id;
 			return true;
@@ -265,7 +265,7 @@ namespace app
 		// Go over annotations in reverse order (because sorted).
 		for (auto it = others.rbegin(); it < others.rend(); it++)
 		{
-			if ((it->start + offset) >= s) continue;
+			if ((it->start - offset) >= s) continue;
 
 			idOut = it->id;
 			return true;
@@ -1238,9 +1238,9 @@ namespace app
 			// Retrieve earliest annotation for the actor.
 			const Annotation& annotation = data.annotations[0];
 			// Skip if not smallest.
-			if (annotation.start >= (min + data.playbackOffset)) continue;
+			if (annotation.start - data.playbackOffset >= min) continue;
 
-			min = annotation.start;
+			min = annotation.start - data.playbackOffset;
 			idOut = ObjectIdentifier{ annotation.id, data.actorID };
 		}
 
@@ -1268,9 +1268,9 @@ namespace app
 			// Retrieve latest annotation for the actor.
 			const Annotation& annotation = data.annotations.back();
 			// Skip if not largest.
-			if (annotation.start <= (max + data.playbackOffset)) continue;
+			if (annotation.start - data.playbackOffset <= max) continue;
 
-			max = annotation.start;
+			max = annotation.start - data.playbackOffset;
 			idOut = ObjectIdentifier{ annotation.id, data.actorID };
 		}
 
@@ -1278,20 +1278,22 @@ namespace app
 	}
 
 
-	bool OCMProject::FindNextAnnotation(ObjectIdentifier current, ObjectIdentifier& out) const
+	bool OCMProject::FindNextAnnotation(ObjectIdentifier current, ObjectIdentifier& idOut) const
 	{
 		// Go over each of the annotations in the project.
 		const Annotation* annotation = FindAnnotation(current);
 		if (!annotation) return false;
 
 		ObjectIdentifier nextIdentifier;
-		const Annotation* next = nullptr;
+		const Annotation* nextAnnotation = nullptr;
+		int64 nextPlaybackOffset = 0;
 
 		// Search in the project annotations.
 		if (FindNextAnnotation(current, 0, nextIdentifier))
 		{
-			next = FindAnnotation(nextIdentifier);
-			out = nextIdentifier;
+			nextAnnotation = FindAnnotation(nextIdentifier);
+			nextPlaybackOffset = 0;		// Always 0 for project.
+			idOut = nextIdentifier;
 		}
 
 		// Search in the actors.
@@ -1301,63 +1303,72 @@ namespace app
 			{
 				// Retrieve the annotation.
 				const Annotation* candidate = FindAnnotation(nextIdentifier);
+				const OCMActorData* candidateActor = FindActor(actorID);
 
-				if (!next)
+				if (!nextAnnotation)
 				{
-					next = candidate;
-					out = nextIdentifier;
+					nextAnnotation = candidate;
+					nextPlaybackOffset = candidateActor->playbackOffset;
+					idOut = nextIdentifier;
 					continue;
 				}
 
 				// Skip if the new candidate starts later than the current candidate.
-				if (candidate->start >= next->start) continue;
+				if (candidate->start - candidateActor->playbackOffset >= nextAnnotation->start - nextPlaybackOffset) continue;
 
 				// Set new candidate.
-				next = candidate;
-				out = nextIdentifier;
+				nextAnnotation = candidate;
+				nextPlaybackOffset = candidateActor->playbackOffset;
+				idOut = nextIdentifier;
 			}
 		}
 
 		// Return if found any.
-		return next != nullptr;
+		return nextAnnotation != nullptr;
 	}
 
-	bool OCMProject::FindNextAnnotation(ObjectIdentifier current, uint32 actorID, ObjectIdentifier& out) const
+	bool OCMProject::FindNextAnnotation(ObjectIdentifier current, uint32 actorID, ObjectIdentifier& idOut) const
 	{
 		// Find the current annotation.
 		const Annotation* annotation = FindAnnotation(current);
 		if (!annotation) return false;
 
+		// Find the actor for the annotation.
+		const OCMActorData* currentActor = FindActor(current.actorID);
+		if (!currentActor) return false;
+
 		// Set the actor id.
-		out.actorID = actorID;
+		idOut.actorID = actorID;
 
 		// Actor == project.
 		if (actorID == 0)
 		{
-			return FindNextAnnotation(annotation->start, 0, m_ProjectData.annotations, out.id);
+			return FindNextAnnotation(annotation->start - currentActor->playbackOffset, 0, m_ProjectData.annotations, idOut.id);
 		}
 
 		const OCMActorData* actor = FindActor(actorID);
 		if (!actor) return false;
 
-		return FindNextAnnotation(annotation->start, actor->playbackOffset, actor->annotations, out.id);
+		return FindNextAnnotation(annotation->start - currentActor->playbackOffset, actor->playbackOffset, actor->annotations, idOut.id);
 	}
 
 
-	bool OCMProject::FindPreviousAnnotation(ObjectIdentifier current, ObjectIdentifier& out) const
+	bool OCMProject::FindPreviousAnnotation(ObjectIdentifier current, ObjectIdentifier& idOut) const
 	{
 		// Go over each of the annotations in the project.
 		const Annotation* annotation = FindAnnotation(current);
 		if (!annotation) return false;
 
 		ObjectIdentifier previousIdentifier;
-		const Annotation* previous = nullptr;
+		const Annotation* previousAnnotation = nullptr;
+		int64 previousPlaybackOffset = 0;
 
 		// Search in the project annotations.
 		if (FindPreviousAnnotation(current, 0, previousIdentifier))
 		{
-			previous = FindAnnotation(previousIdentifier);
-			out = previousIdentifier;
+			previousAnnotation = FindAnnotation(previousIdentifier);
+			previousPlaybackOffset = 0;		// Always 0 for project.
+			idOut = previousIdentifier;
 		}
 
 		// Search in the actors.
@@ -1367,47 +1378,54 @@ namespace app
 			{
 				// Retrieve the annotation.
 				const Annotation* candidate = FindAnnotation(previousIdentifier);
+				const OCMActorData* candidateActor = FindActor(actorID);
 
-				if (!previous)
+				if (!previousAnnotation)
 				{
-					previous = candidate;
-					out = previousIdentifier;
+					previousAnnotation = candidate;
+					previousPlaybackOffset = candidateActor->playbackOffset;
+					idOut = previousIdentifier;
 					continue;
 				}
 
 				// Skip if the new candidate starts earlier than the current candidate.
-				if (candidate->start <= previous->start) continue;
+				if (candidate->start - candidateActor->playbackOffset <= previousAnnotation->start - previousPlaybackOffset) continue;
 
 				// Set new candidate.
-				previous = candidate;
-				out = previousIdentifier;
+				previousAnnotation = candidate;
+				previousPlaybackOffset = candidateActor->playbackOffset;
+				idOut = previousIdentifier;
 			}
 		}
 
 		// Return if found any.
-		return previous != nullptr;
+		return previousAnnotation != nullptr;
 	}
 
-	bool OCMProject::FindPreviousAnnotation(ObjectIdentifier current, uint32 actorID, ObjectIdentifier& out) const
+	bool OCMProject::FindPreviousAnnotation(ObjectIdentifier current, uint32 actorID, ObjectIdentifier& idOut) const
 	{
 		// Find the current annotation.
 		const Annotation* annotation = FindAnnotation(current);
 		if (!annotation) return false;
 
+		// Find the actor for the annotation.
+		const OCMActorData* currentActor = FindActor(current.actorID);
+		if (!currentActor) return false;
+
 		// Set the actor id.
-		out.actorID = actorID;
+		idOut.actorID = actorID;
 
 		// Actor == project.
 		if (actorID == 0)
 		{
-			return FindPreviousAnnotation(annotation->start, 0, m_ProjectData.annotations, out.id);
+			return FindPreviousAnnotation(annotation->start - currentActor->playbackOffset, 0, m_ProjectData.annotations, idOut.id);
 		}
 
 		// Find the actor.
 		const OCMActorData* actor = FindActor(actorID);
 		if (!actor) return false;
 
-		return FindPreviousAnnotation(annotation->start, actor->playbackOffset, actor->annotations, out.id);
+		return FindPreviousAnnotation(annotation->start - currentActor->playbackOffset, actor->playbackOffset, actor->annotations, idOut.id);
 	}
 
 

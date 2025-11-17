@@ -152,6 +152,8 @@
     <ClCompile Include="src\app\app_states\states\overlays\ColorPickerOverlayState.cpp" />
     <ClCompile Include="src\app\app_states\states\overlays\LongTextInputOverlay.cpp" />
     <ClCompile Include="src\app\gui\widgets\ReorderList.cpp" />
+    <ClCompile Include="src\app\media\AudioPlayer.cpp" />
+    <ClCompile Include="src\app\media\VideoDecoder.cpp" />
     <ClCompile Include="src\app\utilities\HttpClient.cpp" />
     <ClCompile Include="src\app\AI\LLM\llama\LLamaClient.cpp" />
     <ClCompile Include="src\app\AI\LLM\llama\LLamaLib.cpp" />
@@ -194,7 +196,6 @@
     <ClCompile Include="src\app\app_states\states\AppState.cpp" />
     <ClCompile Include="src\app\app_states\states\MediaPlayerState.cpp" />
     <ClCompile Include="src\app\gui\media\VideoPlayerGui.cpp" />
-    <ClCompile Include="src\app\media\AudioPlayer.cpp" />
     <ClCompile Include="src\app\media\MediaPlayer.cpp" />
     <ClCompile Include="src\app\project\OCMProject.cpp" />
     <ClCompile Include="src\app\app_states\AppStateMachine.cpp" />
@@ -210,7 +211,6 @@
     <ClCompile Include="src\core\profiling\HighResolutionTimer.cpp" />
     <ClCompile Include="src\core\window\Window.cpp" />
     <ClCompile Include="src\OpenComm.cpp" />
-    <ClCompile Include="src\app\media\VideoPlayer.cpp" />
     <ClCompile Include="src\app\utilities\StringUtils.cpp" />
     <ClCompile Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.cpp" />
     <ClCompile Include="src\app\app_states\states\TranscriptionState.cpp" />
@@ -221,6 +221,8 @@
     <ClInclude Include="src\app\app_states\states\overlays\ColorPickerOverlayState.h" />
     <ClInclude Include="src\app\app_states\states\overlays\LongTextInputOverlay.h" />
     <ClInclude Include="src\app\gui\widgets\ReorderList.h" />
+    <ClInclude Include="src\app\media\AudioPlayer.h" />
+    <ClInclude Include="src\app\media\VideoDecoder.h" />
     <ClInclude Include="src\app\utilities\HttpClient.h" />
     <ClInclude Include="src\app\AI\LLM\llama\LLamaClient.h" />
     <ClInclude Include="src\app\AI\LLM\llama\LLamaConfig.h" />
@@ -266,10 +268,9 @@
     <ClInclude Include="src\app\app_states\states\MediaPlayerState.h" />
     <ClInclude Include="src\app\gui\media\VideoPlayerGui.h" />
     <ClInclude Include="src\app\media\AudioData.h" />
-    <ClInclude Include="src\app\media\AudioPlayer.h" />
     <ClInclude Include="src\app\media\MediaPlayer.h" />
     <ClInclude Include="src\app\media\FrameDecodingData.h" />
-    <ClInclude Include="src\app\media\VideoPlayerData.h" />
+    <ClInclude Include="src\app\media\FrameDisplayData.h" />
     <ClInclude Include="src\app\project\OCMProject.h" />
     <ClInclude Include="src\app\app_states\AppStateMachine.h" />
     <ClInclude Include="src\app\project\OCMProjectData.h" />
@@ -291,7 +292,6 @@
     <ClInclude Include="src\core\window\Window.h" />
     <ClInclude Include="src\types.h" />
     <ClInclude Include="src\version.h" />
-    <ClInclude Include="src\app\media\VideoPlayer.h" />
     <ClInclude Include="src\app\utilities\StringUtils.h" />
     <ClInclude Include="src\app\gui\annotation\timeline\layers\ThumbnailLayer.h" />
     <ClInclude Include="src\app\app_states\states\overlays\UnsavedChangesOverlayState.h" />

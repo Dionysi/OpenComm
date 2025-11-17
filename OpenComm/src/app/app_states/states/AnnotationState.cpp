@@ -87,10 +87,10 @@ namespace app
 			}
 
 			// Set the media player id.
-			actor.mediaPlayerID = player->id();
+			actor.mediaPlayerID = player->GetID();
 
 			// Set properties for media player.
-			player->SetVolume(actor.volume, project.masterVolume());
+			player->SetVolume(actor.volume * project.masterVolume());
 			player->SetPlaybackOffset(actor.playbackOffset);
 			actor.muted ? player->Mute() : player->UnMute();
 
@@ -305,17 +305,17 @@ namespace app
 		MediaPlayerState* mediaState = RetrieveMediaPlayerState();
 		std::vector<uint32> mediaPlayerIDs;
 
-		// Construct an actor for each of the media players currently active.
-		for (const MediaPlayer& player : mediaState->MediaPlayers())
-		{
 
+		// Construct an actor for each of the media players currently active.
+		for (const uint32& id : mediaState->MediaPlayerIDs())
+		{
 			ActorCreateData createData;
-			createData.label = StringUtils::ExtractFileNameFromUrl(player.mediaPath());
-			createData.playbackOffset = player.playbackOffset();
-			createData.mediaPath = player.mediaPath();
-			createData.mediaPlayerID = player.id();
-			createData.volume = player.volume();
-			createData.muted = player.muted();
+			mediaState->GetMediaPath(id, createData.mediaPath);
+			createData.label = StringUtils::ExtractFileNameFromUrl(createData.mediaPath);
+			mediaState->GetPlaybackOffset(id, createData.playbackOffset);
+			createData.mediaPlayerID = id;
+			mediaState->GetVolume(id, createData.volume);
+			mediaState->GetMuted(id, createData.muted);
 
 			// Add the actor to the project.
 			if (m_Project->AddActor(createData,
@@ -327,7 +327,7 @@ namespace app
 			}
 
 			// Failed to add actor to the project. Add media player id to be removed from the project later on.
-			mediaPlayerIDs.push_back(player.id());
+			mediaPlayerIDs.push_back(id);
 		}
 
 		// Remove each media player for which we could not construct an actor.
@@ -347,8 +347,8 @@ namespace app
 		// State should always exist since the CreateXXX functions always call SetupMediaPlayerState(...). 
 		MediaPlayerState* state = RetrieveMediaPlayerState();
 		m_TimelineGuiCtx.masterVolume = m_Project->masterVolume();
-		m_TimelineGuiCtx.minPts = state->minPts();
-		m_TimelineGuiCtx.maxPts = state->maxPts();
+		m_TimelineGuiCtx.minPts = state->MinPts();
+		m_TimelineGuiCtx.maxPts = state->MaxPts();
 	}
 
 
@@ -364,22 +364,23 @@ namespace app
 		// Retrieve the media player id for the actor.
 		const OCMActorData* actorData = m_Project->FindActor(actorID);
 		uint32 playerID = actorData->mediaPlayerID;
-		MediaPlayerState* state = RetrieveMediaPlayerState();
+		MediaPlayerState* mediaPlayerState = RetrieveMediaPlayerState();
 
 
 		// Setup the gui data.
 		ImGuiEx::ActorGuiData guiData{};
 
 		guiData.actorParams.actorID = actorID;
-		guiData.actorParams.hasVideo = state->IsVideoPlayer(playerID);
+		guiData.actorParams.hasAudio = mediaPlayerState->HasAudioPlayer(playerID);
+		guiData.actorParams.hasVideo = mediaPlayerState->HasVideoPlayer(playerID);
 		guiData.actorParams.label = actorData->label;
 		guiData.actorParams.minVolume = 0.0f;
 		guiData.actorParams.maxVolume = 4.0f;
-		state->muted(playerID, guiData.actorParams.muted);
-		state->playbackOffset(playerID, guiData.actorParams.playbackOffset);
+		mediaPlayerState->GetMuted(playerID, guiData.actorParams.muted);
+		mediaPlayerState->GetPlaybackOffset(playerID, guiData.actorParams.playbackOffset);
 		guiData.actorParams.showThumbnails = false;
-		guiData.actorParams.showVideoPlayer = state->IsVideoPlayer(playerID);
-		state->volume(playerID, guiData.actorParams.volume);
+		guiData.actorParams.showVideoPlayer = mediaPlayerState->HasVideoPlayer(playerID);
+		mediaPlayerState->GetVolume(playerID, guiData.actorParams.volume);
 		guiData.actorParams.displayPlaybackOffsetButton = true;
 
 		guiData.actorParams.onToggleMute = [&](uint32 actorID) { OnToggleMuteCallback(actorID); };
@@ -397,6 +398,36 @@ namespace app
 		guiData.layers.push_back(SetupActorThumbnailLayer(actorID));
 		guiData.layers.push_back(SetupActorScrubberLayer(actorID));
 		guiData.layers.push_back(SetupActorAnnotationLayer(actorID));
+
+		// Check for actor to see if it has a video/audio and disable thumbnail/audio wave layer accordingly.
+		if (mediaPlayerState->HasAudioPlayer(actorData->mediaPlayerID))
+		{
+			guiData.actorParams.showThumbnails = false;
+			for (std::unique_ptr<ImGuiEx::TimelineGuiLayer>& layer : guiData.layers)
+			{
+				ImGuiEx::ThumbnailLayer* thmbLayer = dynamic_cast<ImGuiEx::ThumbnailLayer*>(layer.get());
+
+				if (thmbLayer)
+				{
+					thmbLayer->active = false;
+					break;
+				}
+			}
+		}
+		else
+		{
+			guiData.actorParams.showThumbnails = true;
+			for (std::unique_ptr<ImGuiEx::TimelineGuiLayer>& layer : guiData.layers)
+			{
+				ImGuiEx::AudioWaveLayer* audioWaveLayer = dynamic_cast<ImGuiEx::AudioWaveLayer*>(layer.get());
+
+				if (audioWaveLayer)
+				{
+					audioWaveLayer->active = false;
+					break;
+				}
+			}
+		}
 
 		m_ActorGuiData[actorID] = std::move(guiData);
 	}
@@ -416,7 +447,7 @@ namespace app
 		uint32 playerID = m_Project->FindActor(actorID)->mediaPlayerID;
 
 		int64 duration;
-		state->duration(playerID, duration);
+		state->GetDuration(playerID, duration);
 
 		AudioData audioData;
 		state->GetAudioData(playerID, audioData);
@@ -430,11 +461,11 @@ namespace app
 		uint32 playerID = m_Project->FindActor(actorID)->mediaPlayerID;
 		// Retrieve media duration.
 		int64 duration;
-		state->duration(playerID, duration);
+		state->GetDuration(playerID, duration);
 
 		// Extract the thumbnails for the video player.
-		VideoPlayerData videoData;
-		state->GetVideoPlayerData(playerID, videoData);
+		FrameDisplayData videoData;
+		state->GetFrameDisplayData(playerID, videoData);
 
 		// Compute thumbnail size.
 		uint32 width = uint32((float32)videoData.frameWidth * (ImGuiEx::GetActorTimelineGuiHeight() / (float32)videoData.frameHeight));
@@ -481,15 +512,16 @@ namespace app
 		ImGuiEx::ActorGuiData guiData{};
 
 		guiData.actorParams.actorID = 0;
+		guiData.actorParams.hasAudio = true;					// Enable audio controls for project.
 		guiData.actorParams.hasVideo = false;
 		guiData.actorParams.label = m_Project->projectName();
 		guiData.actorParams.minVolume = 0.0f;
 		guiData.actorParams.maxVolume = 4.0f;
-		guiData.actorParams.muted = state->allMuted();
+		guiData.actorParams.muted = state->GetAllMuted();
 		guiData.actorParams.playbackOffset = 0;
 		guiData.actorParams.showThumbnails = false;
 		guiData.actorParams.showVideoPlayer = false;
-		guiData.actorParams.volume = state->masterVolume();
+		guiData.actorParams.volume = state->GetMasterVolume();
 		guiData.actorParams.displayPlaybackOffsetButton = false;
 
 		guiData.actorParams.onToggleMute = [&](uint32 actorID) { OnToggleMuteAllCallback(); };
@@ -559,22 +591,25 @@ namespace app
 			uint32 playerID = actorProjectData.mediaPlayerID;
 
 			float32 volume;
-			mediaPlayerState->volume(playerID, volume);
+			mediaPlayerState->GetVolume(playerID, volume);
 			if (volume != actorProjectData.volume)
 			{
 				mediaPlayerState->SetPlayerVolume(playerID, actorProjectData.volume);
 			}
 
-			bool muted;
-			mediaPlayerState->muted(playerID, muted);
-			if (muted != actorProjectData.muted)
+			if (!m_AutoMuteActors)
 			{
-				actorProjectData.muted ? mediaPlayerState->MutePlayer(playerID) :
-					mediaPlayerState->UnMutePlayer(playerID);
+				bool muted;
+				mediaPlayerState->GetMuted(playerID, muted);
+				if (muted != actorProjectData.muted)
+				{
+					actorProjectData.muted ? mediaPlayerState->MutePlayer(playerID) :
+						mediaPlayerState->UnMutePlayer(playerID);
+				}
 			}
 
 			int64 playbackOffset;
-			mediaPlayerState->playbackOffset(playerID, playbackOffset);
+			mediaPlayerState->GetPlaybackOffset(playerID, playbackOffset);
 			if (playbackOffset != actorProjectData.playbackOffset)
 			{
 				mediaPlayerState->SetPlaybackOffset(playerID, actorProjectData.playbackOffset);
@@ -595,9 +630,12 @@ namespace app
 		projectGuiData.label = m_Project->projectName();
 		projectGuiData.muted = true;
 
-		for (const MediaPlayer& player : mediaPlayerState->MediaPlayers())
+		for (const uint32& id : mediaPlayerState->MediaPlayerIDs())
 		{
-			if (!player.muted())
+			bool muted;
+			mediaPlayerState->GetMuted(id, muted);
+
+			if (!muted)
 			{
 				projectGuiData.muted = false;
 				break;
@@ -605,7 +643,7 @@ namespace app
 		}
 
 		// Update master volume.
-		if (m_Project->masterVolume() != mediaPlayerState->masterVolume())
+		if (m_Project->masterVolume() != mediaPlayerState->GetMasterVolume())
 		{
 			mediaPlayerState->SetMasterVolume(m_Project->masterVolume());
 		}
@@ -620,10 +658,7 @@ namespace app
 
 	void AnnotationState::OnToggleMuteCallback(uint32 actorID)
 	{
-		// Only toggle the muted state here. 
-		// In the future, we use this function as a callback
-		// for the ToggleMuteCommand::Apply and ToggleMuteCommand::Revert
-		// callback functions.
+		// Only toggle the GetMuted state here.
 		if (!m_Project->ToggleMute(actorID)) return;
 
 		// Update the media player accordingly.
@@ -631,20 +666,28 @@ namespace app
 		const OCMActorData* actor = m_Project->FindActor(actorID);
 		uint32 playerID = actor->mediaPlayerID;
 
-		actor->muted ? state->MutePlayer(playerID) : state->UnMutePlayer(playerID);
+		if (actor->muted)
+		{
+			state->MutePlayer(playerID);
+		}
+		else
+		{
+			state->UnMutePlayer(playerID);
+		}
+
 	}
 
 	void AnnotationState::OnToggleMuteOthersCallback(uint32 actorID)
 	{
 		bool unmuteOthers = true;
 
-		// Check if ANY media player is currently not muted.
+		// Check if ANY media player is currently not GetMuted.
 		for (const OCMActorData& actor : m_Project->Actors())
 		{
 			// Skip current actor.
 			if (actor.actorID == actorID) continue;
 
-			// Check if any other actor is not muted.
+			// Check if any other actor is not GetMuted.
 			if (actor.muted) continue;
 
 			unmuteOthers = false;
@@ -662,13 +705,21 @@ namespace app
 			// Skip current actor.
 			if (actor.actorID == actorID) continue;
 
-			// Check if any other actor is not muted.
+			// Check if any other actor is not GetMuted.
 			if (actor.muted != unmuteOthers) continue;
 
 			// Mute the actor when unmuted.
 			if (m_Project->ToggleMute(actor.actorID))
 			{
-				state->MutePlayer(actor.actorID);
+				// Update the media player to match the project state.
+				if (actor.muted)
+				{
+					state->MutePlayer(actor.mediaPlayerID);
+				}
+				else
+				{
+					state->UnMutePlayer(actor.mediaPlayerID);
+				}
 			}
 		}
 
@@ -677,7 +728,7 @@ namespace app
 		{
 			if (m_Project->ToggleMute(actorID))
 			{
-				state->UnMutePlayer(actorID);
+				state->UnMutePlayer(m_Project->FindActor(actorID)->mediaPlayerID);
 			}
 		}
 
@@ -724,7 +775,7 @@ namespace app
 
 		m_Project->ChangeVolume(actorID, volume);
 
-		// Whenever we change the master volume, we unmute every actor.
+		// Whenever we change the master GetVolume, we unmute every actor.
 		if (actorID == 0)
 		{
 			for (const auto& actor : m_Project->Actors())
@@ -735,7 +786,7 @@ namespace app
 				}
 			}
 		}
-		// Whenver we change an actor's volume, we unmute it.
+		// Whenver we change an actor's GetVolume, we unmute it.
 		else
 		{
 			const OCMActorData* actor = m_Project->FindActor(actorID);
@@ -755,13 +806,13 @@ namespace app
 
 	void AnnotationState::OnVolumeChangeEndCallback(uint32 actorID, float32 volume)
 	{
-		// Clear previous volume change changes.
+		// Clear previous GetVolume change changes.
 		m_Project->ClearMock();
 
 
 		m_Project->StartMock();
 		m_Project->StartCommandChain();
-		// Whenever we change the master volume, we unmute every actor.
+		// Whenever we change the master GetVolume, we unmute every actor.
 		if (actorID == 0)
 		{
 			for (const auto& actor : m_Project->Actors())
@@ -772,7 +823,7 @@ namespace app
 				}
 			}
 		}
-		// Whenver we change an actor's volume, we unmute it.
+		// Whenver we change an actor's GetVolume, we unmute it.
 		else
 		{
 			const OCMActorData* actor = m_Project->FindActor(actorID);
@@ -863,10 +914,10 @@ namespace app
 	void AnnotationState::OnToggleMuteAllCallback()
 	{
 		bool allMuted = true;
-		// Check if ANY media player is currently not muted.
+		// Check if ANY media player is currently not GetMuted.
 		for (const OCMActorData& actor : m_Project->Actors())
 		{
-			// Check if any other actor is not muted.
+			// Check if any other actor is not GetMuted.
 			if (actor.muted) continue;
 
 			allMuted = false;
@@ -881,14 +932,24 @@ namespace app
 		for (const OCMActorData& actor : m_Project->Actors())
 		{
 
-			// Check if any other actor is not muted.
+			// Check if any other actor is not GetMuted.
 			if (actor.muted != allMuted) continue;
 
 			// Mute the actor when unmuted.
 			if (m_Project->ToggleMute(actor.actorID))
 			{
-				state->MutePlayer(actor.actorID);
+				// Update media player according to new state.
+				if (actor.muted)
+				{
+					state->MutePlayer(actor.mediaPlayerID);
+				}
+				else
+				{
+					state->UnMutePlayer(actor.mediaPlayerID);
+				}
 			}
+
+
 		}
 		m_Project->EndCommandChain();
 	}
@@ -1011,7 +1072,7 @@ namespace app
 			if (!player) return false;
 
 			// Assign the media player id.
-			mediaPlayerID = player->id();
+			mediaPlayerID = player->GetID();
 
 			// Add to media player state.
 			mediaPlayerState->AddMediaPlayer(std::move(player));
@@ -1029,7 +1090,7 @@ namespace app
 		// Reset the timeline gui context.
 		SetupTimelineGuiContext();
 		// Fix project gui state.
-		m_ActorGuiData[0].actorParams.muted = mediaPlayerState->allMuted();
+		m_ActorGuiData[0].actorParams.muted = mediaPlayerState->GetAllMuted();
 
 		return true;
 	}
@@ -1047,7 +1108,7 @@ namespace app
 		// Reset the timeline gui context.
 		SetupTimelineGuiContext();
 		// Fix project gui state.
-		m_ActorGuiData[0].actorParams.muted = state->allMuted();
+		m_ActorGuiData[0].actorParams.muted = state->GetAllMuted();
 
 		return true;
 	}
@@ -1391,6 +1452,7 @@ namespace app
 
 	bool AnnotationState::HandleInput(float64 dt)
 	{
+
 		using namespace core;
 
 		// Do not process any user interaction 
@@ -1403,6 +1465,7 @@ namespace app
 		InputHandler& handler = OpenComm::Window().GetInputHandler();
 
 		bool ctrl = handler.KeyDown(Key::LeftControl) || handler.KeyDown(Key::RightControl);
+		bool shft = handler.KeyDown(Key::LeftShift) || handler.KeyDown(Key::RightShift);
 
 
 		// Undo action.
@@ -1420,7 +1483,7 @@ namespace app
 		// Focus timeline gui on current presentation time.
 		if (handler.KeyPressed(Key::F) && !ctrl)
 		{
-			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, RetrieveMediaPlayerState()->pts());
+			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, RetrieveMediaPlayerState()->GetPts());
 		}
 
 		// Delete all selected annotations.
@@ -1430,7 +1493,7 @@ namespace app
 		}
 
 		// Deselect all selected annotations.
-		if (handler.KeyPressed(Key::D) && ctrl)
+		if (handler.KeyPressed(Key::Escape))
 		{
 			m_Project->DeselectAllItems();
 		}
@@ -1493,9 +1556,11 @@ namespace app
 
 					// Retrieve pts. 
 					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
-					int64 pts = annotation->start + actor->playbackOffset + visible * 0.35f;
+					int64 pts = annotation->start - actor->playbackOffset + visible * 0.15f;
 
 					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
+					// Seek to start of annotation.
+					if (!shft) OnSeekCallback(annotation->start - actor->playbackOffset);
 				}
 			}
 			else
@@ -1516,7 +1581,7 @@ namespace app
 					if (!actor) continue;
 
 					// Check if larger than the last item.
-					if (annotation->start + actor->playbackOffset < start)
+					if (annotation->start - actor->playbackOffset < start)
 					{
 						start = annotation->start + actor->playbackOffset;
 						lastItem = id;
@@ -1540,9 +1605,11 @@ namespace app
 
 					// Retrieve pts. 
 					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
-					int64 pts = annotation->start + actor->playbackOffset + visible * 0.35f;
+					int64 pts = annotation->start - actor->playbackOffset + visible * 0.15f;
 
 					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
+					// Seek to start of annotation.
+					if (!shft) OnSeekCallback(annotation->start - actor->playbackOffset);
 				}
 			}
 		}
@@ -1566,9 +1633,11 @@ namespace app
 
 					// Retrieve pts.
 					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
-					int64 pts = annotation->start + actor->playbackOffset + visible * 0.35f;
+					int64 pts = annotation->start - actor->playbackOffset + visible * 0.15f;
 
 					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
+					// Seek to start of annotation if not holding shift.
+					if (!shft) OnSeekCallback(annotation->start - actor->playbackOffset);
 				}
 			}
 			else
@@ -1589,9 +1658,9 @@ namespace app
 					if (!actor) continue;
 
 					// Check if larger than the last item.
-					if (annotation->start + actor->playbackOffset > start)
+					if (annotation->start - actor->playbackOffset > start)
 					{
-						start = annotation->start + actor->playbackOffset;
+						start = annotation->start - actor->playbackOffset;
 						lastItem = id;
 					}
 				}
@@ -1613,9 +1682,11 @@ namespace app
 
 					// Retrieve pts. 
 					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
-					int64 pts = annotation->start + actor->playbackOffset + visible * 0.35f;
+					int64 pts = annotation->start - actor->playbackOffset + visible * 0.15f;
 
 					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
+					// Seek to start of annotation.
+					if (!shft) OnSeekCallback(annotation->start - actor->playbackOffset);
 				}
 			}
 		}
@@ -1633,7 +1704,7 @@ namespace app
 		}
 
 		// Automatically focus on current pts.
-		if (m_AutoFocusMedia && !RetrieveMediaPlayerState()->paused())
+		if (m_AutoFocusMedia && !RetrieveMediaPlayerState()->GetPaused())
 		{
 			using namespace ImGuiEx;
 
@@ -1665,23 +1736,35 @@ namespace app
 			{
 				// Check if pts overlaps an actor annotation.
 				int64 offset = actor.playbackOffset;
-				int64 pts = m_TimelineGuiCtx.pts - offset;
+				int64 pts = m_TimelineGuiCtx.pts + offset;
 
-				// Match gui with muted state.
+				// Match gui with GetMuted state.
 				ImGuiEx::ActorGuiParams& actorGuiData = m_ActorGuiData[actor.actorID].actorParams;
 				actorGuiData.muted = true;
 				// Mute the media player for the actor by default.
-				RetrieveMediaPlayerState()->MutePlayer(actor.mediaPlayerID);
+				bool playerMuted;
+				RetrieveMediaPlayerState()->GetMuted(actor.mediaPlayerID, playerMuted);
 
 				for (const Annotation& annotation : actor.annotations)
 				{
 					// Annotation is before pts, try next.
 					if (annotation.end < pts) continue;
 					// Annotation is past pts, no overlap possible.
-					if (annotation.start > pts) break;
+					if (annotation.start > pts)
+					{
+						if (!playerMuted)
+						{
+							RetrieveMediaPlayerState()->MutePlayer(actor.mediaPlayerID);
+						}
+
+						break;
+					};
 
 					// Overlap detected. 
-					RetrieveMediaPlayerState()->UnMutePlayer(actor.mediaPlayerID);
+					if (playerMuted)
+					{
+						RetrieveMediaPlayerState()->UnMutePlayer(actor.mediaPlayerID);
+					}
 					actorGuiData.muted = false;
 					break;
 				}
@@ -1701,7 +1784,7 @@ namespace app
 
 		// Update annotation gui context.
 		MediaPlayerState* state = RetrieveMediaPlayerState();
-		m_TimelineGuiCtx.pts = state->pts();
+		m_TimelineGuiCtx.pts = state->GetPts();
 
 
 		// Display the timeline gui window.
@@ -1709,29 +1792,6 @@ namespace app
 		{
 			for (auto& kv : m_ActorGuiData)
 			{
-				// Enable/disable all layers according to the actor params.
-				uint32 actorID = kv.first;
-				ImGuiEx::ActorGuiParams& params = kv.second.actorParams;
-
-				std::vector<std::unique_ptr<ImGuiEx::TimelineGuiLayer>>& layers = kv.second.layers;
-
-				for (std::unique_ptr<ImGuiEx::TimelineGuiLayer>& layer : layers)
-				{
-					ImGuiEx::ThumbnailLayer* thmbLayer = dynamic_cast<ImGuiEx::ThumbnailLayer*>(layer.get());
-					ImGuiEx::AudioWaveLayer* waveLayer = dynamic_cast<ImGuiEx::AudioWaveLayer*>(layer.get());
-
-					if (thmbLayer)
-					{
-						thmbLayer->active = params.showThumbnails;
-					}
-					else if (waveLayer)
-					{
-						waveLayer->active = !params.showThumbnails;
-					}
-
-
-				}
-
 				ImGuiEx::ConstructActorTimelineGui(m_TimelineGuiCtx, kv.second);
 			}
 

@@ -178,7 +178,7 @@ void OpenComm::Run()
 		// Flag audio players when audio outputs need to be recreated.
 		if (s_RecreateAudioOutputFlag)
 		{
-			app::AudioPlayer::s_RecreateOutputAudio = true;
+			app::AudioPlayer::s_RecreateOutput = true;
 			//s_FmodSystem->setDriver(0);
 		}
 
@@ -191,10 +191,10 @@ void OpenComm::Run()
 
 
 		// Clear audio output recreation flags.
-		if (s_RecreateAudioOutputFlag && app::AudioPlayer::s_RecreateOutputAudio)
+		if (s_RecreateAudioOutputFlag && app::AudioPlayer::s_RecreateOutput)
 		{
 			s_RecreateAudioOutputFlag = false;
-			app::AudioPlayer::s_RecreateOutputAudio = false;
+			app::AudioPlayer::s_RecreateOutput = false;
 		}
 	}
 }
@@ -385,13 +385,7 @@ void OpenComm::InitAudio()
 
 	// Initialize audio from config device name.
 	SetAudioPlaybackDevice(s_Config.audioDeviceName);
-	
-	//// Initialize the audio engine with the configuration.
-	//ma_engine_config engineConfig = ma_engine_config_init();
-	//engineConfig.pContext = &s_AudioContext;	
-	//result = ma_engine_init(&engineConfig, &s_AudioEngine);
 
-	//ASSERT_RELEASE(result == MA_SUCCESS);
 }
 
 

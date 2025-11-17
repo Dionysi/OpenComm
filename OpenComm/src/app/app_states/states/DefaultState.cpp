@@ -6,7 +6,7 @@
 #include "app/utilities/StringUtils.h"
 #include "app/utilities/FileDialogUtils.h"
 
-#include "app/media/VideoPlayer.h"
+#include "app/media/MediaPlayer.h"
 #include "AnnotationState.h"
 
 #include <ImGui/imgui.h>
@@ -155,7 +155,7 @@ namespace app
 			return;
 		}
 
-		uint32 playerID = mediaPlayer->id();
+		uint32 playerID = mediaPlayer->GetID();
 
 		// Find the MediaPlayerState.
 		MediaPlayerState* state = GetOrCreateMediaPlayerState();

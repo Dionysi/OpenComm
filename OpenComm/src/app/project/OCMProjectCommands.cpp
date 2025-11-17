@@ -687,14 +687,14 @@ namespace app
 	}
 
 
-	// Helper functions for volume media controls.
+	// Helper functions for GetVolume media controls.
 
 	bool VolumeChange(uint32 actorID, float32 newVolume, float32& oldVolume, OCMProjectData& projectData)
 	{
 
 		if (actorID == 0)
 		{
-			// Check if the volume actually is being changed.
+			// Check if the GetVolume actually is being changed.
 			if (newVolume == projectData.volume)
 				return false;
 
@@ -709,7 +709,7 @@ namespace app
 				return false;
 			}
 
-			// Check if the volume actually is being changed.
+			// Check if the GetVolume actually is being changed.
 			if (newVolume == it->second.volume)
 				return false;
 
@@ -1177,7 +1177,7 @@ namespace app
 	bool ToggleMuteCommand::Apply(OCMProjectData& projectData)
 	{
 		// Cannot toggle mute for the project, since the project does not maintain
-		// a global muted state. 
+		// a global GetMuted state. 
 		if (actorID == 0) return false;
 
 		// Find the actor. 

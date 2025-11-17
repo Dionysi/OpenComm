@@ -68,7 +68,7 @@ namespace app
 			int64 maxPts;
 
 			/*
-			* The master volume level.
+			* The master GetVolume level.
 			*/
 			float32 masterVolume;
 

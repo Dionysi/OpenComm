@@ -159,26 +159,31 @@ namespace app
 			}
 
 
-			/* Construct volume slider. */
+			/* Construct GetVolume slider. */
 
-			// Construct slider for volume controls.
-			float32 volume = actorParams.volume;
+			// Construct slider for GetVolume controls.
+			float32 volume = actorParams.hasAudio ? actorParams.volume : 0.0f;
 			bool finishedVolumeChange = false;
+			ImGui::BeginDisabled(!actorParams.hasAudio);
 			if (VolumeSlider(volume, actorParams.minVolume, actorParams.maxVolume, 1.0f, finishedVolumeChange, ImVec2(0.0f, 0.0f), actorParams.muted))
 			{
-				actorParams.onVolumeChange(actorParams.actorID, volume);
-
-				if (finishedVolumeChange)
+				// Safeguard even though we use ImGui::BeginDisabled().
+				if (actorParams.hasAudio)
 				{
-					actorParams.onVolumeChangeEnd(actorParams.actorID, volume);
+					actorParams.onVolumeChange(actorParams.actorID, volume);
+
+					if (finishedVolumeChange)
+					{
+						actorParams.onVolumeChangeEnd(actorParams.actorID, volume);
+					}
 				}
 			}
-
-
+			ImGui::EndDisabled();
 
 
 			/* Construct the media and gui control buttons. */
 
+			ImGui::BeginDisabled(!actorParams.hasAudio);		// Disable buttons if no audio.
 			// Toggle mute. Hold Ctrl for mute others.
 			if (ImGui::Button(
 				actorParams.muted ? ICON_FA_VOLUME_XMARK :
@@ -201,6 +206,7 @@ namespace app
 			{
 				ImGui::SetTooltip("Mute stream. Shift-click to mute others.");
 			}
+			ImGui::EndDisabled();
 
 			// Video control buttons.
 			// Only render if the actor has a video.

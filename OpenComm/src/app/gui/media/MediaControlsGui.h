@@ -13,7 +13,7 @@ namespace app
 		{
 
 			/*
-			* Indicates whether the media is currently paused.
+			* Indicates whether the media is currently GetPaused.
 			*/
 			bool paused;
 			/*

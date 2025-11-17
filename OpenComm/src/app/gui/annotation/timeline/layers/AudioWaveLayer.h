@@ -40,7 +40,7 @@ namespace app
 		{
 
 			/*
-			* Scales the wave visualization by the volume.
+			* Scales the wave visualization by the GetVolume.
 			*/
 			float32* volume;
 			/*
@@ -57,7 +57,7 @@ namespace app
 			* Initializes the audio wave layer. Prepares audio display data from background thread.
 			* @param[in] data				Audio player data.
 			* @param[in] duration			Media duration in ms.
-			* @param[in] volume				Pointer to the media volume for scaling the rendering.
+			* @param[in] GetVolume				Pointer to the media GetVolume for scaling the rendering.
 			*/
 			AudioWaveLayer(const AudioData& data, int64 duration, float32* volume);
 

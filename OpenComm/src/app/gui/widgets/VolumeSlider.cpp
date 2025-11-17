@@ -16,7 +16,7 @@ namespace app
 			*/
 			ImGuiID activeID = 0;
 			/*
-			* Active VolumeSlider widget volume.
+			* Active VolumeSlider widget GetVolume.
 			*/
 			float32 volume = 0.0f;
 

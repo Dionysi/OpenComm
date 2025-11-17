@@ -203,7 +203,7 @@ namespace app
 			return true;
 		}
 
-		bool BeginVideoPlayerFrameGui(VideoPlayerData frameData)
+		bool BeginVideoPlayerFrameGui(FrameDisplayData frameData)
 		{
 			// Window flags for docked windows.
 			ImGuiWindowFlags windowFlags =

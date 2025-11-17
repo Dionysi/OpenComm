@@ -1,4 +1,6 @@
 #include "TranscriptionState.h"
+#include "OpenComm.h"
+
 #include <ImGui/imgui.h>
 #include <ImGui/imgui_internal.h>
 #include <algorithm>
@@ -266,7 +268,7 @@ namespace app
 				string outputTypeLabel("Output as");
 				string addAnnotationLabel("Add label");
 
-				string maxWordDurationLabel("Max word duration");
+				string maxWordDurationLabel("Max word GetDuration");
 				string minSegmentGapLabel("Max word gap");
 
 				float32 maxLabelWidth = ImGui::CalcTextSize(languageLabel.c_str()).x;
@@ -410,7 +412,7 @@ namespace app
 				if (ImGui::IsItemHovered())
 				{
 					ImGui::SetTooltip(
-						"Maximum word duration in milliseconds. Words can have long trailing empty spaces."
+						"Maximum word GetDuration in milliseconds. Words can have long trailing empty spaces."
 						"They are cropped to fit within a 650ms timespan."
 					);
 				}

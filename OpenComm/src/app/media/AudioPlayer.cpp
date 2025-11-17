@@ -1,5 +1,8 @@
 #include "AudioPlayer.h"
-#include "OpenComm.h"
+#include "core/debug/Log.h"
+
+#include <vector>
+#include <algorithm>
 
 extern "C"
 {
@@ -9,38 +12,24 @@ extern "C"
 #include <libavutil/opt.h>				// av_opt_set
 }
 
-#include "core/debug/Log.h"
-
-#include "core/error/FatalError.h"
-#include <vector>
-#include <algorithm>
-
 
 namespace app
 {
-	// Indicates that each audio player should rebuild its output channels.
-	bool AudioPlayer::s_RecreateOutputAudio = false;
 
-	AudioPlayer::~AudioPlayer()
-	{
-		Close();
-	}
+	bool AudioPlayer::s_RecreateOutput = false;
+
+	// Initialization functions.
 
 	std::unique_ptr<AudioPlayer> AudioPlayer::Create(string path)
 	{
 		// Try decoding the audio.
-		AudioData audioData{ 0, 0, std::vector<int16>() };
-		if (!DecodeAudio(path, audioData))
+		AudioData audioData{ };
+		if (DecodeAudio(path, audioData))
 		{
-			return nullptr;
+			return std::unique_ptr<AudioPlayer>(new AudioPlayer(audioData));
 		}
 
-		return Create(audioData);
-	}
-
-	std::unique_ptr<AudioPlayer> AudioPlayer::Create(AudioData& audioData)
-	{
-		return std::unique_ptr<AudioPlayer>(new AudioPlayer(audioData));
+		return nullptr;
 	}
 
 	bool AudioPlayer::DecodeAudio(string path, AudioData& audioData)
@@ -168,16 +157,6 @@ namespace app
 			core::Debug::Log("[AudioPlayer::DecodeAudio] Failed to initialize the resampler (%d)\n", errorCode);
 			return false;
 		}
-
-		//// Set resampling parameters.
-		//av_opt_set_int(avResampler, "in_channel_layout", avCodecContext->ch_layout.u.mask, 0); // In this case ch_layout.u.mask is the channel_layout value for AV_CH_LAYOUT_STEREO
-		//av_opt_set_int(avResampler, "in_sample_rate", avCodecContext->sample_rate, 0);
-		//av_opt_set_sample_fmt(avResampler, "in_sample_fmt", avCodecContext->sample_fmt, 0);
-
-		//av_opt_set_int(avResampler, "out_channel_layout", AV_CH_LAYOUT_STEREO, 0);	// Always format to stereo.
-		//av_opt_set_int(avResampler, "out_sample_rate", avCodecContext->sample_rate, 0);
-		//av_opt_set_sample_fmt(avResampler, "out_sample_fmt", AV_SAMPLE_FMT_S16, 0); // Resample to signed 16-bit values.
-
 
 		// Initialize the resampler.
 		errorCode = swr_init(avResampler);
@@ -326,109 +305,140 @@ namespace app
 		return true;
 	}
 
-
-	AudioPlayer::AudioPlayer(AudioData audioData)
-		: m_AudioData(audioData)
+	AudioPlayer::~AudioPlayer()
 	{
-		CreateSoundAndAudioChannel();
-
-		// Compute the audio duration.
-		int64 audioDuration =										// SampleRate is in samples per second so
-			(m_AudioData.samples.size() * 1000) /					// we scale to samples per millisecond by
-			(m_AudioData.nbChannels * m_AudioData.sampleRate);		// multiplying with 1000.
-
-		m_Duration = audioDuration;
-		m_PlaybackOffset = 0;
-
-		// Set paused initially to true.
-		Pause();
+		Close();
 	}
 
+
+	// Media playback functions.
 
 	void AudioPlayer::Update(int64 pts)
 	{
 		// Check if the audio should wait to be played.
-		if ((pts + m_PlaybackOffset) < 0 && m_AudioPlaying)
+		if (pts < 0 && AudioPlaying())
 		{
 			ma_sound_stop(&m_Sound);
 			m_AudioPlaying = false;
 		}
-		else if ((pts + m_PlaybackOffset) >= 0 && !m_Paused && !m_AudioPlaying)
+		else if (pts >= 0 && !m_Paused && !AudioPlaying())
 		{
-			AudioSeek(pts);
+			Seek(pts);
 			ma_sound_start(&m_Sound);
 			m_AudioPlaying = true;
 		}
 
 		// Rebuild output whenever necessary.
-		if (s_RecreateOutputAudio)
+		if (s_RecreateOutput)
 		{
 			bool paused = m_Paused;
 
 			Pause();
 			Close();
-			CreateSoundAndAudioChannel();
+			RecreateOutput();
 
 			paused ? Pause() : Play();
 		}
 
-
-		MediaPlayer::Update(pts);
+		// Set last update pts.
+		m_LastUpdatePts = pts;
 	}
 
 	bool AudioPlayer::Seek(int64 pts)
 	{
-		return MediaPlayer::Seek(pts) && AudioSeek(pts);
+
+		// Set position.
+		int64 pcm = std::clamp((pts * m_AudioData.sampleRate) / 1000ll, 0ll, (int64)m_AudioData.samples.size());
+		ma_result result = ma_sound_seek_to_pcm_frame(&m_Sound, pcm);
+
+		if (result != MA_SUCCESS) return false;
+		m_LastUpdatePts = pts;
+
+		if (pts < 0)
+		{
+			m_AudioPlaying = false;
+			ma_sound_stop(&m_Sound);
+		}
+
+		return true;
 	}
 
 	void AudioPlayer::Play()
 	{
-		MediaPlayer::Play();
-		m_AudioPlaying = true;
-
-		AudioSeek(m_PrevPresentationTime);
+		Seek(m_LastUpdatePts);
 		ma_sound_start(&m_Sound);
+		m_Paused = false;
+		m_AudioPlaying = true;
 	}
 
 	void AudioPlayer::Pause()
 	{
-		MediaPlayer::Pause();
-		m_AudioPlaying = false;
-
 		ma_sound_stop(&m_Sound);
+		m_Paused = true;
+		m_AudioPlaying = false;
 	}
 
 	void AudioPlayer::Mute()
 	{
-		MediaPlayer::Mute();
 		ma_sound_set_volume(&m_Sound, 0.0f);
+		m_Muted = true;
 	}
 
 	void AudioPlayer::UnMute()
 	{
-		MediaPlayer::UnMute();
-		SetVolume(m_Volume, m_MasterVolume);
+		SetVolume(m_Volume);
+		m_Muted = false;
 	}
 
-	void AudioPlayer::SetVolume(float32 volume, float32 master)
+	void AudioPlayer::SetVolume(float32 volume)
 	{
-		MediaPlayer::SetVolume(volume, master);
-		ma_sound_set_volume(&m_Sound, volume * master);
-	}
-
-	void AudioPlayer::SetPlaybackOffset(int64 offset, bool seek)
-	{
-		MediaPlayer::SetPlaybackOffset(offset, seek);
-
-		if (seek)
+		if (!m_Muted)
 		{
-			Seek(m_PrevPresentationTime);
+			ma_sound_set_volume(&m_Sound, volume);
 		}
+		m_Volume = volume;
+	}
+
+
+	// Utilities.
+
+	bool AudioPlayer::GetMuted() const
+	{
+		return m_Muted;
+	}
+
+	float32 AudioPlayer::GetVolume() const
+	{
+		return m_Volume;
 	}
 
 	const AudioData& AudioPlayer::GetAudioData() const
 	{
 		return m_AudioData;
+	}
+
+	int64 AudioPlayer::GetAudioDuration() const
+	{
+		return m_AudioDuration;
+	}
+
+
+	// Private functions.
+
+	// Initialization.
+
+	AudioPlayer::AudioPlayer(AudioData audioData)
+		: m_AudioData(audioData)
+	{
+		RecreateOutput();
+
+		// Compute audio duration.
+		m_AudioDuration =											// SampleRate is in samples per second so
+			(m_AudioData.samples.size() * 1000) /					// we scale to samples per millisecond by
+			(m_AudioData.nbChannels * m_AudioData.sampleRate);		// multiplying with 1000.
+
+		// Set media playback initially to GetPaused.
+		Pause();
 	}
 
 
@@ -438,7 +448,7 @@ namespace app
 		ma_audio_buffer_uninit(&m_AudioBuffer);
 	}
 
-	void AudioPlayer::CreateSoundAndAudioChannel()
+	void AudioPlayer::RecreateOutput()
 	{
 		ma_engine& audioEngine = OpenComm::AudioEngine();
 
@@ -447,7 +457,7 @@ namespace app
 		if (m_AudioData.nbChannels == 0 || m_AudioData.sampleRate == 0 || totalSamples == 0)
 		{
 			return;
-		}    
+		}
 		uint64 frameCount = totalSamples / m_AudioData.nbChannels;
 
 		// Configure an in-memory audio buffer as data source.
@@ -475,28 +485,23 @@ namespace app
 		ASSERT_RELEASE(result == MA_SUCCESS);
 
 		ma_sound_stop(&m_Sound);
+		ma_sound_set_looping(&m_Sound, MA_FALSE);
 
-		SetVolume(m_Volume, m_MasterVolume);
+		SetVolume(m_Volume);
 	}
 
-	bool AudioPlayer::AudioSeek(int64 pts)
+
+	// Utilities.
+
+	inline bool AudioPlayer::AudioPlaying()
 	{
-		// Update pts according to playback offset.
-		int64 presentationTime = pts + m_PlaybackOffset;
-
-		// Set position.
-		int64 pcm = std::clamp((pts * m_AudioData.sampleRate) / 1000ll, 0ll, (int64)m_AudioData.samples.size());
-		ma_result result = ma_sound_seek_to_pcm_frame(&m_Sound, pcm);
-
-		if (result != MA_SUCCESS) return false;
+		return m_AudioPlaying;
 		
-		if (presentationTime < 0)
-		{
-			m_AudioPlaying = false;
-			ma_sound_stop(&m_Sound);
-		}
-
-		return true;
+		// // Ideally this would be handled with the
+		// // ma_sound_is_playing() and ma_sound_at_end() 
+		// // functions, but for some reason this was not 
+		// // working properly.
+		//return ma_sound_is_playing(&m_Sound) && !ma_sound_at_end(&m_Sound);
 	}
 
 }; // End of namespace app.
