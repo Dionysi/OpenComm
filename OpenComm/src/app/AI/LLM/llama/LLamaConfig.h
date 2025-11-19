@@ -20,14 +20,21 @@ namespace app
 		*/
 		LLamaBackend backend = LLamaBackend::CPU;
 		/*
-		* Expected model turn format.
-		* Use c-style prinft formatting ('%s' for where the prompt is inserted).
+		* Expected model indication of user turn start.
 		*/
-		string turnFormat;
+		string turnStartUser;
 		/*
-		* Token that indicates the end of a turn.
+		* Expected model indication of user turn end.
 		*/
-		string endOfTurnToken;
+		string turnEndUser;
+		/*
+		* Expected model indication of model turn start.
+		*/
+		string turnStartModel;
+		/*
+		* Expected model indication of model turn end.
+		*/
+		string turnEndModel;
 		/*
 		* RNG seed for sampling; fixes reproducibility.
 		*/
@@ -71,8 +78,16 @@ namespace app
 		* Maximum number of tokens used by the context. This includes the generated response.
 		*/
 		uint32 maxContextTokens = 2048;
+		/*
+		* Maximum number of tokens allowed to process in one decode call.
+		* Must be smaller than maxContextTokens. Larger values result in 
+		* more higher memory usage. Best usage is to use largest nBatch
+		* that fits within memory.
+		* 
+		*/
+		uint32 nBatch = 512;
 
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(LLamaConfig, modelpath, backend, turnFormat, endOfTurnToken, seed, temperature, top_k, top_p, min_p, repeatPenalty, repeatLastN, maxResponseTokens, maxContextTokens)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(LLamaConfig, modelpath, backend, turnStartUser, turnEndUser, turnStartModel, turnEndModel, seed, temperature, top_k, top_p, min_p, repeatPenalty, repeatLastN, maxResponseTokens, maxContextTokens)
 
 	}; // End of struct LLamaConfig.
 

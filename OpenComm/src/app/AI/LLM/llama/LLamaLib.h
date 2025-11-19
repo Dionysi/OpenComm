@@ -39,6 +39,9 @@ namespace app
 		decltype(&llama_set_n_threads)			      p_set_n_threads;
 		decltype(&llama_memory_seq_pos_min)			  p_memory_seq_pos_min;
 		decltype(&llama_memory_seq_pos_max)			  p_memory_seq_pos_max;
+		decltype(&llama_memory_seq_add)               p_memory_seq_add;
+		decltype(&llama_batch_init)                   p_batch_init;
+		decltype(&llama_batch_free)                   p_batch_free;
 
 		/*
 		* Resolve a function address from a loaded module; throws if the symbol is absent.

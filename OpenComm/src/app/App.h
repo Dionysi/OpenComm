@@ -74,14 +74,28 @@ namespace app
 		void GuiDockingWindow();
 
 		/*
-		* Draws a menu item.
+		* Handles drawing of a menu.
+		* @param[in] label				Menu label.
+		* @param[in] menuItems			Items in the menu.
+		* @param[in] enabled			Indicates if all sub-items should be enabled.
 		*/
-		void DrawMenuItem(MenuItem& item);
+		void DrawMenu(string label, std::vector<MenuItem>& menuItems, bool enabled);
+		/*
+		* Draws a menu item.
+		* @param[in] item			Item to draw.
+		* @param[in] enabled		If set to false, always draws the item as disabled.
+		*/
+		void DrawMenuItem(MenuItem& item, bool enabled = true);
 
 		/*
 		* Checks if any of the shortcuts is pressed for the menu items.
 		*/
 		void HandleMenuItemShortcuts(std::vector<MenuItemGroup>& menuItemGroups);
+		/*
+		* Handle calling the shortcuts of a single menu item.
+		* @returns				True if a shortcut was called.
+		*/
+		bool HandleMenuItemShortcut(MenuItem& item);
 
 		/*
 		* Initialize python integration.

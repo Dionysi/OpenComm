@@ -32,6 +32,7 @@ namespace app
 		*/
 		const int32 m_TokenGuard = 4;
 
+
 	public:
 
 		/*
@@ -47,7 +48,6 @@ namespace app
 		* Retrieve whether an inference is currently running.
 		*/
 		bool InferenceActive() override;
-
 		/*
 		* Process a prompt in a non-blocking way. Each time new tokens become available, they
 		* are returned through the callback function. If an inference is already running, the
@@ -57,13 +57,18 @@ namespace app
 		* @param[in] onFinish				Callback when the model finishes processing the prompt.
 		* @param[in] data					User data passed to the callback. Typically calling object.
 		*/
-		bool Prompt(string prompt, std::function<void(string, void*)> callback, void* data) override;
-
+		bool Prompt(string prompt, std::function<void(string, void*, bool)> callback, void* data) override;
 		/*
 		* Clears the current chat and chat state.
 		*/
 		void ClearChat() override;
-
+		/*
+		* Clears the chat and then reconfigures the chat state from the messages.
+		* @param[in] messages				New chat messages used to initialize the chat state from.
+		*									The messages list is expected to alternate between user and
+		*									LLM messages, where it starts with a user message.
+		*/
+		void ResetChatState(std::vector<string> messages) override;
 	};
 
 

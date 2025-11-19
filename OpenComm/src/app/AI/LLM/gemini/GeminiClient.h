@@ -55,11 +55,18 @@ namespace app
 		* @param[in] callback				Callback function that is called whenever part of the result is returned.
 		* @param[in] data					User defined data passed to the callback function. Typically the calling object.
 		*/
-		bool Prompt(string prompt, std::function<void(string, void*)> callback, void* data) override;
+		bool Prompt(string prompt, std::function<void(string, void*, bool)> callback, void* data) override;
 		/*
 		* Clear the chat history.
 		*/
 		void ClearChat() override;
+		/*
+		* Clears the chat and then reconfigures the chat state from the messages.
+		* @param[in] messages				New chat messages used to initialize the chat state from.
+		*									The messages list is expected to alternate between user and
+		*									LLM messages, where it starts with a user message.
+		*/
+		void ResetChatState(std::vector<string> messages) override;
 	};
 
 

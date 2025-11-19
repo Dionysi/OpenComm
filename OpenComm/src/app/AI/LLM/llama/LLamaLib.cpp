@@ -87,6 +87,9 @@ namespace app
 		p_set_n_threads = reinterpret_cast<decltype(p_set_n_threads)> (sym(module, "llama_set_n_threads"));
 		p_memory_seq_pos_min = reinterpret_cast<decltype(p_memory_seq_pos_min)> (sym(module, "llama_memory_seq_pos_min"));
 		p_memory_seq_pos_max = reinterpret_cast<decltype(p_memory_seq_pos_max)> (sym(module, "llama_memory_seq_pos_max"));
+		p_memory_seq_add = reinterpret_cast<decltype(p_memory_seq_add)> (sym(module, "llama_memory_seq_add"));
+		p_batch_init = reinterpret_cast<decltype(p_batch_init)> (sym(module, "llama_batch_init"));
+		p_batch_free = reinterpret_cast<decltype(p_batch_free)> (sym(module, "llama_batch_free"));
 	}
 
 	LLamaLib::~LLamaLib()

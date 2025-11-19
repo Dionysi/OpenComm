@@ -17,6 +17,8 @@
 #include <cmath>
 #include <fstream>
 
+#include "app/config/Config.h"
+
 #include <nlohmann/json.hpp>
 using nlohmann::json;
 
@@ -34,48 +36,70 @@ namespace app
 		chatboxItem.shortcut = {};
 		AddMenuItem(m_ViewGroupLabel, chatboxItem);
 
-		MenuItem exportItem{};
-		exportItem.label = string(ICON_FA_FILE_EXPORT " Export chat");
-		exportItem.enabled = &m_Initialized;			// Depends on whether LLaMa has been initialized.
-		exportItem.selected = nullptr;
-		exportItem.onClick = [&]() { ExportChat(); };
-		exportItem.shortcut = {};
-		AddMenuItem(m_AnalysisGroupLabel, exportItem);
 
-		MenuItem clearChatItem{};
-		clearChatItem.label = string(ICON_FA_COMMENT_SLASH " Clear chat");
-		clearChatItem.enabled = &m_InferenceActive;
-		clearChatItem.selected = nullptr;
-		clearChatItem.onClick = [&]()
-			{
-				if (m_Client->InferenceActive()) return;
-				m_Client->ClearChat();
-				m_Messages.clear();
-				m_ResponseBuffer.clear();
-			};
-		clearChatItem.shortcut = {};
-		AddMenuItem(m_AnalysisGroupLabel, clearChatItem);
+		MenuItem newChatItem{};
+		newChatItem.label = string(ICON_FA_FILE_CIRCLE_PLUS " New");
+		newChatItem.enabled = &m_ChatMenuItemsActive;
+		newChatItem.selected = nullptr;
+		newChatItem.onClick = [&]() { NewChat(); };
+		newChatItem.shortcut = {};
+		//AddMenuItem(m_AnalysisGroupLabel, newChatItem);
+
+		MenuItem importChatItem{};
+		importChatItem.label = string(ICON_FA_FILE_ARROW_DOWN " Load");
+		importChatItem.enabled = &m_ChatMenuItemsActive;
+		importChatItem.selected = nullptr;
+		importChatItem.onClick = [&]() { LoadChat(); };
+		importChatItem.shortcut = {};
+		//AddMenuItem(m_AnalysisGroupLabel, importChatItem);
+
+		MenuItem exportChatItem{};
+		exportChatItem.label = string(ICON_FA_FILE_EXPORT " Export");
+		exportChatItem.enabled = &m_Initialized;			// Depends on whether LLaMa has been initialized.
+		exportChatItem.selected = nullptr;
+		exportChatItem.onClick = [&]() { ExportChat(); };
+		exportChatItem.shortcut = {};
+		//AddMenuItem(m_AnalysisGroupLabel, exportChatItem);
+
+
+		MenuItem chatItem{};
+		chatItem.label = string(ICON_FA_MESSAGE " Chat");
+		chatItem.enabled = &s_MenuItemEnabled;
+		chatItem.selected = nullptr;
+		chatItem.onClick = []() {};
+		chatItem.shortcut = {};
+		chatItem.subMenu = { newChatItem, importChatItem, exportChatItem };
+		AddMenuItem(m_AnalysisGroupLabel, chatItem);
+
 	}
 
-	void LLMChatState::PromptCallback(string sub, void* _state)
+	void LLMChatState::PromptCallback(string sub, void* data, bool completed)
 	{
-		// Cast back to state.
-		LLMChatState* state = static_cast<LLMChatState*>(_state);
+		if (completed) return;
 
-		// Trim newlines and spaces from the end of the string.
-		while (sub.size() > 0)
-		{
-			const char c = sub.back();
-			if (c != '\n' && c != '\r' && c != '\t' && c != ' ') break;
+		LLMChatState* state = static_cast<LLMChatState*>(data);
 
-			// Remove last character.
-			sub.pop_back();
-		}
-
-		// Append to the message.
-		state->m_Messages.back().text.append(sub, sub.size());
+		state->m_ChatUpdateMutex.lock();
+		state->m_ResponseBuffer.append(sub.begin(), sub.end());
+		state->m_ChatUpdateMutex.unlock();
 	}
 
+
+	void LLMChatState::NewChat()
+	{
+		if (m_Client->InferenceActive()) return;
+
+		// Clear the previous chat.
+		m_Client->ClearChat();
+		m_ResponseBuffer.clear();
+
+		string now = Config::GetCurrentDateTime();
+		m_ChatDataPath = Config::GetDefaultSavePath() + string("\\ocm-chat_") + now + ".json";
+
+		m_ChatData.messages.clear();
+		m_ChatData.lastModified = now;
+		m_ChatData.dateCreated = now;
+	}
 
 	void LLMChatState::ExportChat()
 	{
@@ -93,8 +117,66 @@ namespace app
 		if (!file) return;
 
 		// Write to file.
-		file << json(m_Messages).dump(4);
+		json j = m_ChatData;
+		file << j.dump(4);
 		file.close();
+	}
+
+	bool LLMChatState::LoadChat()
+	{
+		// Select file from disk.
+		string path;
+		if (!FileDialogUtils::SelectSingleFileDialog(path, "Chat", { "*.json" })) return false;
+
+		// Open json file.
+		std::ifstream ifs(path);
+		if (!ifs) return false;
+
+		// Parse json.
+		json j = json::parse(ifs);
+
+		// Retrieve chat data.
+		m_ChatData = j.get<LLMChatData>();
+
+		// Set the file path for the chat.
+		m_ChatDataPath = path;
+
+		// Prepare chat data for resetting chat state.
+		std::vector<string> messages;
+		for (const auto& message : m_ChatData.messages)
+		{
+			messages.push_back(message.text);
+		}
+
+		m_Client->ResetChatState(messages);
+	}
+
+	void LLMChatState::SaveChatToDisk()
+	{
+		if (m_ChatDataPath.empty())
+		{
+			// Set default file path.
+			string now = Config::GetCurrentDateTime();
+			m_ChatDataPath = Config::GetDefaultSavePath() + string("\\ocm-chat_") + now + ".json";
+		}
+
+		// Update modified member.
+		m_ChatData.lastModified = Config::GetCurrentDateTime();
+
+		// Save file to disk.
+		json j = m_ChatData;
+
+		std::ofstream ofs(m_ChatDataPath, std::ios::out | std::ios::trunc);
+		// Failed to open file. Clear path and return.
+		if (!ofs)
+		{
+			m_ChatDataPath.clear();
+			return;
+		}
+
+		// Write file then close.
+		ofs << j.dump(4);
+		ofs.close();
 	}
 
 
@@ -116,7 +198,7 @@ namespace app
 			core::Debug::Log(jsonText.c_str());
 			return;
 		}
-		
+
 		std::vector<json> labels = j.get<std::vector<json>>();
 		if (labels.size() == 0) return;
 
@@ -186,7 +268,6 @@ namespace app
 	{
 		AddMenuItems();
 
-
 		// Initialize the background thread for initializing the state.
 		std::thread
 		(
@@ -211,6 +292,10 @@ namespace app
 					OpenComm::StateMachine().AcquireBgSyncMutex();
 					state->m_Client = std::move(client);
 					state->m_Initialized = true;
+
+					// Initialize a new chat.
+					state->NewChat();
+
 					OpenComm::StateMachine().ReleaseBgSyncMutex();
 				}
 				// Faillure: remove the state from the state machine.
@@ -236,21 +321,17 @@ namespace app
 		if (m_Client->InferenceActive()) return false;
 
 		// Add new text message to the chat.
-		m_Messages.push_back({ prompt, ImGuiEx::ChatActor::Self });
+		m_ChatData.messages.push_back({ prompt, ImGuiEx::ChatActor::Self });
 
 		// Create a message for the LLM.
-		m_Messages.push_back({ string(""), ImGuiEx::ChatActor::Other });
+		m_ChatData.messages.push_back({ string(""), ImGuiEx::ChatActor::Other });
 
 		// Process prompt.
 		m_Client->Prompt(
 			prompt,
-			[](string sub, void* data)
+			[](string sub, void* data, bool completed)
 			{
-				LLMChatState* state = static_cast<LLMChatState*>(data);
-
-				state->m_ChatUpdateMutex.lock();
-				state->m_ResponseBuffer.append(sub.begin(), sub.end());
-				state->m_ChatUpdateMutex.unlock();
+				PromptCallback(sub, data, completed);
 			},
 			this);
 
@@ -285,14 +366,14 @@ namespace app
 				m_ChatUpdateMutex.lock();
 
 				uint64 nbCharacters = std::min(2llu, m_ResponseBuffer.size());
-				m_Messages.back().text.append(m_ResponseBuffer.begin(), m_ResponseBuffer.begin() + nbCharacters);
+				m_ChatData.messages.back().text.append(m_ResponseBuffer.begin(), m_ResponseBuffer.begin() + nbCharacters);
 				m_ResponseBuffer.erase(0, nbCharacters);
 
 				m_ChatUpdateMutex.unlock();
 			}
 
 			// Clear any newlines at the start of the last message.
-			ImGuiEx::ChatMessage& msg = m_Messages.back();
+			ImGuiEx::ChatMessage& msg = m_ChatData.messages.back();
 			while (msg.text.size() > 0)
 			{
 				const char c = msg.text[0];
@@ -300,6 +381,13 @@ namespace app
 				if (c != '\n' && c != '\r' && c != ' ' && c != '\t') break;
 
 				msg.text = msg.text.erase(0, 1);
+			}
+
+			// End of inference and data processing.
+			if (m_ResponseBuffer.size() == 0 && !m_Client->InferenceActive())
+			{
+				// Save chat to disk.
+				SaveChatToDisk();
 			}
 		}
 	}
@@ -310,7 +398,8 @@ namespace app
 
 	void LLMChatState::Gui(float64 dt)
 	{
-		m_InferenceActive = !m_Initialized || m_Client->InferenceActive();
+		m_InferenceActive = (!m_Initialized || m_Client->InferenceActive());
+		m_ChatMenuItemsActive = (m_Initialized && !m_Client->InferenceActive() && m_ResponseBuffer.size() == 0);
 
 		// Draw nothing whenever LLaMa is not yet initialized.
 		if (!m_Initialized) return;
@@ -335,7 +424,7 @@ namespace app
 						const Annotation* selected = m_Project->FindAnnotation(id);
 						if (!selected) continue;
 
-						m_CurrentMessage.append(StringUtils::Format("{ GetID: %u, speaker: %u, start: %s, end: %s, text: %s }\n",
+						m_CurrentMessage.append(StringUtils::Format("{ segment_id: %u, speaker_id: %u, start: %s, end: %s, text: %s }\n",
 							selected->id,
 							id.actorID,
 							PTSFormatUtils::MillisecondsToString(selected->start).c_str(),
@@ -401,7 +490,7 @@ namespace app
 
 
 			string llmBackendString = LLMBackendToString(OpenComm::Config().llmBackend);
-			if (ImGuiEx::CreateChatBox(string(ICON_FA_COMMENTS " ") + llmBackendString, m_Messages, m_CurrentMessage, appendItems, contextItems, m_ResponseBuffer.empty() && !m_Client->InferenceActive(), &m_DisplayChatboxWindow))
+			if (ImGuiEx::CreateChatBox(string(ICON_FA_COMMENTS " ") + llmBackendString, m_ChatData.messages, m_CurrentMessage, appendItems, contextItems, m_ResponseBuffer.empty() && !m_Client->InferenceActive(), &m_DisplayChatboxWindow))
 			{
 				// Send a new prompt to the LLM.
 				SendPrompt(m_CurrentMessage);

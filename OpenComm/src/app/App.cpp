@@ -141,21 +141,15 @@ namespace app
 
 
 				// Handle user input for menu items.
+				// Need to be in separate function, otherwise
+				// shortcuts will only be tested when a menu
+				// is expanded.
 				HandleMenuItemShortcuts(sortedGroups);
 
 
 				for (auto it = sortedGroups.rbegin(); it != sortedGroups.rend(); ++it)
 				{
-					// Start the menu group.
-					if (ImGui::BeginMenu(it->label.c_str()))
-					{
-						// Add each of the items.
-						for (MenuItem& item : it->menuItems)
-						{
-							DrawMenuItem(item);
-						}
-						ImGui::EndMenu();
-					}
+					DrawMenu(it->label, it->menuItems, true);
 				}
 
 				ImGui::EndMainMenuBar();
@@ -166,25 +160,35 @@ namespace app
 		ImGui::PopStyleVar(2);
 	}
 
-	void App::DrawMenuItem(MenuItem& item)
+	void App::DrawMenu(string label, std::vector<MenuItem>& menuItems, bool enabled)
 	{
-		if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str(), item.selected, *item.enabled))
+		if (ImGui::BeginMenu(label.c_str()))
 		{
-
-			// Check if sub-menu items.
-			if (item.subMenu.size() > 0)
+			// Add each of the items to the menu.
+			for (MenuItem& item : menuItems)
 			{
-				for (MenuItem& subItem : item.subMenu)
+				// If only item: add as item.
+				if (item.subMenu.size() == 0)
 				{
-					DrawMenuItem(subItem);
+					DrawMenuItem(item, item.enabled && enabled);
+				}
+				// Else add as menu.
+				else
+				{
+					DrawMenu(item.label, item.subMenu, item.enabled && enabled);
 				}
 			}
-			else
-			{
-				// Invoke the callback function for the menu item.
-				m_QueuedMenuItemClick = item.onClick;
 
-			}
+			ImGui::EndMenu();
+		}
+	}
+
+	void App::DrawMenuItem(MenuItem& item, bool enabled)
+	{
+		if (ImGui::MenuItem(item.label.c_str(), item.ShortcutToString().c_str(), item.selected, *item.enabled && enabled))
+		{
+			// Invoke the callback function for the menu item.
+			m_QueuedMenuItemClick = item.onClick;
 		}
 	}
 
@@ -192,33 +196,54 @@ namespace app
 	{
 		if (ImGui::IsAnyItemActive()) return;
 
-		core::InputHandler& handler = OpenComm::Window().GetInputHandler();
 
 		for (MenuItemGroup& group : menuItemGroups)
 		{
 			for (MenuItem& item : group.menuItems)
 			{
-				// Check if item active.
-				if (!item.enabled) continue;
-
-				// Skip if no keystroke.
-				if (item.shortcut.keyStrokes.size() == 0) continue;
-
-				// Check for keystroke.
-				if (handler.MatchesCombo(item.shortcut))
-				{
-					// Queue callback.
-					m_QueuedMenuItemClick = item.onClick;
-					
-					// Toggle active bool if present.
-					if (item.selected != nullptr) item.selected[0] = !item.selected[0];
-
-					// Skip checking any other item.
-					return;
-				}
+				HandleMenuItemShortcut(item);
 			}
 		}
 
+	}
+
+	bool App::HandleMenuItemShortcut(MenuItem& item)
+	{
+		// Check if item active.
+		if (!item.enabled) return false;
+
+		// Skip if no keystroke.
+		if (item.shortcut.keyStrokes.size() == 0) return false;
+
+		// Check for keystroke.
+		core::InputHandler& handler = OpenComm::Window().GetInputHandler();
+
+		// Check if menu item has sub-items.
+		if (item.subMenu.size() > 0)
+		{
+			for (MenuItem& subItem : item.subMenu)
+			{
+				if (HandleMenuItemShortcut(subItem))
+				{
+					return true;
+				}
+			}
+		}
+		// Handle item combo only if no sub-items.
+		else if (handler.MatchesCombo(item.shortcut))
+		{
+			// Queue callback.
+			m_QueuedMenuItemClick = item.onClick;
+
+			// Toggle active bool if present.
+			if (item.selected != nullptr) item.selected[0] = !item.selected[0];
+
+			// Skip checking any other item.
+			return true;
+		}
+
+
+		return false;
 	}
 
 	void App::InitPython()

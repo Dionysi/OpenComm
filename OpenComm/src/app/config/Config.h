@@ -86,12 +86,20 @@ namespace app
 
 
 		// IO.
-
+		/*
+		* Retrieve the current date-time as string:
+		* Format:  dd-MM-yyyy_hh-mm-ss, for example
+		*		  07-Dec-2025_14-22-49.
+		*/
+		static string GetCurrentDateTime();
+		/*
+		* Retrieve the default save path where data is being stored.
+		*/
+		static string GetDefaultSavePath();
 		/*
 		* This function can be called to create an empty config file if one does not exist.
 		*/
 		static void CreateDefault();
-
 		/*
 		* Loads the config file from disk from the user's app data folder.
 		* Whenever no config file exists, it is created with default values.
@@ -103,6 +111,7 @@ namespace app
 		* Fails if no config file exists.
 		*/
 		bool SaveToDisk();
+
 
 
 		// Register for json serialization.
