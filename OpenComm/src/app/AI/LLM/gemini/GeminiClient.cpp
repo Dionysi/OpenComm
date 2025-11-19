@@ -85,7 +85,7 @@ namespace app
 		return true;
 	}
 
-	bool GeminiClient::Prompt(string prompt, std::function<void(string, void*)> callback, void* data)
+	bool GeminiClient::Prompt(string prompt, std::function<void(string, void*, bool)> callback, void* data)
 	{
 		if (!m_Mutex.try_lock())
 		{
@@ -96,7 +96,7 @@ namespace app
 		std::thread inference
 		(
 
-			[](GeminiClient* client, string prompt, std::function<void(string, void*)> callback, void* data)
+			[](GeminiClient* client, string prompt, std::function<void(string, void*, bool)> callback, void* data)
 			{
 				json payload = client->BuildRequest(prompt);
 
@@ -165,7 +165,7 @@ namespace app
 									accumulate.append(delta.begin(), delta.end());
 
 									// Invoke callback.
-									if (callback) callback(delta, data);
+									if (callback) callback(delta, data, false);
 								}
 							}
 						}
@@ -177,8 +177,10 @@ namespace app
 					client->CommitTurn(prompt, accumulate);
 				}
 
-
 				client->m_Mutex.unlock();
+
+				// Signal end of inference.
+				callback("", data, true);
 
 			}, this, prompt, callback, data
 		);
@@ -192,6 +194,29 @@ namespace app
 	void GeminiClient::ClearChat()
 	{
 		m_TurnHistory.clear();
+	}
+
+	void GeminiClient::ResetChatState(std::vector<string> messages)
+	{
+		// Clear previous chat history.
+		ClearChat();
+
+		// If no new messages return.
+		if (messages.size() == 0) return;
+
+		// Assign messages to history.
+		uint64 i = 0;
+		while (i < messages.size() - 1)
+		{
+			// Commit turns to history.
+			CommitTurn(messages[i], messages[i + 1]);
+
+			// Increment turn counter.
+			i += 2;
+		}
+
+		// We skip any last turns if there was no reply, since we assume that
+		// all even-index messages correspond to user turns.
 	}
 
 }; // End of namespace app.

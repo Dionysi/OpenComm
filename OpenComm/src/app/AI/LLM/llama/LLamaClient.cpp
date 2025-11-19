@@ -18,7 +18,7 @@ namespace app
 		: m_Lib(std::move(lib)), m_Model(model), m_Context(context), m_Vocab(vocab)
 	{
 	}
-	
+
 	std::unique_ptr<LLMClient> LLamaClient::Create()
 	{
 		LLamaConfig& config = OpenComm::Config().llamaConfig;
@@ -150,98 +150,169 @@ namespace app
 		return !locked;
 	}
 
-	bool LLamaClient::Prompt(string prompt, std::function<void(string, void*)> callback, void* data)
-	{	
-		// If we cannot claim the mutex, an inference is currently already running.
+	bool LLamaClient::Prompt(string prompt, std::function<void(string, void*, bool)> callback, void* data)
+	{
+		// single-run guard
 		if (!m_Mutex.try_lock())
 		{
 			core::Debug::Log("[LLamaClient::Prompt] Inference already active.");
 			return false;
 		}
 
-		std::thread inference
-		(
-			[](LLamaClient* llama, string prompt, std::function<void(string, void*)> callback, void* data)
+		std::thread worker([](string prompt, std::function<void(string, void*, bool)> callback, void* data, LLamaClient* client)
 			{
-				// Load config from global properties.
+				// Configuration and prompt formatting.
 				const LLamaConfig& config = OpenComm::Config().llamaConfig;
 
-				// Format prompt if available.
-				if (!config.turnFormat.empty())
-				{
-					prompt = StringUtils::Format(config.turnFormat, prompt.c_str());
-				}
+				string turn =
+					config.turnStartUser + prompt +
+					config.turnEndUser + config.turnStartModel;
 
-				// Calculate how many tokens we may prepend to the context.
-				int32 nCtx = llama->m_Lib->p_n_ctx(llama->m_Context);
+				// context limits.
+				int32 nCtx = client->m_Lib->p_n_ctx(client->m_Context);
+				int32 nBatch = config.nBatch;
 
-				llama_memory_t mem = llama->m_Lib->p_get_memory(llama->m_Context);
-				llama_pos pmin = llama->m_Lib->p_memory_seq_pos_min(mem, 0);
-				llama_pos pmax = llama->m_Lib->p_memory_seq_pos_max(mem, 0);
+				// current KV state.
+				llama_memory_t mem = client->m_Lib->p_get_memory(client->m_Context);
+				llama_pos pmin = client->m_Lib->p_memory_seq_pos_min(mem, 0);
+				llama_pos pmax = client->m_Lib->p_memory_seq_pos_max(mem, 0);
 
-				bool addBos = pmin < 0 || pmax < 0;			// Add special start of prompt token.
-				bool allowSpecial = true;					// Allow for special formatting tokens.
+				// BOS only if KV empty.
+				bool addBos = (pmin < 0 || pmax < 0);
+				bool allowSpecial = true;
 
-
-				// Tokenize prompt that we are going to append to the chat tokens.
-				const int32 nPromptTokens = -llama->m_Lib->p_tokenize(llama->m_Vocab, prompt.c_str(), (int32)prompt.size(), nullptr, 0, addBos, allowSpecial);
+				// Tokenize the formatted turn.
+				int32 nPromptTokens = -client->m_Lib->p_tokenize(client->m_Vocab, turn.c_str(), (int32)turn.size(),
+					nullptr, 0, addBos, allowSpecial);
 				if (nPromptTokens < 0)
 				{
-					llama->m_Mutex.unlock();
-					return;
+					client->m_Mutex.unlock();
+					return false;
 				}
 
-				std::vector<llama_token> tokens(nPromptTokens);
-				llama->m_Lib->p_tokenize(llama->m_Vocab, prompt.c_str(), prompt.size(), tokens.data(), nPromptTokens, addBos, allowSpecial);
+				std::vector<llama_token> tokens((uint64)nPromptTokens);
+				client->m_Lib->p_tokenize(client->m_Vocab, turn.c_str(), (int32)turn.size(),
+					tokens.data(), nPromptTokens, addBos, allowSpecial);
 
-				
-				// Check for kv slot overflow.
-				int32 kvsize = (pmax - pmin) + nPromptTokens + config.maxResponseTokens;
+				// Prefill in bounded chunks with sliding-window maintenance.
+				const llama_pos pInf =
+#ifdef LLAMA_POS_MAX
+					LLAMA_POS_MAX;
+#else
+					- 1; // many builds accept -1 as "to the end".
+#endif
 
-				if (kvsize - llama->m_TokenGuard > nCtx)
-				{
-					// Check for the maximum number of tokens to keep.
-					int32 keep = std::max(nCtx - (nPromptTokens + static_cast<int32>(config.maxResponseTokens) + llama->m_TokenGuard), 0);
-					
-					// Clear memory.
-					if (!llama->m_Lib->p_memory_seq_rm(mem, 0, pmin, pmax - keep))
+				// Write position (next slot).
+				int32 curPos = (pmin < 0 || pmax < 0) ? 0 : ((int32)pmax + 1);
+
+				// Number of tokens to maintain in the cache.
+				int32 nKeep = std::max(0, nCtx - (int32)client->m_TokenGuard);
+
+				auto trimIfNeeded =
+					[&]()
 					{
-						core::Debug::Log("[LLamaClient::PromptNonBlocking] p_memory_seq_rm(mem, 0, %d, %d) failed to clear memory.\npmin: %d, pmax: %d, keep: %d", pmin, pmax - keep, pmin, pmax, keep);
-					}
-				}
+						if (curPos < nCtx - 1) return;
 
+						int32 drop = std::max(0, curPos + 1 - nKeep);
+						if (drop <= 0) drop = std::max(1, nCtx / 8);
 
+						// Remove prefix [0, drop)
+						client->m_Lib->p_memory_seq_rm(mem, 0, 0, drop);
 
-				// Prefill.
-				llama_batch batch = llama->m_Lib->p_batch_get_one(tokens.data(), (int32)tokens.size());
-				int32 r_p_decode = llama->m_Lib->p_decode(llama->m_Context, batch);
-				if (r_p_decode != 0)
-				{
-					string msg;
-					switch (r_p_decode)
+						// Shift tail [drop, +inf) by -drop
+						llama_pos tailMax = client->m_Lib->p_memory_seq_pos_max(mem, 0);
+						if (tailMax >= 0)
+						{
+							client->m_Lib->p_memory_seq_add(mem, 0, drop, (tailMax + 1), -drop);
+						}
+						else
+						{
+							client->m_Lib->p_memory_seq_add(mem, 0, drop, pInf, -drop);
+						}
+
+						curPos -= drop;
+					};
+
+				auto decodeChunk =
+					[&](llama_token* src, int32 count) -> bool
 					{
-					case 1:
-						msg = string("Could not find a KV slot for the batch (try reducing the size of the batch or increase the context).");
-						break;
-					case 2:
-						msg = string("Aborted (processed ubatches will remain in the context's memory).");
-						break;
-					case -1:
-						msg = string("Invalid input batch.");
-						break;
-					default:
-						msg = string("Fatal error (processed ubatches will remain in the context's memory.");
-						break;
+						// Ensure capacity in current window.
+						int32 windowCap = (nCtx - 1) - curPos;
+						if (windowCap <= 0)
+						{
+							trimIfNeeded();
+							windowCap = (nCtx - 1) - curPos;
+							if (windowCap <= 0) return false;
+						}
+
+						int32 step = std::min(count, std::min(nBatch, windowCap));
+
+						llama_batch chunk = client->m_Lib->p_batch_get_one(src, step);
+						int32 r = client->m_Lib->p_decode(client->m_Context, chunk);
+						if (r != 0)
+						{
+							string msg;
+							switch (r)
+							{
+							case 1:  msg = string("Could not find a KV slot for the batch."); break;
+							case 2:  msg = string("Aborted; ubatches kept in memory."); break;
+							case -1: msg = string("Invalid input batch."); break;
+							default: msg = string("Fatal decode error; ubatches kept in memory."); break;
+							}
+							core::Debug::Log(("[LLamaClient::Prompt] Prefill decode failed (" + msg + ")").c_str());
+							return false;
+						}
+
+						curPos += step;
+						return step == count;
+					};
+
+				// Chunked prefill loop
+				uint64 iTok = 0;
+				while (iTok < tokens.size())
+				{
+					trimIfNeeded();
+
+					int32 remain = (int32)((uint64)tokens.size() - iTok);
+					int32 windowCap = (nCtx - 1) - curPos;
+					if (windowCap <= 0)
+					{
+						int32 extra = std::max(1, nCtx / 8);
+
+						client->m_Lib->p_memory_seq_rm(mem, 0, 0, extra);
+
+						llama_pos tailMax = client->m_Lib->p_memory_seq_pos_max(mem, 0);
+						if (tailMax >= 0)
+						{
+							client->m_Lib->p_memory_seq_add(mem, 0, extra, (tailMax + 1), -extra);
+						}
+						else
+						{
+							client->m_Lib->p_memory_seq_add(mem, 0, extra, pInf, -extra);
+						}
+
+						curPos -= extra;
+						windowCap = (nCtx - 1) - curPos;
 					}
-					string fullErrorMessage(StringUtils::Format("[LLamaClient::PromptNonBlocking] p_decode(context, batch) failed with code %d\n%s", r_p_decode, msg.c_str()));
-					core::Debug::Log(fullErrorMessage.c_str());
 
-					callback(fullErrorMessage, data);
+					int32 step = std::min(remain, std::min(nBatch, windowCap));
+					if (step <= 0)
+					{
+						core::Debug::Log("[LLamaClient::Prompt] No capacity left to prefill; reduce nKeep or increase n_ctx.");
+						client->m_Mutex.unlock();
+						return false;
+					}
 
-					llama->m_Mutex.unlock();
-					return;
+					if (!decodeChunk(tokens.data() + iTok, step))
+					{
+						client->m_Mutex.unlock();
+						return false;
+					}
+
+					iTok += step;
 				}
 
+				// Streaming generation.
 				SamplerConfig cnfg{};
 				cnfg.seed = config.seed;
 				cnfg.temperature = config.temperature;
@@ -253,95 +324,88 @@ namespace app
 
 				LLamaSampler sampler(cnfg);
 
-				// Generate.
 				const int32 maxNew = config.maxResponseTokens;
 
-				string output;
-				output.reserve(prompt.size() + maxNew * 4);
-
-				// history for repeat penalty
+				// Repeat-penalty history seeded with turn tokens (trim to last repeat_last_n).
 				std::vector<llama_token> recent;
-
-				recent.reserve((size_t)cnfg.repeat_last_n + tokens.size());
+				recent.reserve((uint64)cnfg.repeat_last_n + tokens.size());
 				recent.insert(recent.end(), tokens.begin(), tokens.end());
 
-
-				// incremental detokenization of the delta (preserves spaces properly)
-				std::vector<llama_token> generated;
-				int32 flushed = 0;
-				
-				auto flush_delta = [&]() 
-					{
-					const bool remove_special = true;		// strip BOS/EOS if configured
-					const bool unparse_special = true;		// keep <end_of_turn> so we can stop on it
-					int32 count = (int32)(generated.size() - flushed);
-
-					if (count <= 0) return;
-
-					int32 need = llama->m_Lib->p_detokenize(llama->m_Vocab, generated.data() + flushed, count,
-						nullptr, 0, remove_special, unparse_special);
-					if (need < 0) need = -need;
-
-					string buf((uint64)need, '\0');
-					int32 wrote = llama->m_Lib->p_detokenize(llama->m_Vocab, generated.data() + flushed, count,
-						buf.data(), need, remove_special, unparse_special);
-
-					if (wrote > 0)
-					{
-						buf.resize(wrote);
-						flushed = (int32)generated.size();
-
-						// Pass buffer to callback.
-						callback(buf, data);
-					}
-					};
-
-
-				// Generation loop (add tokens to generated, then flush)
-				string stop = config.endOfTurnToken;
-				for (int32 t = 0; t < config.maxResponseTokens; t++) 
+				if ((int32)recent.size() > cnfg.repeat_last_n)
 				{
-					const float32* logits = llama->m_Lib->p_get_logits(llama->m_Context);
-					if (!logits)
-					{
-						break;
-					}
-
-					llama_token token = sampler(logits, recent, llama->m_Vocab, llama->m_Lib.get());
-					if (llama->m_Lib->p_token_is_eog && llama->m_Lib->p_token_is_eog(llama->m_Vocab, token))
-					{
-						break;
-					}
-
-					if (!(llama->m_Lib->p_token_is_control && llama->m_Lib->p_token_is_control(llama->m_Vocab, token))) 
-					{
-						generated.push_back(token);
-						flush_delta();
-					}
-
-					recent.push_back(token);
-					if ((int32)recent.size() > cnfg.repeat_last_n) 
-					{
-						recent.erase(recent.begin(), recent.begin() + (recent.size() - cnfg.repeat_last_n));
-					}
-
-					llama_batch step = llama->m_Lib->p_batch_get_one(&token, 1);
-					if (llama->m_Lib->p_decode(llama->m_Context, step) != 0)
-					{
-						break;
-					}
+					recent.erase(recent.begin(), recent.begin() + ((int32)recent.size() - cnfg.repeat_last_n));
 				}
 
-				llama->m_Mutex.unlock();
-			},
-			this, prompt, callback, data
-		); // End of std::thread inference.
+				// Incremental detokenization buffer.
+				std::vector<llama_token> generated;
+				int32 flushed = 0;
 
-		// Detach the thread such that it runs even after it goes out-of-scope.
-		inference.detach();
+				auto flushDelta =
+					[&]()
+					{
+						int32 count = (int32)(generated.size() - flushed);
+						if (count <= 0) return;
 
+						const bool removeSpecial = true;
+						const bool unparseSpecial = true;
+
+						int32 need = client->m_Lib->p_detokenize(client->m_Vocab, generated.data() + flushed, count,
+							nullptr, 0, removeSpecial, unparseSpecial);
+						if (need < 0) need = -need;
+
+						string buf((uint64)need, '\0');
+						int32 wrote = client->m_Lib->p_detokenize(client->m_Vocab, generated.data() + flushed, count,
+							buf.data(), need, removeSpecial, unparseSpecial);
+
+						if (wrote > 0)
+						{
+							buf.resize((uint64)wrote);
+							flushed = (int32)generated.size();
+							callback(buf, data, false);
+						}
+					};
+
+				for (int32 t = 0; t < maxNew; ++t)
+				{
+					const float32* logits = client->m_Lib->p_get_logits(client->m_Context);
+					if (!logits) break;
+
+					llama_token tok = sampler(logits, recent, client->m_Vocab, client->m_Lib.get());
+
+					if (client->m_Lib->p_token_is_eog && client->m_Lib->p_token_is_eog(client->m_Vocab, tok)) break;
+
+					// Append token text if not a control token.
+					if (!(client->m_Lib->p_token_is_control && client->m_Lib->p_token_is_control(client->m_Vocab, tok)))
+					{
+						generated.push_back(tok);
+						flushDelta();
+					}
+
+					// Update history for penalties.
+					recent.push_back(tok);
+					if ((int32)recent.size() > cnfg.repeat_last_n)
+					{
+						recent.erase(recent.begin(), recent.begin() + ((int32)recent.size() - cnfg.repeat_last_n));
+					}
+
+					// Maintain window before next step.
+					trimIfNeeded();
+
+					// Advance context with the sampled token.
+					llama_batch step = client->m_Lib->p_batch_get_one(&tok, 1);
+					if (client->m_Lib->p_decode(client->m_Context, step) != 0) break;
+
+					curPos += 1;
+				}
+
+				client->m_Mutex.unlock();
+
+				// Thread initialization parameters.
+			}, prompt, callback, data, this
+		);
+
+		worker.detach();
 		return true;
-
 	}
 
 	void LLamaClient::ClearChat()
@@ -351,6 +415,174 @@ namespace app
 		llama_pos pmin = m_Lib->p_memory_seq_pos_min(mem, 0);
 		llama_pos pmax = m_Lib->p_memory_seq_pos_max(mem, 0);
 		m_Lib->p_memory_seq_rm(mem, 0, pmin, pmax);
+	}
+
+	void LLamaClient::ResetChatState(std::vector<string> messages)
+	{
+		// Ensure that we cannot run any prompt while resetting the chat state. 
+		m_Mutex.lock();
+		// First clear the chat state. 
+		ClearChat();
+		// Do nothing if no chat messages. 
+		if (messages.size() == 0)
+		{
+			m_Mutex.unlock();
+			return;
+		}
+
+		const LLamaConfig& config = OpenComm::Config().llamaConfig;
+
+		// Update the LLaMa cache. 
+		uint32 nCtx = m_Lib->p_n_ctx(m_Context);
+		llama_memory_t mem = m_Lib->p_get_memory(m_Context);
+		LLamaConfig& cfg = OpenComm::Config().llamaConfig;
+
+		// Format turns into one large message. 
+		string message;
+		uint64 i = 0;
+
+		while (i < messages.size() - 1)
+		{
+			message += cfg.turnStartUser + messages[i++] + cfg.turnEndUser;
+			message += cfg.turnStartModel + messages[i++] + cfg.turnEndModel;
+		}
+		// Tokenize message. 
+		bool addBos = true;
+		bool allowSpecial = true;
+		int32 nbTokens = -m_Lib->p_tokenize(m_Vocab, message.c_str(), message.size(), nullptr, 0, addBos, allowSpecial);
+
+		// Failed to tokenize message. 
+		if (nbTokens < 0)
+		{
+			m_Mutex.unlock();
+			return;
+		}
+
+		// Tokenize and request tokens. 
+		std::vector<llama_token> tokens(nbTokens);
+		m_Lib->p_tokenize(m_Vocab, message.c_str(), message.size(), tokens.data(), nbTokens, addBos, allowSpecial);
+
+		// For now we skip any potential last turn if an uneven number of turns was passed. 
+		// The function expects alternating messages user turn > model turn > user turn > etc, 
+		// where the first turn is always expected to be a user turn.
+
+		// Prefill KV: bounded chunks, explicit positions, sliding window
+		int32 nBatch = config.nBatch;
+		int32 seqId = 0, curPos = 0;
+
+		int32 nKeep = (int32)nCtx;
+		if (m_TokenGuard > 0 && (uint32)m_TokenGuard < nCtx)
+		{
+			nKeep = (int32)(nCtx - m_TokenGuard);
+		}
+
+		const llama_pos pInf =
+#ifdef LLAMA_POS_MAX
+			LLAMA_POS_MAX;
+#else
+			- 1;
+#endif
+
+		auto trimIfNeeded =
+			[&]()
+			{
+				if (curPos < (int32)nCtx - 1) return;
+
+				int32 drop = std::max(0, curPos + 1 - nKeep);
+				if (drop <= 0) drop = std::max(1, (int32)nCtx / 8);
+
+				// remove prefix [0, drop)
+				m_Lib->p_memory_seq_rm(mem, seqId, 0, drop);
+
+				// shift remaining tail [drop, tailMaxExclusive) by -drop
+				llama_pos tailMax = m_Lib->p_memory_seq_pos_max(mem, seqId);
+				if (tailMax >= 0)
+				{
+					m_Lib->p_memory_seq_add(mem, seqId, drop, tailMax + 1, -drop);
+				}
+				else
+				{
+					m_Lib->p_memory_seq_add(mem, seqId, drop, pInf, -drop);
+				}
+
+				curPos -= drop;
+			};
+
+		llama_batch batch = m_Lib->p_batch_init(nBatch, 0, 1);
+
+		auto feedChunk =
+			[&](const llama_token* src, int32 count) -> bool
+			{
+				// window/batch capacity
+				int32 windowCap = ((int32)nCtx - 1) - curPos;
+				if (windowCap <= 0)
+				{
+					trimIfNeeded();
+					windowCap = ((int32)nCtx - 1) - curPos;
+					if (windowCap <= 0) return false;
+				}
+
+				int32 step = std::min(count, std::min(nBatch, windowCap));
+
+				// fill only the first [0, step) entries; no need to clear the rest
+				for (int32 k = 0; k < step; ++k)
+				{
+					batch.token[k] = src[k];
+					batch.pos[k] = curPos + k;
+					batch.n_seq_id[k] = 1;
+					batch.seq_id[k][0] = seqId;
+					batch.logits[k] = false;
+				}
+				batch.n_tokens = step;
+
+				int32 r = m_Lib->p_decode(m_Context, batch);
+				if (r != 0) return false;
+
+				curPos += step;
+				return (step == count);
+			};
+
+		// stream all tokens
+		{
+			uint64 iTok = 0;
+			while (iTok < (uint64)tokens.size())
+			{
+				trimIfNeeded();
+
+				int32 remain = (int32)((uint64)tokens.size() - iTok);
+				int32 windowCap = ((int32)nCtx - 1) - curPos;
+
+				if (windowCap <= 0)
+				{
+					int32 extra = std::max(1, (int32)nCtx / 8);
+					m_Lib->p_memory_seq_rm(mem, seqId, 0, extra);
+					m_Lib->p_memory_seq_add(mem, seqId, extra, pInf, -extra);
+					curPos -= extra;
+					windowCap = ((int32)nCtx - 1) - curPos;
+				}
+
+				int32 step = std::min(remain, std::min(nBatch, windowCap));
+				if (step <= 0)
+				{
+					m_Lib->p_batch_free(batch);
+					m_Mutex.unlock();
+					return;
+				}
+
+				if (!feedChunk(tokens.data() + iTok, step))
+				{
+					m_Lib->p_batch_free(batch);
+					m_Mutex.unlock();
+					return;
+				}
+
+				iTok += (uint64)step;
+			}
+		}
+
+		m_Lib->p_batch_free(batch);
+
+		m_Mutex.unlock();
 	}
 
 

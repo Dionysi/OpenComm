@@ -238,35 +238,68 @@ namespace app
 
 				} // End of backend.
 
-
-				// Turn formatting.
+				// Turn start user.
 				{
-					NewRow("Turn format", "Expected model turn format.\n"
-						"Use c - style prinft formatting ('%s' for where the prompt is inserted).");
+					NewRow("Turn start user", 
+						"Expected format for indicating user turn start.\n" 
+						"Full prompt is formatted as <turn_start_user><prompt><turn_end_user><turn_start_model><response><turn_end_model>");
 
-					ImGui::PushID("##turn_format_llama");
-					if (InputTextBox(cnfg.llamaConfig.turnFormat, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					ImGui::PushID("##turn_start_user_llama");
+					if (InputTextBox(cnfg.llamaConfig.turnStartUser, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
 					{
 						cnfg.SaveToDisk();
 					}
 					ImGui::PopID();
 
+				} // End of turn start user.
 
-				} // End of turn formatting.
 
-				// End of turn formatting.
+				// Turn end user.
 				{
-					NewRow("End of turn", "Token that indicates the end of a turn.");
+					NewRow("Turn end user",
+						"Expected format for indicating user turn end.\n"
+						"Full prompt is formatted as <turn_start_user><prompt><turn_end_user><turn_start_model><response><turn_end_model>");
 
-					ImGui::PushID("##end_of_turn_format_llama");
-					if (InputTextBox(cnfg.llamaConfig.endOfTurnToken, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					ImGui::PushID("##turn_end_user_llama");
+					if (InputTextBox(cnfg.llamaConfig.turnEndUser, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
 					{
 						cnfg.SaveToDisk();
 					}
 					ImGui::PopID();
 
+				} // End of turn end user.
 
-				} // End of end of turn formatting.
+
+				// Turn start model.
+				{
+					NewRow("Turn start model",
+						"Expected format for indicating model turn start.\n"
+						"Full prompt is formatted as <turn_start_user><prompt><turn_end_user><turn_start_model><response><turn_end_model>");
+
+					ImGui::PushID("##turn_start_model_llama");
+					if (InputTextBox(cnfg.llamaConfig.turnStartModel, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of turn start user.
+
+
+				// Turn end user.
+				{
+					NewRow("Turn end model",
+						"Expected format for indicating model turn end.\n"
+						"Full prompt is formatted as <turn_start_user><prompt><turn_end_user><turn_start_model><response><turn_end_model>");
+
+					ImGui::PushID("##turn_end_model_llama");
+					if (InputTextBox(cnfg.llamaConfig.turnEndModel, ImVec2(0.0f, 0.0f)))// (ImGui::GetTextLineHeight() + style.FramePadding.y) * 2.0f)))
+					{
+						cnfg.SaveToDisk();
+					}
+					ImGui::PopID();
+
+				} // End of turn end user.
 
 
 				// Seed

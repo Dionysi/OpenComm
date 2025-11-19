@@ -8,9 +8,28 @@
 
 #include <mutex>
 
+#include <nlohmann/json.hpp>
+
 namespace app
 {
+	struct LLMChatData
+	{
+		/*
+		* Date that the chat was created.
+		*/
+		string dateCreated;
+		/*
+		* Date that the chat was last modified.
+		*/
+		string lastModified;
 
+		/*
+		* Messages corresponding to the chat.
+		*/
+		std::vector<ImGuiEx::ChatMessage> messages;
+		
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(LLMChatData, dateCreated, lastModified, messages)
+	};
 
 	class LLMChatState : public AppState
 	{
@@ -34,7 +53,7 @@ namespace app
 		/*
 		* Stores the chat-messages between the user and the LLM.
 		*/
-		std::vector<ImGuiEx::ChatMessage> m_Messages;
+		LLMChatData m_ChatData;
 		/*
 		* Current user-message.
 		*/
@@ -61,6 +80,10 @@ namespace app
 		* Indicates if an inference is currently running. Used for menu items.
 		*/
 		bool m_InferenceActive = false;
+		/*
+		* Indicates if the menu items for adjusting the chat state are active.
+		*/
+		bool m_ChatMenuItemsActive = false;
 
 		/*
 		* Used for updating the chat responses.
@@ -68,16 +91,35 @@ namespace app
 		std::mutex m_ChatUpdateMutex;
 
 		/*
+		* Path to where the chat is stored.
+		*/
+		string m_ChatDataPath;
+
+		/*
 		* Callback function for when part of the prompt has been processed.
 		* @param[in] sub				Substring that became available.
 		* @param[in] state				Calling object.
+		* @param[in] completed			Indicates if the inference has completed.
 		*/
-		static void PromptCallback(string sub, void* state);
+		static void PromptCallback(string sub, void* state, bool completed);
 
+		/*
+		* Start a new chat.
+		*/
+		void NewChat();
 		/*
 		* Export the current chat to CSV file.
 		*/
 		void ExportChat();
+		/*
+		* Import a previous chat from disk.
+		* @returns				True on success.
+		*/
+		bool LoadChat();
+		/*
+		* Save the current chat to disk.
+		*/
+		void SaveChatToDisk();
 
 		/*
 		* Import labels into the project from a chat message.

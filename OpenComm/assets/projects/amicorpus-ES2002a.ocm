@@ -1138,7 +1138,7 @@
                 "mediaPlayerID": 1,
                 "muted": false,
                 "playbackOffset": 0,
-                "volume": 2.169811248779297
+                "volume": 3.0188679695129395
             }
         ],
         [
@@ -1411,13 +1411,6 @@
                         "id": 209,
                         "label": "None",
                         "start": 86150
-                    },
-                    {
-                        "description": "I'm great, and I'm a major interface. Great. OK. So we're designing a new room of control. And after the court, he's here, actually. So David, Andrew, you're great.",
-                        "end": 101487,
-                        "id": 210,
-                        "label": "None",
-                        "start": 98203
                     },
                     {
                         "description": "Yeah,",
@@ -2136,7 +2129,12 @@
         "None"
     ],
     "projectName": "ES2002a",
-    "selectedItems": [],
+    "selectedItems": [
+        {
+            "actorID": 2,
+            "id": 44
+        }
+    ],
     "version": "0.0.0",
     "volume": 4.0
 }

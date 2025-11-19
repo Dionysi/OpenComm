@@ -6,6 +6,7 @@
 #include <fstream>
 #include <filesystem>
 #include <sys/stat.h>
+#include <ctime>
 	
 using json = nlohmann::json;
 
@@ -30,7 +31,20 @@ namespace app
 		return string("config_" OCM_VERSION_STR_NSTOP ".json");
 	}
 
-	void Config::CreateDefault()
+
+	string Config::GetCurrentDateTime()
+	{
+		time_t now = time(0);
+		struct tm datetime;
+		localtime_s(&datetime, &now);
+
+		char buffer[128];
+		uint64 nbc = strftime(buffer, sizeof(buffer), "%d-%b-%Y_%H-%M-%S", &datetime);
+
+		return string(buffer, nbc);
+	}
+
+	string Config::GetDefaultSavePath()
 	{
 		// Retrieve path to the directory.
 		string dir = FileDialogUtils::GetAppDataDir();
@@ -40,6 +54,13 @@ namespace app
 		{
 			std::filesystem::create_directories(dir);
 		}
+
+		return dir;
+	}
+
+	void Config::CreateDefault()
+	{
+		string dir = GetDefaultSavePath();
 
 		// Check if config file exists. 
 		string path = dir + string("\\" FILE_NAME);
@@ -123,5 +144,6 @@ namespace app
 		f.close();
 		return true;
 	}
+
 
 }; // End of namespace app.		
