@@ -4,12 +4,19 @@
 #include "app/utilities/GuiTextRenderingUtils.h"
 #include <map>
 #include <ImGui/imgui_internal.h>
+#include <chrono>
 
 namespace app
 {
 
 	namespace ImGuiEx
 	{
+
+		struct TextHistory
+		{
+			string text;
+			int32 cursorPos;
+		};
 
 		struct ActiveInputTextBoxParams
 		{
@@ -60,6 +67,25 @@ namespace app
 			*/
 			float32 pScrollCur = 0.0f;
 
+
+			// User interaction history.
+
+			/*
+			* Stores the time of the last edit made to the textbox.
+			*/
+			clock_t lastEdit;
+			/*
+			* Maintains the text history of the InputTextBox.
+			* Stores full text of the textbox between consecutive
+			* type actions. Is reset whenever the textbox becomes
+			* inactive.
+			*/
+			std::vector<TextHistory> textHistory;
+			/*
+			* Points to the current point in the history.
+			*/
+			int32 textHistoryCursor = 0;
+
 			void Reset()
 			{
 				selecting = false;
@@ -69,6 +95,12 @@ namespace app
 				cursorBlinkTimer = 0.0f;
 				pScrollMax = ImGui::GetScrollMaxY();
 				pScrollCur = ImGui::GetScrollY();
+
+
+				// Clear typing history.
+				textHistory.clear();
+				textHistoryCursor = 0;
+				lastEdit = 0;
 			}
 
 			bool hasSelection() const
@@ -77,6 +109,124 @@ namespace app
 			}
 
 		} params;
+
+		/*
+		* Retrieve the time between two time stamps in seconds.
+		*/
+		float32 dtFromClock(clock_t first, clock_t last)
+		{
+			return (float32)(last - first) / CLOCKS_PER_SEC;
+		}
+
+		void CheckAddTextHistory(clock_t ctime)
+		{
+			if (dtFromClock(params.lastEdit, ctime) < 0.8f) return;
+
+			// Clear top of history if not yet at the top.
+			if (params.textHistoryCursor < params.textHistory.size())
+			{
+				params.textHistory.erase(
+					params.textHistory.begin() + params.textHistoryCursor,
+					params.textHistory.end());
+			}
+
+			// Add text to history.
+			params.textHistory.push_back({ params.text, params.cursorPos });
+			params.textHistoryCursor = params.textHistory.size();
+
+			// Update the last edit time.
+			params.lastEdit = ctime;
+		}
+
+		void UndoTyping()
+		{
+			core::Debug::Log("Undo: {%d} {%llu}", params.textHistoryCursor, params.textHistory.size());
+
+			// Nothing to undo.
+			if (params.textHistoryCursor == 0) return;
+
+			ASSERT_RELEASE(params.textHistoryCursor <= params.textHistory.size());
+
+			// If at top of stack: push current state on top of stack for redo-purposes.
+			if (params.textHistoryCursor == params.textHistory.size())
+				// Only if state differs.
+				if (params.textHistory.back().text != params.text)
+					// Push current state.
+					params.textHistory.push_back({ params.text, params.cursorPos });
+
+			TextHistory h = params.textHistory[--params.textHistoryCursor];
+			params.text = h.text;
+			params.cursorPos = h.cursorPos;
+
+			// Reset the last-edit time.
+			params.lastEdit = 0;
+		}
+
+		void RedoTyping()
+		{
+			core::Debug::Log("Redo: {%d} {%llu}", params.textHistoryCursor, params.textHistory.size());
+
+			if (params.textHistoryCursor == params.textHistory.size() - 1) return;
+
+			ASSERT_RELEASE(params.textHistoryCursor <= params.textHistory.size());
+
+			TextHistory h = params.textHistory[++params.textHistoryCursor];
+
+			params.text = h.text;
+			params.cursorPos = h.cursorPos;
+
+			// Reset the last-edit time.
+			params.lastEdit = 0;
+		}
+
+
+		bool IsWordCharacter(const char c)
+		{
+			return std::isalnum(c) || c == '_';
+		}
+
+		int32 FindNextWordBoundary(int32 cursorPos, const string& text)
+		{
+			// Ignore initial whitespace.
+			while (cursorPos < text.size() && !IsWordCharacter(text[cursorPos]))
+			{
+				cursorPos++;
+			}
+
+			// Continue walking over text until the next word boundary.
+			while (cursorPos < text.size() && IsWordCharacter(text[cursorPos]))
+			{
+				cursorPos++;
+			}
+
+			// Finally, clear whitespace at the end of the word boundary.
+			while (cursorPos < text.size() && !IsWordCharacter(text[cursorPos]))
+			{
+				cursorPos++;
+			}
+
+			// End of text.
+			return cursorPos;
+		}
+
+		int32 FindPreviousWordBoundary(int32 cursorPos, const string& text)
+		{
+			// Ignore initial whitespace.
+			while (cursorPos > 0 && !IsWordCharacter(text[cursorPos - 1]))
+			{
+				cursorPos--;
+			}
+
+			// Continue walking over text until the next word boundary.
+			while (cursorPos > 0 && IsWordCharacter(text[cursorPos - 1]))
+			{
+				cursorPos--;
+			}
+
+
+			// End of text.
+			return cursorPos;
+		}
 
 		void ClearSelection(string& container)
 		{
@@ -118,7 +268,7 @@ namespace app
 
 		}
 
-		bool HandleTyping(string& container)
+		bool HandleTyping(string& container, clock_t ctime)
 		{
 			ImGuiIO& io = ImGui::GetIO();
 			bool input = false;
@@ -145,6 +295,9 @@ namespace app
 				int32 len = ImTextCharToUtf8(buffer, c);
 				string utf8c = string(buffer, len);
 
+				// Possibly add current state to history.
+				if (!input) CheckAddTextHistory(ctime);
+
 				// Insert in string.
 				InsertText(container, utf8c);
 
@@ -163,9 +316,15 @@ namespace app
 
 			bool input = false;
 
+			// Get current time.
+			clock_t ctime = clock();
+
 			// Handle newline.
 			if (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_Enter, true))
 			{
+				// Check if we should add the current state to the history.
+				CheckAddTextHistory(ctime);
+
 				InsertText(container, string("\n"));
 				input = true;
 			}
@@ -173,17 +332,35 @@ namespace app
 			// Handle backspace.
 			if (ImGui::IsKeyPressed(ImGuiKey_Backspace, true))
 			{
+
+
 				if (params.hasSelection())
 				{
+					// Possibly add current state to history.
+					CheckAddTextHistory(ctime);
 					// Erase selection.
 					ClearSelection(container);
+					input = true;
 				}
 				else if (params.cursorPos > 0)
 				{
-					container.erase(params.cursorPos - 1, 1);
-					params.cursorPos--;
+					// Possibly add current state to history.
+					CheckAddTextHistory(ctime);
+
+					// Check if ctrl-backspace.
+					if (io.KeyCtrl)
+					{
+						int32 b = FindPreviousWordBoundary(params.cursorPos, params.text);
+						container.erase(b, params.cursorPos - b);
+						params.cursorPos = b;
+					}
+					else
+					{
+						container.erase(params.cursorPos - 1, 1);
+						params.cursorPos--;
+					}
+					input = true;
 				}
-				input = true;
 			}
 
 			// Handle delete.
@@ -191,13 +368,27 @@ namespace app
 			{
 				if (params.hasSelection())
 				{
+					// Possibly add current state to history.
+					CheckAddTextHistory(ctime);
 					ClearSelection(container);
+					input = true;
 				}
 				else
 				{
-					container.erase(params.cursorPos, 1);
+					// Possibly add current state to history.
+					CheckAddTextHistory(ctime);
+
+					if (io.KeyCtrl)
+					{
+						int32 b = FindNextWordBoundary(params.cursorPos, params.text);
+						container.erase(params.cursorPos, b - params.cursorPos);
+					}
+					else
+					{
+						container.erase(params.cursorPos, 1);
+					}
+					input = true;
 				}
-				input = true;
 			}
 
 			// Handle text cutting.
@@ -205,6 +396,10 @@ namespace app
 			{
 				if (params.hasSelection())
 				{
+
+					// Possibly add current state to history.
+					CheckAddTextHistory(ctime);
+
 					// Retrieve the text from the string.
 					int32 cstart = ImMin(params.charStart, params.charEnd);
 					int32 cend = ImMax(params.charStart, params.charEnd);
@@ -228,16 +423,16 @@ namespace app
 			{
 				if (const char* clip = ImGui::GetClipboardText())
 				{
+					// Possibly add current state to history.
+					CheckAddTextHistory(ctime);
+
 					InsertText(container, string(clip));
 					input = true;
 				}
 			}
 
-			input = input || HandleTyping(container);
-
-			return input;
+			return input || HandleTyping(container, ctime);
 		}
-
 
 		void HandleTextSelection(const string& text, const std::vector<string>& visibleLines)
 		{
@@ -277,11 +472,17 @@ namespace app
 			// Update cursor pos.
 			if (left)
 			{
-				params.cursorPos = ImMax(params.cursorPos - 1, 0);
+				// Navigate one character.
+				if (!io.KeyCtrl) params.cursorPos = ImMax(params.cursorPos - 1, 0);
+				// Navigate one word.
+				else params.cursorPos = FindPreviousWordBoundary(params.cursorPos, text);
 			}
 			if (right)
 			{
-				params.cursorPos = ImMin(params.cursorPos + 1, (int32)text.size());
+				// Navigate one character.
+				if (!io.KeyCtrl) params.cursorPos = ImMin(params.cursorPos + 1, (int32)text.size());
+				// Navigate one word.
+				else params.cursorPos = FindNextWordBoundary(params.cursorPos, text);
 			}
 			if (up)
 			{
@@ -449,10 +650,11 @@ namespace app
 			if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
 			{
 				params.charStart = params.charEnd = -1;
+				// Unfocus current window.
+				ImGui::FocusWindow(0);
 			}
 
 		}
-
 
 		bool InputTextBox(string& _text, ImVec2 size, bool readOnly, bool trueOnType, ImGuiCol backgroundCol)
 		{
@@ -487,7 +689,7 @@ namespace app
 				ImGui::PopStyleColor();
 				return false;
 			}
-			
+
 			if (ImGui::IsWindowHovered())
 			{
 				ImGui::SetMouseCursor(ImGuiMouseCursor_TextInput);
@@ -623,13 +825,12 @@ namespace app
 				} // End of if ImGui::IsWindowFocused().
 
 				// Handle selection.
-				if (tbb.Contains(io.MousePos) && ImGui::IsWindowFocused() && !scrollActive)
+				if (tbb.Contains(io.MousePos) && ImGui::IsWindowFocused())// && !scrollActive)
 				{
 					bool held = io.MouseDown[0];
 
 					if (held && !params.selecting)
 					{
-						params.Reset();
 						params.selecting = true;
 
 						params.charStart =
@@ -680,19 +881,36 @@ namespace app
 			// Only handle text editing when not read only.
 			if (!readOnly)
 			{
+				// Store the previous edit time.
+				clock_t prevEdit = params.lastEdit;
+
 				// Handle text editing.
 				if (HandleTextEditing(text))
 				{
+
 					// Clear selection.
 					params.charStart = params.charEnd = -1;
 					ImGui::MarkItemEdited(wid);
 
-					if (trueOnType)
+					if (trueOnType || (dtFromClock(prevEdit, params.lastEdit) >= 0.8f))
 					{
 						edited = true;
 						_text = params.text;
 					}
 				}
+				// Add current state to history.
+				else if (dtFromClock(prevEdit, clock()) >= 0.8f && !params.textHistory.empty())
+				{
+					if (params.textHistory.back().text != params.text)
+					{
+						params.textHistory.push_back({ params.text, params.cursorPos });
+
+						// Return an edit.
+						edited = true;
+						_text = params.text;
+					}
+				}
+				
 
 				if (!trueOnType && !ImGui::IsKeyDown(ImGuiKey_ModCtrl) && !ImGui::IsKeyDown(ImGuiKey_ModShift) && ImGui::IsKeyPressed(ImGuiKey_Enter) && params.text != _text)
 				{
@@ -702,6 +920,24 @@ namespace app
 				}
 			}
 
+			// Undo/redo action. One per call.
+			if (ImGui::IsKeyDown(ImGuiKey_ModCtrl) && ImGui::IsKeyPressed(ImGuiKey_Z, true))
+			{
+				UndoTyping();
+			}
+			else if (ImGui::IsKeyDown(ImGuiKey_ModCtrl) && ImGui::IsKeyPressed(ImGuiKey_Y, true))
+			{
+				RedoTyping();
+			}
+
+			if (ImGui::IsKeyPressed(ImGuiKey_P) && io.KeyCtrl)
+			{
+				for (int32 i = 0; i < params.textHistory.size(); i++)
+				{
+					TextHistory h = params.textHistory[i];
+					core::Debug::Log("%d: %s", i, h.text.c_str());
+				}
+			}
 
 			// Auto scroll to end.
 			float32 scrollCur = ImGui::GetScrollY();
@@ -709,9 +945,7 @@ namespace app
 
 			if (!scrollActive)
 			{
-				if ((params.pScrollMax - params.pScrollCur) <= (lineheight + style.FramePadding.y * 2.0f) &&
-					//(scrollMax - scrollCur) <= (lineheight + style.FramePadding.y * 2.0f) &&
-					params.pScrollMax < scrollMax)
+				if ((params.pScrollMax - params.pScrollCur) <= (lineheight + style.FramePadding.y * 2.0f) && params.pScrollMax < scrollMax)
 				{
 					ImGui::SetScrollY(scrollMax);
 				}
@@ -719,7 +953,6 @@ namespace app
 
 			params.pScrollCur = scrollCur;
 			params.pScrollMax = scrollMax;
-
 
 
 			ImGui::PopStyleColor();

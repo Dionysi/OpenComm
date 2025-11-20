@@ -947,7 +947,7 @@ namespace app
 
 		// Debug saveguard to enforce that the cursor does not point
 		// outside of the command stack.
-		ASSERT_DEBUG(m_CommandCursor <= m_CommandStack.size());
+		ASSERT_RELEASE(m_CommandCursor <= m_CommandStack.size());
 
 		// Check to see if we require to revert the end of a command stack.
 		CommandChainEnd* cce = dynamic_cast<CommandChainEnd*>(m_CommandStack[m_CommandCursor - 1].get());
@@ -975,7 +975,7 @@ namespace app
 
 		// Debug saveguard to enforce that the cursor does not point
 		// outside of the command stack.
-		ASSERT_DEBUG(m_CommandCursor <= m_CommandStack.size());
+		ASSERT_RELEASE(m_CommandCursor <= m_CommandStack.size());
 
 		// Check to see if we require to revert the end of a command stack.
 		CommandChainStart* ccs = dynamic_cast<CommandChainStart*>(m_CommandStack[m_CommandCursor].get());
