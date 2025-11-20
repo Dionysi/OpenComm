@@ -15,6 +15,7 @@ namespace app
 			* ID of the active ReorderList.
 			*/
 			ImGuiID activeWidgetID = 0;
+
 			/*
 			* Indicates if the user is currently dragging an item.
 			*/
@@ -70,6 +71,7 @@ namespace app
 				return false;
 			}
 
+
 			// Reset the item count.
 			params.itemCount = 0;
 
@@ -98,93 +100,139 @@ namespace app
 			ImGui::EndChild();
 		}
 
-
 		bool BeginReorderItem(float32 itemHeight)
 		{
-			// Height for the item.
-			float32 height = itemHeight == 0 ? ImGui::GetTextLineHeightWithSpacing() : itemHeight;
-			float32 width = ImGui::GetContentRegionAvail().x;
-
-
-			ImGuiStyle& style = ImGui::GetStyle();
-			ImGuiID id = ImGui::GetID((string("##reorder_item_") + std::to_string(params.itemCount)).c_str());
-			ImVec2 pos = ImGui::GetCursorScreenPos();
+			// Retrieve parent window contents.
 			ImGuiIO& io = ImGui::GetIO();
+			ImGuiWindow* parent = ImGui::GetCurrentWindow();
+			ImRect parentClip = parent->InnerClipRect;	// Visible screen rect.
 
-			// Set next window size.
-			//ImGui::SetNextWindowSize(ImVec2(width, height), ImGuiCond_Always);
+			// Retrieve current window position and size.
+			ImVec2 wpos = ImGui::GetCursorScreenPos();
+			ImVec2 avail = ImGui::GetContentRegionAvail();
 
-			if (ImGui::GetActiveID() == id)
+			// Construct window rect.
+			ImRect wbb(wpos, wpos + ImVec2(avail.x, itemHeight > 0 ? itemHeight : ImGui::GetTextLineHeightWithSpacing()));
+
+			// Reserve space for window in parent.
+			ImGui::Dummy(wbb.GetSize());
+
+			// Intersect window bb against parent clipping rectangle.
+			if (!wbb.Overlaps(parentClip))
 			{
-				// Store the screen pos to restore.
-				params.cursorScreenPosCheckpoint = ImGui::GetCursorScreenPos();
-				ImGui::SetNextWindowPos(io.MousePos - params.clickStartOffset, ImGuiCond_Always);
-			}
-			
-
-			if (!ImGui::BeginChild(id, ImVec2(width, height), 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
-			{
-				ImGui::EndChild();
+				// Nothing visible, skip window.
 				return false;
 			}
 
-			if (ImGui::GetActiveID() == id)
+			ImVec2 isMin = ImVec2(
+				ImMax(wbb.Min.x, parentClip.Min.x),
+				ImMax(wbb.Min.y, parentClip.Min.y)
+			);
+			ImVec2 isMax = ImVec2(
+				ImMin(wbb.Max.x, parentClip.Max.x),
+				ImMin(wbb.Max.y, parentClip.Max.y)
+			);
+
+			ImVec2 windowSize = isMax - isMin;
+
+			string name = string("##reorder_item_") + std::to_string(params.itemCount);
+
+			// Remove padding to make content alignment exact for item.
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_WindowMinSize, ImVec2(1.0f, 1.0f));
+
+			ImGuiID active = ImGui::GetActiveID();
+			ImGuiID id = ImGui::GetID(name.c_str());
+
+			if (params.activeItemIndex == params.itemCount)
 			{
-				ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
+				// Anchor the item-window to the same viewport as parent
+				ImGui::SetNextWindowViewport(parent->Viewport->ID);
+
+				// Set window position/size to correspond with clip rect.
+				ImGui::SetNextWindowPos(io.MousePos - params.clickStartOffset, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(wbb.GetSize(), ImGuiCond_Always);
+			}
+			else
+			{
+				// Anchor the item-window to the same viewport as parent
+				ImGui::SetNextWindowViewport(parent->Viewport->ID);
+
+				// Set window position/size to correspond with clip rect.
+				ImGui::SetNextWindowPos(isMin, ImGuiCond_Always);
+				ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
 			}
 
+			if (!ImGui::Begin(name.c_str(), 0,
+				ImGuiWindowFlags_NoScrollbar |
+				ImGuiWindowFlags_NoScrollWithMouse |
+				ImGuiWindowFlags_NoDecoration |
+				ImGuiWindowFlags_NoMove |
+				ImGuiWindowFlags_NoFocusOnAppearing
+			))
+			{
+				ImGui::End();
+				params.itemCount++;
+				ImGui::PopStyleVar(3); // ImGuiStyleVar_WindowPadding, ImGuiStyleVar_WindowBorderSize, ImGuiStyleVar_WindowMinSize
+				return false;
+			}
+
+			// Shift cursor back such that items are drawn at the correct place.
+			ImVec2 cursor = ImGui::GetCursorScreenPos();
+			ImGui::SetCursorScreenPos(cursor - (isMin - wbb.Min));
+
+
 			return true;
+
 		}
 
 		int32 EndReorderItem()
 		{
-
-			// Resulting value, indicating to the user whether an item needs to be swapped.
 			int32 swapValue = -1;
-
-			ImGui::EndChild();
 
 			ImGuiIO& io = ImGui::GetIO();
 			ImGuiStyle& style = ImGui::GetStyle();
 			ImDrawList* drawlist = ImGui::GetCurrentWindow()->DrawList;
 
-			ImVec2 min = ImGui::GetItemRectMin();
-			ImVec2 max = ImGui::GetItemRectMax();
-			ImRect bb(min, max);
+			// Retrieve window position/size before finalizing.
+			ImVec2 pos = ImGui::GetWindowPos();
+			ImVec2 size = ImGui::GetWindowSize();
+			ImRect bb(pos, pos + size);
 
-			// Retrieve the window id.
-			uint32 id = ImGui::GetItemID();
-
-			// Restore the cursor pos if active item.
-			if (ImGui::GetActiveID() == id)
-			{
-				ImGui::SetCursorScreenPos(params.cursorScreenPosCheckpoint + ImVec2(0.0f, bb.GetSize().y/*style.ItemSpacing.y*/));
-				ImGui::Dummy(ImVec2());
-			}
-
-			// Handle user input.
+			// Check for Interaction with the window.
 			ImGuiButtonFlags flags = ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_PressedOnClickReleaseAnywhere | ImGuiButtonFlags_FlattenChildren;
 			bool hovered = false, held = false, pressed = false;
 
-			//if (bb.Contains(io.MousePos) && io.MouseDown[0])
+			ImGuiID id = ImGui::GetCurrentWindow()->ID;
 			pressed = ImGui::ButtonBehavior(bb, id, &hovered, &held, flags);
 
+			// Draw outine to indicate interaction.
+			if (hovered)
+			{
+				drawlist->AddRect(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBgHovered), style.FrameRounding, 0, OpenComm::Window().m_ContentScaleY);
+			}
+			if (held)
+			{
+				drawlist->AddRect(bb.Min, bb.Max, ImGui::GetColorU32(ImGuiCol_FrameBgActive), style.FrameRounding, 0, OpenComm::Window().m_ContentScaleY);
+			}
+
+			ImGui::End();
+			ImGui::PopStyleVar(3); // ImGuiStyleVar_WindowPadding, ImGuiStyleVar_WindowBorderSize, ImGuiStyleVar_WindowMinSize
 
 			if (held || pressed)
 			{
-				// Claim interaction.
 				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
 
 				// Indicate that the current item started the click event.
 				if (params.activeItemIndex == -1)
 				{
 					params.activeItemIndex = params.itemCount;
-					params.clickStartOffset = io.MousePos - min;
+					params.clickStartOffset = io.MousePos - pos;
 				}
 
 				ImGui::SetKeyOwner(ImGuiKey_Escape, id);
 			}
-
 
 			// Handle releasing of click.
 			// Do this before resetting the hovered item index.
@@ -233,8 +281,6 @@ namespace app
 			}
 
 			params.itemCount++;
-
-
 			return swapValue;
 		}
 
