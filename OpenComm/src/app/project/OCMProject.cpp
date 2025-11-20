@@ -205,6 +205,88 @@ namespace app
 	}
 
 
+	bool OCMProject::MergeAnnotations(uint32 actorID, std::vector<ObjectIdentifier> identifiers, uint32& annotationID)
+	{
+		// Nothing to merge when there is less than two annotations.
+		if (identifiers.size() < 2) return false;
+
+		std::vector<Annotation> annotations;
+
+		// Fetch annotations corresponding to the given identifiers.
+		for (const auto& identifier : identifiers)
+		{
+			// Fail on actorIDs not matching.
+			if (identifier.actorID != actorID) return false;
+
+			// Search for the annotation.
+			const Annotation* annotation = FindAnnotation(identifier);
+
+			// Annotation does not exist.
+			if (!annotation) return false;
+
+			annotations.emplace_back(Annotation{
+				annotation->id,
+				annotation->start,
+				annotation->end,
+				annotation->label,
+				annotation->description
+				});
+		}
+
+		// Sort annotations based on the start.
+		std::sort(annotations.begin(), annotations.end(),
+			[](const Annotation& a, const Annotation& b) { return a.start < b.start; });
+
+		// Merge annotations into one. Start with first.
+		Annotation merged = annotations[0];
+		annotations.erase(annotations.begin(), annotations.begin()); // Remove first to avoid duplication of description.
+
+		// Get label, description, and end.
+		for (const Annotation& a : annotations)
+		{
+			// Append annotation's description when not empty.
+			if (!a.description.empty())
+			{
+				merged.description += string(" ") + a.description;
+			}
+			// Set annotation's label if current is default label.
+			if (merged.label == m_ProjectData.labels[0])
+			{
+				merged.label = a.label;
+			}
+			// Set end of annotation if the latest.
+			merged.end = std::max(merged.end, a.end);
+		}
+
+
+		// Delete current annotations and add new one.
+		uint64 cmndCursor = GetCommandCursor();
+		StartCommandChain();
+
+		Annotation dummy;
+		for (const ObjectIdentifier id : identifiers)
+		{
+			if (DeleteAnnotation(id, dummy)) continue;
+
+			// Failed to delete, undo changes and return.
+			ClearStateToCursor(cmndCursor);
+			return false;
+		}
+
+		// Add new annotation.
+		if (!AddAnnotation(actorID, merged, annotationID))
+		{
+			// Failed to add merged annotation. Undo changes and return.
+			ClearStateToCursor(cmndCursor);
+			return false;
+		}
+
+		// End command chain.
+		EndCommandChain();
+
+		return true;
+	}
+
 	bool OCMProject::IsItemSelected(ObjectIdentifier identifier)
 	{
 		auto it = std::find_if
@@ -366,10 +448,11 @@ namespace app
 		// Check if the item contains a label that does not exist in the project.
 		bool addLabel = !LabelExists(annotation.label) && !annotation.label.empty();
 
+		// Start mock commands.
+		uint64 cmndCursor = GetCommandCursor();
+
 		if (addLabel)
 		{
-			// Start mock commands.
-			StartMock();
 			// Start a command chain for adding the label as well as adding the annotation.
 			StartCommandChain();
 
@@ -377,16 +460,16 @@ namespace app
 			if (!AddLabel(annotation.label))
 			{
 				// On faillure, undo any of the mock commands and return false.
-				ClearMock();
+				ClearStateToCursor(cmndCursor);
 				return false;
 			}
 		}
 
-		// TODO: Create command and apply.
+		// Create command and apply.
 		if (!ApplyCommand(std::make_unique<AddAnnotationCommand>(actorID, annotation)))
 		{
 			// Clear the mock commands.
-			if (addLabel) ClearMock();
+			if (addLabel) ClearStateToCursor(cmndCursor);
 
 			return false;
 		}
@@ -395,7 +478,6 @@ namespace app
 		if (addLabel)
 		{
 			EndCommandChain();
-			CommitMock();
 		}
 
 		// On success retrieve the id and increment the counter.
@@ -409,10 +491,10 @@ namespace app
 		// Check if item is selected.
 		bool itemSelected = IsItemSelected(identifier);
 
+		// Start tracking mock commands because we perform multiple commands at once.
+		uint64 cmndCursor = GetCommandCursor();
 		if (itemSelected)
 		{
-			// Start tracking mock commands because we perform multiple commands at once.
-			StartMock();
 			// Start command chain to chain select/deselect + delete together.
 			StartCommandChain();
 
@@ -424,7 +506,7 @@ namespace app
 		if (!ApplyCommand(std::make_unique<DeleteAnnotationCommand>(identifier)))
 		{
 			// On faillure clear the mock command.
-			if (itemSelected) ClearMock();
+			if (itemSelected) ClearStateToCursor(cmndCursor);
 
 			return false;
 		}
@@ -432,7 +514,6 @@ namespace app
 		if (itemSelected)
 		{
 			EndCommandChain();
-			CommitMock();
 		}
 
 		// On success retrieve the annotation.
@@ -452,7 +533,7 @@ namespace app
 
 		// Start mock-commands in case anything goes wrong along the way.
 		// In this case we can simply undo everything and return faillure.
-		StartMock();
+		uint64 cmndCursor = GetCommandCursor();
 
 		// Start command chain for undo/redo deletion of multiple items.
 		StartCommandChain();
@@ -471,7 +552,7 @@ namespace app
 				core::Debug::Log("[OCMProject::DeleteSelectedAnnotations] Could not delete annotation (%u) for actor (%u)", identifier.id, identifier.actorID);
 
 				// Undo all changes so far.
-				ClearMock();
+				ClearStateToCursor(cmndCursor);
 				return false;
 			}
 		}
@@ -479,7 +560,6 @@ namespace app
 
 		// End chain and commit changes.
 		EndCommandChain();
-		CommitMock();
 
 		return true;
 	}
@@ -490,11 +570,11 @@ namespace app
 		// Check if the item contains a label that does not exist in the project.
 		bool addLabel = !LabelExists(label);
 
+		// Start mock commands.
+		uint64 cmndCursor = GetCommandCursor();
 		// Label needs to be added to the project.
 		if (addLabel)
 		{
-			// Start mock commands.
-			StartMock();
 			// Start a command chain for adding the label as well as adding the annotation.
 			StartCommandChain();
 
@@ -502,7 +582,7 @@ namespace app
 			if (!AddLabel(label))
 			{
 				// On faillure, undo any of the mock commands and return false.
-				ClearMock();
+				ClearStateToCursor(cmndCursor);
 				return false;
 			}
 		}
@@ -511,7 +591,7 @@ namespace app
 		if (!ApplyCommand(std::make_unique<SetAnnotationLabelCommand>(identifier, label)))
 		{
 			// Clear the mock stack if performing multiple actions.
-			if (addLabel) ClearMock();
+			if (addLabel) ClearStateToCursor(cmndCursor);
 
 			return false;
 		}
@@ -520,7 +600,6 @@ namespace app
 		if (addLabel)
 		{
 			EndCommandChain();
-			CommitMock();
 		}
 
 
@@ -579,17 +658,17 @@ namespace app
 		if (label.empty()) return false;
 
 		// Start tracking mock changes in case of faillure.
-		StartMock();
+		uint64 cmndCursor = GetCommandCursor();
 		if (!StartCommandChain())
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
 
 		// Add the new label.
 		if (!ApplyCommand(std::make_unique<AddLabelCommand>(label)))
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
 
@@ -599,19 +678,16 @@ namespace app
 		// Add a color for the label.
 		if (!ApplyCommand(std::make_unique<AddLabelColorCommand>(label, color)))
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
 
 		// End the command chain.
 		if (!EndCommandChain())
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
-
-		// Commit the changes to the stack.
-		CommitMock();
 
 		return true;
 	}
@@ -631,38 +707,35 @@ namespace app
 		if (label.empty()) return false;
 
 		// Track mock changes.
-		StartMock();
+		uint64 cmndCursor = GetCommandCursor();
 
 		// Start chain.
 		if (!StartCommandChain())
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
 
 		// Remove the label.
 		if (!ApplyCommand(std::make_unique<RemoveLabelCommand>(label)))
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
 
 		// Remove the color for the label.
 		if (!ApplyCommand(std::make_unique<RemoveLabelColorCommand>(label)))
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
 
 		// End chain.
 		if (!EndCommandChain())
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
-
-		// Commit the mock chain.
-		CommitMock();
 
 		return true;
 	}
@@ -680,17 +753,17 @@ namespace app
 		}
 
 		// Start tracking mock changes.
-		StartMock();
+		uint64 cmndCursor = GetCommandCursor();
 
 		if (!StartCommandChain())
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
 
 		if (!ApplyCommand(std::make_unique<RenameLabelCommand>(oldLabel, newLabel)))
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
 
@@ -706,13 +779,13 @@ namespace app
 			// Remove color for old label.
 			if (!ApplyCommand(std::make_unique<RemoveLabelColorCommand>(oldLabel)))
 			{
-				ClearMock();
+				ClearStateToCursor(cmndCursor);
 				return false;
 			}
 			// Add color for new label.
 			if (!ApplyCommand(std::make_unique<AddLabelColorCommand>(newLabel, color)))
 			{
-				ClearMock();
+				ClearStateToCursor(cmndCursor);
 				return false;
 			}
 		}
@@ -723,7 +796,7 @@ namespace app
 			// Add color for new label.
 			if (!ApplyCommand(std::make_unique<AddLabelColorCommand>(newLabel, color)))
 			{
-				ClearMock();
+				ClearStateToCursor(cmndCursor);
 				return false;
 			}
 		}
@@ -731,12 +804,9 @@ namespace app
 		// End command chain.
 		if (!EndCommandChain())
 		{
-			ClearMock();
+			ClearStateToCursor(cmndCursor);
 			return false;
 		}
-
-		// Commit the changes.
-		CommitMock();
 
 		return true;
 	}
@@ -924,19 +994,21 @@ namespace app
 	}
 
 
-	void OCMProject::StartMock()
+	uint64 OCMProject::GetCommandCursor()
 	{
-		// Already tracking mock changes, only one "save" at a time.
-		if (m_TrackMockChanges) return;
+		//// Already tracking mock changes, only one "save" at a time.
+		//if (m_TrackMockChanges) return;
 
-		m_TrackMockChanges = true;
-		m_MockCommandCursor = m_CommandCursor;
+		//m_TrackMockChanges = true;
+		//m_MockCommandCursor = m_CommandCursor;
+
+		return m_CommandCursor;
 	}
 
-	void OCMProject::ClearMock()
+	void OCMProject::ClearStateToCursor(uint64 commandCursorPos)
 	{
-
-		while (m_CommandCursor > m_MockCommandCursor)
+		while (m_CommandCursor > commandCursorPos)
+			//while (m_CommandCursor > m_MockCommandCursor)
 		{
 			if (!RevertCommand())
 			{
@@ -944,13 +1016,10 @@ namespace app
 			}
 		}
 
-		m_TrackMockChanges = false;
-	}
+		// Delete all commands from the stack that were cleared by the mock state.
+		m_CommandStack.erase(m_CommandStack.begin() + m_CommandCursor, m_CommandStack.end());
 
-	void OCMProject::CommitMock()
-	{
-		m_MockCommandCursor = 0;
-		m_TrackMockChanges = false;
+		//m_TrackMockChanges = false;
 	}
 
 	void OCMProject::ClearHistory()
@@ -998,21 +1067,6 @@ namespace app
 		{
 			m_SaveFile.clear();
 			return false;
-		}
-
-		// Check if we are currently performing mock-changes.
-		if (m_TrackMockChanges)
-		{
-			// Revert changes up to the command cursor.
-			ClearMock();
-
-			while (m_CommandCursor > m_MockCommandCursor)
-			{
-				if (!RevertCommand())
-				{
-					ERROR("Failed to revert mock command.");
-				}
-			}
 		}
 
 		// Write to disk.
@@ -1119,7 +1173,7 @@ namespace app
 
 
 
-	const std::vector<ObjectIdentifier>& OCMProject::selectedItems() const
+	const std::vector<ObjectIdentifier>& OCMProject::GetSelectedItems() const
 	{
 		return m_ProjectData.selectedItems;
 	}

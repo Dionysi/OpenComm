@@ -400,6 +400,18 @@ namespace app
 		*/
 		bool AdjustPlaybackOffset(uint32 actorID, int64 playbackOffset);
 
+		/*
+		* Merge annotations into one. Descriptions are combined, separated by spaces.
+		* The first non-default label of the first annotation is prioritized.
+		* @param[in] actorID					Merge segments only for the given actor ID.
+		* @param[in] identifiers				Identifiers of annotations to merge.
+		* @param[out] annotationID				Unique annotation id for the merged segment.
+		* @returns								True if all segments are merged into one
+		*										AND if all segments belonged to the actorID
+		*										AND if all segments corresponding to the
+		*										identifiers were deleted.
+		*/
+		bool MergeAnnotations(uint32 actorID, std::vector<ObjectIdentifier> identifiers, uint32& annotationID);
 
 		/*
 		* Retrieve if the item is selected.
@@ -435,17 +447,21 @@ namespace app
 		bool RedoCommand();
 
 		/*
-		* Start tracking mock changes. Saves the command cursor state.
+		* Retrieve the command cursor position. Can be used in combination with 
+		* ClearStateToCursor(uint64) to revert the project command state to the given
+		* cursor position. This function is designed to track changes when chaining
+		* multiple commands together using the StartCommandChain()/EndCommandChain()
+		* functions where intermediate function calls may fail, invalidating the command
+		* chain. In this case the user can revert the project state to right before the
+		* StartCommandChain() call.
 		*/
-		void StartMock();
+		uint64 GetCommandCursor();
 		/*
-		* Revert all mock changes and stop tracking mock changes.
+		* Reverts and deletes all changes up to the cursor position. This function can
+		* be used in combination with the StartMock() function to track changes to 
+		* potentially undo.
 		*/
-		void ClearMock();
-		/*
-		* Commit all mock changes to the project and stop tracking mock changes.
-		*/
-		void CommitMock();
+		void ClearStateToCursor(uint64 commandCursorPos);
 
 		/*
 		* Clears the command stack history. 
@@ -510,7 +526,7 @@ namespace app
 		/*
 		* Retrieve the identifiers of the selected objects.
 		*/
-		const std::vector<ObjectIdentifier>& selectedItems() const;
+		const std::vector<ObjectIdentifier>& GetSelectedItems() const;
 
 		/*
 		* Retrieve the annotation for the project.

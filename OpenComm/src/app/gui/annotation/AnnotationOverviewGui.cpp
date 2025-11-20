@@ -173,7 +173,7 @@ namespace app
 
 			// Whenever there are currently no selected item, we simply display 
 			// a text message to the user.
-			if (project.selectedItems().size() == 0)
+			if (project.GetSelectedItems().size() == 0)
 			{
 				string msg("Select an annotation to display it here");
 				ImGuiEx::InputTextBox(msg, ImVec2(), true);
@@ -208,7 +208,7 @@ namespace app
 
 
 			// Sort identifiers based on their corresponding item's start values.
-			for (const ObjectIdentifier& identifier : project.selectedItems())
+			for (const ObjectIdentifier& identifier : project.GetSelectedItems())
 			{
 				const Annotation* annotation = project.FindAnnotation(identifier);
 				if (annotation)

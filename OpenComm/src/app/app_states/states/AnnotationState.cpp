@@ -204,7 +204,12 @@ namespace app
 		saveProjectItem.enabled = &s_MenuItemEnabled;
 		saveProjectItem.selected = nullptr;
 		saveProjectItem.onClick = [&]() { m_Project->SaveAs(); };
-		saveProjectItem.shortcut = { { core::Key::LeftShift, core::KeyState::Down }, { core::Key::LeftControl, core::KeyState::Down }, { core::Key::S, core::KeyState::Pressed } };
+		saveProjectItem.shortcut =
+		{
+			{ core::Key::LeftShift,   core::KeyState::Down },
+			{ core::Key::LeftControl, core::KeyState::Down },
+			{ core::Key::S,           core::KeyState::Pressed }
+		};
 		AddMenuItem(m_FileGroupLabel, saveProjectItem);
 
 
@@ -226,16 +231,8 @@ namespace app
 		unloadProjectItem.onClick = [&]() { SetupAddAnnotationState(true); };
 		unloadProjectItem.shortcut =
 		{
-			core::KeyStroke
-			{
-				core::Key::LeftControl,
-				core::KeyState::Down
-			},
-			core::KeyStroke
-			{
-				core::Key::K,
-				core::KeyState::Pressed
-			}
+			core::KeyStroke { core::Key::LeftControl,  core::KeyState::Down },
+			core::KeyStroke { core::Key::K,            core::KeyState::Pressed }
 		};
 		AddMenuItem(m_ProjectGroupLabel, unloadProjectItem);
 
@@ -246,16 +243,8 @@ namespace app
 		addTimespanAnnotationItem.onClick = [&]() { SetupAddAnnotationState(false); };
 		addTimespanAnnotationItem.shortcut =
 		{
-			core::KeyStroke
-			{
-				core::Key::LeftControl,
-				core::KeyState::Down
-			},
-			core::KeyStroke
-			{
-				core::Key::T,
-				core::KeyState::Pressed
-			}
+			core::KeyStroke { core::Key::LeftControl,  core::KeyState::Down },
+			core::KeyStroke { core::Key::T,            core::KeyState::Pressed }
 		};
 		AddMenuItem(m_ProjectGroupLabel, addTimespanAnnotationItem);
 
@@ -268,7 +257,7 @@ namespace app
 		{
 			core::KeyStroke
 			{
-				core::Key::LeftControl,
+				core::Key::LeftShift,
 				core::KeyState::Down
 			},
 			core::KeyStroke
@@ -288,7 +277,7 @@ namespace app
 		{
 			core::KeyStroke
 			{
-				core::Key::LeftControl,
+				core::Key::LeftShift,
 				core::KeyState::Down
 			},
 			core::KeyStroke
@@ -483,7 +472,7 @@ namespace app
 	{
 		ImGuiEx::AnnotationOverlayLayerParams params{};
 		params.annotations = &m_Project->FindActor(actorID)->annotations;
-		params.selected = &m_Project->selectedItems();
+		params.selected = &m_Project->GetSelectedItems();
 		params.labelColors = &m_Project->labelColors();
 		params.onAnnotationChange = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeCallback(id, a, b); };
 		params.onAnnotationChangeEnd = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeEndCallback(id, a, b); };
@@ -552,7 +541,7 @@ namespace app
 	{
 		ImGuiEx::AnnotationOverlayLayerParams params{};
 		params.annotations = &m_Project->projectAnnotations();
-		params.selected = &m_Project->selectedItems();
+		params.selected = &m_Project->GetSelectedItems();
 		params.labelColors = &m_Project->labelColors();
 		params.onAnnotationChange = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeCallback(id, a, b); };
 		params.onAnnotationChangeEnd = [&](ObjectIdentifier id, int64 a, int64 b) { OnAnnotationChangeEndCallback(id, a, b); };
@@ -771,11 +760,11 @@ namespace app
 	void AnnotationState::OnVolumeChangeCallback(uint32 actorID, float32 volume)
 	{
 		// Indicate that we are only commiting "mock" changes.
-		m_Project->StartMock();
+		if (m_MultiFrameCmndCursorPos < 0) m_MultiFrameCmndCursorPos = m_Project->GetCommandCursor();
 
 		m_Project->ChangeVolume(actorID, volume);
 
-		// Whenever we change the master GetVolume, we unmute every actor.
+		// Whenever we change the master volume, we unmute every actor.
 		if (actorID == 0)
 		{
 			for (const auto& actor : m_Project->Actors())
@@ -786,13 +775,13 @@ namespace app
 				}
 			}
 		}
-		// Whenver we change an actor's GetVolume, we unmute it.
+		// Whenver we change an actor's volume, we unmute it.
 		else
 		{
 			const OCMActorData* actor = m_Project->FindActor(actorID);
 			if (!actor)
 			{
-				m_Project->ClearMock();
+				m_Project->ClearStateToCursor(m_MultiFrameCmndCursorPos);
 				return;
 			}
 
@@ -807,10 +796,11 @@ namespace app
 	void AnnotationState::OnVolumeChangeEndCallback(uint32 actorID, float32 volume)
 	{
 		// Clear previous GetVolume change changes.
-		m_Project->ClearMock();
+		m_Project->ClearStateToCursor(m_MultiFrameCmndCursorPos);
+		m_MultiFrameCmndCursorPos = -1;
 
 
-		m_Project->StartMock();
+		uint64 cmndCursor = m_Project->GetCommandCursor();
 		m_Project->StartCommandChain();
 		// Whenever we change the master GetVolume, we unmute every actor.
 		if (actorID == 0)
@@ -829,7 +819,7 @@ namespace app
 			const OCMActorData* actor = m_Project->FindActor(actorID);
 			if (!actor)
 			{
-				m_Project->ClearMock();
+				m_Project->ClearStateToCursor(cmndCursor);
 				return;
 			}
 
@@ -841,12 +831,11 @@ namespace app
 
 		if (!m_Project->ChangeVolume(actorID, volume))
 		{
-			m_Project->ClearMock();
+			m_Project->ClearStateToCursor(cmndCursor);
 			return;
 		}
 
 		m_Project->EndCommandChain();
-		m_Project->CommitMock();
 	}
 
 
@@ -860,7 +849,7 @@ namespace app
 		const OCMActorData* actor = m_Project->FindActor(actorID);
 		int64 playbackOffset = actor->playbackOffset + delta;
 
-		m_Project->StartMock();
+		if (m_MultiFrameCmndCursorPos < 0) m_MultiFrameCmndCursorPos = m_Project->GetCommandCursor();
 		m_Project->AdjustPlaybackOffset(actorID, playbackOffset);
 
 		// Seek in the media player.
@@ -881,7 +870,8 @@ namespace app
 		// the final offset should be as we only know the delta value for the interaction.
 		int64 playbackOffset = m_Project->FindActor(actorID)->playbackOffset;
 
-		m_Project->ClearMock();
+		m_Project->ClearStateToCursor(m_MultiFrameCmndCursorPos);
+		m_MultiFrameCmndCursorPos = -1;
 		m_Project->AdjustPlaybackOffset(actorID, playbackOffset + delta);
 
 		return playbackOffset;
@@ -972,14 +962,15 @@ namespace app
 	void AnnotationState::OnAnnotationChangeCallback(ObjectIdentifier identifier, int64 start, int64 end)
 	{
 		// Indicate that we are only commiting "mock" changes.
-		m_Project->StartMock();
+		if (m_MultiFrameCmndCursorPos < 0) m_MultiFrameCmndCursorPos = m_Project->GetCommandCursor();
 		m_Project->AdjustAnnotationStartEnd(identifier, start, end);
 	}
 
 	void AnnotationState::OnAnnotationChangeEndCallback(ObjectIdentifier identifier, int64 start, int64 end)
 	{
 		// Clear all previous mock changes for single undo/redo.
-		m_Project->ClearMock();
+		m_Project->ClearStateToCursor(m_MultiFrameCmndCursorPos);
+		m_MultiFrameCmndCursorPos = -1;
 		m_Project->AdjustAnnotationStartEnd(identifier, start, end);
 	}
 
@@ -1014,7 +1005,7 @@ namespace app
 		if (ids.empty()) return;
 
 		// Add each currently unselected item to the selection list.
-		m_Project->StartMock();
+		uint64 cmndCursor = m_Project->GetCommandCursor();
 		m_Project->StartCommandChain();
 
 		int32 nbSelected = 0;
@@ -1031,13 +1022,12 @@ namespace app
 		// If none was added to selection, discard command chain.
 		if (nbSelected == 0)
 		{
-			m_Project->ClearMock();
+			m_Project->ClearStateToCursor(cmndCursor);
 			return;
 		}
 
 		// Finalize command chain and commit to the history.
 		m_Project->EndCommandChain();
-		m_Project->CommitMock();
 	}
 
 	void AnnotationState::OnAnnotationAddCallback(uint32 actorID, int64 start, int64 end)
@@ -1246,7 +1236,7 @@ namespace app
 
 	void AnnotationState::LabelOverviewGui()
 	{
-		if (!ImGui::Begin("Labels"))
+		if (!ImGui::Begin("Labels", &m_DisplayLabelOverviewGui))
 		{
 			ImGui::End();
 			return;
@@ -1486,6 +1476,56 @@ namespace app
 			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, RetrieveMediaPlayerState()->GetPts());
 		}
 
+		// Merge selected segments.
+		if (handler.KeyPressed(Key::M) && ctrl)
+		{
+			// Retrieve selection from project.
+			std::vector<ObjectIdentifier> selection = m_Project->GetSelectedItems();
+
+			// Sort by actor id.
+			std::map<uint32, std::vector<ObjectIdentifier>> sortedIdentifiers;
+			for (const ObjectIdentifier& id : selection)
+			{
+				// Insert vector for actor.
+				if (sortedIdentifiers.find(id.actorID) == sortedIdentifiers.end())
+				{
+					sortedIdentifiers[id.actorID] = {};
+				}
+				// Add id.
+				sortedIdentifiers[id.actorID].push_back(id);
+			}
+
+
+			// Merge annotations for each of the actors.
+			uint64 cmndCursor = m_Project->GetCommandCursor();
+			m_Project->StartCommandChain();
+
+			bool success = true;
+			for (const auto& kv : sortedIdentifiers)
+			{
+				ObjectIdentifier merged{ 0, kv.first };
+				if (!m_Project->MergeAnnotations(kv.first, kv.second, merged.id))
+				{
+					success = false;
+					break;
+				}
+
+				// Select merged annotation.
+				m_Project->ToggleSelectItem(merged);
+			}
+
+			// On success end the command chain.
+			if (success)
+			{
+				m_Project->EndCommandChain();
+			}
+			// Otherwise revert the state to the cursor position.
+			else
+			{
+				m_Project->ClearStateToCursor(cmndCursor);
+			}
+		}
+
 		// Delete all selected annotations.
 		if (handler.KeyPressed(Key::Delete))
 		{
@@ -1507,7 +1547,7 @@ namespace app
 					if (index < 0 || index >= m_Project->labels().size()) return;
 
 					// Check if any selected items.
-					if (m_Project->selectedItems().size() == 0) return;
+					if (m_Project->GetSelectedItems().size() == 0) return;
 
 					// Retrieve the label from the project.
 					string label = m_Project->labels()[index];
@@ -1538,7 +1578,7 @@ namespace app
 		// Arrow-key navigation for annotations.
 		if (handler.KeyPressed(Key::Left))
 		{
-			const std::vector<ObjectIdentifier> selection = m_Project->selectedItems();
+			const std::vector<ObjectIdentifier> selection = m_Project->GetSelectedItems();
 
 			// If no selection, select first annotation in the project.
 			if (selection.size() == 0)
@@ -1615,7 +1655,7 @@ namespace app
 		}
 		if (handler.KeyPressed(Key::Right))
 		{
-			const std::vector<ObjectIdentifier> selection = m_Project->selectedItems();
+			const std::vector<ObjectIdentifier> selection = m_Project->GetSelectedItems();
 
 			// If no selection, select first annotation in the project.
 			if (selection.size() == 0)

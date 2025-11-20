@@ -657,88 +657,25 @@
                         "start": 18933
                     },
                     {
-                        "description": "I'd say, for the prototype, if we just, like, wherever possible, chunk in the stuff that we have",
-                        "end": 53434,
-                        "id": 1302,
+                        "description": "I'd say, for the prototype, if we just, like, wherever possible, chunk in the stuff that we have I'd say, for the prototype, if we just, like, wherever possible, chunk in the stuff that we have pre-annotators and stuff, and for the stuff that we don't have pre-annotated right like a stupid baseline, then we should probably be able to, basically, that means we focus on the interface first, so that we take the ready-made parts and just see how we get them to work together in the interface the way we want it. And then we have a working prototype and then we can go back and replace pieces either by our own components or by more sophisticated components of our own. So it's probably feasible. The thing is I'm away this weekend. So that's for me.",
+                        "end": 85185,
+                        "id": 1793,
                         "label": "None",
                         "start": 46825
                     },
                     {
-                        "description": "pre-annotators and stuff, and for the stuff that we don't have pre-annotated right like a stupid baseline, then we should probably be able to, basically, that means we focus on the interface first, so that we take the ready-made parts and just see how we get them to work together in the interface the way we want it. And then we have a working prototype and then we can go back and replace pieces either by our own components or by more sophisticated components of our own. So it's probably feasible. The thing is I'm away this weekend.",
-                        "end": 81879,
-                        "id": 1303,
-                        "label": "None",
-                        "start": 54796
-                    },
-                    {
-                        "description": "So that's for me.",
-                        "end": 85185,
-                        "id": 1304,
-                        "label": "None",
-                        "start": 82881
-                    },
-                    {
-                        "description": "Oh, yeah, but also the similarity thing, just my matrix itself for my stuff. I think I can do that fairly quickly because I have the algorithms. Yeah, I think today's meeting is really the one where we",
-                        "end": 106456,
-                        "id": 1305,
+                        "description": "Oh, yeah, but also the similarity thing, just my matrix itself for my stuff. I think I can do that fairly quickly because I have the algorithms. Yeah, I think today's meeting is really the one where we Oh, yeah, but also the similarity thing, just my matrix itself for my stuff. I think I can do that fairly quickly because I have the algorithms. Yeah, I think today's meeting is really the one where we sort of settle down the data structure and as soon as we have that, probably after today's meeting we then actually need to Well go back first of all to look at night XML to see how far that that which we want is compatible with that with night XML offers us and then just sort of Everyone make sure everyone understands the interface",
+                        "end": 126799,
+                        "id": 1794,
                         "label": "None",
                         "start": 93215
                     },
                     {
-                        "description": "sort of settle down the data structure and as soon as we have that, probably after today's meeting we then actually need to Well",
-                        "end": 113777,
-                        "id": 1306,
-                        "label": "None",
-                        "start": 108119
-                    },
-                    {
-                        "description": "go back first of all to look at night XML to see how far that that which we want is compatible with that with night XML offers us and then just sort of",
-                        "end": 122810,
-                        "id": 1307,
-                        "label": "None",
-                        "start": 114911
-                    },
-                    {
-                        "description": "Everyone make sure everyone understands the interface",
-                        "end": 126799,
-                        "id": 1308,
-                        "label": "None",
-                        "start": 124373
-                    },
-                    {
-                        "description": "So",
-                        "end": 129845,
-                        "id": 1309,
+                        "description": "So So I think if today we decide on what data we want to have now and later maybe even today we go and look at night XML or some of us look at night XML in a bit more detail, just trying to make some sense of that code and see how does the representation work in their system. And then sort of with that knowledge, we should be able to then say, okay, that type of night XML data, we want to load into it and this is how everyone can access it. And then we should be able to go from there.",
+                        "end": 157393,
+                        "id": 1796,
                         "label": "None",
                         "start": 128918
-                    },
-                    {
-                        "description": "I think if today we decide on what data we want to have",
-                        "end": 133357,
-                        "id": 1310,
-                        "label": "None",
-                        "start": 130913
-                    },
-                    {
-                        "description": "now and later maybe even today we go and look at night XML or some of us look at night XML in a bit more detail, just trying to make some sense of that code",
-                        "end": 141429,
-                        "id": 1311,
-                        "label": "None",
-                        "start": 134359
-                    },
-                    {
-                        "description": "and see how does the representation work in their system. And then sort of with that knowledge, we should be able to then say, okay, that type of night XML data, we want to load into it and this is how everyone can access it.",
-                        "end": 153087,
-                        "id": 1312,
-                        "label": "None",
-                        "start": 142471
-                    },
-                    {
-                        "description": "And then we should be able to go from there.",
-                        "end": 157393,
-                        "id": 1313,
-                        "label": "None",
-                        "start": 154369
                     },
                     {
                         "description": "No.",
@@ -748,32 +685,11 @@
                         "start": 159770
                     },
                     {
-                        "description": "I've looked at the documentation and seen enough to make me think that if you want to use the NitexML framework because",
-                        "end": 168703,
-                        "id": 1315,
+                        "description": "I've looked at the documentation and seen enough to make me think that if you want to use the NitexML framework because I've looked at the documentation and seen enough to make me think that if you want to use the NitexML framework because they have a good event model that synchronizes the data and every display element, that takes a lot of work away from us. That would be a reason for staying within their framework and using their general classes. But beyond that, I haven't looked at it at all. which is something we should really do who actually like for this whole discussion I mean who of us is doing stuff that is happening online and who of us is doing stuff that's happening offline like my data is coming",
+                        "end": 197848,
+                        "id": 1797,
                         "label": "None",
                         "start": 161913
-                    },
-                    {
-                        "description": "they have a good event model that synchronizes the data and every display element, that takes a lot of work away from us.",
-                        "end": 176615,
-                        "id": 1316,
-                        "label": "None",
-                        "start": 169785
-                    },
-                    {
-                        "description": "That would be a reason for staying within their framework and using their general classes. But beyond that, I haven't looked at it at all. which is something we should really do who actually like for this whole discussion I mean who of us is doing stuff that is",
-                        "end": 191973,
-                        "id": 1317,
-                        "label": "None",
-                        "start": 177857
-                    },
-                    {
-                        "description": "happening online and who of us is doing stuff that's happening offline like my data is coming",
-                        "end": 197848,
-                        "id": 1318,
-                        "label": "None",
-                        "start": 193274
                     },
                     {
                         "description": "OK.",
@@ -1207,12 +1123,7 @@
         "response"
     ],
     "projectName": "amicorpus-EN2001a",
-    "selectedItems": [
-        {
-            "actorID": 4,
-            "id": 941
-        }
-    ],
+    "selectedItems": [],
     "version": "0.0.0",
     "volume": 2.8867924213409424
 }
