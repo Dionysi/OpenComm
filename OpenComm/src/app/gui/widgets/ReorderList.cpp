@@ -103,10 +103,16 @@ namespace app
 		{
 			// Height for the item.
 			float32 height = itemHeight == 0 ? ImGui::GetTextLineHeightWithSpacing() : itemHeight;
+			float32 width = ImGui::GetContentRegionAvail().x;
 
+
+			ImGuiStyle& style = ImGui::GetStyle();
 			ImGuiID id = ImGui::GetID((string("##reorder_item_") + std::to_string(params.itemCount)).c_str());
 			ImVec2 pos = ImGui::GetCursorScreenPos();
 			ImGuiIO& io = ImGui::GetIO();
+
+			// Set next window size.
+			//ImGui::SetNextWindowSize(ImVec2(width, height), ImGuiCond_Always);
 
 			if (ImGui::GetActiveID() == id)
 			{
@@ -114,8 +120,9 @@ namespace app
 				params.cursorScreenPosCheckpoint = ImGui::GetCursorScreenPos();
 				ImGui::SetNextWindowPos(io.MousePos - params.clickStartOffset, ImGuiCond_Always);
 			}
+			
 
-			if (!ImGui::BeginChild(id, ImVec2(0.0f, height), 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
+			if (!ImGui::BeginChild(id, ImVec2(width, height), 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
 			{
 				ImGui::EndChild();
 				return false;
@@ -125,7 +132,6 @@ namespace app
 			{
 				ImGui::BringWindowToDisplayFront(ImGui::GetCurrentWindow());
 			}
-
 
 			return true;
 		}

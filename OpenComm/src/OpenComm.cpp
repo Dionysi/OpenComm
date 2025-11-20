@@ -15,6 +15,7 @@
 #define IMGUI_ENABLE_FREETYPE
 #include <ImGui/imgui_impl_glfw.h>
 #include <ImGui/imgui_impl_opengl3.h>
+#include <IconFontCppHeaders/IconsCodicons.h>
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
 #include "app/gui/GuiStyle.h"
 
@@ -363,13 +364,17 @@ void OpenComm::InitImGui()
 	io.Fonts->AddFontDefault(&fontConfig);
 
 	// merge in icons from Font Awesome and Emojis.
-	static const ImWchar icons_ranges[] = { ICON_MIN_FA, ICON_MAX_16_FA, 0 };
 	fontConfig.MergeMode = true;
 	fontConfig.PixelSnapH = true;
 	fontConfig.GlyphMinAdvanceX = iconFontSize;
-	io.Fonts->AddFontFromFileTTF(FONT_ICON_FILE_NAME_FAS, iconFontSize, &fontConfig, icons_ranges);
 
-	fontConfig.MergeMode = true;
+	// Merge icon font awesome font.
+	static const ImWchar icons_fa_ranges[] = { ICON_MIN_FA, ICON_MAX_16_FA, 0 };
+	io.Fonts->AddFontFromFileTTF(FONT_ICON_FILE_NAME_FAS, iconFontSize, &fontConfig, icons_fa_ranges);
+
+	// Merge Codicons.
+	static const ImWchar icon_ci_ranges[] = { ICON_MIN_CI, ICON_MAX_16_CI, 0 };
+	io.Fonts->AddFontFromFileTTF(FONT_ICON_FILE_NAME_CI, iconFontSize, &fontConfig, icon_ci_ranges);
 
 	app::ImGuiEx::SetStyleColors(s_Config.guiStyle);
 }

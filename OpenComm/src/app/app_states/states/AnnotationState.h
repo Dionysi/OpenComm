@@ -307,6 +307,11 @@ namespace app
 		*/
 		bool OnActorRemoveCallback(uint32 actorID, uint32 mediaPlayerID);
 
+		/*
+		* Merges the selected annotations.
+		*/
+		void MergeSelectedAnnotations();
+
 
 		// Actor related functions.
 

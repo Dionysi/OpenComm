@@ -460,5 +460,6 @@
     <CopyFileToFolders Include="assets\fonts\fa-solid-900.otf" />
     <CopyFileToFolders Include="assets\fonts\fa-regular-400.otf" />
     <CopyFileToFolders Include="assets\python\text_to_speech.py" />
+    <CopyFileToFolders Include="assets\fonts\codicon.ttf" />
   </ItemGroup>
 </Project>

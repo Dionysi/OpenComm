@@ -20,6 +20,7 @@
 #include "core/debug/Log.h"
 
 #include <IconFontCppHeaders/IconsFontAwesome7.h>
+#include <IconFontCppHeaders/IconsCodicons.h>
 #include <iostream>
 #include <filesystem>
 
@@ -131,51 +132,62 @@ namespace app
 	void AnnotationState::SetMenuItems()
 	{
 
-		// Add actor.
-		MenuItem addActorItem{};
-		addActorItem.label = string(ICON_FA_PERSON_CIRCLE_PLUS " Add actor");
-		addActorItem.enabled = &s_MenuItemEnabled;
-		addActorItem.selected = nullptr;
-		addActorItem.onClick = [&]() { AddActor(); };
-		addActorItem.shortcut = {};
-		AddMenuItem(m_ProjectGroupLabel, addActorItem);
+		// Actor-related menu items.
+		{
+			// Add actor.
+			MenuItem addActorItem{};
+			addActorItem.label = string(ICON_FA_PERSON_CIRCLE_PLUS " Add");
+			addActorItem.enabled = &s_MenuItemEnabled;
+			addActorItem.selected = nullptr;
+			addActorItem.onClick = [&]() { AddActor(); };
+			addActorItem.shortcut = {};
 
 
-		// Remove actor.
-		MenuItem removeActorItem{};
-		removeActorItem.label = string(ICON_FA_PERSON_CIRCLE_MINUS " Remove actor");
-		removeActorItem.enabled = &s_MenuItemEnabled;
-		removeActorItem.selected = nullptr;
-		removeActorItem.onClick = [&]()
-			{
-				DropdownOverlayStateParams params;
-				params.title = string("Remove actor");
-				params.dropdownLabel = string("Actor");
-				params.selected = 0;
-
-				params.onCancel = []() {};
-
-				for (const OCMActorData& actor : m_Project->Actors())
+			// Remove actor.
+			MenuItem removeActorItem{};
+			removeActorItem.label = string(ICON_FA_PERSON_CIRCLE_MINUS " Remove");
+			removeActorItem.enabled = &s_MenuItemEnabled;
+			removeActorItem.selected = nullptr;
+			removeActorItem.onClick = [&]()
 				{
-					params.options.push_back(actor.label);
-				}
+					DropdownOverlayStateParams params;
+					params.title = string("Remove actor");
+					params.dropdownLabel = string("Actor");
+					params.selected = 0;
 
-				params.onContinue = [&](int32 selected, std::vector<string>options)
+					params.onCancel = []() {};
+
+					for (const OCMActorData& actor : m_Project->Actors())
 					{
-						// Find the corresponding actor.
-						const OCMActorData* actor = m_Project->FindActor(options[selected]);
+						params.options.push_back(actor.label);
+					}
 
-						if (!actor) return;
+					params.onContinue = [&](int32 selected, std::vector<string>options)
+						{
+							// Find the corresponding actor.
+							const OCMActorData* actor = m_Project->FindActor(options[selected]);
 
-						// Remove the actor from the project.
-						RemoveActor(actor->actorID);
-					};
+							if (!actor) return;
 
-				OpenComm::StateMachine().PushState(std::make_unique<DropdownOverlayState>(params));
-			};
+							// Remove the actor from the project.
+							RemoveActor(actor->actorID);
+						};
 
-		removeActorItem.shortcut = {};
-		AddMenuItem(m_ProjectGroupLabel, removeActorItem);
+					OpenComm::StateMachine().PushState(std::make_unique<DropdownOverlayState>(params));
+				};
+
+			removeActorItem.shortcut = {};
+
+			MenuItem actorGroupItem{};
+			actorGroupItem.label = string(ICON_FA_PERSON " Actor");
+			actorGroupItem.enabled = &s_MenuItemEnabled;
+			actorGroupItem.selected = nullptr;
+			actorGroupItem.onClick = []() {};
+			actorGroupItem.shortcut = {};
+			actorGroupItem.subMenu = { addActorItem, removeActorItem };
+			AddMenuItem(m_ProjectGroupLabel, actorGroupItem);
+		}
+
 
 
 		// View label overview.
@@ -200,17 +212,17 @@ namespace app
 
 		// Save project as.
 		MenuItem saveProjectAsItem{};
-		saveProjectItem.label = string(ICON_FA_FLOPPY_DISK " Save as");
-		saveProjectItem.enabled = &s_MenuItemEnabled;
-		saveProjectItem.selected = nullptr;
-		saveProjectItem.onClick = [&]() { m_Project->SaveAs(); };
-		saveProjectItem.shortcut =
+		saveProjectAsItem.label = string(ICON_FA_FLOPPY_DISK " Save as");
+		saveProjectAsItem.enabled = &s_MenuItemEnabled;
+		saveProjectAsItem.selected = nullptr;
+		saveProjectAsItem.onClick = [&]() { m_Project->SaveAs(); };
+		saveProjectAsItem.shortcut =
 		{
 			{ core::Key::LeftShift,   core::KeyState::Down },
 			{ core::Key::LeftControl, core::KeyState::Down },
 			{ core::Key::S,           core::KeyState::Pressed }
 		};
-		AddMenuItem(m_FileGroupLabel, saveProjectItem);
+		AddMenuItem(m_FileGroupLabel, saveProjectAsItem);
 
 
 		// Unload project.
@@ -222,31 +234,53 @@ namespace app
 		unloadProjectItem.shortcut = {};
 		AddMenuItem(m_FileGroupLabel, unloadProjectItem);
 
-
-		// Add annotation.
-		MenuItem addKeyframeAnnotationItem{};
-		unloadProjectItem.label = string(ICON_FA_DIAMOND " Add keyframe");
-		unloadProjectItem.enabled = &s_MenuItemEnabled;
-		unloadProjectItem.selected = nullptr;
-		unloadProjectItem.onClick = [&]() { SetupAddAnnotationState(true); };
-		unloadProjectItem.shortcut =
+		// Annotation-related menu items.
 		{
-			core::KeyStroke { core::Key::LeftControl,  core::KeyState::Down },
-			core::KeyStroke { core::Key::K,            core::KeyState::Pressed }
-		};
-		AddMenuItem(m_ProjectGroupLabel, unloadProjectItem);
+			// Add keyframe annotation.
+			MenuItem addKeyframeAnnotationItem{};
+			addKeyframeAnnotationItem.label = string(ICON_FA_DIAMOND " Add keyframe");
+			addKeyframeAnnotationItem.enabled = &s_MenuItemEnabled;
+			addKeyframeAnnotationItem.selected = nullptr;
+			addKeyframeAnnotationItem.onClick = [&]() { SetupAddAnnotationState(true); };
+			addKeyframeAnnotationItem.shortcut =
+			{
+				core::KeyStroke { core::Key::LeftControl,  core::KeyState::Down },
+				core::KeyStroke { core::Key::K,            core::KeyState::Pressed }
+			};
 
-		MenuItem addTimespanAnnotationItem{};
-		addTimespanAnnotationItem.label = string(ICON_FA_ARROWS_LEFT_RIGHT_TO_LINE " Add timespan");
-		addTimespanAnnotationItem.enabled = &s_MenuItemEnabled;
-		addTimespanAnnotationItem.selected = nullptr;
-		addTimespanAnnotationItem.onClick = [&]() { SetupAddAnnotationState(false); };
-		addTimespanAnnotationItem.shortcut =
-		{
-			core::KeyStroke { core::Key::LeftControl,  core::KeyState::Down },
-			core::KeyStroke { core::Key::T,            core::KeyState::Pressed }
-		};
-		AddMenuItem(m_ProjectGroupLabel, addTimespanAnnotationItem);
+			// Add timespan annotation.
+			MenuItem addTimespanAnnotationItem{};
+			addTimespanAnnotationItem.label = string(ICON_FA_ARROWS_LEFT_RIGHT_TO_LINE " Add timespan");
+			addTimespanAnnotationItem.enabled = &s_MenuItemEnabled;
+			addTimespanAnnotationItem.selected = nullptr;
+			addTimespanAnnotationItem.onClick = [&]() { SetupAddAnnotationState(false); };
+			addTimespanAnnotationItem.shortcut =
+			{
+				core::KeyStroke { core::Key::LeftControl,  core::KeyState::Down },
+				core::KeyStroke { core::Key::T,            core::KeyState::Pressed }
+			};
+
+			// Merge selected annotations.
+			MenuItem mergeSelectedAnnotationsItem{};
+			mergeSelectedAnnotationsItem.label = string(ICON_CI_MERGE " Merge selected");
+			mergeSelectedAnnotationsItem.enabled = &s_MenuItemEnabled;
+			mergeSelectedAnnotationsItem.selected = nullptr;
+			mergeSelectedAnnotationsItem.onClick = [&]() { MergeSelectedAnnotations(); };
+			mergeSelectedAnnotationsItem.shortcut =
+			{
+				core::KeyStroke { core::Key::LeftControl,  core::KeyState::Down },
+				core::KeyStroke { core::Key::M,            core::KeyState::Pressed },
+			};
+
+			MenuItem annotationsGroupItem{};
+			annotationsGroupItem.label = string(ICON_FA_TICKET_SIMPLE " Annotations");
+			annotationsGroupItem.enabled = &s_MenuItemEnabled;
+			annotationsGroupItem.selected = nullptr;
+			annotationsGroupItem.onClick = []() {};
+			annotationsGroupItem.shortcut = {};
+			annotationsGroupItem.subMenu = { addKeyframeAnnotationItem, addTimespanAnnotationItem, mergeSelectedAnnotationsItem };
+			AddMenuItem(m_ProjectGroupLabel, annotationsGroupItem);
+		}
 
 		MenuItem autoFocusItem{};
 		autoFocusItem.label = string(ICON_FA_ARROWS_TO_EYE " Auto focus timeline");
@@ -1103,6 +1137,54 @@ namespace app
 		return true;
 	}
 
+	void AnnotationState::MergeSelectedAnnotations()
+	{
+		// Retrieve selection from project.
+		std::vector<ObjectIdentifier> selection = m_Project->GetSelectedItems();
+
+		// Sort by actor id.
+		std::map<uint32, std::vector<ObjectIdentifier>> sortedIdentifiers;
+		for (const ObjectIdentifier& id : selection)
+		{
+			// Insert vector for actor.
+			if (sortedIdentifiers.find(id.actorID) == sortedIdentifiers.end())
+			{
+				sortedIdentifiers[id.actorID] = {};
+			}
+			// Add id.
+			sortedIdentifiers[id.actorID].push_back(id);
+		}
+
+
+		// Retrieve to undo the state until before any merging of annotations.
+		uint64 cmndCursor = m_Project->GetCommandCursor();
+		m_Project->StartCommandChain();
+
+		// Merge annotations for each of the actors.
+		bool anyMerged = false;
+		for (const auto& kv : sortedIdentifiers)
+		{
+			uint64 cmndCursorInner = m_Project->GetCommandCursor();
+			m_Project->StartCommandChain();
+
+			ObjectIdentifier merged{ 0, kv.first };
+			if (!m_Project->MergeAnnotations(kv.first, kv.second, merged.id))
+			{
+				m_Project->ClearStateToCursor(cmndCursorInner);
+				continue;
+			}
+
+			// Select merged annotation.
+			m_Project->ToggleSelectItem(merged);
+			m_Project->EndCommandChain();
+
+			anyMerged = true;
+		}
+
+		m_Project->EndCommandChain();
+		if (!anyMerged) m_Project->ClearStateToCursor(cmndCursor);
+	}
+
 
 	void AnnotationState::AddActor()
 	{
@@ -1474,56 +1556,6 @@ namespace app
 		if (handler.KeyPressed(Key::F) && !ctrl)
 		{
 			ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, RetrieveMediaPlayerState()->GetPts());
-		}
-
-		// Merge selected segments.
-		if (handler.KeyPressed(Key::M) && ctrl)
-		{
-			// Retrieve selection from project.
-			std::vector<ObjectIdentifier> selection = m_Project->GetSelectedItems();
-
-			// Sort by actor id.
-			std::map<uint32, std::vector<ObjectIdentifier>> sortedIdentifiers;
-			for (const ObjectIdentifier& id : selection)
-			{
-				// Insert vector for actor.
-				if (sortedIdentifiers.find(id.actorID) == sortedIdentifiers.end())
-				{
-					sortedIdentifiers[id.actorID] = {};
-				}
-				// Add id.
-				sortedIdentifiers[id.actorID].push_back(id);
-			}
-
-
-			// Merge annotations for each of the actors.
-			uint64 cmndCursor = m_Project->GetCommandCursor();
-			m_Project->StartCommandChain();
-
-			bool success = true;
-			for (const auto& kv : sortedIdentifiers)
-			{
-				ObjectIdentifier merged{ 0, kv.first };
-				if (!m_Project->MergeAnnotations(kv.first, kv.second, merged.id))
-				{
-					success = false;
-					break;
-				}
-
-				// Select merged annotation.
-				m_Project->ToggleSelectItem(merged);
-			}
-
-			// On success end the command chain.
-			if (success)
-			{
-				m_Project->EndCommandChain();
-			}
-			// Otherwise revert the state to the cursor position.
-			else
-			{
-				m_Project->ClearStateToCursor(cmndCursor);
-			}
 		}
 
 		// Delete all selected annotations.
