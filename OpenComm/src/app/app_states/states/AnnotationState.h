@@ -85,6 +85,18 @@ namespace app
 		std::map<uint32, ImGuiEx::ActorGuiData> m_ActorGuiData;
 
 
+		// Multi-frame command cursor pos variable for undoing commands
+		// to provide single undo/redo action.
+
+		/*
+		* Stores the command cursor position for multi-frame interactions 
+		* such that the user can revert back to this state before committing
+		* the final state to the project. Shared by volume changing commands 
+		* and playback offset changing commands.
+		*/
+		int64 m_MultiFrameCmndCursorPos = -1;
+
+
 		/*
 		* Annotation project responsible for maintaining and updating the project data accordingly.
 		*/

@@ -414,7 +414,7 @@ namespace app
 			appendSelectedItem.callback = [&]()
 				{
 					// No selection.
-					if (m_Project->selectedItems().size() == 0) return;
+					if (m_Project->GetSelectedItems().size() == 0) return;
 
 					m_CurrentMessage.append("\n");
 
