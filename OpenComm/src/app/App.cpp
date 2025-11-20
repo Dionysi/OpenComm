@@ -212,9 +212,6 @@ namespace app
 		// Check if item active.
 		if (!item.enabled) return false;
 
-		// Skip if no keystroke.
-		if (item.shortcut.keyStrokes.size() == 0) return false;
-
 		// Check for keystroke.
 		core::InputHandler& handler = OpenComm::Window().GetInputHandler();
 
@@ -229,17 +226,20 @@ namespace app
 				}
 			}
 		}
-		// Handle item combo only if no sub-items.
-		else if (handler.MatchesCombo(item.shortcut))
+		else if (item.shortcut.keyStrokes.size() > 0)
 		{
-			// Queue callback.
-			m_QueuedMenuItemClick = item.onClick;
+			// Handle item combo only if no sub-items.
+			if (handler.MatchesCombo(item.shortcut))
+			{
+				// Queue callback.
+				m_QueuedMenuItemClick = item.onClick;
 
-			// Toggle active bool if present.
-			if (item.selected != nullptr) item.selected[0] = !item.selected[0];
+				// Toggle active bool if present.
+				if (item.selected != nullptr) item.selected[0] = !item.selected[0];
 
-			// Skip checking any other item.
-			return true;
+				// Skip checking any other item.
+				return true;
+			}
 		}
 
 
