@@ -6,34 +6,78 @@ This document describes how to use the annotation tool. After building OpenComm 
 
 ## Table of contents
 
-* [Application flow](#Application-flow)
-    * [Loading and playing media](#Loading-and-playing-media)
-    * [Creating a new project](#Creating-a-new-project)
-    * [Loading an existing project](#Loading-an-existing-project)
-* [Annotation instructions](#Annotation-instructions)
-    * [Actors](#Actors)
-    * [Timespan and keyframe annotations](#Timespan-and-keyframe-annotations)
-    * [Timeline tool](#Timeline-tool)
-    * [Annotations window](#Annotations-window)
-    * [Annotation labels](#Annotation-labels)
-    * [Keyboard shortcuts](#Keyboard-shortcuts)
-* [AI analysis tools](#AI-analysis-tools)
-    * [Speech-to-text transcriptions](#Speech-to-text-transcriptions)
-    * [Large language models](#Large-language-models)
-* [Project file](#project-file)
-* [Application settings](#application-settings)
+**Application flow**
+* [Loading and playing media](#Loading-and-playing-media)
+* [Creating a new project](#Creating-a-new-project)
+* [Loading an existing project](#Loading-an-existing-project)
+
+
+**Definitions**
+* [Actor](#actor)
+* [Timespan annotation](#timespan-annotation)
+* [Keyframe annotation](#keyframe-annotation)
+
+
+**User interface**
+* [Timeline tool](#Timeline-tool)
+* [Annotations window](#Annotations-window)
+* [Annotation labels](#Annotation-labels)
+
+
+### Actions
+
+**Actor actions**
+* [Add actor](#add-actor)
+* [Remove actor](#remove-actor)
+* [Modify label](#modify-actor-label)
+* [Modify playback offset](#modify-playback-offset)
+
+
+**Annotation actions**
+* [Add timespan](#add-timespan-annotation)
+* [Add keyframe](#add-keyframe-annotation)
+* [Move annotation](#move-annotation)
+* [Adjust timespan](#adjust-timespan)
+* [Select](#select-annotation)
+* [Deselect](#deselect-annotation)
+* [Merge](#merge-annotations)
+* [Delete](#delete-annotations)
+* [Set label](#set-annotation-label)
+* [Modify description](#set-annotation-description)
+* [Navigatie](#navigate-annotations)
+
+
+**Label actions**
+* [Add label](#add-label)
+* [Delete label](#delete-label)
+* [Modify label name](#modify-label-name)
+* [Modify label color](#modify-label-color)
+
+**Media playback**
+* [Auto focus](#auto-focus)
+* [Auto mute](#auto-mute)
+    
+**AI analysis tools**
+* [Speech-to-text transcriptions](#speech-to-text-transcriptions)
+* [Large language models](#large-language-models)
+
+
+### Keyboard shortcuts
+
+### Application settings
+* TODO
     
 
-## Application flow
+# Application flow
 
-Whenever the tool is launched it opens to the default application state. You will see an empty window with a menu bar as in the image below.
+Whenever the tool is launched it opens to the default application state. You will see an empty window with a menu bar like in the image below.
 
 ![default application state](images/default.png)
 
 From here you can either load media and playback media, create a new annotation project, or load an existing annotation project. 
 
 
-### Loading and playing media
+## Loading and playing media
 
 To load media go to the "menu bar > media > Load Media" or press "Ctrl + M", and select an audio or video file.
 
@@ -44,7 +88,7 @@ Example of loading three video's for media playback:
 ![default application state load multiple videos](images/default-media.png)
 
 
-### Creating a new project
+## Creating a new project
 
 To create a new annotation project after opening the application go to the "menu bar > File > New project" or press "Ctrl + N". 
 
@@ -55,7 +99,7 @@ This opens a pop-up window that asks you to type a project name. Type a name and
 If media was previously loaded in the media player, it will be added to the project as an [actor](#actors). The actor label will be the same as the media filename. 
 
 
-### Loading an existing project
+## Loading an existing project
 
 To load an existing project go to the "menu bar > File > Load project" or press "Ctrl + L". You are prompted to select a project file from your device.  
 
@@ -64,59 +108,107 @@ Each [actor](#actors) refers to their own media through an absolute file path. W
 ![Missing actor media file](images/missing-actor-media-file.png)
 
 
+# Definitions
 
-## Project file
+## Actor
 
-Projects are stored as json with file extension '.ocm'. As of version 0.0.0 a project file stores the properties below:
+An actor corresponds 1:1 with a media file that was loaded in a project. Each actor is associated with their own unique identifier assigned by the application, a human-friendly *label*, and a set of annotations. 
 
-```JSON
-{
-    "projectName": "example-project-name",
-    "version": "0.0.0"
-    "selectedItems": 
-    [ 
-        { 0,   0 },                             // Identifies an annotation { annotation_id, actor_id }
-        { 100, 0 }, 
-        ...
-    ],
-    "volume": 1.0,
-    "labels":                                   // Available labels to assign to annotations.
-    [
-        "None",                                 // Default label: always present.
-        "Label 1",
-        "Label 2",
-        ...
-    ],
-    "annotations":                              // Annotations unrelated to a specific actor.
-    [
-        {
-            "description": "Optional description for an annotations.",
-            "start": 22428,                     // Start in milliseconds.
-            "end": 27737,                       // End in milliseconds.
-            "label": "None",                    // One of "labels". 
-            "id": 0
-        },
-        ...
-    ]
-    "actorData":                                // Array of actor data.
-    [
-        [
-            1,                                  // Unique actor identifier: automatically added through automated serialization by nlohmann::json library.
-            {
-                "actorID": 1,                   // Unique actor identifier
-                "annotations": [...],           // Annotations related to the specific user. Similar data as annotations unrelated to a specific actor.
-                "label": "actor name",          // Human-friendly actor label.
-                "mediaPath": "C\\path\\to\\media\\file.mp4",
-                "mediaPlayerID": <int>,         // Media player id: assigned automatically by the project. Will be removed in the future.
-                "muted": false,                 // Indicates if the actor's volume is muted.
-                "playbackOffset": 1000,         // Offset (delays) the media by 1000 milliseconds. 
-                "volume": 2.4                   // Playback volume.
-            }
-        ],
-        ...
-    ]
-}
-```
+
+## Timespan annotation
+
+A timespan annotation refers to a **region** in time. It is either related to a specific actor or to the project in general. A timespan annotation is defined by:
+* **start** in milliseconds;
+* **end** in milliseconds;
+* **label;**
+* **description** (may be empty).
+
+
+## Keyframe annotation
+
+A keyframe annotation refers to a **point** in time. It is either related to a specific actor or to the project in general. A keyframe annotation is defined by:
+* **point** in time defined in milliseconds;
+* **label;**
+* **description** (may be empty).
+
+
+# User interface
+
+## Timeline tool
+
+## Annotation overview
+
+## Annotation labels
 
 
 
+# Actions
+
+## Actor actions
+
+### Add actor
+
+To add an actor to a project go to the "menu bar > Project > Actor > Add". You are now prompted to select a media file from disk. Whenever a supported media file has been selected it is added to the project. The actor label is set to the media file name. It can be changed through the [timeline tool](#timeline-tool). 
+
+
+### Remove actor
+
+To remove an actor go the "menu bar > Project > Actor > Remove". Select the actor from the drop-down menu and click "continue" to remove the actor and all its data from the project.
+
++---------------------------------------+--------------------------------------+
+| ![](images/remove-actor-dropdown.png) | ![](images/remove-actor-buttons.png) |
++---------------------------------------+--------------------------------------+
+
+
+## Annotation actions
+
+### Add timespan
+
+### Add keyframe
+
+### Move annotation
+
+### Adjust timespan
+
+### Select
+
+### Deselect
+
+### Merge
+
+### Delete
+
+### Set label
+
+### Navigate
+
+
+## Label actions
+
+### Add label
+
+### Delete label
+
+### Modify label name
+
+### Modify label color
+
+
+# Keyboard shortcuts (overview)
+
+
+## Media playback
+
+### Auto focus
+
+### Auto mute
+
+
+## AI Analysis tools
+
+### Speech-to-text transcriptions
+
+### Large language models
+
+
+# Application settings

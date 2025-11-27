@@ -75,7 +75,7 @@ namespace app
 		/*
 		* Indicates if the chatbox should be displayed.
 		*/
-		bool m_DisplayChatboxWindow = true;
+		bool m_DisplayChatboxWindow = false;
 		/*
 		* Indicates if an inference is currently running. Used for menu items.
 		*/
