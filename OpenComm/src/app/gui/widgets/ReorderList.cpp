@@ -169,7 +169,8 @@ namespace app
 				ImGuiWindowFlags_NoScrollWithMouse |
 				ImGuiWindowFlags_NoDecoration |
 				ImGuiWindowFlags_NoMove |
-				ImGuiWindowFlags_NoFocusOnAppearing
+				ImGuiWindowFlags_NoFocusOnAppearing |
+				ImGuiWindowFlags_NoDocking
 			))
 			{
 				ImGui::End();

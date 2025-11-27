@@ -1105,6 +1105,19 @@
                 "playbackOffset": 0,
                 "volume": 1.0
             }
+        ],
+        [
+            6,
+            {
+                "actorID": 6,
+                "annotations": [],
+                "label": "EN2001a",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\EN2001a.Overhead-short.avi",
+                "mediaPlayerID": 5,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
         ]
     ],
     "annotations": [],

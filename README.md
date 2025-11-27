@@ -6,27 +6,28 @@ Development of the tool was funded by the research group [Thriving Health and Yo
 
 Note that the tool is currently in a very early stage. As such it has been developed for Windows only as a C++ Visual Studio project. Future goals include converting the project into a CMake project and enabling builds for MacOS and Linux. Please refer to the issues page for future enhancements.
 
+Please refer to the [manual](manual.md) for how to use the annotation tool. Please refer to [this page](code-architecture.md) for an overview of the code architecture.
 
-## Development environment
 
-The project is currently a Visual Studio C++ project for Windows OS only. In this section we describe how to setup your development environment to work on the project.
+## Project setup and building
 
-### FMOD setup
+The project is currently a Visual Studio C++ project for Windows OS only. In the future it will most likely be transformed into a CMake project. To build or modify the current project it is required to have installed Microsoft Visual Studio. The project was initially developed in Visual Studio 2022. Double click the solution file in the project's root directory to launch the project. Below you may find an overview of the most important directories in the project.
 
-FMOD is a **commercial** library that is used for playing back audio in the [AudioPlayer](./OpenComm/src/app/media/AudioPlayer.h) object. Please refer to the FMOD website to read their licensing when redistributing the software in any way. 
+```
+.
+OpenComm.sln        // Visual Studio solution file.
+|- bin              // Build output directory.
+|- ImGui            // Dear ImGui source code.
+|- OpenComm         // OpenComm source code and assets.
+|- vendor           // Third party files.
+    |- bin          // Third party dynamic link libraries.
+    |- include      // Third party include headers.
+    |- lib          // Third party static libraries.
+```
 
-The user must supply the project with their own binaries and include files. Go to the [FMOD download page](https://www.fmod.com/download#fmodengine) and download the binaries for the FMOD Engine. Extract the files by double-clicking the installer, and selecting only the FMOD Studio API. Go to the location of the extracted files. Copy the following:
+To build the project, simply open the Visual Studio solution by double-clicking the OpenComm.sln file. Next, select the appropriate build target (Release or RelWithDebInfo) and press "build" or F5. The executable can be found in the folder: 
 
-- **"FMOD Studio API Windows/api/core/lib/x64/fmod.dll"** to [./vendor/bin/](./vendor/bin)
-    
-    
-- **"FMOD Studio API Windows/api/core/lib/x64/fmod_vc.lib"** to [./vendor/lib/](./vendor/lib/)
-    
-    
-- **"FMOD Studio API Windows/api/core/inc/*"** to [./vendor/include/fmod/](./vendor/include/fmod)
-
-We may move in the future to free-to-use open-source audio libraries such as [libopenshot-audio](https://github.com/OpenShot/libopenshot-audio). 
-
+> ./bin/\<build target\>/x64/OpenComm.exe
 
 ### WhisperX setup
 OpenComm uses [WhisperX](https://github.com/m-bain/whisperX) with [Python](https://www.python.org/) for speech transcriptions. Although the user is able to build and run the project without WhisperX, it is required to utilize the speech-to-text functionalities. 
@@ -68,7 +69,7 @@ Each build is included in ./vendor/bin/llama-[back-end]. If the user desires to 
         - ggml-[back-end].dll
         - llama.dll
 
-Please refer to [LLamaLib.h](./OpenComm/src/app/AI/LLM/llama/LLamaLib.h) and [LLamaBackendSelecter.h](./OpenComm/src/app/AI/LLM/llama/LLamaLib.h) for adding any additional back-ends to the project.
+Please refer to [LLamaLib.h](./OpenComm/src/app/AI/LLM/llama/LLamaLib.h) and [LLamaBackendSelecter.h](./OpenComm/src/app/AI/LLM/llama/LLamaBackendSelecter.h) for adding any additional back-ends to the project.
 
 
 The builds included in this project were build with the following CMAKE commands:
@@ -106,15 +107,17 @@ cmake --build build-vk --config Release --target llama
 
 # Third party libraries
 
-OpenComm depends on various third-party libraries. We thank the developers and contributors for their work that enables this, and many other, projects. They are listed below in alphabetical order:
+OpenComm depends on various third-party libraries. They are listed below in alphabetical order:
 
 * [Curl:](https://curl.se/) http(s) requests.
 * [Dear ImGui:](https://github.com/ocornut/imgui) GUI interaction and rendering. 
 * [ffmpeg:](https://www.ffmpeg.org/) This software uses libraries from the FFmpeg project under the LGPLv2.1.
-* [FMOD:](https://www.fmod.com/) audio playback. **! Note that FMOD is a commercial product !** Please read their licensing options carefully whenever you redistribute this software in any way.
 * [Glew:](https://glew.sourceforge.net/) OpenGL loading.
 * [GLFW:](https://www.glfw.org/) window creation.
 * [IconFontCpp:](https://github.com/juliettef/IconFontCppHeaders) loading FontAwesome icon fonts.
 * [Nlohmann:](https://github.com/nlohmann/json) json parsing.
+* [MiniAudio:](https://miniaud.io/) audio playback.  
+
+We thank the developers and contributors for their work that enables this project and many others. 
 
 **We do not own any of these libraries nor do we claim to have developed them. The corresponding licenses are included in the ./vendor/include folders.**

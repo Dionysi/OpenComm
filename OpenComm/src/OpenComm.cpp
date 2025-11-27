@@ -311,7 +311,7 @@ void OpenComm::InitGL()
 	}
 
 	// Initialize the Window, creating the OpenGL context.
-	s_Window = std::make_unique<core::Window>(1024, 1024, "Nucleus");
+	s_Window = std::make_unique<core::Window>(1440, 960, "OpenComm");
 
 	// Start maximized.
 	s_Window->Maximize();
