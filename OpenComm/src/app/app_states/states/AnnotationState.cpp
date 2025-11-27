@@ -59,7 +59,7 @@ namespace app
 			// Check if media path exists. Otherwise, have user select media file.
 			if (!std::filesystem::exists(actor.mediaPath))
 			{
-				core::DisplayMessage("Missing file", "File not found for actor %s\n%s\nSelect file from disk.", actor.label.c_str(), actor.mediaPath.c_str());
+				core::DisplayWarning("Missing file", "File not found for actor: %s\n%s\nSelect file from disk.", actor.label.c_str(), actor.mediaPath.c_str());
 				if (!FileDialogUtils::SelectSingleFileDialog(actor.mediaPath, "File", FileDialogUtils::GetSupportedMediaExtensions()))
 				{
 					return false;
