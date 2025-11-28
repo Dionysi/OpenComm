@@ -133,6 +133,15 @@ A keyframe annotation refers to a **point** in time. It is either related to a s
 * **description** (may be empty).
 
 
+## Label
+
+A label can be assigned to an annotation for categorization purposes. Each label is associated with:
+
+* **name:** the label text.
+* **color:** used to color the annotations in the [timeline tool](#timeline-tool).
+* **position:** each label is associated with their position in the [label window](#labels-window). This is important because the user can assign labels to annotations through shortcuts Ctrl + [0..9], where the number corresponds with the label position in the list.
+
+
 # User interface
 
 The user interface of the application consists of several *windows* that are used to visualize and interact with the data. In this section, the four most important windows are described. Below you find a typical view of the user interface when a project is loaded. Not that each of the windows can be dragged and organized by the user. Your interface may look different from the image below.
@@ -189,7 +198,7 @@ On the **left side** it contains controls for:
 On the **right side** it contains:
 
 * Visualization of either audio wave or video thumbnails.
-* Highlighted areas corresponding to annotations for the actor. By clicking an annotation, the user can (de)select them. *Shift-clicking* selects multiple. When hovering an annotation it displays the corresponding description and label.
+* Highlighted areas corresponding to annotations for the actor. By clicking an annotation, the user can (de)select them. *Shift-clicking* selects multiple. When hovering an annotation it displays the corresponding description and label. The color of an annotation is the same as the color of the associated label. 
 * Red line indicating the current playback time. Clicking in this area adjusts the current playback time.
 
 ![Timeline tool actor row](images/timeline-tool-actor-row.png)
@@ -211,9 +220,20 @@ Below the user can set the label for the annotation by clicking the drop down me
 ![Annotation overview window](images/annotation-overview.png)
 
 
-## Annotation labels
+## Labels window
 
-## Video player
+The available labels in the project are displayed in the labels window. This window can be toggle through the "menu bar > View > View labels". 
+
+![Label overview window](images/labels-overview.png)
+
+The first label - *None* - is the default project label. Each available label is represent in the window by an item. The user can drag-and-drop items to reorder labels. This is important because labels can be assigned to selected annotations via the shortcut *ctrl + [0..9]*, where the number corresponds with the label's position in the list (starting from 0 for the default label).
+
+For each label the user can: 
+* Adjust the associated color;
+* Adjust the name;
+* Delete the label from the project.
+
+Labels can be added by clicking the "new" button at the bottom. The user is prompted to type a label name and confirm. 
 
 
 # Actions
@@ -229,9 +249,8 @@ To add an actor to a project go to the "menu bar > Project > Actor > Add". You a
 
 To remove an actor go the "menu bar > Project > Actor > Remove". Select the actor from the drop-down menu and click "continue" to remove the actor and all its data from the project.
 
-+---------------------------------------+--------------------------------------+
 | ![](images/remove-actor-dropdown.png) | ![](images/remove-actor-buttons.png) |
-+---------------------------------------+--------------------------------------+
+| ------------------------------------- | ------------------------------------ | 
 
 
 ## Annotation actions
