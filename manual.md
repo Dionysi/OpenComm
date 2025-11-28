@@ -4,6 +4,7 @@ This document describes how to use the annotation tool. After building OpenComm 
 
 > ./bin/Release/x64/OpenComm.exe
 
+
 ## Table of contents
 
 **Application flow**
@@ -134,12 +135,85 @@ A keyframe annotation refers to a **point** in time. It is either related to a s
 
 # User interface
 
+The user interface of the application consists of several *windows* that are used to visualize and interact with the data. In this section, the four most important windows are described. Below you find a typical view of the user interface when a project is loaded. Not that each of the windows can be dragged and organized by the user. Your interface may look different from the image below.
+
+
+![Overview of the user interface when a project is loaded.](images/user-interface-overview.png)
+
+
 ## Timeline tool
+
+Most of the interaction with the project (i.e., annotations, actors, media) occurs within the timeline tool (see the image below). 
+
+![Overview image of the timeline tool.](images/timeline-tool-overview.png)
+
+The timeline tool is constructed from several rows. These rows can be categorized in three categories: (a) project row, (b) actor-specific rows, (c) resizable scrollbar. 
+
+
+**A. Project row**
+
+We refer to the top most row as the "project row" (see the image below). This row corresponds to the information corresponding to the project, or unrelated to a specific actor.
+
+On the **left side** it contains the following controls:
+
+* **Adjusting project name:** the user is able to modify the project name by clicking on it.
+* **Master volume:** the user can adjust the master volume through the slider.
+* **(Un)muting media:** the user can (un)mute all media playback through the button.
+
+On the **right side** it displays:
+
+* Timeline scrubber with timestamps as a reference for media playback.
+* Highlights corresponding to annotations unrelated to a specific actor; note that the example image does not contain these highlights. See the section below for an example in the actor rows.
+* A red line that indicates the current playback time. Clicking in this area adjusts the current playback time.
+
+
+![Timeline tool project row](images/timeline-tool-general-area.png)
+
+
+
+**B. Actor-specific rows**
+
+Every actor in the project is associated with their own row in the timeline tool (see the image below). 
+
+
+On the **left side** it contains controls for:
+
+* **Adjusting actor label:** the user is able to adjust the actor label by clicking on it.
+* **Playback volume:** the user can adjust the playback volume for *this* specific actor.
+* **(Un)mute media:** the user can (un)mute playback of the actor's media. By *shift-clicking* the user can (un)mute the media of all *other* actors. 
+* **Adjust playback offset:** the user can adjust the media playback offset by clicking the corresponding button and dragging the mouse to the left or right.
+* **Show/hide video player:** *if* the media contains video, the user can toggle the corresponding videoplayer through the button.
+* **Toggle audio wave/thumbnails:** *if* the media contains video, the user can toggle between displaying the corresponding audio wave or thumbnails on the right side.
+
+
+On the **right side** it contains:
+
+* Visualization of either audio wave or video thumbnails.
+* Highlighted areas corresponding to annotations for the actor. By clicking an annotation, the user can (de)select them. *Shift-clicking* selects multiple. When hovering an annotation it displays the corresponding description and label.
+* Red line indicating the current playback time. Clicking in this area adjusts the current playback time.
+
+![Timeline tool actor row](images/timeline-tool-actor-row.png)
+
+
+**C. Resizable scrollbar**
+
+The bottom row contains a scrollbar that can be used to *'zoom in/out'* in the media. Making the scrollbar smaller provides more detail in the timeline tool. Making the scrollbar larger provides less detail but more overview in the timeline tool.
+
 
 ## Annotation overview
 
+This window displays the information of annotations that are selected in the timeline tool. See the image below. Each annotation is displayed in their own area. At the top it displays the corresponding actor label and the unique annotation id that can be used to distinguish between annotations in the overview window. By *clicking* on the header, the user can (un)fold the content area for an annotation.
+
+In the top-left corner it displays the corresponding timing of the annotation. Right of the timestamps it shows three buttons: *deselect annotation*, *focus timeline on annotation* (scrolls the timeline to focus the annotation), and *delete annotation*. 
+
+Below the user can set the label for the annotation by clicking the drop down menu, and adjust the description through the text box. 
+
+![Annotation overview window](images/annotation-overview.png)
+
+
 ## Annotation labels
 
+## Video player
 
 
 # Actions

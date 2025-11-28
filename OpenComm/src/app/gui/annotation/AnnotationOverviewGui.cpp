@@ -49,14 +49,17 @@ namespace app
 			//Add deselect on button.
 			ImGui::SameLine(avail.x - delWidth - focusWidth - deselectWidth - style.ItemSpacing.x * 3.0f);
 			deselectPressed = ImGui::Button(deselectText.c_str(), { focusWidth, 0.0f });
+			if (ImGui::IsItemHovered()) ImGui::SetTooltip("Deselect annotation.");
 
 			//Add focus on button.
 			ImGui::SameLine(avail.x - delWidth - focusWidth - style.ItemSpacing.x * 2.0f);
 			focusPressed = ImGui::Button(focusText.c_str(), { focusWidth, 0.0f });
+			if (ImGui::IsItemHovered()) ImGui::SetTooltip("Focus in timeline.");
 
 			// Add delete button.
 			ImGui::SameLine(avail.x - delWidth - style.ItemSpacing.x);
 			deletePressed = ImGui::Button(delText.c_str(), { delWidth, 0.0f });
+			if (ImGui::IsItemHovered()) ImGui::SetTooltip("Delete annotation.");
 		}
 
 		void CreateAnnotationGuiEx(const Annotation& annotation, const string& actorLabel, AnnotationOverviewParams& params, int64 offset, const std::vector<string> labels, const ObjectIdentifier& identifier, TimelineGuiCtx& ctx, const OCMProject& project)

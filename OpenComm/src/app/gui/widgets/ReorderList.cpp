@@ -224,6 +224,8 @@ namespace app
 			if (held || pressed)
 			{
 				ImGui::SetActiveID(id, ImGui::GetCurrentWindow());
+				io.WantCaptureKeyboard = true;
+				//ImGui::SetKeyOwner(ImGuiKey_Escape, id);
 
 				// Indicate that the current item started the click event.
 				if (params.activeItemIndex == -1)
@@ -232,7 +234,6 @@ namespace app
 					params.clickStartOffset = io.MousePos - pos;
 				}
 
-				ImGui::SetKeyOwner(ImGuiKey_Escape, id);
 			}
 
 			// Handle releasing of click.

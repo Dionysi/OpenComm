@@ -1124,9 +1124,9 @@
     "labelColors": {
         "None": 1877731033,
         "command": 4294954797,
-        "question": 4293409635,
+        "question": 2512013925,
         "remark to": 4282082280,
-        "response": 4280936636
+        "response": 2212868191
     },
     "labels": [
         "None",
@@ -1136,7 +1136,12 @@
         "response"
     ],
     "projectName": "amicorpus-EN2001a",
-    "selectedItems": [],
+    "selectedItems": [
+        {
+            "actorID": 4,
+            "id": 963
+        }
+    ],
     "version": "0.0.0",
     "volume": 2.8867924213409424
 }

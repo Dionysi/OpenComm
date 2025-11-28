@@ -1385,6 +1385,8 @@ namespace app
 			}
 			ImGui::PopStyleColor();
 
+			if (ImGui::IsItemHovered()) ImGui::SetTooltip("Adjust label color.");
+
 			// First item is default label. We cannot delete or rename this label.
 			if (a == 0)
 			{
@@ -1408,6 +1410,7 @@ namespace app
 
 				OpenComm::StateMachine().PushState(std::make_unique<TextInputOverlayState>(params));
 			}
+			if (ImGui::IsItemHovered()) ImGui::SetTooltip("Rename label.");
 
 			// Delete button.
 			ImGui::SameLine(0.0f, style.ItemSpacing.x);
@@ -1415,6 +1418,7 @@ namespace app
 			{
 				m_Project->RemoveLabel(label);
 			}
+			if (ImGui::IsItemHovered()) ImGui::SetTooltip("Delete label.");
 
 
 			int32 swap = ImGuiEx::EndReorderItem();
