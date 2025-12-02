@@ -7,16 +7,17 @@ This document describes how to use the annotation tool. After building OpenComm 
 
 ## Table of contents
 
-**Application flow**
-* [Loading and playing media](#loading-and-playing-media)
-* [Creating a new project](#creating-a-new-project)
-* [Loading an existing project](#loading-an-existing-project)
-
 
 **Definitions**
 * [Actor](#actor)
 * [Timespan annotation](#timespan-annotation)
 * [Keyframe annotation](#keyframe-annotation)
+
+
+**Application flow**
+* [Loading and playing media](#loading-and-playing-media)
+* [Creating a new project](#creating-a-new-project)
+* [Loading an existing project](#loading-an-existing-project)
 
 
 **User interface**
@@ -26,10 +27,10 @@ This document describes how to use the annotation tool. After building OpenComm 
 
 
 ## Actions
-* Actor actions
-* Annotation actions
-* Label actions
-* Project actions
+* [Actor actions](#actor-actions)
+* [Annotation actions](#annotation-actions)
+* [Label actions](#label-actions)
+* [Project actions](#project-actions)
 
 **Media playback**
 * [Auto focus](#auto-focus)
@@ -39,11 +40,43 @@ This document describes how to use the annotation tool. After building OpenComm 
 * [Speech-to-text transcriptions](#speech-to-text-transcriptions)
 * [Large language models](#large-language-models)
 
+**Application settings**
 
-### Keyboard shortcuts
+**Keyboard shortcuts (overview)**
 
-### Application settings
-* TODO
+
+# Definitions
+
+## Actor
+
+An actor corresponds 1:1 with a media file that was loaded in a project. Each actor is associated with their own unique identifier assigned by the application, a human-friendly *label*, and a set of annotations. 
+
+
+## Timespan annotation
+
+A timespan annotation refers to a **region** in time. It is either related to a specific actor or to the project in general. A timespan annotation is defined by:
+* **start** in milliseconds;
+* **end** in milliseconds;
+* **label;**
+* **description** (may be empty).
+
+
+## Keyframe annotation
+
+A keyframe annotation refers to a **point** in time. It is either related to a specific actor or to the project in general. A keyframe annotation is defined by:
+* **point** in time defined in milliseconds;
+* **label;**
+* **description** (may be empty).
+
+
+## Label
+
+A label can be assigned to an annotation for categorization purposes. Each label is associated with:
+
+* **name:** the label text.
+* **color:** used to color the annotations in the [timeline tool](#timeline-tool).
+* **position:** each label is associated with their position in the [label window](#labels-window). This is important because the user can assign labels to annotations through shortcuts Ctrl + [0..9], where the number corresponds with the label position in the list.
+
     
 
 # Application flow
@@ -87,38 +120,6 @@ Each [actor](#actors) refers to their own media through an absolute file path. W
 
 ![Missing actor media file](images/missing-actor-media-file.png)
 
-
-# Definitions
-
-## Actor
-
-An actor corresponds 1:1 with a media file that was loaded in a project. Each actor is associated with their own unique identifier assigned by the application, a human-friendly *label*, and a set of annotations. 
-
-
-## Timespan annotation
-
-A timespan annotation refers to a **region** in time. It is either related to a specific actor or to the project in general. A timespan annotation is defined by:
-* **start** in milliseconds;
-* **end** in milliseconds;
-* **label;**
-* **description** (may be empty).
-
-
-## Keyframe annotation
-
-A keyframe annotation refers to a **point** in time. It is either related to a specific actor or to the project in general. A keyframe annotation is defined by:
-* **point** in time defined in milliseconds;
-* **label;**
-* **description** (may be empty).
-
-
-## Label
-
-A label can be assigned to an annotation for categorization purposes. Each label is associated with:
-
-* **name:** the label text.
-* **color:** used to color the annotations in the [timeline tool](#timeline-tool).
-* **position:** each label is associated with their position in the [label window](#labels-window). This is important because the user can assign labels to annotations through shortcuts Ctrl + [0..9], where the number corresponds with the label position in the list.
 
 
 # User interface
@@ -219,8 +220,7 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 
 # Actions
 
-| Actor actions |
-| ------------- |
+## Actor actions
 
 | Action | Description | Example |
 | :--- | :--- | :----: |
@@ -229,8 +229,7 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 | Adjust playback offset | To adjust the playback offset of an actor - for example to synchronize between actors - use the button with the left-right-arrows icon in the timeline tool. Hold the mouse down after clicking the button and drag to the left or right to adjust. | ![Adjust actor playback offset example](images/adjust-playback-offset.mp4) |
 
 
-| Annotation actions |
-| ------------- |
+## Annotation actions
 
 | Action | Description | Shortcut | Example |
 | :--- | :--- | :--- | :----: |
@@ -246,8 +245,7 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 | Navigate through annotations | Use the **left** and **right arrow keys** to select the next or previous annotation respectively. **Hold shift** to not affect the media playback time.</br></br>Automatically selects the first or last annotation if there is currently no selection. When multiple selected, navigates to the closes not-selected annotation.| "Left arrow key" </br></br>"Right arrow key" | ![Navigate through annotations example.](images/navigate-annotations.mp4) |
 
 
-| Label actions |
-| ------------- |
+## Label actions 
 
 
 | Action | Description | Example |
@@ -258,8 +256,7 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 | Modify label color | Open the label window: "menu bar > View > View labels". In the label window press the eye-dropper icon next to the label you wish to modify.  | ![Modifying a label color example.](images/modify-label-color.mp4)|
 
 
-| Project actions |
-| ------------- |
+## Project actions 
 
 
 | Action | Description | Shortcut | Example |
