@@ -144,7 +144,7 @@ A label can be assigned to an annotation for categorization purposes. Each label
 
 # User interface
 
-The user interface of the application consists of several *windows* that are used to visualize and interact with the data. In this section, the four most important windows are described. Below you find a typical view of the user interface when a project is loaded. Not that each of the windows can be dragged and organized by the user. Your interface may look different from the image below.
+The user interface consists of several *windows* that are used to visualize and interact with the project data. In this section we describe the four most important windows for annotation purposes. Below you find a typical view of the user interface when a project is loaded. **Note** that each of the windows can be organized by the user. Your interface may look different from the image below.
 
 
 ![Overview of the user interface when a project is loaded.](images/user-interface-overview.png)
@@ -161,7 +161,7 @@ The timeline tool is constructed from several rows. These rows can be categorize
 
 **A. Project row**
 
-We refer to the top most row as the "project row" (see the image below). This row corresponds to the information corresponding to the project, or unrelated to a specific actor.
+We refer to the top most row as the "project row" (see the image below). This row corresponds to the information corresponding to the project (i.e., unrelated to a specific actor).
 
 On the **left side** it contains the following controls:
 
@@ -208,6 +208,8 @@ On the **right side** it contains:
 
 The bottom row contains a scrollbar that can be used to *'zoom in/out'* in the media. Making the scrollbar smaller provides more detail in the timeline tool. Making the scrollbar larger provides less detail but more overview in the timeline tool.
 
+![Resizable scrollbar example](images/resizable-scrollbar.gif)
+
 
 ## Annotation overview
 
@@ -238,19 +240,21 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 
 # Actions
 
-## Actor actions
+| Actor actions |
+| ------------- |
 
-### Add actor
+| Action | Description | Example |
+| :--- | :--- | :----: |
+| Add actor |  "menu bar > Project > Actor > Add" |  ![Add actor example](images/add-actor.mp4) |
+| Remove actor |  "menu bar > Project > Actor > Remove" | ![Remove actor example](images/remove-actor.mp4) |
 
-To add an actor to a project go to the "menu bar > Project > Actor > Add". You are now prompted to select a media file from disk. Whenever a supported media file has been selected it is added to the project. The actor label is set to the media file name. It can be changed through the [timeline tool](#timeline-tool). 
 
+| Annotation actions |
+| ------------- |
 
-### Remove actor
-
-To remove an actor go the "menu bar > Project > Actor > Remove". Select the actor from the drop-down menu and click "continue" to remove the actor and all its data from the project.
-
-| ![](images/remove-actor-dropdown.png) | ![](images/remove-actor-buttons.png) |
-| ------------------------------------- | ------------------------------------ | 
+| Action | Description | Example |
+| :--- | :--- | :----: |
+| Add timespan annotation | * "menu bar > Project > Annotations > Add Timespan" </br> * Press "ctrl + t"| ![Add timespan annotation example](images/add-timespan.mp4) |
 
 
 ## Annotation actions
