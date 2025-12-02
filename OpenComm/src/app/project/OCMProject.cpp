@@ -1389,21 +1389,21 @@ namespace app
 
 		// Find the actor for the annotation.
 		const OCMActorData* currentActor = FindActor(current.actorID);
-		if (!currentActor) return false;
+		int64 currentPlaybackOffset = currentActor ? currentActor->playbackOffset : 0;
+
+		// Retrieve data for actor.
+		const OCMActorData* actor = FindActor(actorID);
+
+		// Actor could not be found and we are not looking for the project.
+		if (!actor && actorID != 0) return false;
+
+		int64 playbackOffset = actor ? actor->playbackOffset : 0;
+		std::vector<Annotation> annotations = actor ? actor->annotations : m_ProjectData.annotations;
 
 		// Set the actor id.
 		idOut.actorID = actorID;
 
-		// Actor == project.
-		if (actorID == 0)
-		{
-			return FindNextAnnotation(annotation->start - currentActor->playbackOffset, 0, m_ProjectData.annotations, idOut.id);
-		}
-
-		const OCMActorData* actor = FindActor(actorID);
-		if (!actor) return false;
-
-		return FindNextAnnotation(annotation->start - currentActor->playbackOffset, actor->playbackOffset, actor->annotations, idOut.id);
+		return FindNextAnnotation(annotation->start - currentPlaybackOffset, playbackOffset, annotations, idOut.id);
 	}
 
 
@@ -1464,22 +1464,21 @@ namespace app
 
 		// Find the actor for the annotation.
 		const OCMActorData* currentActor = FindActor(current.actorID);
-		if (!currentActor) return false;
+		int64 currentPlaybackOffset = currentActor ? currentActor->playbackOffset : 0;
+
+		// Retrieve data for actor.
+		const OCMActorData* actor = FindActor(actorID);
+
+		// Actor could not be found and we are not looking for the project.
+		if (!actor && actorID != 0) return false;
+
+		int64 playbackOffset = actor ? actor->playbackOffset : 0;
+		std::vector<Annotation> annotations = actor ? actor->annotations : m_ProjectData.annotations;
 
 		// Set the actor id.
 		idOut.actorID = actorID;
 
-		// Actor == project.
-		if (actorID == 0)
-		{
-			return FindPreviousAnnotation(annotation->start - currentActor->playbackOffset, 0, m_ProjectData.annotations, idOut.id);
-		}
-
-		// Find the actor.
-		const OCMActorData* actor = FindActor(actorID);
-		if (!actor) return false;
-
-		return FindPreviousAnnotation(annotation->start - currentActor->playbackOffset, actor->playbackOffset, actor->annotations, idOut.id);
+		return FindPreviousAnnotation(annotation->start - currentPlaybackOffset, playbackOffset, annotations, idOut.id);
 	}
 
 

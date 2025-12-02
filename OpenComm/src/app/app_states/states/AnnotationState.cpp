@@ -1629,14 +1629,16 @@ namespace app
 					// Focus timeline on annotation.
 					const Annotation* annotation = m_Project->FindAnnotation(id);
 					const OCMActorData* actor = m_Project->FindActor(id.actorID);
+					int64 playbackOffset = actor ? actor->playbackOffset : 0;
+
 
 					// Retrieve pts. 
 					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
-					int64 pts = annotation->start - actor->playbackOffset + visible * 0.15f;
+					int64 pts = annotation->start - playbackOffset + visible * 0.15f;
 
 					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
 					// Seek to start of annotation.
-					if (!shft) OnSeekCallback(annotation->start - actor->playbackOffset);
+					if (!shft) OnSeekCallback(annotation->start - playbackOffset);
 				}
 			}
 			else
@@ -1654,12 +1656,12 @@ namespace app
 
 					// Find the actor for the playback offset.
 					const OCMActorData* actor = m_Project->FindActor(id.actorID);
-					if (!actor) continue;
+					int64 playbackOffset = actor ? actor->playbackOffset : 0;
 
 					// Check if larger than the last item.
-					if (annotation->start - actor->playbackOffset < start)
+					if (annotation->start - playbackOffset < start)
 					{
-						start = annotation->start + actor->playbackOffset;
+						start = annotation->start + playbackOffset;
 						lastItem = id;
 					}
 				}
@@ -1678,14 +1680,15 @@ namespace app
 
 					// Focus timeline on annotation.
 					const OCMActorData* actor = m_Project->FindActor(nextItem.actorID);
+					int64 playbackOffset = actor ? actor->playbackOffset : 0;
 
 					// Retrieve pts. 
 					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
-					int64 pts = annotation->start - actor->playbackOffset + visible * 0.15f;
+					int64 pts = annotation->start - playbackOffset + visible * 0.15f;
 
 					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
 					// Seek to start of annotation.
-					if (!shft) OnSeekCallback(annotation->start - actor->playbackOffset);
+					if (!shft) OnSeekCallback(annotation->start - playbackOffset);
 				}
 			}
 		}
@@ -1706,14 +1709,15 @@ namespace app
 					// Focus timeline on annotation.
 					const Annotation* annotation = m_Project->FindAnnotation(id);
 					const OCMActorData* actor = m_Project->FindActor(id.actorID);
+					int64 playbackOffset = actor ? actor->playbackOffset : 0;
 
 					// Retrieve pts.
 					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
-					int64 pts = annotation->start - actor->playbackOffset + visible * 0.15f;
+					int64 pts = annotation->start - playbackOffset + visible * 0.15f;
 
 					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
 					// Seek to start of annotation if not holding shift.
-					if (!shft) OnSeekCallback(annotation->start - actor->playbackOffset);
+					if (!shft) OnSeekCallback(annotation->start - playbackOffset);
 				}
 			}
 			else
@@ -1731,12 +1735,12 @@ namespace app
 
 					// Find the actor for the playback offset.
 					const OCMActorData* actor = m_Project->FindActor(id.actorID);
-					if (!actor) continue;
+					int64 playbackOffset = actor ? actor->playbackOffset : 0;
 
 					// Check if larger than the last item.
-					if (annotation->start - actor->playbackOffset > start)
+					if (annotation->start - playbackOffset > start)
 					{
-						start = annotation->start - actor->playbackOffset;
+						start = annotation->start - playbackOffset;
 						lastItem = id;
 					}
 				}
@@ -1755,14 +1759,15 @@ namespace app
 
 					// Focus timeline on annotation.
 					const OCMActorData* actor = m_Project->FindActor(nextItem.actorID);
+					int64 playbackOffset = actor ? actor->playbackOffset : 0;
 
 					// Retrieve pts. 
 					int64 visible = ImGuiEx::TimelineGuiLayer::GetVisibleMilliseconds(m_TimelineGuiCtx);
-					int64 pts = annotation->start - actor->playbackOffset + visible * 0.15f;
+					int64 pts = annotation->start - playbackOffset + visible * 0.15f;
 
 					ImGuiEx::TimelineGuiLayer::FocusOn(m_TimelineGuiCtx, pts);
 					// Seek to start of annotation.
-					if (!shft) OnSeekCallback(annotation->start - actor->playbackOffset);
+					if (!shft) OnSeekCallback(annotation->start - playbackOffset);
 				}
 			}
 		}

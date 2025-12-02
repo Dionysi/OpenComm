@@ -258,33 +258,12 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 | Add keyframe annotation | "menu bar > Project > Annotations > Add Keyframe" </br> </br> Shortcut:  "Ctrl + K"| ![Add keyframe annotation example](images/add-keyframe.mp4) |
 | Move annotation | Drag an annotation in timeline. | ![Move annotation example](images/move-annotation.mp4) |
 | Adjust timespan annotation start/end | Drag the sides of a timespan annotation in the timeline tool to adjust its start/end. | ![Adjust timespan annotation example](images/adjust-timespan.mp4) |
-| (De)Select annotation | Click an annotation in the timeline to select it. Selected annotations become visible in the [annotations windows](#annotation-overview). **Hold shift to select multiple.**</br></br>Press escape to deselect all. | ![Select annotation example](images/select-annotation.mp4) |
+| (De)Select annotation | Click an annotation in the timeline to select it. Selected annotations become visible in the [annotations window](#annotation-overview). **Hold shift to select multiple.**</br></br>Press escape to deselect all. | ![Select annotation example](images/select-annotation.mp4) |
 | Drag-select multiple annotations | **Hold shift** while dragging in the timeline tool with the mouse.  | ![Select drag multiple annotations    example](images/select-drag-annotation.mp4) |
 | Merge annotations | Combine selected annotations into one. Descriptions are concatenated and the first non-default label is applied. </br></br> "menu bar > Annotations > Merge selected" </br></br> Shortcut: "Ctrl + M"| ![Merge annotations example.](images/merge-annotations.mp4) |
-
-
-
-## Annotation actions
-
-### Add timespan
-
-### Add keyframe
-
-### Move annotation
-
-### Adjust timespan
-
-### Select
-
-### Deselect
-
-### Merge
-
-### Delete
-
-### Set label
-
-### Navigate
+| Delete annotation | **Select** the annotations to delete in the timeline tool and **press delete** on the keyboard.</br></br>Alternatively delete annotations from the [annotations window](#annotation-overview) by clicking on trash-bin icon.| ![Deleting an annotation example.](images/delete-annotation.mp4) |
+| Assign label to annotation | Select annotations in the timeline. In the [annotations window](#annotation-overview) select the label from the dropdown menu.</br></br>Shortcut: "Ctrl + [0..9]" to assign one of the first 10 labels to **all** selected annotations. 0 corresponds to the default label. | ![Assign label to annotation example](images/assign-label.mp4) |
+| Navigate through annotations | Use the **left** and **right arrow keys** to select the next or previous annotation respectively. **Hold shift** to not affect the media playback time.</br></br>Automatically selects the first or last annotation if there is currently no selection. When multiple selected, navigates to the closes not-selected annotation.| ![Navigate through annotations example.](images/navigate-annotations.mp4) |
 
 
 ## Label actions
