@@ -224,8 +224,9 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 
 | Action | Description | Example |
 | :--- | :--- | :----: |
-| Add actor |  "menu bar > Project > Actor > Add" |  ![Add actor example](images/add-actor.mp4) |
-| Remove actor |  "menu bar > Project > Actor > Remove" | ![Remove actor example](images/remove-actor.mp4) |
+| Add actor |  To add a new actor to the project go to the "menu bar > Project > Actor > Add" |  ![Add actor example](images/add-actor.mp4) |
+| Remove actor | To remove an actor from the project go to the "menu bar > Project > Actor > Remove" | ![Remove actor example](images/remove-actor.mp4) |
+| Adjust playback offset | To adjust the playback offset of an actor - for example to synchronize between actors - use the button with the left-right-arrows icon in the timeline tool. Hold the mouse down after clicking the button and drag to the left or right to adjust. | ![Adjust actor playback offset example](images/adjust-playback-offset.mp4) |
 
 
 | Annotation actions |

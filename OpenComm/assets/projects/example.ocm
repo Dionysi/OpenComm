@@ -17,20 +17,12 @@
             2,
             {
                 "actorID": 2,
-                "annotations": [
-                    {
-                        "description": "",
-                        "end": 3549,
-                        "id": 7,
-                        "label": "None",
-                        "start": 2690
-                    }
-                ],
+                "annotations": [],
                 "label": "Bunny",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\SampleVideo_1280x720_1mb.mp4",
                 "mediaPlayerID": 1,
                 "muted": false,
-                "playbackOffset": 0,
+                "playbackOffset": -1479,
                 "volume": 4.0
             }
         ]
