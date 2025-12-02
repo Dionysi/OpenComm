@@ -266,15 +266,16 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 | Navigate through annotations | Use the **left** and **right arrow keys** to select the next or previous annotation respectively. **Hold shift** to not affect the media playback time.</br></br>Automatically selects the first or last annotation if there is currently no selection. When multiple selected, navigates to the closes not-selected annotation.| ![Navigate through annotations example.](images/navigate-annotations.mp4) |
 
 
-## Label actions
+| Label actions |
+| ------------- |
 
-### Add label
 
-### Delete label
-
-### Modify label name
-
-### Modify label color
+| Action | Description | Example |
+| :--- | :--- | :----: |
+| Add label | Open the label window: "menu bar > View > View labels". In the label window press the **"+ New"** button. Type in the name for the label and press continue. | ![Adding a label example.](images/add-label.mp4)|
+| Delete label | Open the label window: "menu bar > View > View labels". In the label window press the trash-bin icon next to the label you wish to delete. Annotations with the deleted label are automatically assigned the default label. | ![Deleting a label example.](images/delete-label.mp4)|
+| Modify label name | Open the label window: "menu bar > View > View labels". In the label window press the pencil icon next to the label you wish to modify. The labels of annotations are automatically updated. | ![Modifying a label example.](images/rename-label.mp4)|
+| Modify label color | Open the label window: "menu bar > View > View labels". In the label window press the eye-dropper icon next to the label you wish to modify.  | ![Modifying a label color example.](images/modify-label-color.mp4)|
 
 
 # Keyboard shortcuts (overview)

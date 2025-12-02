@@ -9,14 +9,14 @@
                         "description": "",
                         "end": 2055,
                         "id": 5,
-                        "label": "None",
+                        "label": "Audio",
                         "start": 2055
                     },
                     {
                         "description": "",
                         "end": 3322,
                         "id": 6,
-                        "label": "None",
+                        "label": "Audio",
                         "start": 3322
                     },
                     {
@@ -51,7 +51,7 @@
                         "description": "",
                         "end": 5177,
                         "id": 2,
-                        "label": "None",
+                        "label": "Audio",
                         "start": 2760
                     }
                 ],
@@ -74,16 +74,18 @@
         }
     ],
     "labelColors": {
+        "Audio": 4293414953,
         "None": 1877731033
     },
     "labels": [
-        "None"
+        "None",
+        "Audio"
     ],
     "projectName": "Example project",
     "selectedItems": [
         {
-            "actorID": 1,
-            "id": 3
+            "actorID": 2,
+            "id": 2
         }
     ],
     "version": "0.0.0",
