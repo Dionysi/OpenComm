@@ -1093,19 +1093,51 @@ namespace app
 
 	bool OCMProject::SaveAs()
 	{
+		string newFilePath;
 		// Select save-file from disk.
-		if (!FileDialogUtils::SelectSaveFileDialog(m_SaveFile, m_ProjectData.projectName, "Save file", { "*.ocm" }))
+		if (!FileDialogUtils::SelectSaveFileDialog(newFilePath, m_ProjectData.projectName, "Save file", { "*.ocm" }))
 		{
 			return false;
 		}
 
 		// Check if selected file has correct file extension.
-		if (!StringUtils::EndsWith(m_SaveFile, string(".ocm")))
+		if (!StringUtils::EndsWith(newFilePath, string(".ocm")))
 		{
-			m_SaveFile += string(".ocm");
+			newFilePath += string(".ocm");
 		}
 
-		return Save();
+		// Overwrite the data on disk.
+		std::ofstream ofs(newFilePath, std::ios::out | std::ios::trunc);
+
+		// Failed to open the file.
+		// Reset save file path.
+		if (!ofs)
+		{
+			return false;
+		}
+
+		// Write to disk.
+		ofs << SerializeProject();
+		ofs.close();
+
+		// Update the command cursor.
+		m_SavedCommandCursor = m_CommandCursor;
+
+		// Redo the mock changes.
+		if (m_TrackMockChanges)
+		{
+			while (m_CommandCursor < m_CommandStack.size())
+			{
+				if (!RedoCommand())
+				{
+					ERROR("Failed to redo mock command");
+				}
+			}
+		}
+
+		m_SaveFile = newFilePath;
+
+		return true;
 	}
 
 

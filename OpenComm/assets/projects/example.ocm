@@ -4,29 +4,7 @@
             1,
             {
                 "actorID": 1,
-                "annotations": [
-                    {
-                        "description": "",
-                        "end": 2055,
-                        "id": 5,
-                        "label": "Audio",
-                        "start": 2055
-                    },
-                    {
-                        "description": "",
-                        "end": 3322,
-                        "id": 6,
-                        "label": "Audio",
-                        "start": 3322
-                    },
-                    {
-                        "description": "",
-                        "end": 7435,
-                        "id": 3,
-                        "label": "None",
-                        "start": 6229
-                    }
-                ],
+                "annotations": [],
                 "label": "Jellyfish",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\Jellyfish_720_10s_1MB.mp4",
                 "mediaPlayerID": 0,
@@ -42,17 +20,10 @@
                 "annotations": [
                     {
                         "description": "",
-                        "end": 1166,
-                        "id": 1,
+                        "end": 3549,
+                        "id": 7,
                         "label": "None",
-                        "start": 1059
-                    },
-                    {
-                        "description": "",
-                        "end": 5177,
-                        "id": 2,
-                        "label": "Audio",
-                        "start": 2760
+                        "start": 2690
                     }
                 ],
                 "label": "Bunny",
@@ -64,15 +35,7 @@
             }
         ]
     ],
-    "annotations": [
-        {
-            "description": "",
-            "end": 5385,
-            "id": 4,
-            "label": "None",
-            "start": 4697
-        }
-    ],
+    "annotations": [],
     "labelColors": {
         "Audio": 4293414953,
         "None": 1877731033
@@ -82,12 +45,7 @@
         "Audio"
     ],
     "projectName": "Example project",
-    "selectedItems": [
-        {
-            "actorID": 2,
-            "id": 2
-        }
-    ],
+    "selectedItems": [],
     "version": "0.0.0",
     "volume": 3.358490467071533
 }

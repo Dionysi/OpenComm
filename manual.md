@@ -25,34 +25,11 @@ This document describes how to use the annotation tool. After building OpenComm 
 * [Annotation labels](#annotation-labels)
 
 
-### Actions
-
-**Actor actions**
-* [Add actor](#add-actor)
-* [Remove actor](#remove-actor)
-* [Modify label](#modify-actor-label)
-* [Modify playback offset](#modify-playback-offset)
-
-
-**Annotation actions**
-* [Add timespan](#add-timespan-annotation)
-* [Add keyframe](#add-keyframe-annotation)
-* [Move annotation](#move-annotation)
-* [Adjust timespan](#adjust-timespan)
-* [Select](#select-annotation)
-* [Deselect](#deselect-annotation)
-* [Merge](#merge-annotations)
-* [Delete](#delete-annotations)
-* [Set label](#set-annotation-label)
-* [Modify description](#set-annotation-description)
-* [Navigatie](#navigate-annotations)
-
-
-**Label actions**
-* [Add label](#add-label)
-* [Delete label](#delete-label)
-* [Modify label name](#modify-label-name)
-* [Modify label color](#modify-label-color)
+## Actions
+* Actor actions
+* Annotation actions
+* Label actions
+* Project actions
 
 **Media playback**
 * [Auto focus](#auto-focus)
@@ -84,9 +61,9 @@ To load media go to the "menu bar > media > Load Media" or press "Ctrl + M", and
 
 When the selected file contains a supported media container it is loaded in the project. You will now see basic media playback controls. If a video file was selected, you will also see the video on the screen. To load multiple media files at once simply repeat the instructions above. To remove **all** media go to the "menu bar > media > Clear media". 
 
-Example of loading three video's for media playback:
+Example of loading two video's for playback and removing them.
 
-![default application state load multiple videos](images/default-media.png)
+![Load, play and remove media example.](images/default-load-play-media.mp4)
 
 
 ## Creating a new project
@@ -95,14 +72,16 @@ To create a new annotation project after opening the application go to the "menu
 
 This opens a pop-up window that asks you to type a project name. Type a name and click continue. You have now created a new project. When you first save the project, you will be prompted to select the file location.
 
-* ![type project name pop-up](images/create-new-project-name.png) 
+![Create a new project example.](images/create-new-project.mp4) 
 
 If media was previously loaded in the media player, it will be added to the project as an [actor](#actors). The actor label will be the same as the media filename. 
 
 
 ## Loading an existing project
 
-To load an existing project go to the "menu bar > File > Load project" or press "Ctrl + L". You are prompted to select a project file from your device.  
+To load an existing project go to the "menu bar > File > Load project" or press "Ctrl + L". You are prompted to select a project file from your device.
+
+![Loading an existing project example.](images/load-project.mp4)
 
 Each [actor](#actors) refers to their own media through an absolute file path. Whenever the media file for an actor could not be found, the user is prompted to select it from disk. This can happen, for example, when the name of the file is changed, the media file is moved, or another user opens the project file on their device. 
 
@@ -277,6 +256,16 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 | Modify label name | Open the label window: "menu bar > View > View labels". In the label window press the pencil icon next to the label you wish to modify. The labels of annotations are automatically updated. | ![Modifying a label example.](images/rename-label.mp4)|
 | Modify label color | Open the label window: "menu bar > View > View labels". In the label window press the eye-dropper icon next to the label you wish to modify.  | ![Modifying a label color example.](images/modify-label-color.mp4)|
 
+
+| Project actions |
+| ------------- |
+
+
+| Action | Description | Example |
+| :--- | :--- | :----: |
+| Save project | To save any changes made to the project go to the "menu bar > File > Save". When the project contains any unsaved changes it is indicated by a *dot* in the [annotations window](annotation-overview) name. </br></br>Shortcut: "Ctrl + S" | ![Save project example](images/save-project.mp4) |
+| Save project as | To select a (new) safe file for a project go to the "menu bar > File > Save as". This is also useful if you want to make a copy of the current project. **Note:** any changes to the project are now made in the new file. </br></br>Shortcut: "Ctrl + Shift + S" | ![Save project as example](images/save-project-as.mp4) |
+| Unload project | To unload the current project (for example to create or load another project), go to the "menu bar > File > Unload project". The user is prompted when there are any unsaved changes to the project. | ![Unload project example.](images/unload-project.mp4) |
 
 # Keyboard shortcuts (overview)
 

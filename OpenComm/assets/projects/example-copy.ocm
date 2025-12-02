@@ -1,0 +1,51 @@
+{
+    "actorData": [
+        [
+            1,
+            {
+                "actorID": 1,
+                "annotations": [],
+                "label": "Jellyfish",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\Jellyfish_720_10s_1MB.mp4",
+                "mediaPlayerID": 4,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ],
+        [
+            2,
+            {
+                "actorID": 2,
+                "annotations": [
+                    {
+                        "description": "",
+                        "end": 3549,
+                        "id": 7,
+                        "label": "None",
+                        "start": 2690
+                    }
+                ],
+                "label": "Bunny",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\SampleVideo_1280x720_1mb.mp4",
+                "mediaPlayerID": 5,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 4.0
+            }
+        ]
+    ],
+    "annotations": [],
+    "labelColors": {
+        "Audio": 4293414953,
+        "None": 1877731033
+    },
+    "labels": [
+        "None",
+        "Audio"
+    ],
+    "projectName": "Example project",
+    "selectedItems": [],
+    "version": "0.0.0",
+    "volume": 3.358490467071533
+}
