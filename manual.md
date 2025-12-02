@@ -8,9 +8,9 @@ This document describes how to use the annotation tool. After building OpenComm 
 ## Table of contents
 
 **Application flow**
-* [Loading and playing media](#Loading-and-playing-media)
-* [Creating a new project](#Creating-a-new-project)
-* [Loading an existing project](#Loading-an-existing-project)
+* [Loading and playing media](#loading-and-playing-media)
+* [Creating a new project](#creating-a-new-project)
+* [Loading an existing project](#loading-an-existing-project)
 
 
 **Definitions**
@@ -20,9 +20,9 @@ This document describes how to use the annotation tool. After building OpenComm 
 
 
 **User interface**
-* [Timeline tool](#Timeline-tool)
-* [Annotations window](#Annotations-window)
-* [Annotation labels](#Annotation-labels)
+* [Timeline tool](#timeline-tool)
+* [Annotations window](#annotations-window)
+* [Annotation labels](#annotation-labels)
 
 
 ### Actions
