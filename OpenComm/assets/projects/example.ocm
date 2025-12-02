@@ -17,11 +17,40 @@
             2,
             {
                 "actorID": 2,
-                "annotations": [],
+                "annotations": [
+                    {
+                        "description": "",
+                        "end": 1993,
+                        "id": 1,
+                        "label": "None",
+                        "start": 1024
+                    },
+                    {
+                        "description": "",
+                        "end": 3585,
+                        "id": 3,
+                        "label": "None",
+                        "start": 2744
+                    },
+                    {
+                        "description": "",
+                        "end": 4539,
+                        "id": 4,
+                        "label": "None",
+                        "start": 3899
+                    },
+                    {
+                        "description": "",
+                        "end": 5914,
+                        "id": 5,
+                        "label": "None",
+                        "start": 4942
+                    }
+                ],
                 "label": "Bunny",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\SampleVideo_1280x720_1mb.mp4",
                 "mediaPlayerID": 1,
-                "muted": false,
+                "muted": true,
                 "playbackOffset": -1479,
                 "volume": 4.0
             }

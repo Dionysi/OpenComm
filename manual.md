@@ -224,7 +224,7 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 
 | Action | Description | Example |
 | :--- | :--- | :----: |
-| Add actor |  To add a new actor to the project go to the "menu bar > Project > Actor > Add" |  ![Add actor example](images/add-actor.mp4) |
+| Add actor |  To add a new actor to the project go to the "menu bar > Project > Actor > Add" | ![Add actor example](images/add-actor.mp4) |
 | Remove actor | To remove an actor from the project go to the "menu bar > Project > Actor > Remove" | ![Remove actor example](images/remove-actor.mp4) |
 | Adjust playback offset | To adjust the playback offset of an actor - for example to synchronize between actors - use the button with the left-right-arrows icon in the timeline tool. Hold the mouse down after clicking the button and drag to the left or right to adjust. | ![Adjust actor playback offset example](images/adjust-playback-offset.mp4) |
 
@@ -232,18 +232,18 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 | Annotation actions |
 | ------------- |
 
-| Action | Description | Example |
-| :--- | :--- | :----: |
-| Add timespan annotation | "menu bar > Project > Annotations > Add Timespan" </br> </br> Shortcut: "Ctrl + T"| ![Add timespan annotation example](images/add-timespan.mp4) |
-| Add keyframe annotation | "menu bar > Project > Annotations > Add Keyframe" </br> </br> Shortcut:  "Ctrl + K"| ![Add keyframe annotation example](images/add-keyframe.mp4) |
-| Move annotation | Drag an annotation in timeline. | ![Move annotation example](images/move-annotation.mp4) |
-| Adjust timespan annotation start/end | Drag the sides of a timespan annotation in the timeline tool to adjust its start/end. | ![Adjust timespan annotation example](images/adjust-timespan.mp4) |
-| (De)Select annotation | Click an annotation in the timeline to select it. Selected annotations become visible in the [annotations window](#annotation-overview). **Hold shift to select multiple.**</br></br>Press escape to deselect all. | ![Select annotation example](images/select-annotation.mp4) |
-| Drag-select multiple annotations | **Hold shift** while dragging in the timeline tool with the mouse.  | ![Select drag multiple annotations    example](images/select-drag-annotation.mp4) |
-| Merge annotations | Combine selected annotations into one. Descriptions are concatenated and the first non-default label is applied. </br></br> "menu bar > Annotations > Merge selected" </br></br> Shortcut: "Ctrl + M"| ![Merge annotations example.](images/merge-annotations.mp4) |
-| Delete annotation | **Select** the annotations to delete in the timeline tool and **press delete** on the keyboard.</br></br>Alternatively delete annotations from the [annotations window](#annotation-overview) by clicking on trash-bin icon.| ![Deleting an annotation example.](images/delete-annotation.mp4) |
-| Assign label to annotation | Select annotations in the timeline. In the [annotations window](#annotation-overview) select the label from the dropdown menu.</br></br>Shortcut: "Ctrl + [0..9]" to assign one of the first 10 labels to **all** selected annotations. 0 corresponds to the default label. | ![Assign label to annotation example](images/assign-label.mp4) |
-| Navigate through annotations | Use the **left** and **right arrow keys** to select the next or previous annotation respectively. **Hold shift** to not affect the media playback time.</br></br>Automatically selects the first or last annotation if there is currently no selection. When multiple selected, navigates to the closes not-selected annotation.| ![Navigate through annotations example.](images/navigate-annotations.mp4) |
+| Action | Description | Shortcut | Example |
+| :--- | :--- | :--- | :----: |
+| Add timespan annotation | "menu bar > Project > Annotations > Add Timespan" | Ctrl + T | ![Add timespan annotation example](images/add-timespan.mp4) |
+| Add keyframe annotation | "menu bar > Project > Annotations > Add Keyframe" | "Ctrl + K"| ![Add keyframe annotation example](images/add-keyframe.mp4) |
+| Move annotation | Drag an annotation in timeline. | | ![Move annotation example](images/move-annotation.mp4) |
+| Adjust timespan annotation start/end | Drag the sides of a timespan annotation in the timeline tool to adjust its start/end. | | ![Adjust timespan annotation example](images/adjust-timespan.mp4) |
+| (De)Select annotation | Click an annotation in the timeline to select it. Selected annotations become visible in the [annotations window](#annotation-overview). **Hold shift to select multiple.**</br></br>Press escape to deselect all. | | ![Select annotation example](images/select-annotation.mp4) |
+| Drag-select multiple annotations | **Hold shift** while dragging in the timeline tool with the mouse.  | | ![Select drag multiple annotations    example](images/select-drag-annotation.mp4) |
+| Merge annotations | Combine selected annotations into one. Descriptions are concatenated and the first non-default label is applied. </br></br> "menu bar > Annotations > Merge selected" | "Ctrl + M"| ![Merge annotations example.](images/merge-annotations.mp4) |
+| Delete annotation | **Select** the annotations to delete in the timeline tool and **press delete** on the keyboard.</br></br>Alternatively delete annotations from the [annotations window](#annotation-overview) by clicking on trash-bin icon.| "Del" | ![Deleting an annotation example.](images/delete-annotation.mp4) |
+| Assign label to annotation | Select annotations in the timeline. In the [annotations window](#annotation-overview) select the label from the dropdown menu. | "Ctrl + [0..9]" to assign one of the first 10 labels to **all** selected annotations; 0 corresponds to the default label. | ![Assign label to annotation example](images/assign-label.mp4) |
+| Navigate through annotations | Use the **left** and **right arrow keys** to select the next or previous annotation respectively. **Hold shift** to not affect the media playback time.</br></br>Automatically selects the first or last annotation if there is currently no selection. When multiple selected, navigates to the closes not-selected annotation.| "Left arrow key" </br></br>"Right arrow key" | ![Navigate through annotations example.](images/navigate-annotations.mp4) |
 
 
 | Label actions |
@@ -262,27 +262,40 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 | ------------- |
 
 
-| Action | Description | Example |
-| :--- | :--- | :----: |
-| Save project | To save any changes made to the project go to the "menu bar > File > Save". When the project contains any unsaved changes it is indicated by a *dot* in the [annotations window](annotation-overview) name. </br></br>Shortcut: "Ctrl + S" | ![Save project example](images/save-project.mp4) |
-| Save project as | To select a (new) safe file for a project go to the "menu bar > File > Save as". This is also useful if you want to make a copy of the current project. **Note:** any changes to the project are now made in the new file. </br></br>Shortcut: "Ctrl + Shift + S" | ![Save project as example](images/save-project-as.mp4) |
-| Unload project | To unload the current project (for example to create or load another project), go to the "menu bar > File > Unload project". The user is prompted when there are any unsaved changes to the project. | ![Unload project example.](images/unload-project.mp4) |
-
-# Keyboard shortcuts (overview)
+| Action | Description | Shortcut | Example |
+| :--- | :--- | :--- | :----: |
+| Save project | To save any changes made to the project go to the "menu bar > File > Save". When the project contains any unsaved changes it is indicated by a *dot* in the [annotations window](annotation-overview) name. | "Ctrl + S" | ![Save project example](images/save-project.mp4) |
+| Save project as | To select a (new) safe file for a project go to the "menu bar > File > Save as". This is also useful if you want to make a copy of the current project. **Note:** any changes to the project are now made in the new file. | "Ctrl + Shift + S" | ![Save project as example](images/save-project-as.mp4) |
+| Unload project | To unload the current project (for example to create or load another project), go to the "menu bar > File > Unload project". The user is prompted when there are any unsaved changes to the project. | | ![Unload project example.](images/unload-project.mp4) |
 
 
 ## Media playback
 
 ### Auto focus
 
+When playing media it is possible to automatically focus the timeline tool on the current playback position. Whenever the red cursor moves out of view, the timeline automatically focuses back on the cursor. 
+
+To toggle auto focus during playback go to the "menu bar > Media > Auto focus timeline" or press "Ctrl + Shift + F". 
+
+![Auto focus timeline example](images/auto-focus-timeline.mp4)
+
+
 ### Auto mute
 
+When playing media it is possible to automatically mute any actor for which the playback cursor does **not** overlap an annotation. This can be useful to hear exactly what audio regions have been annotated for an actor.
+
+To toggle auto mute during playback go to the "menu bar > Media > Auto mute" or press "Ctrl + Shift + M".
+
+![Auto mute example](images/auto-mute.mp4)
 
 ## AI Analysis tools
 
 ### Speech-to-text transcriptions
 
 ### Large language models
+
+
+# Keyboard shortcuts (overview)
 
 
 # Application settings
