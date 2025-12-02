@@ -239,7 +239,7 @@ namespace app
 
 		// Merge annotations into one. Start with first.
 		Annotation merged = annotations[0];
-		annotations.erase(annotations.begin(), annotations.begin()); // Remove first to avoid duplication of description.
+		annotations.erase(annotations.begin(), annotations.begin() + 1); // Remove first to avoid duplication of description.
 
 		// Get label, description, and end.
 		for (const Annotation& a : annotations)

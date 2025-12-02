@@ -208,7 +208,7 @@ On the **right side** it contains:
 
 The bottom row contains a scrollbar that can be used to *'zoom in/out'* in the media. Making the scrollbar smaller provides more detail in the timeline tool. Making the scrollbar larger provides less detail but more overview in the timeline tool.
 
-![Resizable scrollbar example](images/resizable-scrollbar.gif)
+![Resizable scrollbar example](images/resizable-scrollbar.mp4)
 
 
 ## Annotation overview
@@ -254,7 +254,14 @@ Labels can be added by clicking the "new" button at the bottom. The user is prom
 
 | Action | Description | Example |
 | :--- | :--- | :----: |
-| Add timespan annotation | * "menu bar > Project > Annotations > Add Timespan" </br> * Press "ctrl + t"| ![Add timespan annotation example](images/add-timespan.mp4) |
+| Add timespan annotation | "menu bar > Project > Annotations > Add Timespan" </br> </br> Shortcut: "Ctrl + T"| ![Add timespan annotation example](images/add-timespan.mp4) |
+| Add keyframe annotation | "menu bar > Project > Annotations > Add Keyframe" </br> </br> Shortcut:  "Ctrl + K"| ![Add keyframe annotation example](images/add-keyframe.mp4) |
+| Move annotation | Drag an annotation in timeline. | ![Move annotation example](images/move-annotation.mp4) |
+| Adjust timespan annotation start/end | Drag the sides of a timespan annotation in the timeline tool to adjust its start/end. | ![Adjust timespan annotation example](images/adjust-timespan.mp4) |
+| (De)Select annotation | Click an annotation in the timeline to select it. Selected annotations become visible in the [annotations windows](#annotation-overview). **Hold shift to select multiple.**</br></br>Press escape to deselect all. | ![Select annotation example](images/select-annotation.mp4) |
+| Drag-select multiple annotations | **Hold shift** while dragging in the timeline tool with the mouse.  | ![Select drag multiple annotations    example](images/select-drag-annotation.mp4) |
+| Merge annotations | Combine selected annotations into one. Descriptions are concatenated and the first non-default label is applied. </br></br> "menu bar > Annotations > Merge selected" </br></br> Shortcut: "Ctrl + M"| ![Merge annotations example.](images/merge-annotations.mp4) |
+
 
 
 ## Annotation actions
