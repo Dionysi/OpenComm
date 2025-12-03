@@ -268,7 +268,7 @@ namespace app
 				string outputTypeLabel("Output as");
 				string addAnnotationLabel("Add label");
 
-				string maxWordDurationLabel("Max word GetDuration");
+				string maxWordDurationLabel("Max word duration");
 				string minSegmentGapLabel("Max word gap");
 
 				float32 maxLabelWidth = ImGui::CalcTextSize(languageLabel.c_str()).x;
@@ -392,7 +392,7 @@ namespace app
 				ImGui::EndGroup();
 				if (ImGui::IsItemHovered())
 				{
-					ImGui::SetTooltip("Use CUDA backend for accelerated transcription times.\nOnly works on devices with NVIDIA gpu's.");
+					ImGui::SetTooltip("Use CUDA backend for accelerated transcription times.\nOnly works on devices with NVIDIA GPUs.");
 				}
 
 				ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y + style.FramePadding.y));
@@ -412,7 +412,7 @@ namespace app
 				if (ImGui::IsItemHovered())
 				{
 					ImGui::SetTooltip(
-						"Maximum word GetDuration in milliseconds. Words can have long trailing empty spaces."
+						"Maximum word duration in milliseconds. Words can have long trailing empty spaces."
 						"They are cropped to fit within a 650ms timespan."
 					);
 				}
@@ -426,7 +426,7 @@ namespace app
 				ImGui::EndGroup();
 				if (ImGui::IsItemHovered())
 				{
-					ImGui::SetTooltip("Minimum gap between two words to be considered a new segment.");
+					ImGui::SetTooltip("Minimum time between two words to be assigned to separate speech segments.");
 				}
 
 
