@@ -1,0 +1,220 @@
+{
+    "actorData": [
+        [
+            1,
+            {
+                "actorID": 1,
+                "annotations": [
+                    {
+                        "description": "They run, they laugh.",
+                        "end": 1934,
+                        "id": 1,
+                        "label": "Transcription output",
+                        "start": 31
+                    },
+                    {
+                        "description": "I see the glow shining in their eyes.",
+                        "end": 5158,
+                        "id": 2,
+                        "label": "Transcription output",
+                        "start": 3476
+                    },
+                    {
+                        "description": "Not like hers.",
+                        "end": 7381,
+                        "id": 3,
+                        "label": "Transcription output",
+                        "start": 6560
+                    },
+                    {
+                        "description": "She seems distant, strange,",
+                        "end": 11226,
+                        "id": 4,
+                        "label": "Transcription output",
+                        "start": 9423
+                    },
+                    {
+                        "description": "somehow cold.",
+                        "end": 13108,
+                        "id": 5,
+                        "label": "Transcription output",
+                        "start": 12267
+                    },
+                    {
+                        "description": "A couple of days after I received the call.",
+                        "end": 17514,
+                        "id": 6,
+                        "label": "Transcription output",
+                        "start": 14730
+                    },
+                    {
+                        "description": "I curse, scream and cry. They're",
+                        "end": 21649,
+                        "id": 7,
+                        "label": "Transcription output",
+                        "start": 19356
+                    },
+                    {
+                        "description": "gone.",
+                        "end": 23202,
+                        "id": 8,
+                        "label": "Transcription output",
+                        "start": 22861
+                    },
+                    {
+                        "description": "A dring and cry and dream over and over.",
+                        "end": 27888,
+                        "id": 9,
+                        "label": "Transcription output",
+                        "start": 25044
+                    },
+                    {
+                        "description": "Why?",
+                        "end": 29650,
+                        "id": 10,
+                        "label": "Transcription output",
+                        "start": 29169
+                    },
+                    {
+                        "description": "Time freaks me, expanding days, months or maybe use.",
+                        "end": 34889,
+                        "id": 11,
+                        "label": "Transcription output",
+                        "start": 31165
+                    },
+                    {
+                        "description": "But the pain still remains, it grows.",
+                        "end": 39095,
+                        "id": 12,
+                        "label": "Transcription output",
+                        "start": 36531
+                    },
+                    {
+                        "description": "It changes me.",
+                        "end": 41337,
+                        "id": 13,
+                        "label": "Transcription output",
+                        "start": 40576
+                    },
+                    {
+                        "description": "Someone told me she got released from the psychiatry ward.",
+                        "end": 46924,
+                        "id": 14,
+                        "label": "Transcription output",
+                        "start": 43780
+                    },
+                    {
+                        "description": "426 days after.",
+                        "end": 50608,
+                        "id": 15,
+                        "label": "Transcription output",
+                        "start": 48225
+                    },
+                    {
+                        "description": "My head spins, I got confused.",
+                        "end": 54382,
+                        "id": 16,
+                        "label": "Transcription output",
+                        "start": 52190
+                    },
+                    {
+                        "description": "The loneliness.",
+                        "end": 56355,
+                        "id": 17,
+                        "label": "Transcription output",
+                        "start": 55634
+                    },
+                    {
+                        "description": "It's time.",
+                        "end": 58658,
+                        "id": 18,
+                        "label": "Transcription output",
+                        "start": 57977
+                    },
+                    {
+                        "description": "road comes endless.",
+                        "end": 61785,
+                        "id": 19,
+                        "label": "Transcription output",
+                        "start": 60123
+                    },
+                    {
+                        "description": "A few of the cold wind on my face, my eyes burn.",
+                        "end": 67170,
+                        "id": 20,
+                        "label": "Transcription output",
+                        "start": 63706
+                    },
+                    {
+                        "description": "I got to the house, it all looks the same.",
+                        "end": 71954,
+                        "id": 21,
+                        "label": "Transcription output",
+                        "start": 69252
+                    },
+                    {
+                        "description": "What can hear them laughing like they were no stone-staking,",
+                        "end": 76268,
+                        "id": 22,
+                        "label": "Transcription output",
+                        "start": 73536
+                    },
+                    {
+                        "description": "and then she comes.",
+                        "end": 79061,
+                        "id": 23,
+                        "label": "Transcription output",
+                        "start": 77700
+                    },
+                    {
+                        "description": "She sees me with kindness in her eyes.",
+                        "end": 82665,
+                        "id": 24,
+                        "label": "Transcription output",
+                        "start": 80783
+                    },
+                    {
+                        "description": "She looks at the flowers and she says, she still loves me.",
+                        "end": 87970,
+                        "id": 25,
+                        "label": "Transcription output",
+                        "start": 84487
+                    },
+                    {
+                        "description": "Those words felt me like a razor blade.",
+                        "end": 92093,
+                        "id": 26,
+                        "label": "Transcription output",
+                        "start": 89620
+                    },
+                    {
+                        "description": "Goodbye, my love.",
+                        "end": 95209,
+                        "id": 27,
+                        "label": "Transcription output",
+                        "start": 93741
+                    }
+                ],
+                "label": "shortfilm-voice-56795",
+                "mediaPath": "C:\\Users\\Dionysis\\Documents\\Repositories\\OpenComm\\OpenComm\\assets\\media\\shortfilm-voice-56795.mp3",
+                "mediaPlayerID": 0,
+                "muted": false,
+                "playbackOffset": 0,
+                "volume": 1.0
+            }
+        ]
+    ],
+    "annotations": [],
+    "labelColors": {
+        "None": 1877731033,
+        "Transcription output": 3320424029
+    },
+    "labels": [
+        "None",
+        "Transcription output"
+    ],
+    "projectName": "Transcription example",
+    "selectedItems": [],
+    "version": "0.0.0",
+    "volume": 1.0
+}

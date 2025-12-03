@@ -67,7 +67,7 @@ namespace app
 		float32 repeatPenalty = 1.1f;
 		/*
 		* Size of the recent-history window (in tokens) used by the repeat penalty.
-		Larger window = broader memory of what to avoid; 0 disables.
+		* Larger window = broader memory of what to avoid; 0 disables.
 		*/
 		uint32 repeatLastN = 64;
 		/*

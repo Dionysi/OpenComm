@@ -38,8 +38,11 @@ This document describes how to use the annotation tool. After building OpenComm 
 
 **AI analysis tools**
 
-* [Speech-to-text transcriptions](#speech-to-text-transcriptions)
+* #speech-to-text-transcriptions
 * [Large language models](#large-language-models)
+  * [Gemini](#gemini)
+  * [LLaMa](#llama.cpp)
+  * [LLM Chat](#llm-chat)
 
 **Application settings**
 
@@ -309,35 +312,11 @@ Below you will find an example of the automatic speech transcription of the [sho
 | Output as | Determines where to output the detected speech segments. Either **(a)** assign as *annotations* to the actor; **(b)** write to a file as CSV (comma separated), they can be imported as annotations through "menu bar > Analysis > Import segments"; **(c)** output to the logger. The logger can be viewed through the "menu bar > View > Logger". |
 | Add label | The label assigned to the speech segments whenever the *"Output as"* setting is configured to *"Add as annotations"*.                                                                                                                                                                                                                               |
 
+
+
 ## Large language models
 
-The current version of OpenComm integrates the [LLaMa.cpp](https://github.com/ggml-org/llama.cpp) and [Google's Gemini](https://aistudio.google.com/welcome?gad_campaignid=21341690381) as backends to communicate with general LLMs. 
-
-### Gemini
-
-Gemini is Google's LLM. It runs on Google's servers, meaning that **all data passed to the model is communicated through the internet.** 
-
-To use Google's Gemini, the user is required to acquire an API key from [Google AI Studio](https://aistudio.google.com/api-keys). Click the "Create API key" button in the top-right corner > select or create a project > press "Create Key". 
-
-In OpenComm, go to the "menu bar > File > Settings > Gemini". Copy your key in the "API Key" field.
-
-![Gemini settings](images/gemini-settings.png) 
-
-**Gemini configuration**
-
-| Setting       | Description                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Model name    | Name of the Gemini model used for running inferences. See [Gemini Models](https://ai.google.dev/gemini-api/docs/models) for an overview of the available models. Note that OpenComm currently only supports text-input and text-responses.                                                                                                                                              |
-| API key       | Your personal API key. See the description above on how to create your own API key. **Never** share your key with others.                                                                                                                                                                                                                                                               |
-| Turn history  | Maximum number of turns (prompt + response) that the model "remembers" in the conversation.                                                                                                                                                                                                                                                                                             |
-| Base URL      | Base URL to Google's API.                                                                                                                                                                                                                                                                                                                                                               |
-| Timeout (sec) | Request timeout in seconds. Whenver a request exceeds this number the request fails and the answer fails.                                                                                                                                                                                                                                                                               |
-| User name     | User agent name. Symbolic only.                                                                                                                                                                                                                                                                                                                                                         |
-| Temperature   | Temperature controls how "creative" the model is when choosing its response. Low temperature (< 1) makes the model more "conservative": it strongly prefers the token with the highest probability. A high temperature (> 1) makes the model more "creative": lower probability tokens become more likely. Temperature of 0 **always** selects the most likely token (greedy decoding). |
-| Top P         | Controls how many tokens are considered for selecting the next token by looking at their **cumulative probability mass.** The model sorts likelihood and keeps adding candidate tokens until their combined probability reaches the *p* value.                                                                                                                                          |
-| Top K         | Determines the maximum number of options for tokens to sample from. Limits the number of token choices for the next token to the top *k* likely token candidates. Smaller values for *k* result in "safer" and less "chaotic" responses. *k = 0* disables: model can select from a large sample. Becomes more "creative" but also more error-prone.                                     |
-
-
+The current version of OpenComm integrates the [LLaMa.cpp](https://github.com/ggml-org/llama.cpp) and [Google's Gemini](https://aistudio.google.com/welcome?gad_campaignid=21341690381) as backends to communicate with general LLMs. This section first describes how to setup both backends. Next, it describes how to use the LLM Chat to interact with the models and analyse the contents of the annotations.
 
 ### LLaMa.cpp
 
@@ -363,7 +342,7 @@ In this section we use the [Gemma](https://huggingface.co/bartowski/gemma-2-2b-i
 
 
 
-LLaMa is now ready for use after loading a project.
+LLaMa is now ready to be used with Gemma after loading a project.
 
 
 
@@ -372,8 +351,6 @@ LLaMa is now ready for use after loading a project.
 
 
 **LLaMa configuration**
-
-
 
 | Setting             | Description                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -395,6 +372,80 @@ Larger penalty, stronger anti-repetition.                                       
 Larger window = broader memory of what to avoid; 0 disables.                                                                                                                                                                                                                                                  |
 | Max response tokens | Upper bound on new tokens the model may generate for a single response.                                                                                                                                                                                                                                                                                                                 |
 | Max context tokens  | Maximum number of tokens from previous turns used as context by the model.                                                                                                                                                                                                                                                                                                              |
+
+
+
+### Gemini
+
+Gemini is Google's LLM. It runs on Google's servers, meaning that **all data passed to the model is communicated through the internet.**
+
+To use Google's Gemini, the user is required to acquire an API key from [Google AI Studio](https://aistudio.google.com/api-keys). Click the "Create API key" button in the top-right corner > select or create a project > press "Create Key".
+
+In OpenComm, go to the "menu bar > File > Settings > Gemini". Copy your key in the "API Key" field.
+
+![Gemini configuration](images/gemini-settings.png)
+
+
+
+**Gemini configuration**
+
+| Setting       | Description                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model name    | Name of the Gemini model used for running inferences. See [Gemini Models](https://ai.google.dev/gemini-api/docs/models) for an overview of the available models. Note that OpenComm currently only supports text-input and text-responses.                                                                                                                                              |
+| API key       | Your personal API key. See the description above on how to create your own API key. **Never** share your key with others.                                                                                                                                                                                                                                                               |
+| Turn history  | Maximum number of turns (prompt + response) that the model "remembers" in the conversation.                                                                                                                                                                                                                                                                                             |
+| Base URL      | Base URL to Google's API.                                                                                                                                                                                                                                                                                                                                                               |
+| Timeout (sec) | Request timeout in seconds. Whenver a request exceeds this number the request fails and the answer fails.                                                                                                                                                                                                                                                                               |
+| User name     | User agent name. Symbolic only.                                                                                                                                                                                                                                                                                                                                                         |
+| Temperature   | Temperature controls how "creative" the model is when choosing its response. Low temperature (< 1) makes the model more "conservative": it strongly prefers the token with the highest probability. A high temperature (> 1) makes the model more "creative": lower probability tokens become more likely. Temperature of 0 **always** selects the most likely token (greedy decoding). |
+| Top P         | Controls how many tokens are considered for selecting the next token by looking at their **cumulative probability mass.** The model sorts likelihood and keeps adding candidate tokens until their combined probability reaches the *p* value.                                                                                                                                          |
+| Top K         | Determines the maximum number of options for tokens to sample from. Limits the number of token choices for the next token to the top *k* likely token candidates. Smaller values for *k* result in "safer" and less "chaotic" responses. *k = 0* disables: model can select from a large sample. Becomes more "creative" but also more error-prone.                                     |
+
+
+
+### LLM Chat
+
+This section describes how to use the LLM Chat to interact with the models, and analyse (the contents of) the annotations.
+
+1. **Before** loading a project select which LLM backend to use. Go to the application settings: "menu bar > File > Settings > General > LLM Backend". 
+
+![Select LLM backend](images/general-settings.png)
+
+2. Load or create a project: "menu bar > File > New/Load project". 
+
+3. Open the LLM chat window: "menu bar > View > LLM Chat". You will now see an empty chat window.
+   
+   
+
+To interact with the model, simply click the empty textbox at the bottom of the window  and type your prompt/message.
+
+
+
+**Appending annotations**
+
+To perform any form of analysis on the annotations in the project, we are able to append annotations to our chat message. Type your prompt in the chat box. Press the large "+"-button next to the chat box. Select to either append all annotations or only the selected annotations (latter is typically preffered to prevent too large number of tokens in prompt). 
+
+![LLM analysis example](llm-analysis-example.mp4)
+
+
+
+Annotations are appended as "speech segments" to the prompt. They have the following format below;
+
+```json
+{
+    "segment_id": <number>,
+    "speaker_id": <number>,
+    "start": <hh:mm:ss:msmsms>,
+    "end": <hh:mm:ss:msmsms>,
+    "text": <annotation description>
+}
+```
+
+**Importing labels**
+
+
+
+**Assigning labels to annotations from chat**
 
 
 

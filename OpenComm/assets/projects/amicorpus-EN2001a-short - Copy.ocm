@@ -99,7 +99,7 @@
                 ],
                 "label": "Actor 0",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-0-short.wav",
-                "mediaPlayerID": 0,
+                "mediaPlayerID": 3,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 4.0
@@ -149,77 +149,77 @@
                         "description": "I'm not sure.",
                         "end": 496437,
                         "id": 224,
-                        "label": "response",
+                        "label": "None",
                         "start": 495700
                     },
                     {
                         "description": "I thought we would just have like one big summary with only different importance levels",
                         "end": 519852,
                         "id": 225,
-                        "label": "response",
+                        "label": "None",
                         "start": 511563
                     },
                     {
                         "description": "displayed on it and depending on what our",
                         "end": 525079,
                         "id": 226,
-                        "label": "remark to",
+                        "label": "None",
                         "start": 521615
                     },
                     {
                         "description": "zoom level is we just display a part of it.",
                         "end": 528423,
                         "id": 227,
-                        "label": "remark to",
+                        "label": "None",
                         "start": 526100
                     },
                     {
                         "description": "I mean we would have one very big thing offline and from that we would just select what we are displaying.",
                         "end": 538735,
                         "id": 228,
-                        "label": "remark to",
+                        "label": "None",
                         "start": 531887
                     },
                     {
                         "description": "Yes. So for example, you would give a high value to those sequences you want to display in the meeting series summary.",
                         "end": 551691,
                         "id": 229,
-                        "label": "response",
+                        "label": "None",
                         "start": 542022
                     },
                     {
                         "description": "And you just cut off.",
                         "end": 553974,
                         "id": 230,
-                        "label": "remark to",
+                        "label": "None",
                         "start": 552832
                     },
                     {
                         "description": "That was what I thought.",
                         "end": 568217,
                         "id": 231,
-                        "label": "response",
+                        "label": "None",
                         "start": 566165
                     },
                     {
                         "description": "But I think the difference might be that we wouldn't just want to have",
                         "end": 643523,
                         "id": 232,
-                        "label": "response",
+                        "label": "None",
                         "start": 639593
                     },
                     {
                         "description": "the words and that's not so much. What he meant was not",
                         "end": 648896,
                         "id": 233,
-                        "label": "response",
+                        "label": "None",
                         "start": 644606
                     },
                     {
                         "description": "possibly loading everything was that you load all the annotation stuff, all the sound files, all",
                         "end": 657197,
                         "id": 234,
-                        "label": "response",
+                        "label": "None",
                         "start": 649899
                     },
                     {
@@ -295,7 +295,7 @@
                 ],
                 "label": "Actor 1",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-1-short.wav",
-                "mediaPlayerID": 1,
+                "mediaPlayerID": 4,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 1.9433962106704712
@@ -365,7 +365,7 @@
                 ],
                 "label": "Actor 2",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-2-short.wav",
-                "mediaPlayerID": 2,
+                "mediaPlayerID": 5,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 4.0
@@ -450,56 +450,56 @@
                         "description": "Well, we don't even need to do that because we've got our information density calculated offline. So all we do is treat the whole lot as one massive document. I mean, it's not going to be so big that we can't load in information",
                         "end": 505979,
                         "id": 957,
-                        "label": "response",
+                        "label": "None",
                         "start": 494468
                     },
                     {
                         "description": "density for every utterance. I mean, just summarize based on that.",
                         "end": 510840,
                         "id": 958,
-                        "label": "command",
+                        "label": "None",
                         "start": 507073
                     },
                     {
                         "description": "I think you can do it online.",
                         "end": 569274,
                         "id": 959,
-                        "label": "response",
+                        "label": "None",
                         "start": 567892
                     },
                     {
                         "description": "I think there's really much pointing at that when it's just going to feed off in the end the information density measure",
                         "end": 585560,
                         "id": 960,
-                        "label": "response",
+                        "label": "None",
                         "start": 579150
                     },
                     {
                         "description": "basically and that's all calculated offline. So all you're really doing is sorting a list. It's the computationally hard part of it.",
                         "end": 594675,
                         "id": 961,
-                        "label": "response",
+                        "label": "None",
                         "start": 586622
                     },
                     {
                         "description": "Well, like the ideas we're calculating our information density all offline first for every utterance in the whole corpus, right? So all you do is you say, if you're looking at a series of meetings, you just say, well, our whole document comprises of all these stuck together. And then all you have to do is sort them",
                         "end": 617281,
                         "id": 962,
-                        "label": "response",
+                        "label": "None",
                         "start": 598857
                     },
                     {
                         "description": "by information density, like maybe weighted with the search terms and then extract them. I don't think it's too slow to do online, to be honest.",
                         "end": 627615,
                         "id": 963,
-                        "label": "response",
+                        "label": "None",
                         "start": 618303
                     },
                     {
                         "description": "Is that?",
                         "end": 639907,
                         "id": 964,
-                        "label": "question",
+                        "label": "None",
                         "start": 639205
                     },
                     {
@@ -631,7 +631,7 @@
                 ],
                 "label": "Actor 3",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-3-short.wav",
-                "mediaPlayerID": 3,
+                "mediaPlayerID": 6,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 3.7735848426818848
@@ -807,42 +807,42 @@
                         "description": "we do it this way, we have to discuss that if we do it this way, then we should probably find some abstraction models so that the interface, in the sense, deals with it as if it's the same, so that the interface doesn't really have to worry, whether it's a meeting in the whole meeting series or a segment within a meeting, you know what I mean? And that's probably stuff that we have to sort of like process twice then like for example that like the summary of a meeting within the whole meeting corpus or meeting series is meeting series a good word for that I don't really know what how to call it you know what I mean like not not the whole corpus but every meeting that has to do with one topic and so in the meetings series so that a summary for a meeting within the meeting series is sort of Compiled",
                         "end": 485635,
                         "id": 1335,
-                        "label": "question",
+                        "label": "None",
                         "start": 444183
                     },
                     {
                         "description": "offline by a summary module and that is separate from a summary of a segment within a meeting",
                         "end": 492599,
                         "id": 1336,
-                        "label": "remark to",
+                        "label": "None",
                         "start": 487255
                     },
                     {
                         "description": "because I don't think we can",
                         "end": 494809,
                         "id": 1337,
-                        "label": "remark to",
+                        "label": "None",
                         "start": 493805
                     },
                     {
                         "description": "So are we doing that at all levels, are we?",
                         "end": 531381,
                         "id": 1338,
-                        "label": "question",
+                        "label": "None",
                         "start": 529197
                     },
                     {
                         "description": "And just have different like fine-grainedness levels sort of.",
                         "end": 542650,
                         "id": 1339,
-                        "label": "response",
+                        "label": "None",
                         "start": 538754
                     },
                     {
                         "description": "Okay, so the only thing that, yeah, so the only thing that would happen basically if I double click, let's say from the whole meeting series on a single meeting is that the zoom level changes, like the start and the end position changes and the zoom level changes.",
                         "end": 565542,
                         "id": 1340,
-                        "label": "response",
+                        "label": "None",
                         "start": 551725
                     },
                     {
@@ -856,35 +856,35 @@
                         "description": "thought we couldn't do that. I was under the impression that we couldn't do that because we couldn't load the data for all that.",
                         "end": 574013,
                         "id": 1342,
-                        "label": "response",
+                        "label": "None",
                         "start": 569447
                     },
                     {
                         "description": "But I don't know, I mean,",
                         "end": 577497,
                         "id": 1343,
-                        "label": "response",
+                        "label": "None",
                         "start": 576095
                     },
                     {
                         "description": "I'm not sure if I got it.",
                         "end": 598690,
                         "id": 1345,
-                        "label": "response",
+                        "label": "None",
                         "start": 596728
                     },
                     {
                         "description": "Mm-hmm.",
                         "end": 607069,
                         "id": 1346,
-                        "label": "response",
+                        "label": "None",
                         "start": 606419
                     },
                     {
                         "description": "Mm-hmm.",
                         "end": 618362,
                         "id": 1347,
-                        "label": "response",
+                        "label": "None",
                         "start": 617665
                     },
                     {
@@ -898,14 +898,14 @@
                         "description": "I was just worried about the total memory complexity of it. But I could really admit, I just sort of",
                         "end": 632868,
                         "id": 1350,
-                        "label": "response",
+                        "label": "None",
                         "start": 628198
                     },
                     {
                         "description": "took that from something that Jonathan once said about not loading everything. But maybe I was just wrong about it. How many utterances?",
                         "end": 640291,
                         "id": 1351,
-                        "label": "question",
+                        "label": "None",
                         "start": 633990
                     },
                     {
@@ -1100,7 +1100,7 @@
                 ],
                 "label": "Actor 4",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\audio\\EN2001a.Headset-4-short.wav",
-                "mediaPlayerID": 4,
+                "mediaPlayerID": 7,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 1.0
@@ -1113,7 +1113,7 @@
                 "annotations": [],
                 "label": "Video",
                 "mediaPath": "C:\\Users\\Dionysis\\Documents\\amicorpus\\EN2001a\\EN2001a.Overhead-short.avi",
-                "mediaPlayerID": 5,
+                "mediaPlayerID": 8,
                 "muted": false,
                 "playbackOffset": 0,
                 "volume": 1.0
@@ -1136,12 +1136,7 @@
         "response"
     ],
     "projectName": "amicorpus-EN2001a",
-    "selectedItems": [
-        {
-            "actorID": 4,
-            "id": 963
-        }
-    ],
+    "selectedItems": [],
     "version": "0.0.0",
     "volume": 2.8867924213409424
 }
