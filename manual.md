@@ -425,7 +425,7 @@ To interact with the model, simply click the empty textbox at the bottom of the 
 
 To perform any form of analysis on the annotations in the project, we are able to append annotations to our chat message. Type your prompt in the chat box. Press the large "+"-button next to the chat box. Select to either append all annotations or only the selected annotations (latter is typically preffered to prevent too large number of tokens in prompt). 
 
-![LLM analysis example](llm-analysis-example.mp4)
+![LLM analysis example](images/llm-analysis-example.mp4)
 
 
 
