@@ -122,11 +122,6 @@ namespace app
 		void SaveChatToDisk();
 
 		/*
-		* Import labels into the project from a chat message.
-		* @param[in] jsonText				Text in json format containing the labels.
-		*/
-		void ImportLabelsFromChat(string jsonText);
-		/*
 		* Assign labels to annotations from the chat.
 		*/
 		void AssignLabelsFromChat(string jsonText);

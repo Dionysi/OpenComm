@@ -40,8 +40,8 @@ This document describes how to use the annotation tool. After building OpenComm 
 
 * [Speech-to-text transcriptions](#speech-to-text-transcriptions)
 * [Large language models](#large-language-models)
+  * [LLaMa](#llamacpp)
   * [Gemini](#gemini)
-  * [LLaMa](#llama.cpp)
   * [LLM Analysis](#llm-analysis)
   * [LLM Chat](#llm-chat)
 
@@ -411,36 +411,102 @@ Annotations are appended as "speech segments" to the prompt. They have the follo
 
 ```json
 {
-    "segment_id": <number>,
-    "speaker_id": <number>,
-    "start": <hh:mm:ss:msmsms>,
-    "end": <hh:mm:ss:msmsms>,
-    "text": <annotation description>
+    "segment_id": number,
+    "speaker_id": number,
+    "start": "hh:mm:ss:msmsms",
+    "end": "hh:mm:ss:msmsms",
+    "text": "annotation description"
 }
 ```
 
-**Importing labels**
 
 **Assigning labels to annotations from chat**
 
+We can ask the LLM to assign labels to the annotations appended to the prompt. Currently, this requires specific instruction to the LLM such that the response can be imported into the project. 
+
+1. Prepare your instructions in your prompt, for example:
+
+``` text
+Assign one of the following labels to the speech segments at the end of this prompt: 
+(1) Question: the speaker asks a question to another person in the conversation
+(2) Command: the speaker gives a command to another person in the conversation
+(3) Response: the speech segment is a response to another speaker's speech segment. 
+
+Ignore any segments that do not fit within these categories. Provide your result as "raw json": 
+[ { "segment_id": id, "speaker_id": id, "label": "label" }, ... ]
+
+Segments:
+
+```
+
+2. Select the relevant annotations in the timeline tool as described in [annotation actions section](#annotation-actions): *drag-select multiple annotations*.
+
+3. Append the annotations to the prompt as described in the previous section: "chat box > '+'-button > append selected segments".
+
+4. Send prompt and wait for response.
+
+5. Right-click the response and press the "Assign labels to annotations" option.
+
+6. If needed, modify the response to the correct format and press continue.
+
+Any labels that did not previously exist in the project are added automatically.
+
+![Assign labels from llm chat example](images/assign-labels-example.mp4)
 
 
 ### LLM Chat
 
+By default, LLM chat conversations are not stored to disk automatically. To toggle automatically saving conversations to disk, go to the "menu bar > File > Settings > General". Under "AI" toggle the "Auto save chat" option.
+
+Conversations are typically saved under "C:\\Users\\[User name]\\AppData\\Local\\OpenComm".
+
+
 **Create new chat**
 
+To start a new chat with an LLM, go to the "menu bar > Analysis > Chat > New". This automatically clears the chat history to start a fresh conversation. **Note** that the old chat is lost upon starting a new chat.
+
+Automatically saved chat files are saved using the naming pattern: `ocm-chat_dd-Mon-yyyy_hh-mm-ss`. The date-time in the filename refers to the date-time that the file was first created. 
+
+Conversations are stored as JSON files:
+
+```Json
+{
+    "dateCreated": "dd-Mon-yyyy_hh-mm-ss",
+    "lastModified": "dd-Mon-yyyy_hh-mm-ss",
+    "messages":
+    [
+        {
+            "actor": "self",
+            "text": "prompt"
+        },
+        {
+            "actor": "other",
+            "text": "response"
+        },
+        {
+            "actor": "self",
+            "text": "prompt"
+        },
+        {
+            "actor": "other",
+            "text": "response"
+        },
+        ...
+    ]
+}
+```
+
+The actor field in the messages uses "self" to refer to the user and "other" to refer to the model.
 
 
+**Export chat**
 
-
-**Save chat**
-
-
-
+It is possible to save a conversation to disk. Go to the "menu bar > Analysis > Chat > Export". Type a filename and select a destination folder.
 
 
 **Load chat**
 
+Previous chats can be loaded in the project. Go to the "menu bar > Analysis > Chat > Load". Select the chat file from your device. **Note** that any previous conversations will be lost. The chat is loaded into the LLM, enabling users to continue previous conversations, or to compare results between models starting from the same context.
 
 
 # Application settings

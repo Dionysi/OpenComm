@@ -179,44 +179,6 @@ namespace app
 		ofs.close();
 	}
 
-
-	void LLMChatState::ImportLabelsFromChat(string jsonText)
-	{
-		// Try to convert to json.
-		json j = json::parse(jsonText, 0, false);
-		if (j.is_discarded())
-		{
-			core::Debug::Log("[LLMChatState::ImportLabelsFromChat] Invalid JSON");
-			core::Debug::Log(jsonText.c_str());
-			return;
-		}
-
-		// Parse json.
-		if (!j.is_array())
-		{
-			core::Debug::Log("[LLMChatState::ImportLabelsFromChat] Invalid JSON");
-			core::Debug::Log(jsonText.c_str());
-			return;
-		}
-
-		std::vector<json> labels = j.get<std::vector<json>>();
-		if (labels.size() == 0) return;
-
-		m_Project->StartCommandChain();
-
-		for (json& label : labels)
-		{
-			// Could not find the label value.
-			if (!label.contains("label")) continue;
-			// Add label to the project.
-			string labelString = label["label"].get<string>();
-
-			m_Project->AddLabel(labelString);
-		}
-
-		m_Project->EndCommandChain();
-	}
-
 	void LLMChatState::AssignLabelsFromChat(string jsonText)
 	{
 		// Try to convert to json.
@@ -386,8 +348,12 @@ namespace app
 			// End of inference and data processing.
 			if (m_ResponseBuffer.size() == 0 && !m_Client->InferenceActive())
 			{
-				// Save chat to disk.
-				SaveChatToDisk();
+				// Check if auto config is enabled.
+				if (OpenComm::Config().autoSaveChat)
+				{
+					// Save chat to disk.
+					SaveChatToDisk();
+				}
 			}
 		}
 	}
@@ -461,28 +427,15 @@ namespace app
 
 			std::vector<ImGuiEx::ChatBoxContextItem> contextItems;
 
-			ImGuiEx::ChatBoxContextItem importLabelsItem;
-			importLabelsItem.name = string(ICON_FA_FILE_IMPORT " Import labels");
-			importLabelsItem.callback = [&](string msg)
-				{
-					LongTextInputOverlayStateParams params;
-					params.title = importLabelsItem.name;
-					params.text = msg;
-					params.inputTextLabel = string("Modify to import as json.");
-					params.onContinue = [&](string text) { ImportLabelsFromChat(text); };
-					OpenComm::StateMachine().PushState(std::make_unique<LongTextInputOverlayState>(params));
-				};
-			contextItems.push_back(importLabelsItem);
-
 
 			ImGuiEx::ChatBoxContextItem assignLabelsItem;
-			assignLabelsItem.name = string(ICON_FA_TAGS " Assign labels");
+			assignLabelsItem.name = string(ICON_FA_TAGS " Assign labels to annotations");
 			assignLabelsItem.callback = [&](string msg)
 				{
 					LongTextInputOverlayStateParams params;
 					params.title = assignLabelsItem.name;
 					params.text = msg;
-					params.inputTextLabel = string("Modify to import as json.");
+					params.inputTextLabel = string("Modify to import as json. Expected format is in raw json: [ {\"segment_id\": id, \"speaker_id\": id, \"label\": label }, ... ]");
 					params.onContinue = [&](string text) { AssignLabelsFromChat(text); };
 					OpenComm::StateMachine().PushState(std::make_unique<LongTextInputOverlayState>(params));
 				};

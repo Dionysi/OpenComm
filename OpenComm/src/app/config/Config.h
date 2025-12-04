@@ -77,6 +77,8 @@ namespace app
 		// LLM Config.
 		LLMBackend llmBackend;
 
+		// Automatically saving LLM Chats.
+		bool autoSaveChat = true;
 
 		// LLaMa.cpp configuration.
 		LLamaConfig llamaConfig;
@@ -115,7 +117,7 @@ namespace app
 
 
 		// Register for json serialization.
-		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Config, version, guiStyle, audioDeviceName, pythonHome, llmBackend, llamaConfig, geminiConfig)
+		NLOHMANN_DEFINE_TYPE_INTRUSIVE_WITH_DEFAULT(Config, version, guiStyle, audioDeviceName, pythonHome, llmBackend, autoSaveChat, llamaConfig, geminiConfig)
 			
 	};
 

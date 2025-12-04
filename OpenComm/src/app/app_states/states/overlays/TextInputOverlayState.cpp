@@ -64,7 +64,7 @@ namespace app
 			}
 
 			// Create input text field.
-			ImGui::Text(m_Params.inputTextLabel.c_str());
+			ImGui::TextWrapped(m_Params.inputTextLabel.c_str());
 			ImGui::SameLine();
 
 			ImGui::InputText("##popup_input_text", (char*)m_Buffer.c_str(), m_Buffer.capacity());

@@ -74,7 +74,7 @@ namespace app
 		{
 			ImGuiStyle& style = ImGui::GetStyle();
 			float32 contentWidth = ImGui::GetContentRegionAvail().x;
-			float32 lwidth = ImGui::CalcTextSize("Audio output").x + style.FramePadding.x * 2.0f;
+			float32 lwidth = ImGui::CalcTextSize("Auto save chat").x + style.FramePadding.x * 2.0f;
 			ImGuiIO& io = ImGui::GetIO();
 
 			ImGui::BeginGroup();
@@ -154,6 +154,16 @@ namespace app
 					ImGui::PopID();
 
 				} // End of AI client.
+
+				// Auto save LLM Chat.
+				{
+					NewRow("Auto save chat", "Automatically chat conversations on your device.");
+					if (ImGui::RadioButton("##ai_auto_save_chat", cnfg.autoSaveChat))
+					{
+						cnfg.autoSaveChat = !cnfg.autoSaveChat;
+						cnfg.SaveToDisk();
+					}
+				}
 
 				ImGui::EndTable();
 			}

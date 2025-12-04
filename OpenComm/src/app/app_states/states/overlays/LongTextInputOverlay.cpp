@@ -52,10 +52,11 @@ namespace app
 		}
 
 		// Construct the pop-up window.
-		ImGui::SetNextWindowSizeConstraints(ImVec2(480, 360), ImVec2(FLT_MAX, FLT_MAX));
-		if (ImGui::BeginPopupModal(m_Params.title.c_str(), nullptr,
-			ImGuiWindowFlags_NoSavedSettings))
+		//ImGui::SetNextWindowSizeConstraints(ImVec2(480, 360), ImVec2(FLT_MAX, FLT_MAX));
+		if (ImGui::BeginPopupModal(m_Params.title.c_str(), nullptr ))
 		{
+			ImVec2 avail = ImGui::GetContentRegionAvail();
+			ImGuiStyle& style = ImGui::GetStyle();
 
 			// Focus on text field automatically.
 			if (ImGui::IsWindowAppearing())
@@ -64,16 +65,17 @@ namespace app
 			}
 
 			// Create input text field.
-			ImGui::Text(m_Params.inputTextLabel.c_str());
+			ImGui::TextWrapped(m_Params.inputTextLabel.c_str());
+			ImGui::Dummy(ImVec2(0.0f, style.ItemSpacing.y));
+			ImGuiEx::InputTextBox(m_Buffer, ImVec2(avail.x, 0), false, true, ImGuiCol_WindowBg);
 
-			ImGuiEx::InputTextBox(m_Buffer, ImVec2(ImGui::GetContentRegionAvail().x, 0.0f), false, true);
+			ImGui::GetWindowDrawList()->AddRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax(), 0xFFFFFFFF, style.FrameRounding);
 
 
 			// Check if input string is empty for enabling/disabling continue button.
 			bool stringEmpty = m_Buffer[0] == '\0';
 
 			// Button spacing.
-			ImGuiStyle style = ImGui::GetStyle();
 			string okText("Continue");
 			string cancelText("Cancel");
 			float32 buttonWidths = ImGui::CalcTextSize(okText.c_str()).x + ImGui::CalcTextSize(cancelText.c_str()).x +
@@ -98,9 +100,8 @@ namespace app
 				ImGui::CloseCurrentPopup();
 
 				OpenComm::StateMachine().RemoveState<LongTextInputOverlayState>(nullptr);
-
-
 			}
+
 			ImGui::EndDisabled();
 
 			ImGui::SameLine(0.0f, buttonSpacing);
