@@ -315,7 +315,7 @@ Below you will find an example of the automatic speech transcription of the [sho
 
 ## Large language models
 
-The current version of OpenComm integrates the [LLaMa.cpp](https://github.com/ggml-org/llama.cpp) and [Google's Gemini](https://aistudio.google.com/welcome?gad_campaignid=21341690381) as backends to communicate with general LLMs. This section first describes how to setup both backends. Next, it describes how to use the LLM Chat to interact with the models and analyse the contents of the annotations.
+The current version of OpenComm integrates the [LLaMa.cpp](https://github.com/ggml-org/llama.cpp) and [Google's Gemini](https://aistudio.google.com/welcome?gad_campaignid=21341690381) as backends to interact with LLMs. This section first describes how to configure the backends. Next, it describes how to use the LLM Chat window to interact with the models and analyse the contents of the annotations.
 
 ### LLaMa.cpp
 
@@ -506,7 +506,55 @@ It is possible to save a conversation to disk. Go to the "menu bar > Analysis > 
 
 **Load chat**
 
-Previous chats can be loaded in the project. Go to the "menu bar > Analysis > Chat > Load". Select the chat file from your device. **Note** that any previous conversations will be lost. The chat is loaded into the LLM, enabling users to continue previous conversations, or to compare results between models starting from the same context.
+Previous chats can be loaded in the project. Go to the "menu bar > Analysis > Chat > Load". Select the chat file from your device. **Note** thatc any previous conversations will be lost. The chat is loaded into the LLM, enabling users to continue previous conversations, or to compare results between models starting from the same context.
 
 
 # Application settings
+
+To adjust OpenComm's global settings, go to the "menu bar > File > Settings". This opens the settings window. On the left it displays the different groups of settings. On the right side it displays the specific settings for this group.
+
+![General project settings](images/general-settings.png)
+
+## General settings
+
+| Audio |
+|-------|
+
+| Setting      | Description | 
+| ------------ | ----------- |
+| Audio output | Select the audio output device for playing back audio. Set to default to use the system settings. |
+
+
+| Python |
+| ------ |
+
+| Setting     | Description | 
+| ----------- | ----------- |
+| Python home | Path where the Python .dll files are stored on the device. Leave this field empty if Python is added to the system path. |
+
+
+| AI |
+| -- |
+
+| Setting        | Description | 
+| -------------- | ----------- |
+| LLM backend    | What back-end to use for the LLM tools. See the [large language models section](#large-language-models) for more information. |
+| Auto save chat | Automatically save conversations to disk. See the [LLM Chat section](#llm-chat) for more information. |
+
+
+## Appearance settings
+
+The appearance settings provide three sliders to adjust the colors of various areas of the user interface: *hue*, *saturation*, and *value*. User interface colors are automatically updated based on these values. 
+
+A dark and a light profile have been predetermined for the application, that can be set through the buttons at the bottom. 
+
+![General project settings](images/appearance-settings.png)
+
+
+## LLaMA settings
+
+Please refer to the [LLaMa configuration section](#llamacpp) for a detailed overview of the LLaMa configuration properties.
+
+## Gemini settings
+
+Please refer to the [Gemini configuration section](#gemini) for a detailed overview of the Gemini configuration properties.
