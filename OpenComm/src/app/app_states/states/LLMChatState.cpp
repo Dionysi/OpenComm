@@ -480,7 +480,7 @@ namespace app
 			assignLabelsItem.callback = [&](string msg)
 				{
 					LongTextInputOverlayStateParams params;
-					params.title = importLabelsItem.name;
+					params.title = assignLabelsItem.name;
 					params.text = msg;
 					params.inputTextLabel = string("Modify to import as json.");
 					params.onContinue = [&](string text) { AssignLabelsFromChat(text); };

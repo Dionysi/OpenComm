@@ -38,10 +38,11 @@ This document describes how to use the annotation tool. After building OpenComm 
 
 **AI analysis tools**
 
-* #speech-to-text-transcriptions
+* [Speech-to-text transcriptions](#speech-to-text-transcriptions)
 * [Large language models](#large-language-models)
   * [Gemini](#gemini)
   * [LLaMa](#llama.cpp)
+  * [LLM Analysis](#llm-analysis)
   * [LLM Chat](#llm-chat)
 
 **Application settings**
@@ -312,8 +313,6 @@ Below you will find an example of the automatic speech transcription of the [sho
 | Output as | Determines where to output the detected speech segments. Either **(a)** assign as *annotations* to the actor; **(b)** write to a file as CSV (comma separated), they can be imported as annotations through "menu bar > Analysis > Import segments"; **(c)** output to the logger. The logger can be viewed through the "menu bar > View > Logger". |
 | Add label | The label assigned to the speech segments whenever the *"Output as"* setting is configured to *"Add as annotations"*.                                                                                                                                                                                                                               |
 
-
-
 ## Large language models
 
 The current version of OpenComm integrates the [LLaMa.cpp](https://github.com/ggml-org/llama.cpp) and [Google's Gemini](https://aistudio.google.com/welcome?gad_campaignid=21341690381) as backends to communicate with general LLMs. This section first describes how to setup both backends. Next, it describes how to use the LLM Chat to interact with the models and analyse the contents of the annotations.
@@ -340,40 +339,29 @@ In this section we use the [Gemma](https://huggingface.co/bartowski/gemma-2-2b-i
    
    * Turn end model: `<end_of_turn>`
 
-
-
 LLaMa is now ready to be used with Gemma after loading a project.
-
-
 
 ![LLaMa.cpp settings](images/llama-settings.png)
 
-
-
 **LLaMa configuration**
 
-| Setting             | Description                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Model path          | Path to the model used for running the inference.                                                                                                                                                                                                                                                                                                                                       |
-| Backend             | The device used for running the inference. Vulkan uses your devices GPU if available and compatible. Whenever your device has an NVIDIA GPU it is preffered to use the CUDA back-end for best performance.                                                                                                                                                                              |
-| Turn start user     | Expected model indication of **user** turn start.                                                                                                                                                                                                                                                                                                                                       |
-| Turn end user       | Expected model indication of **user** turn end.                                                                                                                                                                                                                                                                                                                                         |
-| Turn start model    | Expected model indication of **model** turn start.                                                                                                                                                                                                                                                                                                                                      |
-| Turn end model      | Expected model indication of **model** turn end. A full turn is formatted as `<Turn start user>`user prompt`<Turn end user><Turn start model>`model response`<Turn end model>`.                                                                                                                                                                                                         |
-| Seed                | Seed used for random sampling tokens. Use the same seed to reproduce previous results.                                                                                                                                                                                                                                                                                                  |
-| Temperature         | Temperature controls how "creative" the model is when choosing its response. Low temperature (< 1) makes the model more "conservative": it strongly prefers the token with the highest probability. A high temperature (> 1) makes the model more "creative": lower probability tokens become more likely. Temperature of 0 **always** selects the most likely token (greedy decoding). |
-| Top k               | Determines the maximum number of options for tokens to sample from. Limits the number of token choices for the next token to the top *k* likely token candidates. Smaller values for *k* result in "safer" and less "chaotic" responses. *k = 0* disables: model can select from a large sample. Becomes more "creative" but also more error-prone.                                     |
-| Top p               | Controls how many tokens are considered for selecting the next token by looking at their **cumulative probability mass.** The model sorts likelihood and keeps adding candidate tokens until their combined probability reaches the *p* value.                                                                                                                                          |
-| Min p               | Discards any token with probability < *p* (after temperature, before/after top-k depending on your pipeline).
-Useful to remove ultra-low-probability "glitches". *p = 0* disables.                                                                                                                                                                                                      |
-| Repeat penalty      | Penalizes tokens that appeared recently to reduce loops.
-Larger penalty, stronger anti-repetition.                                                                                                                                                                                                                                                                                      |
-| Repeat last N       | Size of the recent-history window (in tokens) used by the repeat penalty.
-Larger window = broader memory of what to avoid; 0 disables.                                                                                                                                                                                                                                                  |
-| Max response tokens | Upper bound on new tokens the model may generate for a single response.                                                                                                                                                                                                                                                                                                                 |
-| Max context tokens  | Maximum number of tokens from previous turns used as context by the model.                                                                                                                                                                                                                                                                                                              |
-
-
+| Setting                                                              | Description                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Model path                                                           | Path to the model used for running the inference.                                                                                                                                                                                                                                                                                                                                       |
+| Backend                                                              | The device used for running the inference. Vulkan uses your devices GPU if available and compatible. Whenever your device has an NVIDIA GPU it is preffered to use the CUDA back-end for best performance.                                                                                                                                                                              |
+| Turn start user                                                      | Expected model indication of **user** turn start.                                                                                                                                                                                                                                                                                                                                       |
+| Turn end user                                                        | Expected model indication of **user** turn end.                                                                                                                                                                                                                                                                                                                                         |
+| Turn start model                                                     | Expected model indication of **model** turn start.                                                                                                                                                                                                                                                                                                                                      |
+| Turn end model                                                       | Expected model indication of **model** turn end. A full turn is formatted as `<Turn start user>`user prompt`<Turn end user><Turn start model>`model response`<Turn end model>`.                                                                                                                                                                                                         |
+| Seed                                                                 | Seed used for random sampling tokens. Use the same seed to reproduce previous results.                                                                                                                                                                                                                                                                                                  |
+| Temperature                                                          | Temperature controls how "creative" the model is when choosing its response. Low temperature (< 1) makes the model more "conservative": it strongly prefers the token with the highest probability. A high temperature (> 1) makes the model more "creative": lower probability tokens become more likely. Temperature of 0 **always** selects the most likely token (greedy decoding). |
+| Top k                                                                | Determines the maximum number of options for tokens to sample from. Limits the number of token choices for the next token to the top *k* likely token candidates. Smaller values for *k* result in "safer" and less "chaotic" responses. *k = 0* disables: model can select from a large sample. Becomes more "creative" but also more error-prone.                                     |
+| Top p | Controls how many tokens are considered for selecting the next token by looking at their **cumulative probability mass.** The model sorts likelihood and keeps adding candidate tokens until their combined probability reaches the *p* value. |
+| Min p | Discards any token with probability < *p* (after temperature, before/after top-k depending on your pipeline). Useful to remove ultra-low-probability "glitches". *p = 0* disables. |
+| Repeat penalty | Penalizes tokens that appeared recently to reduce loops. Larger penalty, stronger anti-repetition. |
+| Repeat last N | Size of the recent-history window (in tokens) used by the repeat penalty. Larger window = broader memory of what to avoid; 0 disables. |
+| Max response tokens | Upper bound on new tokens the model may generate for a single response. |
+| Max context tokens | Maximum number of tokens from previous turns used as context by the model.  |
 
 ### Gemini
 
@@ -384,8 +372,6 @@ To use Google's Gemini, the user is required to acquire an API key from [Google 
 In OpenComm, go to the "menu bar > File > Settings > Gemini". Copy your key in the "API Key" field.
 
 ![Gemini configuration](images/gemini-settings.png)
-
-
 
 **Gemini configuration**
 
@@ -401,9 +387,7 @@ In OpenComm, go to the "menu bar > File > Settings > Gemini". Copy your key in t
 | Top P         | Controls how many tokens are considered for selecting the next token by looking at their **cumulative probability mass.** The model sorts likelihood and keeps adding candidate tokens until their combined probability reaches the *p* value.                                                                                                                                          |
 | Top K         | Determines the maximum number of options for tokens to sample from. Limits the number of token choices for the next token to the top *k* likely token candidates. Smaller values for *k* result in "safer" and less "chaotic" responses. *k = 0* disables: model can select from a large sample. Becomes more "creative" but also more error-prone.                                     |
 
-
-
-### LLM Chat
+### LLM Analysis
 
 This section describes how to use the LLM Chat to interact with the models, and analyse (the contents of) the annotations.
 
@@ -414,20 +398,14 @@ This section describes how to use the LLM Chat to interact with the models, and 
 2. Load or create a project: "menu bar > File > New/Load project". 
 
 3. Open the LLM chat window: "menu bar > View > LLM Chat". You will now see an empty chat window.
-   
-   
 
 To interact with the model, simply click the empty textbox at the bottom of the window  and type your prompt/message.
-
-
 
 **Appending annotations**
 
 To perform any form of analysis on the annotations in the project, we are able to append annotations to our chat message. Type your prompt in the chat box. Press the large "+"-button next to the chat box. Select to either append all annotations or only the selected annotations (latter is typically preffered to prevent too large number of tokens in prompt). 
 
 ![LLM analysis example](images/llm-analysis-example.mp4)
-
-
 
 Annotations are appended as "speech segments" to the prompt. They have the following format below;
 
@@ -443,9 +421,25 @@ Annotations are appended as "speech segments" to the prompt. They have the follo
 
 **Importing labels**
 
-
-
 **Assigning labels to annotations from chat**
+
+
+
+### LLM Chat
+
+**Create new chat**
+
+
+
+
+
+**Save chat**
+
+
+
+
+
+**Load chat**
 
 
 
