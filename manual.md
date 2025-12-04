@@ -46,8 +46,10 @@ This document describes how to use the annotation tool. After building OpenComm 
   * [LLM Chat](#llm-chat)
 
 **Application settings**
-
-**Keyboard shortcuts (overview)**
+* [General settings](#general-settings)
+* [Appearance settings](#appearance-settings)
+* [LLaMa settings](#llama-settings)
+* [Gemini settings](#gemini-settings)
 
 # Definitions
 
