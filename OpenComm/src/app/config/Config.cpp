@@ -10,7 +10,7 @@
 	
 using json = nlohmann::json;
 
-#define FILE_NAME "config_" OCM_VERSION_STR_NSTOP ".json"
+#define FILE_NAME "config.json"
 
 namespace app
 {
@@ -25,12 +25,6 @@ namespace app
 		// Resize python home string to a capacity of 512 characters.
 		pythonHome.resize(512, '\0');
 	}
-
-	string FileName()
-	{
-		return string("config_" OCM_VERSION_STR_NSTOP ".json");
-	}
-
 
 	string Config::GetCurrentDateTime()
 	{
