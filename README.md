@@ -2,16 +2,16 @@
 
 OpenComm is a research tool designed for annotating key-frames and time-spans in audio- and video data. The tool integrates AI features for performing speech-to-text transcriptions using [WhisperX](https://github.com/m-bain/whisperXhttps://github.com/m-bain/whisperX), and enables the user to interact with large-language models running on the local device through [LLaMa.cpp](https://github.com/ggml-org/llama.cpp) or via the network using [Google's Gemini](https://aistudio.google.com/welcome?gad_campaignid=21341690381). The tool includes basic features for the automated analysis of children's verbal communication patterns, related to their social emotional skills.
 
-Development of the tool was funded by the research group [Thriving Health and Youth](https://www.uu.nl/en/research/dynamics-of-youth/research/communities/thriving-healthy-youth) at Utrecht University. The first version was developed by Dionysis Alexandridis.
+Development of the tool was funded by the research group [Thriving Health and Youth](https://www.uu.nl/en/research/dynamics-of-youth/research/communities/thriving-healthy-youth) at Utrecht University. The initial version was developed by Dionysis Alexandridis.
 
-Note that the tool is currently in a very early stage. As such it has been developed for Windows only as a C++ Visual Studio project. Future goals include converting the project into a CMake project and enabling builds for MacOS and Linux. Please refer to the issues page for future enhancements.
+Note that the tool is currently in an early stage. As such it has been developed for Windows only as a C++ Visual Studio project. Future goals include converting the project into a CMake project and enabling builds for MacOS and Linux. Please refer to the issues page for future enhancements.
 
-Please refer to the [manual](manual.md) for how to use the annotation tool. Please refer to [this page](code-architecture.md) for an overview of the code architecture.
+Please refer to the [manual](manual.md) for how to use the annotation tool *(tutorial coming soon)*. Please refer to the [technical documenation](technical-documentation.md) for an overview of the code architecture.
 
 
 ## Project setup and building
 
-The project is currently a Visual Studio C++ project for Windows OS only. In the future it will most likely be transformed into a CMake project. To build or modify the current project it is required to have installed Microsoft Visual Studio. The project was initially developed in Visual Studio 2022. Double click the solution file in the project's root directory to launch the project. Below you may find an overview of the most important directories in the project.
+The project is currently a Visual Studio C++ project for Windows OS only. In the future it will most likely be transformed into a CMake project. To build or modify the current project it is required to have installed Microsoft Visual Studio. The project is developed in Visual Studio 2026. Double click the solution file in the project's root directory to launch the project. Below you may find an overview of the most important directories in the project.
 
 ```
 .
@@ -25,23 +25,22 @@ OpenComm.sln        // Visual Studio solution file.
     |- lib          // Third party static libraries.
 ```
 
-To build the project, simply open the Visual Studio solution by double-clicking the OpenComm.sln file. Next, select the appropriate build target (Release or RelWithDebInfo) and press "build" or F5. The executable can be found in the folder: 
+To build the project, simply open the Visual Studio solution by double-clicking the OpenComm.sln file. Next, select the appropriate build target (Release or RelWithDebInfo - *Debug is currently not supported due to dependency issues: use RelWithDebInfo*) and press "build" or F5. The executable can be found in the folder: 
 
 > ./bin/\<build target\>/x64/OpenComm.exe
 
 ### WhisperX setup
 OpenComm uses [WhisperX](https://github.com/m-bain/whisperX) with [Python](https://www.python.org/) for speech transcriptions. Although the user is able to build and run the project without WhisperX, it is required to utilize the speech-to-text functionalities. 
 
-* **Step 0** (optional): for users with an NVIDIA GPU who wish to use GPU acceleration for faster speech transcriptions, install the [CUDA toolkit 12.8](https://developer.nvidia.com/cuda-12-8-1-download-archive) before installing WhisperX. 
+* **Step 0** (optional): for users with an NVIDIA GPU who wish to use GPU acceleration for faster speech transcriptions, install [CUDA toolkit version 12.8](https://developer.nvidia.com/cuda-12-8-1-download-archive) before installing WhisperX. 
 
 * **Step 1:** install [Python version 3.12.x](https://www.python.org/downloads/release/python-31210/).  **Note that if you install Python for all users, you need to use a command line with administrator permissions when performing the next steps.**
 
-* **Step 2 (GPU):** install [PyTorch](https://pytorch.org/). If you use gpu acceleration with CUDA, install PyTorch with the command in the command line:
+* **Step 2 (GPU/CUDA):** install [PyTorch](https://pytorch.org/). If you use gpu acceleration with CUDA, install PyTorch with the command in the command line:
 
 ```bash
 pip install torch==2.7.1 torchvision==0.22.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cu128
 ```
-
 
 * **Step 2 (CPU):** if you are not using gpu accelerated transcriptions, install PyTorch through the command below. 
 
@@ -60,7 +59,7 @@ pip install whisperx
 
 [LLaMa.cpp](https://github.com/ggml-org/llama.cpp) is used to run large-language-models on the local device for text-generation. The project includes three builds for different back-ends: CPU only, CUDA, and Vulkan. LLaMA.cpp is included as a dynamic link library (dll) such that the application can query for the supported back-ends at run-time and include the back-ends accordingly. 
 
-Each build is included in ./vendor/bin/llama-[back-end]. If the user desires to include their own builds in their projects, they can either replace the files in these folders. To include support for additional back-ends, it is recommended to include separate folders that follow a similar pattern as described previously:
+Each build is included in ./vendor/bin/llama-[back-end]. When the user needs to include their own builds in their projects, they can (a) replace the files in these folders when rebuilding the included back-ends, or (b) include support for additional back-ends. When including additional back-ends, it is recommended to include separate folders that follow a similar pattern as described previously:
     
     - ./vendor/bin/llama-[back-end]/
         - ggml.dll
@@ -115,8 +114,10 @@ OpenComm depends on various third-party libraries. They are listed below in alph
 * [Glew:](https://glew.sourceforge.net/) OpenGL loading.
 * [GLFW:](https://www.glfw.org/) window creation.
 * [IconFontCpp:](https://github.com/juliettef/IconFontCppHeaders) loading FontAwesome icon fonts.
+* [LLaMA.cpp](https://github.com/ggml-org/llama.cpp) local LLM inference.
+* [MiniAudio:](https://miniaud.io/) audio playback.
 * [Nlohmann:](https://github.com/nlohmann/json) json parsing.
-* [MiniAudio:](https://miniaud.io/) audio playback.  
+
 
 We thank the developers and contributors for their work that enables this project and many others. 
 
